@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Satukelas Projects — Official Web & Admin CMS
 
-## Getting Started
+Website Company Profile resmi dan Content Management System (CMS) mandiri untuk **Satukelas Projects** (`@satukelasprojects`), vendor kreatif spesialis Buku Tahunan Sekolah (AR), Video Profile Sinematik, Dokumentasi Wisuda, dan After Movie berbasis di Surabaya, Indonesia.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Tech Stack
+- **Framework:** [Next.js](https://nextjs.org/) (App Router, React 19)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **UI Components:** [shadcn/ui](https://ui.shadcn.com/) pattern + [Lucide Icons](https://lucide.dev/)
+- **Database & Auth:** [Supabase](https://supabase.com/) (PostgreSQL + RLS + Storage)
+- **Local Fallback:** Seamless Dual-State (Local storage + cloud sync)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📚 Dokumentasi Proyek
+Seluruh blueprint spesifikasi telah didokumentasikan secara lengkap pada folder [`/docs`](./docs/):
+1. [**PRD (Product Requirements Document)**](./docs/PRD.md): Latar belakang brand, target persona siswa & guru, fitur fungsional, dan matriks prioritas.
+2. [**ERD & Data Dictionary**](./docs/ERD.md): Diagram relasi entitas Mermaid, kamus data tabel (`services`, `portfolio`, `leads`, `settings`), dan aturan RLS Supabase.
+3. [**UI/UX Requirements**](./docs/UI_UX_REQUIREMENTS.md): Karakter visual sinematik dark mode, palet warna, tipografi, dan spesifikasi antarmuka per halaman.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🛠️ Cara Menjalankan Proyek Lokal
 
-To learn more about Next.js, take a look at the following resources:
+1. **Jalankan development server:**
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. **Buka di browser:**
+   - Website Publik: [http://localhost:3000](http://localhost:3000)
+   - Panel Admin CMS: [http://localhost:3000/admin](http://localhost:3000/admin)
+   - Panduan Setup Supabase 1-Klik: [http://localhost:3000/admin/setup-supabase](http://localhost:3000/admin/setup-supabase)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🗄️ Setup Database Supabase (Opsional/Saat Siap)
+1. Buat project baru gratis di [supabase.com](https://supabase.com) (Region Singapore).
+2. Di menu **SQL Editor**, jalankan skrip dari [`src/lib/supabase/schema.sql`](./src/lib/supabase/schema.sql) (atau klik tombol **Salin Script SQL** di halaman `/admin/setup-supabase`).
+3. Masukkan Project URL dan Anon Key ke file `.env.local`:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   ```
+4. Website otomatis beralih dari mode demo lokal ke Supabase PostgreSQL cloud secara *real-time*.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
