@@ -212,13 +212,23 @@ export default function HomePage() {
               <DataState title="Belum ada proyek pada kategori ini" detail="Pilih kategori lain atau buka halaman portofolio untuk melihat arsip yang tersedia." />
             ) : status === 'ready' ? (
               <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-                {filteredPortfolio.map((item, index) => (
-                  <article key={item.id} className={`overflow-hidden border-2 border-black bg-white shadow-[6px_6px_0_#000] ${index === 1 ? 'lg:translate-y-8' : ''}`}>
+                {filteredPortfolio.map((item) => (
+                  <article key={item.id} className="flex flex-col overflow-hidden border-2 border-black bg-white shadow-[6px_6px_0_#000] transition-[transform,box-shadow] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#000]">
                     <div className="relative aspect-[4/3] border-b-2 border-black bg-[#F5F2EA]">
                       <Image src={item.cover_image} alt={`Foto referensi visual untuk kategori ${categoryLabels[item.category]}`} fill sizes="(max-width: 768px) 90vw, (max-width: 1024px) 45vw, 30vw" className="object-cover" />
-                      <div className="absolute left-3 top-3 flex flex-wrap gap-2"><span className="border-2 border-black bg-white px-3 py-1 text-[11px] font-black uppercase shadow-[2px_2px_0_#000]">{categoryLabels[item.category]}</span>{item.has_ar && <span className="rotate-[-2deg] border-2 border-black bg-[#FACC15] px-3 py-1 text-[11px] font-black uppercase shadow-[2px_2px_0_#000]">Memuat fitur AR</span>}</div>
+                      <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+                        <span className="border-2 border-black bg-white px-3 py-1 text-[11px] font-black uppercase shadow-[2px_2px_0_#000]">{categoryLabels[item.category]}</span>
+                        {item.has_ar && <span className="rotate-[-2deg] border-2 border-black bg-[#FACC15] px-3 py-1 text-[11px] font-black uppercase shadow-[2px_2px_0_#000]">Memuat fitur AR</span>}
+                      </div>
                     </div>
-                    <div className="p-5"><h3 className="text-xl font-black leading-tight">{item.title}</h3><p className="mt-3 line-clamp-3 text-sm font-medium leading-6">{item.description}</p><Link href={`/portfolio/${item.slug}`} className="mt-5 inline-flex min-h-11 items-center gap-2 font-black underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-black">Buka rincian proyek <ArrowRight aria-hidden="true" className="size-4" /></Link></div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="text-xs font-black uppercase tracking-[0.06em] text-neutral-700">{item.school_name}</p>
+                      <h3 className="mt-1 text-xl font-black leading-tight">{item.title}</h3>
+                      <p className="mt-3 line-clamp-3 text-sm font-medium leading-6 text-neutral-800">{item.description}</p>
+                      <Link href={`/portfolio/${item.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-2 border-t-2 border-black pt-5 font-black underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-black">
+                        Buka rincian proyek <ArrowRight aria-hidden="true" className="size-4" />
+                      </Link>
+                    </div>
                   </article>
                 ))}
               </div>

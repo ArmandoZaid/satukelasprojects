@@ -84,7 +84,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     tagline: 'Momen Kelulusan Khidmat dengan Siaran Multi-Kamera Full HD',
     description: 'Layanan lengkap wisuda dan pelepasan siswa: siaran langsung YouTube Multi-Cam Full HD tanpa jeda, sistem audio jernih, photo booth studio mini di venue, serta paket foto ijazah dan pengalungan gordon instan.',
     icon_name: 'Radio',
-    image_url: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop',
+    image_url: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1200&auto=format&fit=crop',
     starting_price: 5500000,
     featured: false,
     features: [
@@ -194,9 +194,9 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     category: 'wisuda',
     year: 2025,
     description: 'Dokumentasi komplit wisuda 360 siswa: Siaran langsung YouTube 3 kamera broadcast dengan lower-third nama siswa otomatis, audio mixer crystal clear, dan dokumentasi foto panggung beresolusi tinggi.',
-    cover_image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop',
+    cover_image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1200&auto=format&fit=crop',
     gallery_images: [
-      'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1200&auto=format&fit=crop'
+      'https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=1200&auto=format&fit=crop'
     ],
     has_ar: false,
     featured: false,

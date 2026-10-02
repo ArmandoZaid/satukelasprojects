@@ -124,8 +124,8 @@ export default function PortfolioPage() {
           )}
           {status === 'ready' && filteredItems.length > 0 && (
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {filteredItems.map((item, index) => (
-                <article key={item.id} className={`flex flex-col overflow-hidden border-2 border-black bg-white shadow-[6px_6px_0_#000] ${index % 3 === 1 ? 'lg:translate-y-8' : ''}`}>
+              {filteredItems.map((item) => (
+                <article key={item.id} className="flex flex-col overflow-hidden border-2 border-black bg-white shadow-[6px_6px_0_#000] transition-[transform,box-shadow] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#000]">
                   <div className="relative aspect-[4/3] border-b-2 border-black bg-[#F5F2EA]">
                     <Image src={item.cover_image} alt={`Visual proyek ${item.title}`} fill sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 30vw" className="object-cover" />
                     <div className="absolute left-3 top-3 flex flex-wrap gap-2">
