@@ -1,575 +1,254 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { 
-  getSiteSettings, 
-  getServices, 
-  getPortfolio, 
-  getTestimonials 
-} from '@/lib/data-service';
-import { PARTNER_SCHOOLS } from '@/lib/data/mock-data';
-import { PortfolioItem, ServiceItem, Testimonial, SiteSettings } from '@/types';
-import { 
-  Sparkles, 
-  ArrowRight, 
-  Play, 
-  CheckCircle2, 
-  Smartphone, 
-  Star,
-  ChevronRight,
-  MessageSquare
-} from 'lucide-react';
+import { Navbar } from '@/components/layout/Navbar';
+import { getPortfolio, getServices, getSiteSettings } from '@/lib/data-service';
+import type { CategoryType, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
+import { ArrowRight, BookOpen, Camera, MessageSquare, Play, RotateCcw, ScanLine, Smartphone } from 'lucide-react';
+
+const categories: Array<{ id: 'all' | CategoryType; label: string }> = [
+  { id: 'all', label: 'Semua' },
+  { id: 'yearbook', label: 'Buku Tahunan' },
+  { id: 'video-profile', label: 'Video Profile' },
+  { id: 'after-movie', label: 'After Movie' },
+  { id: 'wisuda', label: 'Wisuda' },
+  { id: 'branding', label: 'Branding' },
+];
+
+const categoryLabels: Record<CategoryType, string> = {
+  yearbook: 'Buku Tahunan',
+  'video-profile': 'Video Profile',
+  'after-movie': 'After Movie',
+  wisuda: 'Wisuda',
+  branding: 'Branding',
+};
+
+const serviceColors = ['bg-[#FACC15]', 'bg-[#86EFAC]', 'bg-[#FB923C]', 'bg-white'];
+const controlClass = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-black px-6 py-3 text-sm font-black uppercase tracking-[0.05em] shadow-[5px_5px_0_#000] transition-[transform,box-shadow] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#000] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-black active:translate-x-1 active:translate-y-1 active:shadow-none';
 
 export default function HomePage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [activeCategory, setActiveCategory] = useState<'all' | CategoryType>('all');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+
+  const loadData = async (showLoading = true) => {
+    if (showLoading) setStatus('loading');
+    try {
+      const [nextSettings, nextServices, nextPortfolio] = await Promise.all([
+        getSiteSettings(),
+        getServices(),
+        getPortfolio(),
+      ]);
+      setSettings(nextSettings);
+      setServices(nextServices);
+      setPortfolio(nextPortfolio);
+      setStatus('ready');
+    } catch (error) {
+      console.error('Gagal memuat data homepage', error);
+      setStatus('error');
+    }
+  };
 
   useEffect(() => {
-    getSiteSettings().then(setSettings);
-    getServices().then(setServices);
-    getPortfolio().then(setPortfolio);
-    getTestimonials().then(setTestimonials);
+    const timeoutId = window.setTimeout(() => {
+      void loadData(false);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
-  const waNumber = settings?.whatsapp_number || '6281234567890';
-  const waUrl = `https://wa.me/${waNumber}?text=Halo%20Satukelas%20Projects,%20saya%20tertarik%20untuk%20konsultasi%20buku%20tahunan%20/%20video%20dokumentasi%20sekolah.`;
-
-  const filteredPortfolio = activeCategory === 'all'
-    ? portfolio.slice(0, 6)
-    : portfolio.filter(p => p.category === activeCategory).slice(0, 6);
+  const waNumber = settings?.whatsapp_number?.replace(/\D/g, '') || '6281234567890';
+  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Satukelas Projects, saya ingin konsultasi tentang buku tahunan atau produksi visual sekolah.')}`;
+  const filteredPortfolio = (activeCategory === 'all' ? portfolio : portfolio.filter((item) => item.category === activeCategory)).slice(0, 6);
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-amber-500 selection:text-neutral-950 flex flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FDFBF7] text-[#121212] selection:bg-[#FACC15] selection:text-black">
       <Navbar />
+      <main className="flex-1 pt-20 md:pt-24">
+        <div className="border-y-2 border-black bg-[#FACC15] px-4 py-3">
+          <p className="mx-auto max-w-7xl text-center text-xs font-black uppercase tracking-[0.12em] sm:text-sm">
+            Yearbook AR / Video Profile / After Movie / Dokumentasi Wisuda / Surabaya
+          </p>
+        </div>
 
-      <main className="flex-1">
-        {/* ==================================================== */}
-        {/* HERO SECTION                                         */}
-        {/* ==================================================== */}
-        <section className="relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden border-b border-neutral-800/60">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
-          <div className="absolute top-1/3 left-1/4 w-[350px] h-[350px] bg-orange-600/10 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-amber-400/5 rounded-full blur-[120px] pointer-events-none" />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs sm:text-sm font-semibold mb-8 shadow-inner">
-              <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
-              <span>Inovasi Yearbook AR Pertama & Terdepan di Jawa Timur</span>
+        <section className="border-b-2 border-black px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+            <div>
+              <p className="mb-5 inline-block -rotate-1 border-2 border-black bg-white px-3 py-2 text-xs font-black uppercase tracking-[0.1em] shadow-[3px_3px_0_#000]">
+                Produksi visual untuk kebutuhan sekolah
+              </p>
+              <h1 className="max-w-4xl text-[clamp(2.7rem,8vw,6.8rem)] font-black uppercase leading-[0.94] tracking-[-0.06em]">
+                Kenangan sekolah,
+                <span className="mt-3 block w-fit rotate-[-0.5deg] border-2 border-black bg-[#FACC15] px-2 py-1 shadow-[5px_5px_0_#000] sm:px-4 sm:py-2">
+                  disusun jadi cerita.
+                </span>
+              </h1>
+              <p className="mt-8 max-w-2xl text-base font-medium leading-7 sm:text-lg">
+                Satukelas Projects mengerjakan buku tahunan, video profile, dokumentasi acara, dan materi visual sekolah. Konsep, produksi, serta hasil akhir dibahas bersama panitia dan pihak sekolah.
+              </p>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`${controlClass} bg-[#FACC15]`}>
+                  <MessageSquare aria-hidden="true" className="size-5" /> Tanya via WhatsApp
+                </a>
+                <Link href="/portfolio" className={`${controlClass} bg-white`}>
+                  Lihat portofolio <ArrowRight aria-hidden="true" className="size-5" />
+                </Link>
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white max-w-5xl mx-auto leading-[1.1] mb-6">
-              Abadikan Jejak Masa Sekolah dengan{' '}
-              <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300 bg-clip-text text-transparent underline decoration-amber-500/30 decoration-wavy decoration-2">
-                Sentuhan Sinematik
-              </span>{' '}
-              & Teknologi AR
-            </h1>
-
-            <p className="text-base sm:text-xl text-neutral-400 max-w-3xl mx-auto mb-10 leading-relaxed font-light">
-              {settings?.hero_subheadline ||
-                'Kami membantu panitia siswa dan pihak sekolah menghidupkan buku tahunan dengan Augmented Reality interaktif, memproduksi Video Profile bergengsi, serta Dokumentasi Wisuda berskala siaran langsung.'}
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-14">
-              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                <Button variant="default" size="lg" className="w-full gap-2 text-base">
-                  <MessageSquare className="w-5 h-5" />
-                  Konsultasi & Tanya Biaya
-                </Button>
-              </a>
-              <Link href="/portfolio" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" className="w-full gap-2 text-base border-neutral-700 hover:border-neutral-500">
-                  Lihat Portofolio Kami
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-6 border-t border-neutral-800/60 text-left">
-              <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/60">
-                <div className="text-2xl sm:text-3xl font-black text-amber-400">100%</div>
-                <div className="text-xs text-neutral-400 mt-1 font-medium">Buku Bergaransi Kualitas Cetak</div>
+            <div className="relative mx-auto w-full max-w-xl lg:mr-0">
+              <div className="absolute left-1 -top-5 z-10 rotate-[-3deg] border-2 border-black bg-[#86EFAC] px-4 py-2 text-xs font-black uppercase shadow-[3px_3px_0_#000] sm:-left-4">
+                Konsep / Produksi / Final
               </div>
-              <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/60">
-                <div className="text-2xl sm:text-3xl font-black text-white">AR Ready</div>
-                <div className="text-xs text-neutral-400 mt-1 font-medium">Foto Bergerak di Smartphone</div>
-              </div>
-              <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/60">
-                <div className="text-2xl sm:text-3xl font-black text-white">4K Cinema</div>
-                <div className="text-xs text-neutral-400 mt-1 font-medium">Peralatan Sinema & Pilot Drone</div>
-              </div>
-              <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/60">
-                <div className="text-2xl sm:text-3xl font-black text-amber-400">Indonesia</div>
-                <div className="text-xs text-neutral-400 mt-1 font-medium">Melayani Antarkota & Provinsi</div>
+              <div className="rotate-1 overflow-hidden rounded-2xl border-2 border-black bg-white p-3 shadow-[8px_8px_0_#000] sm:p-4">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl border-2 border-black bg-[#F5F2EA]">
+                  <Image src="https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop" alt="Foto referensi buku terbuka untuk menggambarkan proses penyusunan buku tahunan" fill priority sizes="(max-width: 1024px) 90vw, 40vw" className="object-cover" />
+                </div>
+                <div className="grid grid-cols-[auto_1fr] items-center gap-3 border-t-2 border-black pt-3 sm:gap-4 sm:pt-4">
+                  <div className="flex size-12 items-center justify-center rounded-lg border-2 border-black bg-[#FB923C]"><BookOpen aria-hidden="true" className="size-6" /></div>
+                  <p className="text-sm font-black uppercase leading-tight sm:text-base">Format editorial untuk menyimpan foto, pesan, dan cerita angkatan.</p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ==================================================== */}
-        {/* SPOTLIGHT: AUGMENTED REALITY (AR) YEARBOOK           */}
-        {/* ==================================================== */}
-        <section className="py-20 md:py-28 relative overflow-hidden bg-gradient-to-b from-neutral-950 via-neutral-900/40 to-neutral-950">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-6 relative">
-                <div className="relative mx-auto max-w-md lg:max-w-none">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-amber-500 to-orange-500 rounded-3xl blur-2xl opacity-20" />
-                  
-                  <div className="relative rounded-3xl border border-neutral-700/80 bg-neutral-900 overflow-hidden shadow-2xl p-4">
-                    <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-800">
-                      <img
-                        src="https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=800&auto=format&fit=crop"
-                        alt="Yearbook AR Demo"
-                        className="w-full h-full object-cover"
-                      />
-                      
-                      <div className="absolute inset-0 bg-neutral-950/40 flex flex-col items-center justify-center p-6 backdrop-blur-[2px]">
-                        <div className="relative p-6 rounded-2xl border-2 border-dashed border-amber-400 bg-neutral-950/80 shadow-2xl text-center max-w-xs animate-pulse">
-                          <div className="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3">
-                            <Smartphone className="w-6 h-6 text-amber-400" />
-                          </div>
-                          <p className="text-xs uppercase font-bold tracking-wider text-amber-300">
-                            AR Scanning Activated
-                          </p>
-                          <p className="text-sm font-semibold text-white mt-1">
-                            Arahkan HP ke foto di buku, video kenangan langsung memutar!
-                          </p>
-                          <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-neutral-950 text-xs font-bold">
-                            <Play className="w-3 h-3 fill-current" /> Play Memory Video
-                          </div>
-                        </div>
+        {status === 'error' && (
+          <section className="border-b-2 border-black bg-[#FB923C] px-4 py-8 sm:px-6" role="alert">
+            <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-xl font-black uppercase">Data homepage belum berhasil dimuat</h2>
+                <p className="mt-1 font-medium">Periksa koneksi lalu coba lagi. Tautan konsultasi tetap dapat digunakan.</p>
+              </div>
+              <button type="button" onClick={() => void loadData()} className={`${controlClass} bg-white`}>
+                <RotateCcw aria-hidden="true" className="size-4" /> Muat ulang data
+              </button>
+            </div>
+          </section>
+        )}
+
+        {settings?.ar_feature_active !== false && (
+          <section className="border-b-2 border-black bg-[#F5F2EA] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+              <div className="order-2 lg:order-1">
+                <div className="relative mx-auto max-w-md rotate-[-1deg] rounded-[2rem] border-2 border-black bg-[#121212] p-4 shadow-[8px_8px_0_#FB923C]">
+                  <div className="overflow-hidden rounded-[1.35rem] border-2 border-white bg-white">
+                    <div className="relative aspect-[4/5]">
+                      <Image src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=900&auto=format&fit=crop" alt="Foto referensi rak buku untuk ilustrasi pemindaian konten AR" fill sizes="(max-width: 1024px) 85vw, 32vw" className="object-cover" />
+                      <div className="absolute inset-6 border-4 border-[#FACC15]"><span className="absolute -left-1 -top-1 size-5 border-2 border-black bg-[#FACC15]" /><span className="absolute -bottom-1 -right-1 size-5 border-2 border-black bg-[#FACC15]" /></div>
+                      <div className="absolute inset-x-5 bottom-5 border-2 border-black bg-white p-3 shadow-[4px_4px_0_#000]">
+                        <p className="flex items-center gap-2 text-xs font-black uppercase"><ScanLine aria-hidden="true" className="size-5" /> Arahkan kamera ke penanda AR</p>
                       </div>
                     </div>
-
-                    <div className="mt-4 p-3 rounded-xl bg-neutral-950/80 border border-neutral-800 flex items-center justify-between text-xs text-neutral-400">
-                      <span className="flex items-center gap-1.5 text-amber-400 font-semibold">
-                        <Sparkles className="w-3.5 h-3.5" /> Tanpa Harus Download App Berat
-                      </span>
-                      <span>Teknologi WebAR / Filter</span>
-                    </div>
                   </div>
                 </div>
               </div>
-
-              <div className="lg:col-span-6 space-y-6">
-                <Badge variant="amber" className="gap-1.5 py-1 px-3">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  Fitur Unggulan Eksklusif
-                </Badge>
-
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
-                  Jangan Biarkan Kenangan Sekolahmu Hanya Diam Membisu di Kertas.
-                </h2>
-
-                <p className="text-neutral-400 leading-relaxed text-base sm:text-lg">
-                  Dengan fitur <strong className="text-amber-400">Augmented Reality (AR) Satukelas Projects</strong>, 
-                  buku tahunan angkatanmu berubah jadi portal waktu. Cukup scan foto kelas, foto wali kelas, 
-                  atau lembar pesan kesan menggunakan kamera HP, dan video kenangan suara serta tawa teman-temanmu 
-                  akan berputar seketika di atas kertas!
-                </p>
-
-                <div className="space-y-3.5 pt-2">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-4 h-4 text-amber-400" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Video Pesan Wali Kelas & Siswa Bergerak</h4>
-                      <p className="text-xs text-neutral-400">Setiap halaman kelas bisa menampung video rekaman asli suara dan keceriaan siswa.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-4 h-4 text-amber-400" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Mudah Digunakan Tanpa Ribet</h4>
-                      <p className="text-xs text-neutral-400">Siswa maupun orang tua tinggal mengarahkan kamera HP, otomatis terbuka tanpa instalasi software rumit.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-4 h-4 text-amber-400" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white">Kualitas Cetak Hardcover Premium Anti Luntur</h4>
-                      <p className="text-xs text-neutral-400">Dijahit benang tebal, finishing laminasi mewah, dan tinta tahan puluhan tahun.</p>
-                    </div>
-                  </div>
+              <div className="order-1 lg:order-2 lg:pl-8">
+                <p className="inline-block rotate-2 rounded-full border-2 border-black bg-[#FACC15] px-4 py-2 text-xs font-black uppercase shadow-[3px_3px_0_#000]">Fitur buku tahunan AR</p>
+                <h2 className="mt-6 max-w-3xl text-[clamp(2.2rem,6vw,5rem)] font-black uppercase leading-[0.95] tracking-[-0.045em]">Halaman cetak dapat terhubung ke media digital.</h2>
+                <p className="mt-6 max-w-2xl text-base font-medium leading-7 sm:text-lg">Penanda pada halaman buku dipindai dengan kamera ponsel untuk membuka media yang sudah dikaitkan. Format media dan cara akses ditentukan saat perencanaan proyek.</p>
+                <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                  <div className="rotate-[-1deg] border-2 border-black bg-[#FACC15] p-5 shadow-[5px_5px_0_#000]"><Smartphone aria-hidden="true" className="mb-4 size-7" /><h3 className="font-black uppercase">Dipindai lewat ponsel</h3><p className="mt-2 text-sm font-medium leading-6">Pengguna membuka akses yang disiapkan lalu mengarahkan kamera ke penanda.</p></div>
+                  <div className="rotate-1 border-2 border-black bg-[#86EFAC] p-5 shadow-[5px_5px_0_#000]"><Play aria-hidden="true" className="mb-4 size-7" /><h3 className="font-black uppercase">Media disusun per proyek</h3><p className="mt-2 text-sm font-medium leading-6">Video atau materi digital dipilih bersama sesuai kebutuhan buku.</p></div>
                 </div>
-
-                <div className="pt-4">
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                    <Button variant="default" size="lg" className="gap-2">
-                      <Smartphone className="w-4 h-4" />
-                      Minta Sample Buku AR & Demo
-                    </Button>
-                  </a>
-                </div>
+                <a href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Satukelas Projects, saya ingin melihat alur demo AR.')}`} target="_blank" rel="noopener noreferrer" className={`${controlClass} mt-8 bg-[#FB923C]`}><Camera aria-hidden="true" className="size-5" /> Tanyakan demo AR</a>
               </div>
             </div>
+          </section>
+        )}
+
+        <section className="border-b-2 border-black px-4 py-14 sm:px-6 sm:py-20 lg:px-8" id="layanan">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-6 border-b-2 border-black pb-8 md:grid-cols-[0.75fr_1.25fr] md:items-end">
+              <p className="w-fit rotate-[-2deg] border-2 border-black bg-white px-4 py-2 text-xs font-black uppercase shadow-[3px_3px_0_#000]">Pilih medium yang dibutuhkan</p>
+              <div><h2 className="text-[clamp(2.3rem,6vw,5.3rem)] font-black uppercase leading-[0.9] tracking-[-0.05em]">Layanan produksi</h2><p className="mt-4 max-w-2xl font-medium leading-7">Daftar layanan dimuat dari katalog. Buka rincian untuk melihat ruang lingkup yang tersedia pada tiap layanan.</p></div>
+            </div>
+
+            {status === 'loading' ? (
+              <DataState title="Memuat katalog layanan..." detail="Data layanan sedang diambil dari penyimpanan." loading />
+            ) : status === 'ready' && services.length === 0 ? (
+              <DataState title="Katalog layanan belum tersedia" detail="Hubungi tim melalui WhatsApp untuk membahas kebutuhan produksi sekolah." />
+            ) : status === 'ready' ? (
+              <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+                {services.map((service, index) => (
+                  <article key={service.id} className={`flex flex-col border-2 border-black ${serviceColors[index % serviceColors.length]} p-4 shadow-[6px_6px_0_#000] transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_#000] ${index === 0 ? 'md:col-span-2 lg:grid lg:grid-cols-2 lg:gap-6' : ''}`}>
+                    <div className="relative aspect-[16/10] overflow-hidden border-2 border-black bg-[#F5F2EA]"><Image src={service.image_url} alt={`Foto referensi untuk kategori layanan ${service.title}`} fill sizes={index === 0 ? '(max-width: 1024px) 90vw, 40vw' : '(max-width: 768px) 90vw, 30vw'} className="object-cover" /></div>
+                    <div className="flex flex-1 flex-col pt-5">
+                      {service.badge && <span className="mb-4 w-fit rotate-[-1deg] rounded-full border-2 border-black bg-white px-3 py-1 text-[11px] font-black uppercase">{service.badge}</span>}
+                      <h3 className="text-2xl font-black uppercase leading-tight">{service.title}</h3>
+                      <p className="mt-2 text-sm font-bold">{service.tagline}</p>
+                      <p className="mt-4 line-clamp-4 text-sm font-medium leading-6">{service.description}</p>
+                      <div className="mt-auto flex flex-col gap-3 border-t-2 border-black pt-5 sm:flex-row sm:items-center sm:justify-between">
+                        <Link href={`/services/${service.slug}`} className="inline-flex min-h-11 items-center gap-2 font-black underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-black">Rincian layanan <ArrowRight aria-hidden="true" className="size-4" /></Link>
+                        <a href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin bertanya tentang ${service.title}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-black underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-black">Tanya di WA</a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : null}
           </div>
         </section>
 
-        {/* ==================================================== */}
-        {/* LAYANAN KAMI (SERVICES GRID)                         */}
-        {/* ==================================================== */}
-        <section className="py-20 border-t border-neutral-800/60 relative">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-              <Badge variant="outline" className="border-neutral-700 text-neutral-300">
-                Solusi Kreatif Sekolah
-              </Badge>
-              <h2 className="text-3xl sm:text-4xl font-black text-white">
-                Layanan Produksi Visual Terlengkap
-              </h2>
-              <p className="text-neutral-400 text-sm sm:text-base">
-                Mulai dari penciptaan buku tahunan berkesan, promosi institusi, hingga siaran wisuda yang khidmat, 
-                kami siap mendampingi sekolah Anda dari konsep hingga eksekusi final.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {services.map((service) => (
-                <Card key={service.id} className="group relative overflow-hidden flex flex-col justify-between hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300">
-                  <div className="space-y-4">
-                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-neutral-800">
-                      <img
-                        src={service.image_url}
-                        alt={service.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {service.badge && (
-                        <div className="absolute top-3 left-3">
-                          <Badge variant="amber" className="bg-neutral-950/80 backdrop-blur-md">
-                            {service.badge}
-                          </Badge>
-                        </div>
-                      )}
-                    </div>
-
-                    <CardHeader className="p-0">
-                      <CardTitle className="text-xl group-hover:text-amber-400 transition-colors">
-                        {service.title}
-                      </CardTitle>
-                      <CardDescription className="text-xs text-amber-500/80 font-medium">
-                        {service.tagline}
-                      </CardDescription>
-                    </CardHeader>
-
-                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed line-clamp-3">
-                      {service.description}
-                    </p>
-
-                    <div className="pt-2 space-y-2">
-                      {service.features.slice(0, 3).map((feat, idx) => (
-                        <div key={idx} className="flex items-center gap-2 text-xs text-neutral-300">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          <span className="truncate">{feat}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <CardFooter className="p-0 pt-6 mt-6 border-t border-neutral-800/80 flex items-center justify-between">
-                    <Link
-                      href={`/services/${service.slug}`}
-                      className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 group-hover:underline"
-                    >
-                      Pelajari Rincian Paket
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
-                    <a
-                      href={`https://wa.me/${waNumber}?text=Halo,%20saya%20tertarik%20tanya%20layanan%20${encodeURIComponent(service.title)}.`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-neutral-400 hover:text-white"
-                    >
-                      Tanya Tim WA
-                    </a>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ==================================================== */}
-        {/* PORTOFOLIO SHOWCASE (INTERACTIVE TABS)               */}
-        {/* ==================================================== */}
-        <section className="py-20 bg-neutral-900/30 border-t border-neutral-800/60">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-              <div className="space-y-3">
-                <Badge variant="amber">Karya Nyata Kami</Badge>
-                <h2 className="text-3xl sm:text-4xl font-black text-white">
-                  Portofolio & Rekam Jejak
-                </h2>
-                <p className="text-neutral-400 text-sm max-w-xl">
-                  Intip berbagai karya buku tahunan, produksi film pendek profil sekolah, 
-                  dan dokumentasi after movie pensi yang telah kami selesaikan.
-                </p>
-              </div>
-
-              {/* Category Filter Buttons */}
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { id: 'all', label: 'Semua' },
-                  { id: 'yearbook', label: 'Buku Tahunan' },
-                  { id: 'video-profile', label: 'Video Profile' },
-                  { id: 'after-movie', label: 'After Movie' },
-                  { id: 'wisuda', label: 'Wisuda' },
-                ].map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                      activeCategory === cat.id
-                        ? 'bg-amber-400 text-neutral-950 shadow-md shadow-amber-400/20'
-                        : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
+        <section className="border-b-2 border-black bg-[#FACC15] px-4 py-14 sm:px-6 sm:py-20 lg:px-8" id="portofolio">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-3xl"><p className="mb-4 w-fit rotate-1 border-2 border-black bg-white px-4 py-2 text-xs font-black uppercase shadow-[3px_3px_0_#000]">Arsip proyek</p><h2 className="text-[clamp(2.3rem,6vw,5.3rem)] font-black uppercase leading-[0.9] tracking-[-0.05em]">Pilah berdasarkan kategori</h2></div>
+              <div className="flex flex-wrap gap-3" aria-label="Filter kategori portofolio">
+                {categories.map((category) => (
+                  <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} aria-pressed={activeCategory === category.id} className={`min-h-11 rounded-xl border-2 border-black px-4 py-2 text-xs font-black uppercase tracking-[0.04em] transition-[transform,box-shadow,background-color] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-black ${activeCategory === category.id ? 'translate-x-1 translate-y-1 bg-[#121212] text-white shadow-none' : 'bg-white shadow-[4px_4px_0_#000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#000]'}`}>{category.label}</button>
                 ))}
               </div>
             </div>
 
-            {/* Portfolio Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredPortfolio.map((item) => (
-                <div
-                  key={item.id}
-                  className="group rounded-2xl bg-neutral-900/60 border border-neutral-800/80 overflow-hidden hover:border-neutral-700 transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-neutral-800">
-                    <img
-                      src={item.cover_image}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      {item.has_ar && (
-                        <Badge variant="amber" className="bg-neutral-950/80 backdrop-blur-md">
-                          <Sparkles className="w-3 h-3 mr-1" /> Fitur AR
-                        </Badge>
-                      )}
-                      <Badge variant="secondary" className="bg-neutral-950/80 backdrop-blur-md">
-                        {item.year}
-                      </Badge>
+            {status === 'loading' ? (
+              <DataState title="Memuat arsip portofolio..." detail="Daftar proyek sedang disiapkan." loading />
+            ) : status === 'ready' && filteredPortfolio.length === 0 ? (
+              <DataState title="Belum ada proyek pada kategori ini" detail="Pilih kategori lain atau buka halaman portofolio untuk melihat arsip yang tersedia." />
+            ) : status === 'ready' ? (
+              <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+                {filteredPortfolio.map((item, index) => (
+                  <article key={item.id} className={`overflow-hidden border-2 border-black bg-white shadow-[6px_6px_0_#000] ${index === 1 ? 'lg:translate-y-8' : ''}`}>
+                    <div className="relative aspect-[4/3] border-b-2 border-black bg-[#F5F2EA]">
+                      <Image src={item.cover_image} alt={`Foto referensi visual untuk kategori ${categoryLabels[item.category]}`} fill sizes="(max-width: 768px) 90vw, (max-width: 1024px) 45vw, 30vw" className="object-cover" />
+                      <div className="absolute left-3 top-3 flex flex-wrap gap-2"><span className="border-2 border-black bg-white px-3 py-1 text-[11px] font-black uppercase shadow-[2px_2px_0_#000]">{categoryLabels[item.category]}</span>{item.has_ar && <span className="rotate-[-2deg] border-2 border-black bg-[#FACC15] px-3 py-1 text-[11px] font-black uppercase shadow-[2px_2px_0_#000]">Memuat fitur AR</span>}</div>
                     </div>
-
-                    {item.video_url && (
-                      <div className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-amber-400 text-neutral-950 flex items-center justify-center shadow-lg">
-                        <Play className="w-4 h-4 fill-current ml-0.5" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                        {item.school_name}
-                      </span>
-                      <h3 className="text-lg font-bold text-white group-hover:text-amber-400 transition-colors mt-1">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs text-neutral-400 mt-2 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 pt-4 border-t border-neutral-800 flex items-center justify-between">
-                      <Link
-                        href={`/portfolio/${item.slug}`}
-                        className="text-xs font-bold text-white group-hover:text-amber-400 flex items-center gap-1 transition-colors"
-                      >
-                        Lihat Proyek
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
-                      <span className="text-[10px] text-neutral-500 uppercase tracking-widest">
-                        {item.category}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="text-center mt-12">
-              <Link href="/portfolio">
-                <Button variant="outline" size="lg" className="border-neutral-700 hover:border-neutral-500">
-                  Jelajahi Seluruh Portofolio
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ==================================================== */}
-        {/* ALUR KERJA (HOW WE WORK)                             */}
-        {/* ==================================================== */}
-        <section className="py-20 border-t border-neutral-800/60">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-              <Badge variant="outline">Transparan & Terstruktur</Badge>
-              <h2 className="text-3xl sm:text-4xl font-black text-white">
-                Bagaimana Kami Bekerja Bersama Anda
-              </h2>
-              <p className="text-neutral-400 text-sm sm:text-base">
-                Kami memahami kepanitiaan sekolah punya jadwal padat. Satukelas Projects 
-                merancang alur yang jelas agar panitia, guru, dan siswa merasa tenang dari awal sampai buku jadi.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              {[
-                {
-                  step: '01',
-                  title: 'Temu Konsep & Moodboard',
-                  desc: 'Brainstorming tema buku atau video, menentukan palet warna, lokasi sesi foto, dan pembagian timeline panitia.',
-                },
-                {
-                  step: '02',
-                  title: 'Sesi Foto & Syuting Seru',
-                  desc: 'Eksekusi photoshoot kelas, foto individu, dan syuting video dengan arahan fotografer ramah dan kreatif.',
-                },
-                {
-                  step: '03',
-                  title: 'Editing & Integrasi AR',
-                  desc: 'Proses layout desain majalah, color grading, proofing cetak bersama panitia, serta penanaman barcode video AR.',
-                },
-                {
-                  step: '04',
-                  title: 'Cetak Mewah & Distribusi',
-                  desc: 'Pencetakan berstandar pabrik, quality control per buku, packing box eksklusif, dan pengiriman aman ke sekolah.',
-                },
-              ].map((step, idx) => (
-                <div
-                  key={idx}
-                  className="p-6 rounded-2xl bg-neutral-900/50 border border-neutral-800 relative group hover:border-amber-500/40 transition-all"
-                >
-                  <div className="text-4xl font-black text-amber-500/30 group-hover:text-amber-400/60 transition-colors font-mono mb-4">
-                    {step.step}
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-2">{step.title}</h3>
-                  <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ==================================================== */}
-        {/* LOGO SEKOLAH MITRA & TESTIMONIALS                    */}
-        {/* ==================================================== */}
-        <section className="py-20 bg-neutral-900/20 border-t border-neutral-800/60">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <p className="text-xs uppercase font-bold tracking-widest text-neutral-400 mb-6">
-                Dipercaya oleh Siswa, OSIS, & Lembaga Sekolah di Jawa Timur & Indonesia
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 opacity-80">
-                {PARTNER_SCHOOLS.map((school, i) => (
-                  <div
-                    key={i}
-                    className="px-4 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs sm:text-sm font-semibold text-neutral-300"
-                  >
-                    {school}
-                  </div>
+                    <div className="p-5"><h3 className="text-xl font-black leading-tight">{item.title}</h3><p className="mt-3 line-clamp-3 text-sm font-medium leading-6">{item.description}</p><Link href={`/portfolio/${item.slug}`} className="mt-5 inline-flex min-h-11 items-center gap-2 font-black underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-black">Buka rincian proyek <ArrowRight aria-hidden="true" className="size-4" /></Link></div>
+                  </article>
                 ))}
               </div>
-            </div>
-
-            {/* Testimonials */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {testimonials.map((t) => (
-                <div
-                  key={t.id}
-                  className="p-6 rounded-2xl bg-neutral-900/60 border border-neutral-800 flex flex-col justify-between relative"
-                >
-                  <div>
-                    <div className="flex items-center gap-1 text-amber-400 mb-4">
-                      {[...Array(t.rating)].map((_, idx) => (
-                        <Star key={idx} className="w-4 h-4 fill-current" />
-                      ))}
-                    </div>
-                    <p className="text-sm text-neutral-300 italic leading-relaxed">
-                      "{t.quote}"
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3 pt-6 mt-6 border-t border-neutral-800">
-                    <img
-                      src={t.avatar}
-                      alt={t.author}
-                      className="w-10 h-10 rounded-full object-cover border border-amber-500/40"
-                    />
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{t.author}</h4>
-                      <p className="text-[11px] text-amber-400/90">{t.role}</p>
-                      <p className="text-[10px] text-neutral-500">{t.school}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            ) : null}
+            <div className="mt-16 lg:mt-20"><Link href="/portfolio" className={`${controlClass} bg-white`}>Buka semua portofolio <ArrowRight aria-hidden="true" className="size-5" /></Link></div>
           </div>
         </section>
 
-        {/* ==================================================== */}
-        {/* CALL TO ACTION (CTA)                                 */}
-        {/* ==================================================== */}
-        <section className="py-20 md:py-28 relative overflow-hidden border-t border-neutral-800/80">
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 pointer-events-none" />
-          
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
-            <Badge variant="amber" className="px-3.5 py-1 text-xs">
-              Mulai Rencanakan Buku Angkatanmu
-            </Badge>
-
-            <h2 className="text-3xl sm:text-5xl font-black text-white leading-tight">
-              Ingin Buku Tahunan Sekolahmu Lebih Keren & Punya Fitur AR?
-            </h2>
-
-            <p className="text-sm sm:text-base text-neutral-300 max-w-2xl mx-auto leading-relaxed">
-              Jadwalkan presentasi gratis dari tim Satukelas Projects ke sekolahmu atau 
-              dapatkan katalog paket lengkap beserta sample fisik buku tahunan kami.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                <Button variant="default" size="lg" className="w-full gap-2">
-                  <MessageSquare className="w-5 h-5" />
-                  Chat WhatsApp Sekarang
-                </Button>
-              </a>
-              <Link href="/contact" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" className="w-full">
-                  Kirim Form Permintaan Penawaran
-                </Button>
-              </Link>
+        <section className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border-2 border-black bg-[#121212] text-white shadow-[8px_8px_0_#FB923C] lg:grid-cols-[1.25fr_0.75fr]">
+            <div className="p-7 sm:p-10 lg:p-14">
+              <p className="w-fit rotate-[-1deg] border-2 border-white bg-[#86EFAC] px-4 py-2 text-xs font-black uppercase text-black">Bawa brief yang sudah ada</p>
+              <h2 className="mt-7 text-[clamp(2.4rem,6vw,5.5rem)] font-black uppercase leading-[0.9] tracking-[-0.05em]">Bahas kebutuhan proyek sekolahmu.</h2>
+              <p className="mt-6 max-w-2xl text-base font-medium leading-7 text-white sm:text-lg">Sampaikan jenis proyek, jadwal, dan kebutuhan utama. Tim akan menanggapi melalui WhatsApp untuk membahas ruang lingkup berikutnya.</p>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row"><a href={waUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-white bg-[#FACC15] px-6 py-3 text-sm font-black uppercase text-black shadow-[5px_5px_0_#FFF] transition-[transform,box-shadow] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#FFF] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-x-1 active:translate-y-1 active:shadow-none"><MessageSquare aria-hidden="true" className="size-5" /> Kirim brief di WhatsApp</a><Link href="/contact" className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-white bg-white px-6 py-3 text-sm font-black uppercase text-black focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#FACC15]">Gunakan formulir kontak</Link></div>
             </div>
+            <div className="flex min-h-64 items-center justify-center border-t-2 border-white bg-[#FB923C] p-8 text-black lg:border-l-2 lg:border-t-0"><div className="rotate-3 rounded-full border-4 border-black bg-[#FDFBF7] p-8 text-center shadow-[7px_7px_0_#000] sm:p-10"><p className="text-sm font-black uppercase tracking-[0.14em]">Satukelas Projects</p><p className="mt-3 text-3xl font-black uppercase leading-none sm:text-4xl">Mari susun brief</p></div></div>
           </div>
         </section>
       </main>
-
       <Footer />
     </div>
   );
 }
 
+function DataState({ title, detail, loading = false }: { title: string; detail: string; loading?: boolean }) {
+  return (
+    <div className="mt-10 border-2 border-black bg-white p-6 shadow-[6px_6px_0_#000]" role={loading ? 'status' : undefined}>
+      <h3 className="font-black uppercase">{title}</h3>
+      <p className="mt-2 text-sm font-medium">{detail}</p>
+    </div>
+  );
+}

@@ -11,19 +11,19 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variants = {
-    default: 'bg-neutral-800 text-neutral-200 border-neutral-700',
-    secondary: 'bg-neutral-900 text-neutral-300 border-neutral-800',
-    outline: 'text-neutral-300 border-neutral-700',
-    amber: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-    rose: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-    emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-    blue: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
+    default: 'bg-black text-white',
+    secondary: 'bg-[#DDD6FE] text-black',
+    outline: 'bg-white text-black',
+    amber: 'bg-[#FACC15] text-black',
+    rose: 'bg-[#F472B6] text-black',
+    emerald: 'bg-[#86EFAC] text-black',
+    blue: 'bg-[#93C5FD] text-black',
   };
 
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-wide transition-colors',
+        'inline-flex items-center rounded-md border-2 border-black px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.08em] shadow-[2px_2px_0_#000]',
         variants[variant],
         className
       )}

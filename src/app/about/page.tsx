@@ -1,151 +1,167 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Navbar } from '@/components/layout/Navbar';
+import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { Footer } from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
+import { Navbar } from '@/components/layout/Navbar';
 import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { getSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
-import { 
-  Camera, 
-  Sparkles, 
-  MapPin, 
-  Target, 
-  Eye, 
-  Heart, 
-  ShieldCheck, 
-  MessageSquare,
-  Users,
-  CheckCircle2
-} from 'lucide-react';
+import { Check, Eye, MessageSquare, RefreshCw, Target } from 'lucide-react';
+
+const FALLBACK_WHATSAPP = '6281234567890';
 
 export default function AboutPage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
-  useEffect(() => {
-    getSiteSettings().then(setSettings);
+  const loadSettings = useCallback(async () => {
+    try {
+      const data = await getSiteSettings();
+      setSettings(data);
+      setStatus('ready');
+    } catch {
+      setStatus('error');
+    }
   }, []);
 
-  const waNumber = settings?.whatsapp_number || '6281234567890';
-  const waUrl = `https://wa.me/${waNumber}?text=Halo%20Satukelas%20Projects,%20saya%20ingin%20tahu%20lebih%20banyak%20tentang%20layanan%20kalian.`;
+  useEffect(() => {
+    void Promise.resolve().then(loadSettings);
+  }, [loadSettings]);
+
+  const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
+  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    'Halo Satukelas Projects, saya ingin tahu lebih banyak tentang layanan kalian.'
+  )}`;
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 selection:bg-amber-500 selection:text-neutral-950 flex flex-col">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] text-black selection:bg-[#FACC15] selection:text-black">
       <Navbar />
 
-      <main className="flex-1 pt-32 pb-24">
-        {/* Header */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 text-center">
-          <Badge variant="amber" className="mb-4 py-1 px-3">
-            Mengenal Satukelas Projects
-          </Badge>
-          <h1 className="text-4xl sm:text-6xl font-black text-white max-w-4xl mx-auto leading-tight mb-6">
-            Mendedikasikan Kreativitas untuk{' '}
-            <span className="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
-              Menghidupkan Sejarah
-            </span>{' '}
-            Masa Muda
-          </h1>
-          <p className="text-neutral-400 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">
-            Berdiri sejak 2024 di Kota Pahlawan, Surabaya. Kami percaya bahwa masa-masa sekolah adalah babak paling berharga dalam hidup setiap insan.
-          </p>
+      <main className="flex-1 overflow-x-hidden pb-20 pt-28 sm:pb-24 sm:pt-32">
+        <section className="mx-auto mb-16 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="border-y-2 border-black py-10 sm:py-14">
+            <Badge variant="amber" className="mb-5 -rotate-1">Tentang Satukelas Projects</Badge>
+            <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+              <h1 className="max-w-5xl text-4xl font-black leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
+                Kenangan sekolah dirancang untuk{' '}
+                <span className="inline bg-[#FACC15] px-2 decoration-clone box-decoration-clone">tetap terasa hidup.</span>
+              </h1>
+              <p className="border-l-4 border-black pl-4 text-base font-semibold leading-relaxed sm:text-lg">
+                Studio kreatif berbasis di Surabaya untuk buku tahunan, video sekolah, dokumentasi acara, dan identitas angkatan.
+              </p>
+            </div>
+          </div>
         </section>
 
-        {/* Story Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden border border-neutral-800 shadow-2xl aspect-[4/3]">
-                <img
+        <section className="mx-auto mb-20 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="relative lg:col-span-7">
+              <div className="overflow-hidden rounded-2xl border-2 border-black bg-white shadow-[6px_6px_0_#000]">
+                <Image
                   src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop"
-                  alt="Satukelas Creative Team"
-                  className="w-full h-full object-cover"
+                  alt="Sekelompok pelajar berdiskusi di meja"
+                  width={1200}
+                  height={900}
+                  sizes="(min-width: 1024px) 56vw, 100vw"
+                  className="aspect-[4/3] h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-neutral-950/80 backdrop-blur-md border border-neutral-800 text-xs">
-                  <span className="text-amber-400 font-bold block mb-0.5">Surabaya, Est. 2024</span>
-                  <span className="text-neutral-300">Tim kreatif muda, fotografer, videografer sinema, & tim teknologi AR.</span>
-                </div>
+              </div>
+              <div className="absolute -bottom-5 left-3 rotate-1 border-2 border-black bg-[#FB923C] px-4 py-2 text-xs font-black uppercase tracking-[0.08em] shadow-[3px_3px_0_#000] sm:left-8 sm:text-sm">
+                Dibuat bareng, bukan dari template
               </div>
             </div>
 
-            <div className="lg:col-span-6 space-y-6">
-              <h2 className="text-2xl sm:text-4xl font-black text-white">
-                Bukan Sekadar Cetak Buku, Tapi Menjaga Kenangan Tetap Bernyawa
-              </h2>
-              <p className="text-neutral-300 leading-relaxed text-sm sm:text-base">
-                Seringkali buku tahunan hanya dibuka seminggu setelah kelulusan, lalu berakhir tersimpan di lemari berdebu. 
-                <strong> Satukelas Projects</strong> lahir untuk mematahkan tradisi membosankan tersebut.
+            <div className="space-y-6 lg:col-span-5">
+              <p className="text-sm font-black uppercase tracking-[0.08em]">Catatan dari studio</p>
+              <h2 className="text-3xl font-black leading-tight sm:text-4xl">Bukan sekadar mencetak buku atau merekam acara.</h2>
+              <p className="font-medium leading-relaxed text-neutral-800">
+                Satukelas Projects membantu sekolah dan panitia menyusun konsep, produksi visual, serta hasil akhir yang sesuai dengan karakter angkatan.
               </p>
-              <p className="text-neutral-400 leading-relaxed text-sm sm:text-base">
-                Dengan mengintegrasikan <strong>Augmented Reality (AR)</strong> dan pendekatan sinematografi film pendek, 
-                kami menyulap buku kenangan dan video wisuda menjadi karya seni interaktif yang akan selalu relevan dan mengharukan bahkan 10 hingga 20 tahun mendatang.
+              <p className="font-medium leading-relaxed text-neutral-800">
+                Buku tahunan dapat dipadukan dengan Augmented Reality, sementara video dikerjakan dengan pendekatan cerita agar momen sekolah mudah dinikmati kembali.
               </p>
-
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-neutral-800">
-                <div className="p-4 rounded-xl bg-neutral-900/60 border border-neutral-800">
-                  <span className="text-2xl font-black text-amber-400">100%</span>
-                  <p className="text-xs text-neutral-400 mt-1">Desain Custom Sesuai Karakter Sekolah</p>
-                </div>
-                <div className="p-4 rounded-xl bg-neutral-900/60 border border-neutral-800">
-                  <span className="text-2xl font-black text-white">All-in-One</span>
-                  <p className="text-xs text-neutral-400 mt-1">Foto, Desain, Cetak, AR, Video, hingga Wisuda</p>
-                </div>
+              <div className="border-2 border-black bg-[#86EFAC] p-5 shadow-[4px_4px_0_#000]">
+                <p className="text-sm font-black uppercase tracking-[0.06em]">Cara kami bekerja</p>
+                <p className="mt-2 font-semibold leading-relaxed">
+                  Konsep dibicarakan bersama, kebutuhan sekolah dipetakan, lalu produksi disusun berdasarkan ruang lingkup proyek.
+                </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Vision & Mission */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="p-8 rounded-3xl bg-neutral-900/40 border border-neutral-800 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                <Eye className="w-6 h-6" />
+        <section className="border-y-2 border-black bg-[#F5F2EA] py-16 sm:py-20">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-2 lg:px-8">
+            <Card className="bg-[#DDD6FE] shadow-[6px_6px_0_#000] md:-rotate-1">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border-2 border-black bg-white">
+                <Eye aria-hidden="true" className="h-6 w-6" />
               </div>
-              <h3 className="text-2xl font-bold text-white">Visi Kami</h3>
-              <p className="text-neutral-400 leading-relaxed text-sm sm:text-base">
-                Menjadi partner produksi kreatif dan teknologi kenangan sekolah nomor satu di Indonesia yang menggabungkan estetika desain berkelas tinggi dengan teknologi digital masa depan.
+              <h2 className="text-2xl font-black">Visi</h2>
+              <p className="mt-3 font-medium leading-relaxed text-neutral-800">
+                Menjadi partner produksi kreatif sekolah yang menggabungkan desain, dokumentasi, dan pengalaman digital dalam satu proses yang terarah.
               </p>
-            </div>
+            </Card>
 
-            <div className="p-8 rounded-3xl bg-neutral-900/40 border border-neutral-800 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-500/10 text-orange-400 flex items-center justify-center">
-                <Target className="w-6 h-6" />
+            <Card className="bg-white shadow-[6px_6px_0_#000] md:translate-y-8 md:rotate-1">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border-2 border-black bg-[#FACC15]">
+                <Target aria-hidden="true" className="h-6 w-6" />
               </div>
-              <h3 className="text-2xl font-bold text-white">Misi Kami</h3>
-              <ul className="space-y-2 text-sm text-neutral-400">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span>Memberikan pengalaman photoshoot yang menyenangkan dan bebas canggung bagi seluruh siswa.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span>Mengembangkan teknologi AR yang mudah diakses tanpa harus menginstal aplikasi rumit.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span>Menjaga standar kualitas bahan cetak hardcover dan keawetan warna jangka panjang.</span>
-                </li>
+              <h2 className="text-2xl font-black">Misi</h2>
+              <ul className="mt-4 space-y-4 font-medium text-neutral-800">
+                {[
+                  'Menyusun sesi foto yang nyaman bagi siswa dan pihak sekolah.',
+                  'Mengembangkan pengalaman AR yang mudah diakses dari perangkat pengguna.',
+                  'Menyesuaikan bahan, format, dan alur produksi dengan kebutuhan proyek.',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border-2 border-black bg-[#86EFAC]">
+                      <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
-            </div>
+            </Card>
           </div>
         </section>
 
-        {/* CTA section */}
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-12 border-t border-neutral-800">
-          <h2 className="text-3xl font-black text-white mb-4">Ingin Kenal Lebih Dekat atau Mau Bertemu Langsung?</h2>
-          <p className="text-neutral-400 mb-8 max-w-xl mx-auto text-sm">
-            Tim Satukelas Projects siap datang ke sekolah Anda di area Surabaya, Sidoarjo, Gresik, maupun kota lainnya untuk membawa sample fisik buku dan presentasi konsep.
-          </p>
-          <a href={waUrl} target="_blank" rel="noopener noreferrer">
-            <Button variant="default" size="lg" className="gap-2">
-              <MessageSquare className="w-5 h-5" />
-              Hubungi Kami via WhatsApp
-            </Button>
-          </a>
+        <section className="mx-auto mt-20 max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-7 border-2 border-black bg-[#FACC15] p-6 shadow-[7px_7px_0_#000] sm:p-10 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <p className="mb-3 text-sm font-black uppercase tracking-[0.08em]">Bicarakan proyeknya</p>
+              <h2 className="text-3xl font-black leading-tight sm:text-4xl">Punya konsep yang ingin dibawa ke meja diskusi?</h2>
+              <p className="mt-4 max-w-2xl font-medium leading-relaxed">
+                Ceritakan kebutuhan sekolah, jenis acara, dan hasil akhir yang diharapkan melalui WhatsApp.
+              </p>
+            </div>
+            <div className="min-w-0 lg:text-right">
+              {status === 'loading' && (
+                <div role="status" className="inline-flex min-h-11 items-center gap-2 border-2 border-black bg-white px-4 py-2 font-bold shadow-[3px_3px_0_#000]">
+                  <RefreshCw aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Menyiapkan kontak...
+                </div>
+              )}
+              {status === 'error' && (
+                <div role="alert" className="space-y-3 border-2 border-black bg-white p-4 text-left shadow-[3px_3px_0_#000]">
+                  <p className="font-bold">Kontak terbaru gagal dimuat. Nomor cadangan tetap tersedia.</p>
+                  <button type="button" onClick={() => { setStatus('loading'); void loadSettings(); }} className="inline-flex min-h-11 items-center gap-2 border-2 border-black bg-[#FB923C] px-4 py-2 text-sm font-black uppercase shadow-[3px_3px_0_#000] focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-black">
+                    <RefreshCw aria-hidden="true" className="h-4 w-4" /> Muat ulang kontak
+                  </button>
+                </div>
+              )}
+              {status === 'ready' && !settings && (
+                <div role="status" className="border-2 border-black bg-white p-4 text-left font-bold shadow-[3px_3px_0_#000]">
+                  Data kontak belum tersedia. Gunakan nomor WhatsApp cadangan.
+                </div>
+              )}
+              {status !== 'loading' && (
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-black bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.04em] shadow-[4px_4px_0_#000] transition-[transform,box-shadow] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#000] focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-black sm:w-auto lg:mt-0">
+                  <MessageSquare aria-hidden="true" className="h-5 w-5" /> Tanya via WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
         </section>
       </main>
 

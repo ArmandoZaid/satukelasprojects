@@ -1,19 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Camera, Mail, MapPin, MessageSquare } from 'lucide-react';
+import { InstagramIcon } from '@/components/ui/icons';
 import { getSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
-import { 
-  Camera, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  ExternalLink, 
-  Heart,
-  Sparkles
-} from 'lucide-react';
-import { InstagramIcon } from '@/components/ui/icons';
+
+const pageLinks = [
+  { label: 'Beranda', href: '/' },
+  { label: 'Layanan', href: '/services' },
+  { label: 'Portofolio', href: '/portfolio' },
+  { label: 'Tentang', href: '/about' },
+  { label: 'Kontak', href: '/contact' },
+];
 
 export function Footer() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -22,161 +22,141 @@ export function Footer() {
     getSiteSettings().then(setSettings);
   }, []);
 
-  const s = settings;
   const currentYear = new Date().getFullYear();
+  const whatsappNumber = settings?.whatsapp_number || '6281234567890';
+  const whatsappDisplay = settings?.whatsapp_display || '+62 812-3456-7890';
+  const whatsappUrl = `https://wa.me/${whatsappNumber}`;
+  const email = settings?.email || 'satukelasprojects@gmail.com';
+  const address = settings?.address || 'Jl. Ahmad Yani No. 88, Wonokromo';
+  const city = settings?.city || 'Surabaya, Jawa Timur';
 
   return (
-    <footer className="border-t border-neutral-800/80 bg-neutral-950 text-neutral-400 pt-16 pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-neutral-800/60">
-          {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-neutral-950 font-black shadow-lg shadow-amber-500/20">
-                <Camera className="w-5 h-5 text-neutral-950" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tight text-white">
-                  SATUKELAS <span className="text-amber-400">PROJECTS</span>
-                </span>
-                <span className="text-[10px] tracking-widest text-neutral-500 uppercase">
-                  SURABAYA • INDONESIA
-                </span>
-              </div>
+    <footer className="border-t-2 border-black bg-[#F5F2EA] text-black">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-14">
+          <section aria-labelledby="footer-heading">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+            >
+              <span className="flex size-11 -rotate-2 items-center justify-center rounded-lg border-2 border-black bg-[#FACC15] shadow-[3px_3px_0_0_#000]">
+                <Camera className="size-5" aria-hidden="true" />
+              </span>
+              <span className="text-lg font-black tracking-tight">SATUKELAS PROJECTS</span>
             </Link>
 
-            <p className="text-sm text-neutral-400 leading-relaxed max-w-sm">
-              Vendor kreatif spesialis Buku Tahunan Sekolah (AR), Video Profile, 
-              Dokumentasi Wisuda, dan After Movie. Menghidupkan memori masa sekolah 
-              dengan teknologi interaktif dan visual sinematik berkelas.
+            <h2
+              id="footer-heading"
+              className="mt-6 max-w-2xl text-3xl font-black leading-[0.95] tracking-tight sm:text-5xl"
+            >
+              CERITA SEKOLAH LAYAK DIABADIKAN DENGAN SERIUS.
+            </h2>
+            <p className="mt-5 max-w-xl text-base font-medium leading-relaxed">
+              Produksi buku tahunan, video profil, dokumentasi acara, dan materi visual
+              sekolah dari Surabaya.
             </p>
 
-            {/* Social Links */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="mt-7 flex flex-wrap gap-3">
               <a
-                href={s?.instagram_url || 'https://instagram.com/satukelasprojects'}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-300 hover:text-amber-400 hover:border-amber-500/40 transition-colors"
-                aria-label="Instagram"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-black bg-[#FACC15] px-5 text-xs font-black uppercase tracking-[0.06em] shadow-[4px_4px_0_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
               >
-                <InstagramIcon className="w-4 h-4" />
+                <MessageSquare className="size-4" aria-hidden="true" />
+                Tanya via WhatsApp
               </a>
               <a
-                href={s?.tiktok_url || 'https://tiktok.com/@satukelasprojects'}
+                href={`mailto:${email}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-black bg-white px-5 text-xs font-black uppercase tracking-[0.06em] shadow-[4px_4px_0_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+              >
+                <Mail className="size-4" aria-hidden="true" />
+                Kirim Email
+              </a>
+            </div>
+          </section>
+
+          <section
+            aria-label="Kontak Satukelas Projects"
+            className="rounded-2xl border-2 border-black bg-white p-5 shadow-[6px_6px_0_0_#000] sm:p-6"
+          >
+            <p className="inline-block -rotate-1 border-2 border-black bg-[#FB923C] px-3 py-1 text-xs font-black uppercase tracking-[0.08em]">
+              Basis Produksi
+            </p>
+            <address className="mt-5 space-y-4 not-italic">
+              <p className="flex items-start gap-3 font-bold leading-relaxed">
+                <MapPin className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                <span>{address}, {city}</span>
+              </p>
+              <a
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 h-9 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-xs font-bold text-neutral-300 hover:text-amber-400 hover:border-amber-500/40 transition-colors"
-                aria-label="TikTok"
+                className="flex min-h-11 items-center gap-3 rounded-lg font-bold underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+              >
+                <MessageSquare className="size-5 shrink-0" aria-hidden="true" />
+                {whatsappDisplay}
+              </a>
+              <a
+                href={`mailto:${email}`}
+                className="flex min-h-11 items-center gap-3 break-all rounded-lg font-bold underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+              >
+                <Mail className="size-5 shrink-0" aria-hidden="true" />
+                {email}
+              </a>
+            </address>
+          </section>
+        </div>
+
+        <div className="mt-10 border-t-2 border-black pt-6">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <nav aria-label="Navigasi footer">
+              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                {pageLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-11 items-center rounded-lg text-sm font-black underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={settings?.instagram_url || 'https://instagram.com/satukelasprojects'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-xs font-black uppercase focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+              >
+                <InstagramIcon className="size-4" aria-hidden="true" />
+                Instagram
+              </a>
+              <a
+                href={settings?.tiktok_url || 'https://tiktok.com/@satukelasprojects'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center rounded-xl border-2 border-black bg-white px-3 text-xs font-black uppercase focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
               >
                 TikTok
               </a>
               <a
-                href={s?.threads_url || 'https://threads.net/@satukelasprojects'}
+                href={settings?.threads_url || 'https://threads.net/@satukelasprojects'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 h-9 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-xs font-bold text-neutral-300 hover:text-amber-400 hover:border-amber-500/40 transition-colors"
-                aria-label="Threads"
+                className="inline-flex min-h-11 items-center rounded-xl border-2 border-black bg-white px-3 text-xs font-black uppercase focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
               >
                 Threads
               </a>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-white">Navigasi</h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link href="/" className="hover:text-amber-400 transition-colors">Beranda</Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-amber-400 transition-colors">Tentang Kami</Link>
-              </li>
-              <li>
-                <Link href="/services" className="hover:text-amber-400 transition-colors">Daftar Layanan</Link>
-              </li>
-              <li>
-                <Link href="/portfolio" className="hover:text-amber-400 transition-colors">Portofolio Showcase</Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-amber-400 transition-colors">Hubungi Kami</Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Layanan Kami */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-white">Layanan Kreatif</h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link href="/services/buku-tahunan-sekolah-ar" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  Buku Tahunan (AR)
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/video-profile-sekolah" className="hover:text-amber-400 transition-colors">
-                  Video Profile Sekolah
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/after-movie-event-sekolah" className="hover:text-amber-400 transition-colors">
-                  After Movie & Pensi
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/wisuda-livestreaming" className="hover:text-amber-400 transition-colors">
-                  Live Streaming Wisuda
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/school-branding-merchandise" className="hover:text-amber-400 transition-colors">
-                  Merch & School Branding
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Kontak & Lokasi */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-white">Kantor & Info</h4>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span>{s?.address || 'Jl. Ahmad Yani No. 88, Wonokromo'}, {s?.city || 'Surabaya, Jawa Timur'}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-                <a 
-                  href={`https://wa.me/${s?.whatsapp_number || '6281234567890'}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  {s?.whatsapp_display || '+62 812-3456-7890'}
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                <a href={`mailto:${s?.email || 'satukelasprojects@gmail.com'}`} className="hover:text-white transition-colors">
-                  {s?.email || 'satukelasprojects@gmail.com'}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
-          <p>© {currentYear} Satukelas Projects. Seluruh hak cipta dilindungi undang-undang.</p>
-          <div className="flex items-center gap-4">
-            <Link href="/admin" className="hover:text-amber-400 transition-colors">
-              Panel Admin
-            </Link>
-            <span>•</span>
-            <span>Surabaya Creative Production House</span>
-          </div>
+          <p className="mt-6 text-xs font-bold">
+            © {currentYear} Satukelas Projects. Seluruh hak cipta dilindungi.
+          </p>
         </div>
       </div>
     </footer>
