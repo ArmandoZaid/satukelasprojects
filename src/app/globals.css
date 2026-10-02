@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fdfbf7;
+  --foreground: #121212;
+  --retro-yellow: #facc15;
+  --retro-orange: #fb923c;
+  --retro-mint: #86efac;
+  --retro-lilac: #c084fc;
+  --retro-pink: #f472b6;
 }
 
 @theme inline {
@@ -12,15 +17,59 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: #121212;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: var(--retro-yellow);
+  color: #121212;
+}
+
+.retro-card {
+  background: #fff;
+  border: 2px solid #121212;
+  border-radius: 1rem;
+  box-shadow: 6px 6px 0 #121212;
+}
+
+.retro-card-hover {
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.retro-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 #121212;
+}
+
+.retro-input {
+  background: #fff;
+  color: #121212;
+  border: 2px solid #121212;
+  border-radius: 0.75rem;
+  box-shadow: 3px 3px 0 #121212;
+}
+
+.retro-input:focus {
+  outline: none;
+  background: #fefce8;
+  box-shadow: 4px 4px 0 #121212;
+}
+
+.retro-sticker {
+  border: 2px solid #121212;
+  box-shadow: 2px 2px 0 #121212;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }

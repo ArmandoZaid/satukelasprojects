@@ -1,93 +1,102 @@
 # UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS
-## Satukelas Projects — Company Profile & Admin CMS
+## Satukelas Projects — Style: Retro Neo-Brutalism
 
 ---
 
-## 1. Filosofi & Karakter Visual Desain
+## 1. Filosofi & Konsep Visual: Retro Neo-Brutalism
 
-Website Satukelas Projects mengusung persona **"The Creative Cinematic Studio"**:
-- **Modern & Sinematik:** Nuansa *dark mode* premium (`#0a0a0a` / `#171717`) yang memberikan kontras maksimal pada foto portofolio buku tahunan dan video dokumentasi.
-- **Energetik & Berjiwa Muda (Gen Z Appeal):** Aksen warna *warm amber* dan *electric orange* mencerminkan semangat sekolah, kreativitas tanpa batas, dan teknologi masa kini.
-- **Dapat Dipercaya & Berwibawa (Institutional Trust):** Tata letak grid yang rapi, tipografi presisi, dan ketiadaan elemen norak memberi keyakinan kepada kepala sekolah, yayasan, dan guru pendamping.
+Arah visual baru Satukelas Projects mengadopsi gaya **Retro Neo-Brutalism**:
+- **Nostalgia Masa Sekolah (Retro Aesthetic):** Mengambil inspirasi dari majalah zine tahun 90-an/2000-an, album foto fisik, stiker angkatan, dan poster pensi indie.
+- **Neo-Brutalism DNA:** 
+  - Garis tepi tegas hitam solid (`border-2` atau `border-3 border-black`).
+  - Bayangan jatuh geometris tanpa blur (*hard offset drop shadows*, misalnya `box-shadow: 4px 4px 0px #000` hingga `8px 8px 0px #000`).
+  - Efek tombol taktil fisik (*tactile press*): saat diklik atau di-hover, elemen berpindah posisi diagonal ke arah bayangan (`translate-x-1 translate-y-1 shadow-none`).
+  - Lencana bergaya stiker tempel (*sticker badges*), pita pengumuman (*marquee tape*), dan stempel stempel retro miring (*rotated stamps*).
+- **Kombinasi Gen Z & Kredibilitas Sekolah:** Visualnya sangat keren, otentik, dan *stand out* bagi panitia siswa, namun tetap terstruktur rapi, bersih, dan mudah dibaca oleh para guru serta kepala sekolah.
 
 ---
 
-## 2. Palet Warna (Color System)
+## 2. Palet Warna Retro (Retro Color Palette)
 
-| Token Warna | Nilai HEX / CSS | Penggunaan Utama |
+| Token Warna | Nilai HEX / Tailwind | Fungsi & Penggunaan |
 |---|---|---|
-| **Background Primary** | `#0a0a0a` (`neutral-950`) | Latar belakang utama seluruh halaman |
-| **Surface / Card** | `#171717` (`neutral-900`) | Kartu layanan, baris tabel, kartu portofolio |
-| **Surface Elevated** | `#262626` (`neutral-800`) | Border kartu, input focus, hover background |
-| **Border Subtle** | `rgba(38, 38, 38, 0.8)` | Garis pemisah section dan kartu |
-| **Primary Accent** | `#f59e0b` (`amber-500`) | Tombol aksi utama, bintang rating, status aktif |
-| **Primary Highlight** | `#fbbf24` (`amber-400`) | Teks sorotan, ikon bersinar, hover tombol |
-| **Secondary Accent** | `#ea580c` (`orange-600`) | Gradasi warna hero, aksen AR spotlight |
-| **Text Primary** | `#ffffff` / `#fafafa` | Judul, headline, teks tombol |
-| **Text Secondary** | `#a3a3a3` (`neutral-400`) | Paragraf penjelasan, label info |
-| **Status Emerald** | `#10b981` (`emerald-500`) | Badge Supabase terhubung, pesan sukses |
-| **Status Rose** | `#e11d48` (`rose-600`) | Tombol hapus, notifikasi error |
+| **Canvas / Background** | `#FDFBF7` (`bg-[#FDFBF7]`) | Latar belakang dasar kertas krem hangat (*warm cream paper*) |
+| **Canvas Dark / Contrast** | `#121212` (`neutral-950`) | Tinta hitam solid untuk teks utama, border tebal, & hard shadow |
+| **Retro Mustard Yellow** | `#FACC15` (`bg-amber-400 / yellow-400`) | Warna utama tombol CTA, stiker sorotan, badge Yearbook AR |
+| **Retro Burnt Tangerine** | `#FB923C` (`bg-orange-400`) | Aksen pendukung, kartu After Movie, elemen marquee |
+| **Retro Mint Sage** | `#86EFAC` (`bg-emerald-300`) | Kartu Video Profile Sekolah, indikator status online/berhasil |
+| **Retro Electric Lilac** | `#C084FC` (`bg-purple-300`) | Kartu Wisuda & Live Streaming, tag kategori pensi |
+| **Retro Bubblegum Pink** | `#F472B6` (`bg-pink-300`) | Kartu Merchandise & School Branding, badge promo |
+| **Card / Surface Cream** | `#FFFFFF` | Latar kartu putih bersih dengan border hitam pekat dan shadow keras |
+| **Muted Surface** | `#F5F2EA` | Background sub-section, bilah filter, & footer |
 
 ---
 
-## 3. Tipografi & Hierarki Font
+## 3. Tipografi & Gaya Huruf
 
-Menggunakan font modern sans-serif bawaan Next.js (`Geist Sans` dengan fallback `Inter / system-ui`):
-- **Hero Title (Display):** `font-black`, ukuran `40px` (mobile) hingga `72px` (desktop), *letter-spacing tight* (-0.03em).
-- **Section Heading (H2):** `font-black`, ukuran `28px` hingga `48px`, warna putih bersih dengan aksen teks bergradasi.
-- **Card Title (H3):** `font-bold`, ukuran `18px` hingga `24px`.
-- **Body Text:** `font-normal` / `font-light`, ukuran `14px` hingga `16px`, *line-height* relaks (`1.6`).
-- **Technical / Labels:** `font-mono`, ukuran `10px` hingga `12px`, uppercase untuk tahun dan kategori.
+- **Headline Display (Hero & Judul Section):**
+  - Sans-Serif tebal ekstra berani (`font-black`), *all-caps* atau *title-case* berbobot tinggi.
+  - Sering kali dipadukan dengan *highlight marker box* (kotak warna retro di belakang kata kunci) atau teks miring (*italicized punchline*).
+- **Body Text:**
+  - `font-medium`, ukuran `15px–16px`, warna `#18181b` (hitam arang dengan kontras tinggi terhadap latar krem).
+- **Sticker & Badges:**
+  - `font-bold` / `font-black`, `uppercase`, `tracking-wider`, sering diposisikan dengan rotasi sedikit miring (`-rotate-1` atau `rotate-2`) menyerupai stiker vinyl tempel.
 
 ---
 
-## 4. Spesifikasi Komponen UI (shadcn/ui Pattern)
+## 4. Spesifikasi Komponen Neo-Brutalism (Design Tokens)
 
 ### 4.1. Tombol (Buttons)
-- **`default` (Amber CTA):** Latar belakang kuning amber menyala (`#f59e0b`), teks gelap pekat (`#0a0a0a`), `font-bold`, `rounded-xl`, bayangan halus kuning. Digunakan untuk tindakan konversi tinggi (*Chat WhatsApp, Simpan, Tambah*).
-- **`outline`:** Latar belakang transparan dengan border `#3f3f46`, teks putih. Digunakan untuk aksi sekunder (*Lihat Portofolio, Batal*).
-- **`ghost`:** Tanpa border, muncul latar belakang saat di-hover. Digunakan untuk navigasi dan CMS toggle.
+- **Border:** `border-2 border-black` solid.
+- **Corner Radius:** `rounded-xl` atau `rounded-2xl` (Neo-brutalism modern/friendly).
+- **Shadow:** `shadow-[4px_4px_0px_0px_#000]`.
+- **Interaksi Hover / Active:**
+  - `hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000]`
+  - `active:translate-x-[4px] active:translate-y-[4px] active:shadow-none`
+- **Warna Varian:**
+  - *Primary:* Kuning Mustard (`#FACC15`)
+  - *Secondary:* Putih (`#FFFFFF`) dengan teks hitam
+  - *Orange:* Oranye Retro (`#FB923C`)
 
 ### 4.2. Kartu (Cards)
-- `rounded-2xl` atau `rounded-3xl` dengan efek *backdrop-blur* 8px.
-- Border lembut `border-neutral-800/80` yang bertransisi menjadi `border-amber-500/40` saat kursor berada di atas kartu (*hover effect*).
+- `bg-white border-2 border-black rounded-2xl p-6 shadow-[6px_6px_0px_0px_#000]`.
+- Efek Hover: `hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_0px_#000] transition-all`.
+- Kartu fitur dapat memiliki pita label di sudut (*corner tag*) seperti stempel inspeksi fisik.
 
-### 4.3. Badges & Tags
-- Kapsul `rounded-full` dengan padding `py-0.5 px-2.5`, teks ukuran `11px-12px`.
-- Varian khusus **`amber`**: Background transparan 10% amber dengan border tipis dan teks kuning menyala untuk menandai fitur Augmented Reality (*Yearbook AR*).
+### 4.3. Lencana & Tag (Sticker Badges)
+- `border-2 border-black font-black uppercase text-xs px-3 py-1 rounded-full shadow-[2px_2px_0px_0px_#000]`.
+- Varian AR: Berlatar `#FACC15` dengan ikon kamera/smartphone dan rotasi playful `rotate-[-2deg]`.
 
----
-
-## 5. Alur & Kebutuhan Antarmuka Per Halaman
-
-### 5.1. Halaman Beranda (`/`)
-1. **Sticky Header:** Transparan saat di puncak halaman, otomatis berubah menjadi kaca gelap (*backdrop-blur 12px*) saat di-scroll ke bawah. Memuat logo resmi Satukelas Projects, menu navigasi, dan tombol direct WA.
-2. **Hero Section:** Headline visual kuat dengan ornamen gradasi glow di latar belakang. Dua tombol aksi: *"Konsultasi WhatsApp"* dan *"Lihat Portofolio"*. Disertai bilah kredibilitas: 100% Garansi Cetak, AR Ready, 4K Cinema, Skala Nasional.
-3. **AR Feature Showcase:** Tampilan interaktif bingkai buku tahunan dengan mockup pemindaian AR smartphone. Dilengkapi poin keunggulan: video pesan kenangan hidup, tanpa download aplikasi berat, cetakan anti gores.
-4. **Services Grid:** Kartu 3 kolom yang merangkum 5 layanan utama lengkap dengan foto cover sinematik dan daftar fasilitas.
-5. **Portfolio Tabs:** Filter instan tanpa refresh halaman (*Semua, Buku Tahunan, Video Profile, After Movie, Wisuda*). Menampilkan thumbnail proyek dengan kartu sekolah.
-6. **Alur Kerja (How We Work):** 4 langkah berurutan (*01 Temu Konsep $\rightarrow$ 02 Photoshoot $\rightarrow$ 03 Editing & AR $\rightarrow$ 04 Cetak & Distribusi*).
-7. **Social Proof:** Deretan logo/nama sekolah mitra dan kartu testimoni dengan bintang ulasan serta foto asli siswa/guru.
-
-### 5.2. Halaman Portofolio (`/portfolio` & `/portfolio/[slug]`)
-- **Pencarian Real-Time:** Input pencarian instan untuk menemukan sekolah atau tema buku tahunan tertentu.
-- **Halaman Rincian:** Gambar utama beresolusi tinggi, pilihan galeri thumbnail yang dapat diklik untuk berganti foto besar, status kepemilikan AR, tombol pemutar video showreel, serta kutipan umpan balik panitia sekolah.
-
-### 5.3. Halaman Formulir Kontak (`/contact`)
-- Formulir 2 kolom: sisi kiri berisi alamat studio Surabaya, nomor WA resmi, jam kerja, dan tautan Instagram/TikTok/Threads. Sisi kanan formulir pemesanan.
-- Setelah formulir diserahkan, muncul dialog konfirmasi sukses disertai tombol instan untuk melanjutkan pesan yang sudah terisi otomatis ke WhatsApp tim representatif Satukelas.
-
-### 5.4. Panel Admin CMS (`/admin/*`)
-- **Tata Letak Dashboard:** Sidebar navigasi tetap di sebelah kiri dan bilah status di bagian atas yang menampilkan indikator status koneksi Supabase Cloud secara *live*.
-- **Manajemen Portofolio:** Tabel data rapi dengan tombol aksi *Preview*, *Edit*, dan *Hapus*. Dilengkapi modal popup yang responsif untuk menambahkan atau memperbarui karya baru.
-- **Kotak Masuk Leads:** Menampilkan nama panitia, asal sekolah, jumlah siswa, dan tanggal masuk. Dilengkapi *dropdown* pengubah status dan tombol **"Follow-up WhatsApp"** sekali klik.
-- **Pengaturan Website:** Form intuitif untuk mengganti nomor telepon WhatsApp, tautan sosial media `@satukelasprojects`, dan teks beranda.
-- **Wizard Supabase:** Dokumentasi langkah-demi-langkah dengan tombol **"Salin Script SQL" (1-klik)** untuk mempermudah administrator pemula.
+### 4.4. Input & Form (Neo-Inputs)
+- `bg-white border-2 border-black rounded-xl px-4 py-3 text-sm text-black placeholder:text-neutral-500 shadow-[3px_3px_0px_0px_#000] focus:outline-none focus:bg-amber-50 focus:shadow-[4px_4px_0px_0px_#000]`.
 
 ---
 
-## 6. Standar Responsivitas Mobile
+## 5. Rincian Antarmuka Halaman Publik & Admin
 
-- **Mobile (360px – 640px):** Menu navigasi berubah menjadi drawer hamburger yang mulus, padding section disesuaikan (`px-4 py-12`), grid tabel CMS dapat digeser secara horizontal (*overflow-x-auto*).
-- **Tablet (641px – 1024px):** Grid 2 kolom, rasio foto adaptif.
-- **Desktop (1024px+):** Grid 3–4 kolom, layout dashboard dengan sidebar lebar 256px.
+### 5.1. Beranda (`/`)
+1. **Marquee Running Tape (Atas):** Pita teks bergerak warna kuning mustard dengan teks hitam tebal: `YEARBOOK AR ★ VIDEO PROFILE SINEMATIK ★ AFTER MOVIE PENSI ★ WISUDA STREAMING ★ SURABAYA BASED`.
+2. **Navbar:** Kotak melayang dengan latar putih, `border-2 border-black shadow-[4px_4px_0px_0px_#000]`, logo Satukelas Projects dengan stempel retro *"EST. 2024"*.
+3. **Hero Section:**
+   - Headline bergaya editorial majalah retro dengan balok warna kuning di belakang teks utama.
+   - Tombol CTA berbentuk fisik tebal: *"Tanya WhatsApp"* & *"Lihat Portofolio"*.
+   - Badge stempel: *"100% GARANSI CETAK"*, *"READY AUGMENTED REALITY"*, *"DRONE 4K KELAS CINEMA"*.
+4. **Spotlight Yearbook AR:**
+   - Ilustrasi interaktif mockup smartphone scan buku dengan garis tepi tebal dan hard shadow.
+   - Poin keunggulan disajikan seperti stiker catatan tempel (*sticky notes*).
+5. **Services Grid:** Kartu-kartu beraneka warna pastel retro (Mustard, Mint, Lilac, Pink, Orange) dengan border hitam 2px dan drop shadow 6px.
+6. **Portofolio Showcase:** Tab kategori berbentuk tombol stempel yang aktif dengan bayangan kontras.
+7. **Testimoni & Logo Sekolah:** Kartu ulasan bergaya kutipan majalah sekolah retro dengan avatar berbingkai tebal.
+
+### 5.2. Admin CMS Dashboard (`/admin/*`)
+- Sidebar putih/krem dengan border hitam pemisah yang tegas dan menu tombol neo-brutalism.
+- Tabel data portofolio dengan header warna mustard dan baris bergaris batas hitam tipis namun tegas.
+- Modal tambah/edit portofolio dengan tombol aksi bergaya taktil.
+- Wizard integrasi Supabase dengan balok kode hitam dan tombol salin script yang responsif.
+
+---
+
+## 6. Standar Responsivitas & Performa
+
+- Seluruh efek bayangan neo-brutalism diimplementasikan menggunakan class Tailwind `shadow-[...px]` murni tanpa dependensi library berat, sehingga menjaga kecepatan muat halaman (*load time*) di bawah 1 detik.
+- Pada layar mobile, offset bayangan sedikit diperhalus (`shadow-[4px_4px_0px_#000]`) agar tetap proporsional dan tidak memotong lebar layar smartphone (360px+).
