@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getPortfolio, getServices, getSiteSettings } from '@/lib/data-service';
 import type { CategoryType, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
 import { ArrowRight, BookOpen, Camera, MessageSquare, Play, RotateCcw, ScanLine, Smartphone } from 'lucide-react';
@@ -164,7 +165,7 @@ export default function HomePage() {
         <section className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div className="mx-auto grid max-w-7xl border-2 border-black lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
             <div className="bg-black p-7 text-white sm:p-10 lg:p-14"><p className="text-sm font-semibold text-[#F6BF75]">Bawa brief yang sudah ada</p><h2 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.055em]">Bahas kebutuhan proyek sekolahmu.</h2><p className="mt-6 max-w-2xl text-base leading-7 sm:text-lg sm:leading-8">Sampaikan jenis proyek, jadwal, dan kebutuhan utama. Tim akan menanggapi melalui WhatsApp untuk membahas ruang lingkup berikutnya.</p><div className="mt-8 flex flex-col gap-3 sm:flex-row"><a href={waUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-white bg-[#FD5392] px-5 py-2.5 text-sm font-bold text-black transition-colors hover:bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#F86F64]"><MessageSquare aria-hidden="true" className="size-5" /> Kirim brief di WhatsApp</a><Link href="/contact" className="inline-flex min-h-11 items-center justify-center border-2 border-white bg-black px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#F6BF75] active:text-black">Gunakan formulir kontak</Link></div></div>
-            <div className="grid min-h-64 grid-rows-[1fr_auto] border-t-2 border-black bg-[#FD5392] lg:border-l-2 lg:border-t-0"><div className="flex items-center p-8 sm:p-10"><p className="text-3xl font-bold leading-tight tracking-[-0.04em] sm:text-4xl">Dari ide awal sampai arsip yang bisa dibuka kembali.</p></div><div className="border-t-2 border-black bg-white px-6 py-4 text-sm font-bold">Satukelas Projects</div></div>
+            <div className="grid min-h-64 grid-rows-[1fr_auto] border-t-2 border-black bg-[#FD5392] lg:border-l-2 lg:border-t-0"><div className="flex items-end justify-center overflow-hidden p-5 sm:p-7"><CharacterPerson variant="creator" className="h-auto w-full max-w-sm" /></div><div className="border-t-2 border-black bg-white px-6 py-4 text-sm font-bold">Ide / produksi / arsip</div></div>
           </div>
         </section>
       </main>

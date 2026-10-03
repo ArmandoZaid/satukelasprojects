@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, Mail, MapPin, MessageSquare, Phone, RefreshCw, Send } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getServices, getSiteSettings, submitLead } from '@/lib/data-service';
 import type { ServiceItem, SiteSettings } from '@/types';
 
@@ -65,8 +66,9 @@ export default function ContactPage() {
               <p className="mb-5 text-sm font-bold">Kontak / Brief proyek</p>
               <h1 className="max-w-4xl text-4xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Mulai dari kebutuhan yang jelas.</h1>
             </div>
-            <div className="flex items-end border-t-2 border-black bg-[#FD5392] p-6 sm:p-8 lg:border-l-2 lg:border-t-0">
-              <p className="text-base font-semibold leading-7">Kirim jenis proyek, asal sekolah, dan jadwal yang tersedia. Pembahasan dapat dilanjutkan melalui WhatsApp.</p>
+            <div className="flex flex-col border-t-2 border-black bg-[#FD5392] p-5 sm:p-6 lg:border-l-2 lg:border-t-0">
+              <CharacterPerson variant="coordinator" className="mx-auto h-auto w-full max-w-xs" />
+              <p className="mt-5 text-base font-semibold leading-7">Kirim jenis proyek, asal sekolah, dan jadwal yang tersedia. Pembahasan dapat dilanjutkan melalui WhatsApp.</p>
             </div>
           </div>
         </section>

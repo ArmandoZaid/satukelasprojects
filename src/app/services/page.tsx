@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getServices, getSiteSettings } from '@/lib/data-service';
 import { formatCurrency } from '@/lib/utils';
 import { ServiceItem, SiteSettings } from '@/types';
@@ -92,7 +93,8 @@ export default function ServicesPage() {
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid border-2 border-black lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="bg-[#FD5392] p-6 sm:p-9"><p className="text-sm font-bold">Paket khusus</p><h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Kebutuhan sekolah tidak selalu muat dalam satu paket.</h2><p className="mt-4 max-w-2xl font-medium leading-relaxed">Sampaikan jumlah peserta, konsep, hasil akhir, dan ruang lingkup proyek agar tim dapat menyiapkan pembahasan yang relevan.</p></div>
-            <div className="grid content-center gap-3 border-t-2 border-black p-6 lg:border-l-2 lg:border-t-0 lg:p-8">
+            <div className="grid content-center gap-3 border-t-2 border-black p-5 lg:border-l-2 lg:border-t-0 lg:p-6">
+              <CharacterPerson variant="coordinator" className="mx-auto h-auto w-full max-w-[16rem]" />
               <a href={customWaUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#4150B1] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Diskusi via WhatsApp</a>
               <Link href="/contact" className={`inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-black bg-white px-5 py-3 text-sm font-bold transition-colors hover:bg-[#F6BF75] ${focusStyle}`}>Isi formulir penawaran</Link>
             </div>

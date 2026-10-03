@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/app/about/page.tsx": {
-    "mtime": 1791030512.4592695,
-    "seen": 1791032794.1176682,
-    "ast_hash": "3eab6250426263b10e4b125619637957",
+    "mtime": 1791034414.2137985,
+    "seen": 1791035820.689009,
+    "ast_hash": "73ab4f4f2437227abbe0fa239ec41afe",
     "semantic_hash": ""
   },
   "src/app/admin/layout.tsx": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "src/app/contact/page.tsx": {
-    "mtime": 1791030325.5490408,
-    "seen": 1791032794.119301,
-    "ast_hash": "66fddda748920ad952cff0751633ef0d",
+    "mtime": 1791034414.3551254,
+    "seen": 1791035820.6907704,
+    "ast_hash": "d3f252c53659793d3e77d17951ecb88a",
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1791030200.7490091,
-    "seen": 1791032794.1193109,
-    "ast_hash": "115c24eaa0d240d8cf78ed38dacea07e",
+    "mtime": 1791034414.8835194,
+    "seen": 1791035820.6909688,
+    "ast_hash": "0be9f2c0ffec467cb42da967ea92364c",
     "semantic_hash": ""
   },
   "src/app/portfolio/[slug]/page.tsx": {
@@ -102,15 +102,15 @@
     "semantic_hash": ""
   },
   "src/app/services/[slug]/page.tsx": {
-    "mtime": 1791030512.5096805,
-    "seen": 1791032794.1193237,
-    "ast_hash": "35ed4735566cf99aabd7734879d07ea9",
+    "mtime": 1791034414.7730622,
+    "seen": 1791035820.691367,
+    "ast_hash": "c2c4d0080aed020b2d45369bc280f5c4",
     "semantic_hash": ""
   },
   "src/app/services/page.tsx": {
-    "mtime": 1791030512.4931622,
-    "seen": 1791032794.1193268,
-    "ast_hash": "41be18548f899d275a3939f57d0d084b",
+    "mtime": 1791034414.2428741,
+    "seen": 1791035820.6913698,
+    "ast_hash": "1b84f8eb4ebdca042e4bf5d7c4add19f",
     "semantic_hash": ""
   },
   "src/components/layout/AdminHeader.tsx": {
@@ -126,8 +126,8 @@
     "semantic_hash": ""
   },
   "src/components/layout/Footer.tsx": {
-    "mtime": 1791030507.874449,
-    "seen": 1791032794.1198633,
+    "mtime": 1791034441.7415843,
+    "seen": 1791035820.6917624,
     "ast_hash": "d7d5a384b82155d8cd80c229672d3e65",
     "semantic_hash": ""
   },
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "docs/UI_UX_REQUIREMENTS.md": {
-    "mtime": 1791029994.363788,
-    "seen": 1791032794.121632,
-    "ast_hash": "37a1af104fff6c00d33bf60e813cd58b",
+    "mtime": 1791035394.6417067,
+    "seen": 1791035820.6954792,
+    "ast_hash": "eb62a3e1a038077d2c93a2fd59d67076",
     "semantic_hash": ""
   },
   "public/file.svg": {
@@ -273,6 +273,12 @@
     "mtime": 1790955635.9541113,
     "seen": 1790961537.0223737,
     "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": ""
+  },
+  "src/components/visual/CharacterPerson.tsx": {
+    "mtime": 1791035984.3118095,
+    "seen": 1791036030.4344373,
+    "ast_hash": "09cf73d17bd667e2cdea1829be151162",
     "semantic_hash": ""
   }
 }

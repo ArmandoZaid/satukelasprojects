@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getServiceBySlug, getSiteSettings } from '@/lib/data-service';
 import { formatCurrency } from '@/lib/utils';
 import { ServiceItem, SiteSettings } from '@/types';
@@ -152,7 +153,7 @@ export default function ServiceDetailPage() {
         <section className="border-y-2 border-black bg-[#4150B1] text-white">
           <div className="mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="p-6 sm:p-10 lg:p-12"><p className="text-sm font-bold text-[#F6BF75]">Lanjutkan pembahasan</p><h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Cocokkan paket dengan kebutuhan sekolah.</h2><p className="mt-4 max-w-2xl font-medium leading-relaxed">Minta rincian harga, ruang lingkup produksi, atau jadwal pembahasan langsung melalui WhatsApp.</p></div>
-            <div className="flex items-center border-t-2 border-white p-6 lg:border-l-2 lg:border-t-0 lg:p-8"><a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-3 text-sm font-bold text-black transition-colors hover:bg-[#FD5392] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Hubungi via WhatsApp</a></div>
+            <div className="grid content-center gap-4 border-t-2 border-white p-5 lg:border-l-2 lg:border-t-0 lg:p-6"><CharacterPerson variant="creator" className="mx-auto h-auto w-full max-w-[16rem]" /><a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-3 text-sm font-bold text-black transition-colors hover:bg-[#FD5392] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Hubungi via WhatsApp</a></div>
           </div>
         </section>
       </main>

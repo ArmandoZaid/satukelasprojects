@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
 import { Check, Eye, MessageSquare, RefreshCw, Target } from 'lucide-react';
@@ -44,9 +45,10 @@ export default function AboutPage() {
               <p className="mb-8 text-sm font-bold">Tentang Satukelas Projects</p>
               <h1 className="max-w-4xl text-4xl font-black leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">Kenangan sekolah dirancang untuk tetap terasa hidup.</h1>
             </div>
-            <div className="flex flex-col justify-between border-t-2 border-black p-6 lg:border-l-2 lg:border-t-0 lg:p-8">
-              <span className="mb-12 text-sm font-bold text-[#8766AC]">Studio kreatif / Surabaya</span>
-              <p className="text-lg font-semibold leading-relaxed">Studio kreatif berbasis di Surabaya untuk buku tahunan, video sekolah, dokumentasi acara, dan identitas angkatan.</p>
+            <div className="flex flex-col border-t-2 border-black p-5 lg:border-l-2 lg:border-t-0 lg:p-6">
+              <span className="text-sm font-bold text-[#8766AC]">Studio kreatif / Surabaya</span>
+              <CharacterPerson variant="reader" className="mx-auto mt-5 h-auto w-full max-w-xs" />
+              <p className="mt-5 text-base font-semibold leading-relaxed">Studio kreatif berbasis di Surabaya untuk buku tahunan, video sekolah, dokumentasi acara, dan identitas angkatan.</p>
             </div>
           </div>
         </section>

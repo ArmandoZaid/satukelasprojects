@@ -49,6 +49,7 @@ Use these principles:
 - A modular grid supports changing CMS content without forcing every item into an identical card.
 - Flat outlined components preserve the wireframe character without making every element appear elevated.
 - Minimal motion keeps attention on project work and reduces distraction.
+- Original character illustrations give selected hero and CTA modules a human anchor tied to school creative work, while real project photography remains the evidence in portfolio views.
 
 ## 3. Color system
 
@@ -276,7 +277,17 @@ All button variants require hover, active, focus-visible, disabled, and loading 
 - Do not autoplay audio or video.
 - AR and video labels use indigo with white text or a black and white treatment.
 
-### 7.6 Feedback and data states
+### 7.6 Character person illustrations
+
+- Use original geometric line-art people as a supporting identity motif inspired by the modular character language in the visual reference. Do not trace or reproduce a character from the reference.
+- Build figures from simple black outlines, flat geometric shapes, and approved Satukelas colors only.
+- Available roles may represent a creator, reader, coordinator, or graduate. They are generic role symbols, not portraits of a real student, client, or team member.
+- Keep each illustration inside a bordered module. The illustration may anchor a hero side panel or CTA, but it must not replace real project media in portfolio cards, galleries, or case studies.
+- Limit character use to one focal placement per page region. Do not repeat figures as decorative wallpaper, float them over body copy, or animate them in a loop.
+- Decorative character illustrations use `aria-hidden="true"`. Add an accessible title only when the illustration communicates information not already stated in adjacent text.
+- On mobile, scale the entire SVG proportionally inside its container. Never crop the face, hands, or role-defining object, and never allow horizontal overflow.
+
+### 7.7 Feedback and data states
 
 Every data-backed collection or detail route must define:
 
@@ -288,7 +299,7 @@ Every data-backed collection or detail route must define:
 
 Use `role="status"` for non-urgent updates and `role="alert"` for blocking errors. Do not use color as the only state signal.
 
-### 7.7 Dialogs and overlays
+### 7.8 Dialogs and overlays
 
 - Use a dialog only when the task should interrupt the current page.
 - Provide a visible title, close control, Escape behavior, focus trap, and focus return.
