@@ -1,5 +1,5 @@
 # ENTITY RELATIONSHIP DIAGRAM (ERD) & DATA DICTIONARY
-## Database Schema — Satukelas Projects
+## Database Schema: Satukelas Projects
 
 ---
 

@@ -29,46 +29,47 @@ export function Footer() {
   const email = settings?.email || 'satukelasprojects@gmail.com';
   const address = settings?.address || 'Jl. Ahmad Yani No. 88, Wonokromo';
   const city = settings?.city || 'Surabaya, Jawa Timur';
+  const focusStyles = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392]';
 
   return (
-    <footer className="border-t-2 border-black bg-[#F5F2EA] text-black">
+    <footer className="border-t-2 border-black bg-white text-black">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-14">
-          <section aria-labelledby="footer-heading">
+        <div className="grid border-2 border-black lg:grid-cols-[1.35fr_0.65fr]">
+          <section aria-labelledby="footer-heading" className="p-5 sm:p-8 lg:border-r-2 lg:border-black lg:p-10">
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+              className={`inline-flex min-h-11 items-center gap-3 rounded-sm ${focusStyles}`}
             >
-              <span className="flex size-11 -rotate-2 items-center justify-center rounded-lg border-2 border-black bg-[#FACC15] shadow-[3px_3px_0_0_#000]">
+              <span className="flex size-11 items-center justify-center rounded-sm border-2 border-black bg-[#FD5392]">
                 <Camera className="size-5" aria-hidden="true" />
               </span>
-              <span className="text-lg font-black tracking-tight">SATUKELAS PROJECTS</span>
+              <span className="text-lg font-bold tracking-tight">Satukelas Projects</span>
             </Link>
 
             <h2
               id="footer-heading"
-              className="mt-6 max-w-2xl text-3xl font-black leading-[0.95] tracking-tight sm:text-5xl"
+              className="mt-8 max-w-3xl text-3xl font-bold leading-[1.05] tracking-tight sm:text-5xl"
             >
-              CERITA SEKOLAH LAYAK DIABADIKAN DENGAN SERIUS.
+              Cerita sekolah layak diabadikan dengan serius.
             </h2>
             <p className="mt-5 max-w-xl text-base font-medium leading-relaxed">
               Produksi buku tahunan, video profil, dokumentasi acara, dan materi visual
               sekolah dari Surabaya.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-black bg-[#FACC15] px-5 text-xs font-black uppercase tracking-[0.06em] shadow-[4px_4px_0_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-black bg-[#FD5392] px-5 text-sm font-bold transition-colors duration-150 hover:bg-black hover:text-white ${focusStyles}`}
               >
                 <MessageSquare className="size-4" aria-hidden="true" />
                 Tanya via WhatsApp
               </a>
               <a
                 href={`mailto:${email}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-black bg-white px-5 text-xs font-black uppercase tracking-[0.06em] shadow-[4px_4px_0_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-black bg-white px-5 text-sm font-bold transition-colors duration-150 hover:bg-[#F6BF75] ${focusStyles}`}
               >
                 <Mail className="size-4" aria-hidden="true" />
                 Kirim Email
@@ -78,11 +79,9 @@ export function Footer() {
 
           <section
             aria-label="Kontak Satukelas Projects"
-            className="rounded-2xl border-2 border-black bg-white p-5 shadow-[6px_6px_0_0_#000] sm:p-6"
+            className="border-t-2 border-black bg-[#F6BF75] p-5 sm:p-8 lg:border-t-0 lg:p-10"
           >
-            <p className="inline-block -rotate-1 border-2 border-black bg-[#FB923C] px-3 py-1 text-xs font-black uppercase tracking-[0.08em]">
-              Basis Produksi
-            </p>
+            <p className="text-sm font-bold">Basis produksi</p>
             <address className="mt-5 space-y-4 not-italic">
               <p className="flex items-start gap-3 font-bold leading-relaxed">
                 <MapPin className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
@@ -92,14 +91,14 @@ export function Footer() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 items-center gap-3 rounded-lg font-bold underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={`flex min-h-11 items-center gap-3 rounded-sm font-semibold underline decoration-2 underline-offset-4 ${focusStyles}`}
               >
                 <MessageSquare className="size-5 shrink-0" aria-hidden="true" />
                 {whatsappDisplay}
               </a>
               <a
                 href={`mailto:${email}`}
-                className="flex min-h-11 items-center gap-3 break-all rounded-lg font-bold underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={`flex min-h-11 items-center gap-3 break-all rounded-sm font-semibold underline decoration-2 underline-offset-4 ${focusStyles}`}
               >
                 <Mail className="size-5 shrink-0" aria-hidden="true" />
                 {email}
@@ -108,29 +107,33 @@ export function Footer() {
           </section>
         </div>
 
-        <div className="mt-10 border-t-2 border-black pt-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <nav aria-label="Navigasi footer">
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {pageLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="inline-flex min-h-11 items-center rounded-lg text-sm font-black underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+        <div className="border-x-2 border-b-2 border-black">
+          <nav aria-label="Navigasi footer" className="border-b-2 border-black p-3 sm:p-4">
+            <ul className="flex flex-wrap gap-x-2 gap-y-1">
+              {pageLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={`inline-flex min-h-11 items-center rounded-sm px-3 text-sm font-semibold underline decoration-2 underline-offset-4 hover:bg-[#FFF4F8] ${focusStyles}`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <p className="text-sm">
+              © {currentYear} Satukelas Projects. Seluruh hak cipta dilindungi.
+            </p>
 
             <div className="flex flex-wrap gap-2">
               <a
                 href={settings?.instagram_url || 'https://instagram.com/satukelasprojects'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-xs font-black uppercase focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={`inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-black bg-white px-3 text-sm font-semibold hover:bg-[#FD5392] ${focusStyles}`}
               >
                 <InstagramIcon className="size-4" aria-hidden="true" />
                 Instagram
@@ -139,7 +142,7 @@ export function Footer() {
                 href={settings?.tiktok_url || 'https://tiktok.com/@satukelasprojects'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl border-2 border-black bg-white px-3 text-xs font-black uppercase focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={`inline-flex min-h-11 items-center rounded-md border-2 border-black bg-white px-3 text-sm font-semibold hover:bg-[#F86F64] ${focusStyles}`}
               >
                 TikTok
               </a>
@@ -147,16 +150,12 @@ export function Footer() {
                 href={settings?.threads_url || 'https://threads.net/@satukelasprojects'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl border-2 border-black bg-white px-3 text-xs font-black uppercase focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+                className={`inline-flex min-h-11 items-center rounded-md border-2 border-black bg-white px-3 text-sm font-semibold hover:bg-[#8766AC] hover:text-white ${focusStyles}`}
               >
                 Threads
               </a>
             </div>
           </div>
-
-          <p className="mt-6 text-xs font-bold">
-            © {currentYear} Satukelas Projects. Seluruh hak cipta dilindungi.
-          </p>
         </div>
       </div>
     </footer>

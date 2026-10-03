@@ -155,7 +155,7 @@
       "file_type": "code",
       "norm_label": "datastate()",
       "source_file": "src/app/page.tsx",
-      "source_location": "L247"
+      "source_location": "L257"
     },
     {
       "id": "src_app_page_homepage",
@@ -2704,6 +2704,7 @@
     {
       "id": "src_app_globals",
       "label": "src_app_globals",
+      "_origin": "semantic",
       "community": 8,
       "community_name": "app/layout.tsx",
       "external": true,
@@ -3395,7 +3396,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/page.tsx",
-      "source_location": "L242",
+      "source_location": "L252",
       "weight": 1.0
     },
     {
@@ -9226,7 +9227,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/page.tsx",
-      "source_location": "L247",
+      "source_location": "L257",
       "weight": 1.0
     },
     {
@@ -10210,5 +10211,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "3627f79d45646702a3566b30ecabfeb290a30ea6"
+  "built_at_commit": "3d86c7173206fb0a45b74b8b29d6a492de9ef514"
 }

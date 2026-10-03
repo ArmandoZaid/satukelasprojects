@@ -50,28 +50,28 @@ export function Navbar() {
     href === '/' ? pathname === href : pathname.startsWith(href);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
-      <div className="mx-auto max-w-7xl rounded-2xl border-2 border-black bg-[#FDFBF7] px-3 shadow-[4px_4px_0_0_#000] sm:px-4">
-        <div className="flex min-h-16 items-center justify-between gap-3">
+    <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-black bg-white">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex min-h-18 items-center justify-between gap-3">
           <Link
             href="/"
             aria-label="Satukelas Projects, kembali ke beranda"
-            className="group flex min-h-11 min-w-0 items-center gap-2 rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black sm:gap-3"
+            className="group flex min-h-11 min-w-0 items-center gap-3 rounded-sm focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392]"
           >
-            <span className="flex size-10 shrink-0 -rotate-2 items-center justify-center rounded-lg border-2 border-black bg-[#FACC15] shadow-[3px_3px_0_0_#000] transition-transform duration-150 group-hover:rotate-0">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-sm border-2 border-black bg-[#FD5392] transition-colors duration-150 group-hover:bg-white">
               <Camera className="size-5" aria-hidden="true" />
             </span>
-            <span className="min-w-0 leading-none">
-              <span className="block truncate text-sm font-black tracking-tight text-black sm:text-base">
-                SATUKELAS
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-base font-bold tracking-tight text-black">
+                Satukelas
               </span>
-              <span className="mt-1 block truncate text-[10px] font-black uppercase tracking-[0.12em] text-black">
+              <span className="block truncate text-xs font-medium text-black">
                 Projects
               </span>
             </span>
           </Link>
 
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Navigasi utama" className="hidden self-stretch lg:flex">
             {navLinks.map((link) => {
               const active = isActive(link.href);
               return (
@@ -79,8 +79,10 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-black transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black lg:px-4 ${
-                    active ? 'border-2 border-black bg-[#FACC15]' : 'hover:bg-[#F5F2EA]'
+                  className={`relative flex min-h-11 items-center border-x border-transparent px-4 text-sm font-semibold text-black transition-colors duration-150 focus-visible:z-10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-[#FD5392] ${
+                    active
+                      ? 'border-black bg-[#FD5392]'
+                      : 'hover:border-black hover:bg-[#FFF4F8]'
                   }`}
                 >
                   {link.label}
@@ -94,7 +96,7 @@ export function Navbar() {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden min-h-11 items-center gap-2 rounded-xl border-2 border-black bg-[#FACC15] px-4 text-xs font-black uppercase tracking-[0.06em] text-black shadow-[3px_3px_0_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black sm:flex"
+              className="hidden min-h-11 items-center gap-2 rounded-md border-2 border-black bg-[#FD5392] px-4 text-sm font-bold text-black transition-colors duration-150 hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] sm:flex"
             >
               <MessageSquare className="size-4" aria-hidden="true" />
               Tanya WhatsApp
@@ -106,7 +108,8 @@ export function Navbar() {
               onClick={() => setMobileMenuOpen((open) => !open)}
               aria-expanded={mobileMenuOpen}
               aria-controls={mobileMenuId}
-              className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-sm font-black text-black shadow-[3px_3px_0_0_#000] transition-[transform,box-shadow] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black lg:hidden"
+              aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border-2 border-black bg-white px-3 text-sm font-bold text-black transition-colors duration-150 hover:bg-[#FFF4F8] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] lg:hidden"
             >
               {mobileMenuOpen ? (
                 <X className="size-5" aria-hidden="true" />
@@ -122,7 +125,7 @@ export function Navbar() {
           <nav
             id={mobileMenuId}
             aria-label="Navigasi seluler"
-            className="border-t-2 border-black pb-3 pt-3 lg:hidden"
+            className="border-t-2 border-black pb-4 pt-3 lg:hidden"
           >
             <div className="grid gap-2">
               {navLinks.map((link) => {
@@ -133,8 +136,8 @@ export function Navbar() {
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex min-h-11 items-center rounded-xl border-2 border-black px-4 text-sm font-black text-black focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black ${
-                      active ? 'bg-[#FACC15]' : 'bg-white hover:bg-[#F5F2EA]'
+                    className={`flex min-h-11 items-center rounded-md border-2 border-black px-4 text-sm font-semibold text-black focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] ${
+                      active ? 'bg-[#FD5392]' : 'bg-white hover:bg-[#FFF4F8]'
                     }`}
                   >
                     {link.label}
@@ -146,7 +149,7 @@ export function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-black bg-[#FACC15] px-4 text-xs font-black uppercase tracking-[0.06em] text-black shadow-[3px_3px_0_0_#000] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black sm:hidden"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-black bg-[#FD5392] px-4 text-sm font-bold text-black focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] sm:hidden"
               >
                 <MessageSquare className="size-4" aria-hidden="true" />
                 Tanya WhatsApp

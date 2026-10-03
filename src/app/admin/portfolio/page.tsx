@@ -237,7 +237,7 @@ export default function AdminPortfolioPage() {
                           <Sparkles className="w-3 h-3" /> AR Aktif
                         </Badge>
                       ) : (
-                        <span className="text-neutral-500">—</span>
+                        <span className="text-neutral-500">-</span>
                       )}
                     </td>
                     <td className="p-4 font-mono">{item.year}</td>

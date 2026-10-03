@@ -1,75 +1,87 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdfbf7;
-  --foreground: #121212;
-  --retro-yellow: #facc15;
-  --retro-orange: #fb923c;
-  --retro-mint: #86efac;
-  --retro-lilac: #c084fc;
-  --retro-pink: #f472b6;
+  --background: #ffffff;
+  --foreground: #000000;
+  --accent: #fd5392;
+  --coral: #f86f64;
+  --apricot: #f6bf75;
+  --rose: #d77185;
+  --violet: #8766ac;
+  --blue: #4150b1;
+  --line: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-coral: var(--coral);
+  --color-apricot: var(--apricot);
+  --color-rose: var(--rose);
+  --color-violet: var(--violet);
+  --color-blue: var(--blue);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-* {
-  border-color: #121212;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-color: var(--foreground);
 }
 
 html {
+  min-width: 320px;
   scroll-behavior: smooth;
 }
 
 body {
+  min-width: 320px;
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-  background: var(--retro-yellow);
-  color: #121212;
+  background: var(--accent);
+  color: var(--foreground);
 }
 
-.retro-card {
-  background: #fff;
-  border: 2px solid #121212;
-  border-radius: 1rem;
-  box-shadow: 6px 6px 0 #121212;
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
-.retro-card-hover {
-  transition: transform 150ms ease, box-shadow 150ms ease;
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-.retro-card-hover:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #121212;
-}
-
-.retro-input {
-  background: #fff;
-  color: #121212;
-  border: 2px solid #121212;
-  border-radius: 0.75rem;
-  box-shadow: 3px 3px 0 #121212;
-}
-
-.retro-input:focus {
-  outline: none;
-  background: #fefce8;
-  box-shadow: 4px 4px 0 #121212;
-}
-
-.retro-sticker {
-  border: 2px solid #121212;
-  box-shadow: 2px 2px 0 #121212;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

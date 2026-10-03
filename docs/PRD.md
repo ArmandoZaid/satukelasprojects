@@ -1,5 +1,5 @@
 # PRODUCT REQUIREMENTS DOCUMENT (PRD)
-## Website Company Profile & Admin CMS — Satukelas Projects
+## Website Company Profile & Admin CMS: Satukelas Projects
 
 ---
 

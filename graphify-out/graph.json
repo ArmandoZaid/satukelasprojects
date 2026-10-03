@@ -36,7 +36,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "badgeprops",
       "source_file": "src/components/ui/badge.tsx",
@@ -49,7 +49,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "buttonprops",
       "source_file": "src/components/ui/button.tsx",
@@ -62,7 +62,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "inputprops",
       "source_file": "src/components/ui/input.tsx",
@@ -75,7 +75,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "textareaprops",
       "source_file": "src/components/ui/textarea.tsx",
@@ -143,7 +143,31 @@
       "file_type": "code",
       "norm_label": "aboutpage()",
       "source_file": "src/app/about/page.tsx",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_app_contact_page_contactpage",
+      "label": "ContactPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "getSiteSettings",
+      "file_type": "code",
+      "norm_label": "contactpage()",
+      "source_file": "src/app/contact/page.tsx",
       "source_location": "L15"
+    },
+    {
+      "id": "src_app_contact_page_field",
+      "label": "Field()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "getSiteSettings",
+      "file_type": "code",
+      "norm_label": "field()",
+      "source_file": "src/app/contact/page.tsx",
+      "source_location": "L141"
     },
     {
       "id": "src_app_page_datastate",
@@ -155,7 +179,7 @@
       "file_type": "code",
       "norm_label": "datastate()",
       "source_file": "src/app/page.tsx",
-      "source_location": "L257"
+      "source_location": "L176"
     },
     {
       "id": "src_app_page_homepage",
@@ -167,7 +191,7 @@
       "file_type": "code",
       "norm_label": "homepage()",
       "source_file": "src/app/page.tsx",
-      "source_location": "L32"
+      "source_location": "L35"
     },
     {
       "id": "src_app_portfolio_page_datastate",
@@ -179,7 +203,7 @@
       "file_type": "code",
       "norm_label": "datastate()",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L156"
+      "source_location": "L139"
     },
     {
       "id": "src_app_portfolio_page_portfoliopage",
@@ -191,7 +215,7 @@
       "file_type": "code",
       "norm_label": "portfoliopage()",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L30"
+      "source_location": "L31"
     },
     {
       "id": "src_app_portfolio_slug_page_portfoliodetailpage",
@@ -227,6 +251,18 @@
       "file_type": "code",
       "norm_label": "servicedetailpage()",
       "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L27"
+    },
+    {
+      "id": "src_app_services_slug_page_stateshell",
+      "label": "StateShell()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "getSiteSettings",
+      "file_type": "code",
+      "norm_label": "stateshell()",
+      "source_file": "src/app/services/[slug]/page.tsx",
       "source_location": "L17"
     },
     {
@@ -254,18 +290,6 @@
       "source_location": "L20"
     },
     {
-      "id": "src_components_ui_icons_instagramicon",
-      "label": "InstagramIcon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "getSiteSettings",
-      "file_type": "code",
-      "norm_label": "instagramicon()",
-      "source_file": "src/components/ui/icons.tsx",
-      "source_location": "L3"
-    },
-    {
       "id": "src_lib_data_service_getportfoliobyslug",
       "label": "getPortfolioBySlug()",
       "_callable": true,
@@ -288,6 +312,18 @@
       "norm_label": "getservicebyslug()",
       "source_file": "src/lib/data-service.ts",
       "source_location": "L87"
+    },
+    {
+      "id": "src_lib_data_service_getservices",
+      "label": "getServices()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "getSiteSettings",
+      "file_type": "code",
+      "norm_label": "getservices()",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L76"
     },
     {
       "id": "src_lib_data_service_getsitesettings",
@@ -319,7 +355,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "admindashboardpage()",
       "source_file": "src/app/admin/page.tsx",
@@ -331,7 +367,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "adminservicespage()",
       "source_file": "src/app/admin/services/page.tsx",
@@ -343,7 +379,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "adminsettingspage()",
       "source_file": "src/app/admin/settings/page.tsx",
@@ -355,35 +391,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "setupsupabasepage()",
       "source_file": "src/app/admin/setup-supabase/page.tsx",
       "source_location": "L130"
-    },
-    {
-      "id": "src_app_contact_page_contactpage",
-      "label": "ContactPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "Badge",
-      "file_type": "code",
-      "norm_label": "contactpage()",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L18"
-    },
-    {
-      "id": "src_app_contact_page_field",
-      "label": "Field()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "Badge",
-      "file_type": "code",
-      "norm_label": "field()",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L120"
     },
     {
       "id": "src_components_ui_badge_badge",
@@ -391,7 +403,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "badge()",
       "source_file": "src/components/ui/badge.tsx",
@@ -403,7 +415,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "card()",
       "source_file": "src/components/ui/card.tsx",
@@ -415,7 +427,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "cardcontent()",
       "source_file": "src/components/ui/card.tsx",
@@ -427,7 +439,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "carddescription()",
       "source_file": "src/components/ui/card.tsx",
@@ -439,7 +451,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "cardfooter()",
       "source_file": "src/components/ui/card.tsx",
@@ -451,7 +463,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "cardheader()",
       "source_file": "src/components/ui/card.tsx",
@@ -463,23 +475,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "cardtitle()",
       "source_file": "src/components/ui/card.tsx",
       "source_location": "L20"
     },
     {
-      "id": "src_lib_data_service_getservices",
-      "label": "getServices()",
+      "id": "src_components_ui_icons_instagramicon",
+      "label": "InstagramIcon()",
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
-      "norm_label": "getservices()",
+      "norm_label": "instagramicon()",
+      "source_file": "src/components/ui/icons.tsx",
+      "source_location": "L3"
+    },
+    {
+      "id": "src_lib_data_service_resettodemodata",
+      "label": "resetToDemoData()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "admin/page.tsx",
+      "file_type": "code",
+      "norm_label": "resettodemodata()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L76"
+      "source_location": "L250"
     },
     {
       "id": "src_lib_data_service_saveservices",
@@ -487,7 +511,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "saveservices()",
       "source_file": "src/lib/data-service.ts",
@@ -499,7 +523,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "cn()",
       "source_file": "src/lib/utils.ts",
@@ -511,7 +535,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "formatdate()",
       "source_file": "src/lib/utils.ts",
@@ -624,18 +648,6 @@
       "norm_label": "gettestimonials()",
       "source_file": "src/lib/data-service.ts",
       "source_location": "L238"
-    },
-    {
-      "id": "src_lib_data_service_resettodemodata",
-      "label": "resetToDemoData()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "data-service.ts",
-      "file_type": "code",
-      "norm_label": "resettodemodata()",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L250"
     },
     {
       "id": "src_lib_data_service_saveportfolio",
@@ -779,7 +791,7 @@
       "file_type": "code",
       "norm_label": "rootlayout()",
       "source_file": "src/app/layout.tsx",
-      "source_location": "L21"
+      "source_location": "L16"
     },
     {
       "id": "eslint_config",
@@ -1277,6 +1289,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_app_contact_page",
+      "label": "contact/page.tsx",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "getSiteSettings",
+      "file_type": "code",
+      "norm_label": "contact/page.tsx",
+      "source_file": "src/app/contact/page.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "src_app_page",
       "label": "app/page.tsx",
       "_origin": "ast",
@@ -1340,7 +1363,7 @@
       "file_type": "code",
       "norm_label": "categories",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L13"
+      "source_location": "L12"
     },
     {
       "id": "src_app_portfolio_page_labels",
@@ -1351,7 +1374,7 @@
       "file_type": "code",
       "norm_label": "labels",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L22"
+      "source_location": "L21"
     },
     {
       "id": "src_app_portfolio_slug_page",
@@ -1384,7 +1407,7 @@
       "file_type": "code",
       "norm_label": "accents",
       "source_file": "src/app/services/page.tsx",
-      "source_location": "L15"
+      "source_location": "L14"
     },
     {
       "id": "src_app_services_slug_page",
@@ -1440,17 +1463,6 @@
       "norm_label": "navlinks",
       "source_file": "src/components/layout/Navbar.tsx",
       "source_location": "L10"
-    },
-    {
-      "id": "src_components_ui_icons",
-      "label": "icons.tsx",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "getSiteSettings",
-      "file_type": "code",
-      "norm_label": "icons.tsx",
-      "source_file": "src/components/ui/icons.tsx",
-      "source_location": "L1"
     },
     {
       "id": "ref_lucide_react",
@@ -1509,11 +1521,22 @@
       "source_location": "L1"
     },
     {
+      "id": "src_app_admin_page",
+      "label": "admin/page.tsx",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "admin/page.tsx",
+      "file_type": "code",
+      "norm_label": "admin/page.tsx",
+      "source_file": "src/app/admin/page.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "src_app_admin_portfolio_page",
       "label": "admin/portfolio/page.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "admin/portfolio/page.tsx",
       "source_file": "src/app/admin/portfolio/page.tsx",
@@ -1524,7 +1547,7 @@
       "label": "admin/services/page.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "admin/services/page.tsx",
       "source_file": "src/app/admin/services/page.tsx",
@@ -1535,7 +1558,7 @@
       "label": "settings/page.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "settings/page.tsx",
       "source_file": "src/app/admin/settings/page.tsx",
@@ -1546,21 +1569,10 @@
       "label": "setup-supabase/page.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "setup-supabase/page.tsx",
       "source_file": "src/app/admin/setup-supabase/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_contact_page",
-      "label": "contact/page.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "Badge",
-      "file_type": "code",
-      "norm_label": "contact/page.tsx",
-      "source_file": "src/app/contact/page.tsx",
       "source_location": "L1"
     },
     {
@@ -1568,7 +1580,7 @@
       "label": "AdminHeader.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "adminheader.tsx",
       "source_file": "src/components/layout/AdminHeader.tsx",
@@ -1579,7 +1591,7 @@
       "label": "badge.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "badge.tsx",
       "source_file": "src/components/ui/badge.tsx",
@@ -1590,7 +1602,7 @@
       "label": "button.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "button.tsx",
       "source_file": "src/components/ui/button.tsx",
@@ -1601,7 +1613,7 @@
       "label": "Button",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "button",
       "source_file": "src/components/ui/button.tsx",
@@ -1612,10 +1624,21 @@
       "label": "card.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "card.tsx",
       "source_file": "src/components/ui/card.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_ui_icons",
+      "label": "icons.tsx",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "admin/page.tsx",
+      "file_type": "code",
+      "norm_label": "icons.tsx",
+      "source_file": "src/components/ui/icons.tsx",
       "source_location": "L1"
     },
     {
@@ -1623,7 +1646,7 @@
       "label": "input.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "input.tsx",
       "source_file": "src/components/ui/input.tsx",
@@ -1634,7 +1657,7 @@
       "label": "Input",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "input",
       "source_file": "src/components/ui/input.tsx",
@@ -1645,7 +1668,7 @@
       "label": "textarea.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "textarea.tsx",
       "source_file": "src/components/ui/textarea.tsx",
@@ -1656,7 +1679,7 @@
       "label": "Textarea",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "textarea",
       "source_file": "src/components/ui/textarea.tsx",
@@ -1667,7 +1690,7 @@
       "label": "utils.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "code",
       "norm_label": "utils.ts",
       "source_file": "src/lib/utils.ts",
@@ -1678,7 +1701,7 @@
       "label": "react",
       "_origin": "ast",
       "community": 2,
-      "community_name": "Badge",
+      "community_name": "admin/page.tsx",
       "file_type": "concept",
       "norm_label": "react",
       "source_file": "package.json",
@@ -1693,17 +1716,6 @@
       "file_type": "code",
       "norm_label": "leads/page.tsx",
       "source_file": "src/app/admin/leads/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_page",
-      "label": "admin/page.tsx",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "data-service.ts",
-      "file_type": "code",
-      "norm_label": "admin/page.tsx",
-      "source_file": "src/app/admin/page.tsx",
       "source_location": "L1"
     },
     {
@@ -1832,7 +1844,7 @@
       "label": "ERD.md",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "erd.md",
@@ -1844,7 +1856,7 @@
       "label": "1. Diagram Relasi Entitas (Mermaid ERD)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "1. diagram relasi entitas (mermaid erd)",
@@ -1856,7 +1868,7 @@
       "label": "2.1. Tabel `services` (Katalog Layanan Kreatif)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2.1. tabel `services` (katalog layanan kreatif)",
@@ -1868,7 +1880,7 @@
       "label": "2.2. Tabel `portfolio` (Galeri Portofolio Sekolah)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2.2. tabel `portfolio` (galeri portofolio sekolah)",
@@ -1880,7 +1892,7 @@
       "label": "2.3. Tabel `leads` (Kotak Masuk Konsultasi Klien)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2.3. tabel `leads` (kotak masuk konsultasi klien)",
@@ -1892,7 +1904,7 @@
       "label": "2.4. Tabel `settings` (Konfigurasi Global Website)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2.4. tabel `settings` (konfigurasi global website)",
@@ -1904,7 +1916,7 @@
       "label": "2. Kamus Data (Data Dictionary)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2. kamus data (data dictionary)",
@@ -1916,7 +1928,7 @@
       "label": "3. Matriks Keamanan Baris (Row Level Security - RLS)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "3. matriks keamanan baris (row level security - rls)",
@@ -1925,13 +1937,13 @@
     },
     {
       "id": "docs_erd_database_schema_satukelas_projects",
-      "label": "Database Schema \u2014 Satukelas Projects",
+      "label": "Database Schema: Satukelas Projects",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "database schema \u2014 satukelas projects",
+      "norm_label": "database schema: satukelas projects",
       "source_file": "docs/ERD.md",
       "source_location": "L2"
     },
@@ -1940,7 +1952,7 @@
       "label": "ENTITY RELATIONSHIP DIAGRAM (ERD) & DATA DICTIONARY",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "entity relationship diagram (erd) & data dictionary",
@@ -1952,7 +1964,7 @@
       "label": "PRD.md",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "prd.md",
@@ -1960,182 +1972,194 @@
       "source_location": "L1"
     },
     {
+      "id": "docs_prd_1_executive_summary_ringkasan_brand",
+      "label": "1. Executive Summary & Ringkasan Brand",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "1. executive summary & ringkasan brand",
+      "source_file": "docs/PRD.md",
+      "source_location": "L6"
+    },
+    {
+      "id": "docs_prd_2_1_tujuan_bisnis",
+      "label": "2.1. Tujuan Bisnis",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2.1. tujuan bisnis",
+      "source_file": "docs/PRD.md",
+      "source_location": "L21"
+    },
+    {
+      "id": "docs_prd_2_2_key_performance_indicators_kpis",
+      "label": "2.2. Key Performance Indicators (KPIs)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2.2. key performance indicators (kpis)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L27"
+    },
+    {
+      "id": "docs_prd_2_tujuan_bisnis_metrik_keberhasilan_success_metrics",
+      "label": "2. Tujuan Bisnis & Metrik Keberhasilan (Success Metrics)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2. tujuan bisnis & metrik keberhasilan (success metrics)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L19"
+    },
+    {
+      "id": "docs_prd_3_profil_pengguna_persona_target_audience",
+      "label": "3. Profil Pengguna & Persona (Target Audience)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "3. profil pengguna & persona (target audience)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L34"
+    },
+    {
+      "id": "docs_prd_4_1_dalam_cakupan_in_scope",
+      "label": "4.1. Dalam Cakupan (In-Scope)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4.1. dalam cakupan (in-scope)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L54"
+    },
+    {
+      "id": "docs_prd_4_2_di_luar_cakupan_out_of_scope",
+      "label": "4.2. Di Luar Cakupan (Out-of-Scope)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4.2. di luar cakupan (out-of-scope)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L72"
+    },
+    {
+      "id": "docs_prd_4_ruang_lingkup_produk_product_scope",
+      "label": "4. Ruang Lingkup Produk (Product Scope)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4. ruang lingkup produk (product scope)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L52"
+    },
+    {
+      "id": "docs_prd_5_kebutuhan_fungsional_functional_requirements",
+      "label": "5. Kebutuhan Fungsional (Functional Requirements)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "5. kebutuhan fungsional (functional requirements)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L78"
+    },
+    {
+      "id": "docs_prd_6_kebutuhan_non_fungsional_non_functional_requirements",
+      "label": "6. Kebutuhan Non-Fungsional (Non-Functional Requirements)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6. kebutuhan non-fungsional (non-functional requirements)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L94"
+    },
+    {
+      "id": "docs_prd_persona_a_panitia_siswa_osis_gen_z_16_18_tahun",
+      "label": "Persona A: Panitia Siswa / OSIS (Gen Z, 16\u201318 Tahun)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "persona a: panitia siswa / osis (gen z, 16\u201318 tahun)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L36"
+    },
+    {
+      "id": "docs_prd_persona_b_guru_pendamping_wakil_kepala_sekolah_kesiswaan_35_55_tahun",
+      "label": "Persona B: Guru Pendamping / Wakil Kepala Sekolah Kesiswaan (35\u201355 Tahun)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "persona b: guru pendamping / wakil kepala sekolah kesiswaan (35\u201355 tahun)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L41"
+    },
+    {
+      "id": "docs_prd_persona_c_administrator_internal_satukelas_projects",
+      "label": "Persona C: Administrator Internal Satukelas Projects",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "persona c: administrator internal satukelas projects",
+      "source_file": "docs/PRD.md",
+      "source_location": "L46"
+    },
+    {
+      "id": "docs_prd_product_requirements_document_prd",
+      "label": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "product requirements document (prd)",
+      "source_file": "docs/PRD.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "docs_prd_website_company_profile_admin_cms_satukelas_projects",
+      "label": "Website Company Profile & Admin CMS: Satukelas Projects",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "website company profile & admin cms: satukelas projects",
+      "source_file": "docs/PRD.md",
+      "source_location": "L2"
+    },
+    {
       "id": "docs_ui_ux_requirements",
       "label": "UI_UX_REQUIREMENTS.md",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "ui_ux_requirements.md",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "docs_ui_ux_requirements_1_filosofi_konsep_visual_retro_neo_brutalism",
-      "label": "1. Filosofi & Konsep Visual: Retro Neo-Brutalism",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "1. filosofi & konsep visual: retro neo-brutalism",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L6"
-    },
-    {
-      "id": "docs_ui_ux_requirements_2_palet_warna_retro_retro_color_palette",
-      "label": "2. Palet Warna Retro (Retro Color Palette)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "2. palet warna retro (retro color palette)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L19"
-    },
-    {
-      "id": "docs_ui_ux_requirements_3_tipografi_gaya_huruf",
-      "label": "3. Tipografi & Gaya Huruf",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "3. tipografi & gaya huruf",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L35"
-    },
-    {
-      "id": "docs_ui_ux_requirements_4_1_tombol_buttons",
-      "label": "4.1. Tombol (Buttons)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4.1. tombol (buttons)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L49"
-    },
-    {
-      "id": "docs_ui_ux_requirements_4_2_kartu_cards",
-      "label": "4.2. Kartu (Cards)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4.2. kartu (cards)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L61"
-    },
-    {
-      "id": "docs_ui_ux_requirements_4_3_lencana_tag_sticker_badges",
-      "label": "4.3. Lencana & Tag (Sticker Badges)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4.3. lencana & tag (sticker badges)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L66"
-    },
-    {
-      "id": "docs_ui_ux_requirements_4_4_input_form_neo_inputs",
-      "label": "4.4. Input & Form (Neo-Inputs)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4.4. input & form (neo-inputs)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L70"
-    },
-    {
-      "id": "docs_ui_ux_requirements_4_spesifikasi_komponen_neo_brutalism_design_tokens",
-      "label": "4. Spesifikasi Komponen Neo-Brutalism (Design Tokens)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4. spesifikasi komponen neo-brutalism (design tokens)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L47"
-    },
-    {
-      "id": "docs_ui_ux_requirements_5_1_beranda",
-      "label": "5.1. Beranda (`/`)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "5.1. beranda (`/`)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L77"
-    },
-    {
-      "id": "docs_ui_ux_requirements_5_2_admin_cms_dashboard_admin",
-      "label": "5.2. Admin CMS Dashboard (`/admin/*`)",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "5.2. admin cms dashboard (`/admin/*`)",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L91"
-    },
-    {
-      "id": "docs_ui_ux_requirements_5_rincian_antarmuka_halaman_publik_admin",
-      "label": "5. Rincian Antarmuka Halaman Publik & Admin",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "5. rincian antarmuka halaman publik & admin",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L75"
-    },
-    {
-      "id": "docs_ui_ux_requirements_6_standar_responsivitas_performa",
-      "label": "6. Standar Responsivitas & Performa",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "6. standar responsivitas & performa",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L99"
-    },
-    {
-      "id": "docs_ui_ux_requirements_satukelas_projects_style_retro_neo_brutalism",
-      "label": "Satukelas Projects \u2014 Style: Retro Neo-Brutalism",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "satukelas projects \u2014 style: retro neo-brutalism",
-      "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L2"
-    },
-    {
-      "id": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "label": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "ui/ux requirements & design system specifications",
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
       "source_location": "L1"
     },
@@ -2144,7 +2168,7 @@
       "label": "README.md",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "readme.md",
@@ -2156,7 +2180,7 @@
       "label": "\ud83d\udee0\ufe0f Cara Menjalankan Proyek Lokal",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "\ud83d\udee0\ufe0f cara menjalankan proyek lokal",
@@ -2168,7 +2192,7 @@
       "label": "\ud83d\udcda Dokumentasi Proyek",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "\ud83d\udcda dokumentasi proyek",
@@ -2180,7 +2204,7 @@
       "label": "Satukelas Projects \u2014 Official Web & Admin CMS",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "satukelas projects \u2014 official web & admin cms",
@@ -2192,7 +2216,7 @@
       "label": "\ud83d\uddc4\ufe0f Setup Database Supabase (Opsional/Saat Siap)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "\ud83d\uddc4\ufe0f setup database supabase (opsional/saat siap)",
@@ -2204,7 +2228,7 @@
       "label": "\ud83d\ude80 Tech Stack",
       "_origin": "ast",
       "community": 4,
-      "community_name": "UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS",
+      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "\ud83d\ude80 tech stack",
@@ -2421,184 +2445,592 @@
       "source_location": "L25"
     },
     {
-      "id": "docs_prd_1_executive_summary_ringkasan_brand",
-      "label": "1. Executive Summary & Ringkasan Brand",
+      "id": "docs_ui_ux_requirements_10_1_mobile",
+      "label": "10.1 Mobile",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "1. executive summary & ringkasan brand",
-      "source_file": "docs/PRD.md",
-      "source_location": "L6"
+      "norm_label": "10.1 mobile",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L328"
     },
     {
-      "id": "docs_prd_2_1_tujuan_bisnis",
-      "label": "2.1. Tujuan Bisnis",
+      "id": "docs_ui_ux_requirements_10_2_tablet_and_small_laptop",
+      "label": "10.2 Tablet and small laptop",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "2.1. tujuan bisnis",
-      "source_file": "docs/PRD.md",
-      "source_location": "L21"
+      "norm_label": "10.2 tablet and small laptop",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L339"
     },
     {
-      "id": "docs_prd_2_2_key_performance_indicators_kpis",
-      "label": "2.2. Key Performance Indicators (KPIs)",
+      "id": "docs_ui_ux_requirements_10_3_desktop",
+      "label": "10.3 Desktop",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "2.2. key performance indicators (kpis)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L27"
+      "norm_label": "10.3 desktop",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L345"
     },
     {
-      "id": "docs_prd_2_tujuan_bisnis_metrik_keberhasilan_success_metrics",
-      "label": "2. Tujuan Bisnis & Metrik Keberhasilan (Success Metrics)",
+      "id": "docs_ui_ux_requirements_10_4_verification_widths",
+      "label": "10.4 Verification widths",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "2. tujuan bisnis & metrik keberhasilan (success metrics)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L19"
+      "norm_label": "10.4 verification widths",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L351"
     },
     {
-      "id": "docs_prd_3_profil_pengguna_persona_target_audience",
-      "label": "3. Profil Pengguna & Persona (Target Audience)",
+      "id": "docs_ui_ux_requirements_10_responsive_behavior",
+      "label": "10. Responsive behavior",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "3. profil pengguna & persona (target audience)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L34"
+      "norm_label": "10. responsive behavior",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L326"
     },
     {
-      "id": "docs_prd_4_1_dalam_cakupan_in_scope",
-      "label": "4.1. Dalam Cakupan (In-Scope)",
+      "id": "docs_ui_ux_requirements_11_1_home",
+      "label": "11.1 Home (`/`)",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "4.1. dalam cakupan (in-scope)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L54"
+      "norm_label": "11.1 home (`/`)",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L357"
     },
     {
-      "id": "docs_prd_4_2_di_luar_cakupan_out_of_scope",
-      "label": "4.2. Di Luar Cakupan (Out-of-Scope)",
+      "id": "docs_ui_ux_requirements_11_2_services_index_services",
+      "label": "11.2 Services index (`/services`)",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "4.2. di luar cakupan (out-of-scope)",
-      "source_file": "docs/PRD.md",
+      "norm_label": "11.2 services index (`/services`)",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L371"
+    },
+    {
+      "id": "docs_ui_ux_requirements_11_3_service_detail_services_slug",
+      "label": "11.3 Service detail (`/services/[slug]`)",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11.3 service detail (`/services/[slug]`)",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L382"
+    },
+    {
+      "id": "docs_ui_ux_requirements_11_4_portfolio_index_portfolio",
+      "label": "11.4 Portfolio index (`/portfolio`)",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11.4 portfolio index (`/portfolio`)",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L393"
+    },
+    {
+      "id": "docs_ui_ux_requirements_11_5_portfolio_detail_portfolio_slug",
+      "label": "11.5 Portfolio detail (`/portfolio/[slug]`)",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11.5 portfolio detail (`/portfolio/[slug]`)",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L405"
+    },
+    {
+      "id": "docs_ui_ux_requirements_11_6_about_about",
+      "label": "11.6 About (`/about`)",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11.6 about (`/about`)",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L417"
+    },
+    {
+      "id": "docs_ui_ux_requirements_11_7_contact_contact",
+      "label": "11.7 Contact (`/contact`)",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11.7 contact (`/contact`)",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L427"
+    },
+    {
+      "id": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "label": "11. Route-specific public requirements",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11. route-specific public requirements",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L355"
+    },
+    {
+      "id": "docs_ui_ux_requirements_12_content_integrity_and_performance",
+      "label": "12. Content integrity and performance",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "12. content integrity and performance",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L439"
+    },
+    {
+      "id": "docs_ui_ux_requirements_13_acceptance_checklist",
+      "label": "13. Acceptance checklist",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "13. acceptance checklist",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L449"
+    },
+    {
+      "id": "docs_ui_ux_requirements_1_scope",
+      "label": "1. Scope",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "1. scope",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L5"
+    },
+    {
+      "id": "docs_ui_ux_requirements_2_1_core_idea",
+      "label": "2.1 Core idea",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2.1 core idea",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L24"
+    },
+    {
+      "id": "docs_ui_ux_requirements_2_2_experience_dials",
+      "label": "2.2 Experience dials",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2.2 experience dials",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L38"
+    },
+    {
+      "id": "docs_ui_ux_requirements_2_3_decision_reasons",
+      "label": "2.3 Decision reasons",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2.3 decision reasons",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L44"
+    },
+    {
+      "id": "docs_ui_ux_requirements_2_design_philosophy",
+      "label": "2. Design philosophy",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2. design philosophy",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L22"
+    },
+    {
+      "id": "docs_ui_ux_requirements_3_1_required_palette",
+      "label": "3.1 Required palette",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "3.1 required palette",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L55"
+    },
+    {
+      "id": "docs_ui_ux_requirements_3_2_foundation_and_color_discipline",
+      "label": "3.2 Foundation and color discipline",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "3.2 foundation and color discipline",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
       "source_location": "L72"
     },
     {
-      "id": "docs_prd_4_ruang_lingkup_produk_product_scope",
-      "label": "4. Ruang Lingkup Produk (Product Scope)",
+      "id": "docs_ui_ux_requirements_3_3_approved_text_pairings",
+      "label": "3.3 Approved text pairings",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "4. ruang lingkup produk (product scope)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L52"
+      "norm_label": "3.3 approved text pairings",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L88"
     },
     {
-      "id": "docs_prd_5_kebutuhan_fungsional_functional_requirements",
-      "label": "5. Kebutuhan Fungsional (Functional Requirements)",
+      "id": "docs_ui_ux_requirements_3_color_system",
+      "label": "3. Color system",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "5. kebutuhan fungsional (functional requirements)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L78"
+      "norm_label": "3. color system",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L53"
     },
     {
-      "id": "docs_prd_6_kebutuhan_non_fungsional_non_functional_requirements",
-      "label": "6. Kebutuhan Non-Fungsional (Non-Functional Requirements)",
+      "id": "docs_ui_ux_requirements_4_1_layout_tokens",
+      "label": "4.1 Layout tokens",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "6. kebutuhan non-fungsional (non-functional requirements)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L94"
+      "norm_label": "4.1 layout tokens",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L98"
     },
     {
-      "id": "docs_prd_persona_a_panitia_siswa_osis_gen_z_16_18_tahun",
-      "label": "Persona A: Panitia Siswa / OSIS (Gen Z, 16\u201318 Tahun)",
+      "id": "docs_ui_ux_requirements_4_2_spacing_tokens",
+      "label": "4.2 Spacing tokens",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "persona a: panitia siswa / osis (gen z, 16\u201318 tahun)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L36"
+      "norm_label": "4.2 spacing tokens",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L116"
     },
     {
-      "id": "docs_prd_persona_b_guru_pendamping_wakil_kepala_sekolah_kesiswaan_35_55_tahun",
-      "label": "Persona B: Guru Pendamping / Wakil Kepala Sekolah Kesiswaan (35\u201355 Tahun)",
+      "id": "docs_ui_ux_requirements_4_3_shape_border_and_elevation_tokens",
+      "label": "4.3 Shape, border, and elevation tokens",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "persona b: guru pendamping / wakil kepala sekolah kesiswaan (35\u201355 tahun)",
-      "source_file": "docs/PRD.md",
-      "source_location": "L41"
+      "norm_label": "4.3 shape, border, and elevation tokens",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L132"
     },
     {
-      "id": "docs_prd_persona_c_administrator_internal_satukelas_projects",
-      "label": "Persona C: Administrator Internal Satukelas Projects",
+      "id": "docs_ui_ux_requirements_4_4_interaction_tokens",
+      "label": "4.4 Interaction tokens",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "persona c: administrator internal satukelas projects",
-      "source_file": "docs/PRD.md",
-      "source_location": "L46"
+      "norm_label": "4.4 interaction tokens",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L143"
     },
     {
-      "id": "docs_prd_product_requirements_document_prd",
-      "label": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "id": "docs_ui_ux_requirements_4_design_tokens",
+      "label": "4. Design tokens",
       "_origin": "ast",
       "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
+      "community_name": "UI/UX Requirements and Design System",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "product requirements document (prd)",
-      "source_file": "docs/PRD.md",
+      "norm_label": "4. design tokens",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L96"
+    },
+    {
+      "id": "docs_ui_ux_requirements_5_1_typeface_direction",
+      "label": "5.1 Typeface direction",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "5.1 typeface direction",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L153"
+    },
+    {
+      "id": "docs_ui_ux_requirements_5_2_type_scale",
+      "label": "5.2 Type scale",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "5.2 type scale",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L159"
+    },
+    {
+      "id": "docs_ui_ux_requirements_5_3_typography_rules",
+      "label": "5.3 Typography rules",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "5.3 typography rules",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L172"
+    },
+    {
+      "id": "docs_ui_ux_requirements_5_typography",
+      "label": "5. Typography",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "5. typography",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L151"
+    },
+    {
+      "id": "docs_ui_ux_requirements_6_1_global_structure",
+      "label": "6.1 Global structure",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6.1 global structure",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L185"
+    },
+    {
+      "id": "docs_ui_ux_requirements_6_2_shared_header_and_navigation",
+      "label": "6.2 Shared header and navigation",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6.2 shared header and navigation",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L195"
+    },
+    {
+      "id": "docs_ui_ux_requirements_6_3_shared_footer",
+      "label": "6.3 Shared footer",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6.3 shared footer",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L206"
+    },
+    {
+      "id": "docs_ui_ux_requirements_6_layout_and_composition",
+      "label": "6. Layout and composition",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6. layout and composition",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L183"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_1_buttons_and_text_links",
+      "label": "7.1 Buttons and text links",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7.1 buttons and text links",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L215"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_2_cards_and_content_modules",
+      "label": "7.2 Cards and content modules",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7.2 cards and content modules",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L240"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_3_tags_labels_and_category_controls",
+      "label": "7.3 Tags, labels, and category controls",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7.3 tags, labels, and category controls",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L249"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_4_forms",
+      "label": "7.4 Forms",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7.4 forms",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L257"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_5_media_gallery_and_project_imagery",
+      "label": "7.5 Media, gallery, and project imagery",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7.5 media, gallery, and project imagery",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L270"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_6_feedback_and_data_states",
+      "label": "7.6 Feedback and data states",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7.6 feedback and data states",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L279"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_7_dialogs_and_overlays",
+      "label": "7.7 Dialogs and overlays",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7.7 dialogs and overlays",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L291"
+    },
+    {
+      "id": "docs_ui_ux_requirements_7_component_requirements",
+      "label": "7. Component requirements",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7. component requirements",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L213"
+    },
+    {
+      "id": "docs_ui_ux_requirements_8_interaction_and_motion",
+      "label": "8. Interaction and motion",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "8. interaction and motion",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L298"
+    },
+    {
+      "id": "docs_ui_ux_requirements_9_accessibility_requirements",
+      "label": "9. Accessibility requirements",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "9. accessibility requirements",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L309"
+    },
+    {
+      "id": "docs_ui_ux_requirements_satukelas_projects_contra_wireframe_kit_inspired_public_website",
+      "label": "Satukelas Projects: Contra Wireframe Kit Inspired Public Website",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "satukelas projects: contra wireframe kit inspired public website",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L3"
+    },
+    {
+      "id": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "label": "UI/UX Requirements and Design System",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "UI/UX Requirements and Design System",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "ui/ux requirements and design system",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
       "source_location": "L1"
-    },
-    {
-      "id": "docs_prd_website_company_profile_admin_cms_satukelas_projects",
-      "label": "Website Company Profile & Admin CMS \u2014 Satukelas Projects",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "website company profile & admin cms \u2014 satukelas projects",
-      "source_file": "docs/PRD.md",
-      "source_location": "L2"
     },
     {
       "id": "src_app_admin_layout",
@@ -2645,17 +3077,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_app_layout_geistmono",
-      "label": "geistMono",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "app/layout.tsx",
-      "file_type": "code",
-      "norm_label": "geistmono",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L10"
-    },
-    {
       "id": "src_app_layout_geistsans",
       "label": "geistSans",
       "_origin": "ast",
@@ -2675,7 +3096,7 @@
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "src/app/layout.tsx",
-      "source_location": "L15"
+      "source_location": "L10"
     },
     {
       "id": "agents",
@@ -2724,7 +3145,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/about/page.tsx",
-      "source_location": "L168",
+      "source_location": "L114",
       "weight": 1.0
     },
     {
@@ -2736,7 +3157,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/about/page.tsx",
-      "source_location": "L21",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -2748,31 +3169,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/about/page.tsx",
-      "source_location": "L40",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_about_page_aboutpage",
-      "target": "src_components_ui_badge_badge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/about/page.tsx",
-      "source_location": "L45",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_about_page_aboutpage",
-      "target": "src_components_ui_card_card",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/about/page.tsx",
-      "source_location": "L97",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -3257,14 +3654,14 @@
     },
     {
       "source": "src_app_contact_page_contactpage",
-      "target": "src_components_ui_textarea_textarea",
+      "target": "src_app_contact_page_field",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L106",
+      "source_location": "L118",
       "weight": 1.0
     },
     {
@@ -3276,7 +3673,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L115",
+      "source_location": "L136",
       "weight": 1.0
     },
     {
@@ -3288,7 +3685,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L30",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -3300,7 +3697,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L30",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -3312,7 +3709,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L53",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -3324,55 +3721,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L63",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page_contactpage",
-      "target": "src_components_ui_badge_badge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L67",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page_contactpage",
-      "target": "src_components_ui_button_button",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L91",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page_contactpage",
-      "target": "src_app_contact_page_field",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L97",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page_contactpage",
-      "target": "src_components_ui_input_input",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L97",
+      "source_location": "L60",
       "weight": 1.0
     },
     {
@@ -3384,7 +3733,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/page.tsx",
-      "source_location": "L173",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -3396,7 +3745,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/page.tsx",
-      "source_location": "L252",
+      "source_location": "L171",
       "weight": 1.0
     },
     {
@@ -3408,7 +3757,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/page.tsx",
-      "source_location": "L43",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -3420,7 +3769,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/page.tsx",
-      "source_location": "L44",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -3432,7 +3781,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/page.tsx",
-      "source_location": "L45",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -3444,7 +3793,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/page.tsx",
-      "source_location": "L71",
+      "source_location": "L74",
       "weight": 1.0
     },
     {
@@ -3456,7 +3805,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L112",
+      "source_location": "L100",
       "weight": 1.0
     },
     {
@@ -3468,7 +3817,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L151",
+      "source_location": "L134",
       "weight": 1.0
     },
     {
@@ -3480,7 +3829,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L38",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -3492,19 +3841,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L62",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_portfolio_page_portfoliopage",
-      "target": "src_components_ui_badge_badge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L67",
+      "source_location": "L63",
       "weight": 1.0
     },
     {
@@ -3552,31 +3889,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L70",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_portfolio_slug_page_portfoliodetailpage",
-      "target": "src_components_ui_badge_badge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L90",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_page_servicespage",
-      "target": "src_lib_utils_formatcurrency",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/services/page.tsx",
-      "source_location": "L136",
+      "source_location": "L71",
       "weight": 1.0
     },
     {
@@ -3588,7 +3901,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/services/page.tsx",
-      "source_location": "L182",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -3629,62 +3942,14 @@
     },
     {
       "source": "src_app_services_page_servicespage",
-      "target": "src_components_ui_badge_badge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/services/page.tsx",
-      "source_location": "L50",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_slug_page_servicedetailpage",
-      "target": "src_components_ui_badge_badge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L135",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_slug_page_servicedetailpage",
       "target": "src_lib_utils_formatcurrency",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L144",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_slug_page_servicedetailpage",
-      "target": "src_lib_data_service_getservicebyslug",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L34",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_slug_page_servicedetailpage",
-      "target": "src_lib_data_service_getsitesettings",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L35",
+      "source_file": "src/app/services/page.tsx",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
@@ -3696,7 +3961,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L57",
+      "source_location": "L114",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page_servicedetailpage",
+      "target": "src_lib_utils_formatcurrency",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L130",
       "weight": 1.0
     },
     {
@@ -3708,7 +3985,67 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L68",
+      "source_location": "L159",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page_servicedetailpage",
+      "target": "src_lib_data_service_getservicebyslug",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page_servicedetailpage",
+      "target": "src_lib_data_service_getsitesettings",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page_servicedetailpage",
+      "target": "src_app_services_slug_page_stateshell",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page_stateshell",
+      "target": "src_components_layout_navbar_navbar",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page_stateshell",
+      "target": "src_components_layout_footer_footer",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -3756,7 +4093,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/layout/Footer.tsx",
-      "source_location": "L135",
+      "source_location": "L138",
       "weight": 1.0
     },
     {
@@ -4649,18 +4986,6 @@
     },
     {
       "source": "src_app_about_page",
-      "target": "src_types_index_sitesettings",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/about/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_about_page",
       "target": "src_components_layout_footer_footer",
       "relation": "imports",
       "_origin": "ast",
@@ -4685,7 +5010,7 @@
     },
     {
       "source": "src_app_about_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_lib_data_service_getsitesettings",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4697,7 +5022,7 @@
     },
     {
       "source": "src_app_about_page",
-      "target": "src_components_ui_card_card",
+      "target": "src_types_index_sitesettings",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4705,18 +5030,6 @@
       "context": "import",
       "source_file": "src/app/about/page.tsx",
       "source_location": "L8",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_about_page",
-      "target": "src_lib_data_service_getsitesettings",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/about/page.tsx",
-      "source_location": "L9",
       "weight": 1.0
     },
     {
@@ -5441,78 +5754,6 @@
     },
     {
       "source": "src_app_contact_page",
-      "target": "src_components_ui_textarea_textarea",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_lib_data_service_getservices",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_lib_data_service_getsitesettings",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_lib_data_service_submitlead",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_types_index_serviceitem",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L12",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_types_index_sitesettings",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L12",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
       "target": "src_components_layout_footer_footer",
       "relation": "imports",
       "_origin": "ast",
@@ -5537,7 +5778,7 @@
     },
     {
       "source": "src_app_contact_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_lib_data_service_getservices",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5549,7 +5790,31 @@
     },
     {
       "source": "src_app_contact_page",
-      "target": "src_components_ui_button_button",
+      "target": "src_lib_data_service_getsitesettings",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/contact/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_contact_page",
+      "target": "src_lib_data_service_submitlead",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/contact/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_contact_page",
+      "target": "src_types_index_serviceitem",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5561,14 +5826,14 @@
     },
     {
       "source": "src_app_contact_page",
-      "target": "src_components_ui_input_input",
+      "target": "src_types_index_sitesettings",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L9",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -5681,7 +5946,7 @@
     },
     {
       "source": "src_app_portfolio_page",
-      "target": "src_lib_data_service_getportfolio",
+      "target": "src_types_index_categorytype",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5693,18 +5958,6 @@
     },
     {
       "source": "src_app_portfolio_page",
-      "target": "src_types_index_categorytype",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_portfolio_page",
       "target": "src_types_index_portfolioitem",
       "relation": "imports",
       "_origin": "ast",
@@ -5712,7 +5965,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -5741,7 +5994,7 @@
     },
     {
       "source": "src_app_portfolio_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_lib_data_service_getportfolio",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5749,18 +6002,6 @@
       "context": "import",
       "source_file": "src/app/portfolio/page.tsx",
       "source_location": "L9",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_portfolio_slug_page",
-      "target": "src_components_ui_badge_badge",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -5772,7 +6013,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -5784,7 +6025,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -5796,7 +6037,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -5808,7 +6049,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -5837,7 +6078,7 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_lib_utils_formatcurrency",
+      "target": "src_types_index_serviceitem",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5849,18 +6090,6 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_types_index_serviceitem",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/services/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_page",
       "target": "src_types_index_sitesettings",
       "relation": "imports",
       "_origin": "ast",
@@ -5868,7 +6097,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/services/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -5897,7 +6126,7 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_lib_data_service_getservices",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5909,19 +6138,19 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_lib_data_service_getservices",
+      "target": "src_lib_data_service_getsitesettings",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/services/page.tsx",
-      "source_location": "L9",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
       "source": "src_app_services_page",
-      "target": "src_lib_data_service_getsitesettings",
+      "target": "src_lib_utils_formatcurrency",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5929,30 +6158,6 @@
       "context": "import",
       "source_file": "src/app/services/page.tsx",
       "source_location": "L9",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_slug_page",
-      "target": "src_lib_data_service_getservicebyslug",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_slug_page",
-      "target": "src_lib_data_service_getsitesettings",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -5964,7 +6169,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -5976,7 +6181,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -5988,7 +6193,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -6017,7 +6222,19 @@
     },
     {
       "source": "src_app_services_slug_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_lib_data_service_getservicebyslug",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page",
+      "target": "src_lib_data_service_getsitesettings",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6426,30 +6643,6 @@
     },
     {
       "source": "src_app_about_page",
-      "target": "src_types_index",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/about/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_about_page",
-      "target": "ref_lucide_react",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/about/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_about_page",
       "target": "ref_react",
       "relation": "imports_from",
       "_origin": "ast",
@@ -6498,7 +6691,7 @@
     },
     {
       "source": "src_app_about_page",
-      "target": "src_components_ui_badge",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6510,7 +6703,7 @@
     },
     {
       "source": "src_app_about_page",
-      "target": "src_components_ui_card",
+      "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6522,7 +6715,7 @@
     },
     {
       "source": "src_app_about_page",
-      "target": "src_lib_data_service",
+      "target": "ref_lucide_react",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7146,43 +7339,6 @@
     },
     {
       "source": "src_app_contact_page",
-      "target": "src_components_ui_textarea",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_lib_data_service",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_types_index",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L12",
-      "type_only": true,
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
       "target": "ref_react",
       "relation": "imports_from",
       "_origin": "ast",
@@ -7231,7 +7387,7 @@
     },
     {
       "source": "src_app_contact_page",
-      "target": "src_components_ui_badge",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7243,7 +7399,7 @@
     },
     {
       "source": "src_app_contact_page",
-      "target": "src_components_ui_button",
+      "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7251,18 +7407,7 @@
       "context": "import",
       "source_file": "src/app/contact/page.tsx",
       "source_location": "L8",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_contact_page",
-      "target": "src_components_ui_input",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/contact/page.tsx",
-      "source_location": "L9",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -7377,18 +7522,6 @@
     },
     {
       "source": "src_app_portfolio_page",
-      "target": "src_lib_data_service",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_portfolio_page",
       "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
@@ -7396,7 +7529,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "type_only": true,
       "weight": 1.0
     },
@@ -7462,7 +7595,7 @@
     },
     {
       "source": "src_app_portfolio_page",
-      "target": "src_components_ui_badge",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7474,7 +7607,7 @@
     },
     {
       "source": "src_app_portfolio_slug_page",
-      "target": "src_components_ui_badge",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7486,18 +7619,6 @@
     },
     {
       "source": "src_app_portfolio_slug_page",
-      "target": "src_lib_data_service",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_portfolio_slug_page",
       "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
@@ -7505,7 +7626,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "type_only": true,
       "weight": 1.0
     },
@@ -7571,7 +7692,7 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_lib_utils",
+      "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7583,18 +7704,6 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_types_index",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/services/page.tsx",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_page",
       "target": "ref_lucide_react",
       "relation": "imports_from",
       "_origin": "ast",
@@ -7602,7 +7711,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/services/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -7655,7 +7764,7 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_components_ui_badge",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7667,7 +7776,7 @@
     },
     {
       "source": "src_app_services_page",
-      "target": "src_lib_data_service",
+      "target": "src_lib_utils",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7679,7 +7788,7 @@
     },
     {
       "source": "src_app_services_slug_page",
-      "target": "src_lib_data_service",
+      "target": "src_lib_utils",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7691,7 +7800,7 @@
     },
     {
       "source": "src_app_services_slug_page",
-      "target": "src_lib_utils",
+      "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7703,18 +7812,6 @@
     },
     {
       "source": "src_app_services_slug_page",
-      "target": "src_types_index",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L12",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_services_slug_page",
       "target": "ref_lucide_react",
       "relation": "imports_from",
       "_origin": "ast",
@@ -7722,7 +7819,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L13",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -7775,7 +7872,7 @@
     },
     {
       "source": "src_app_services_slug_page",
-      "target": "src_components_ui_badge",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8506,7 +8603,7 @@
     },
     {
       "source": "docs_ui_ux_requirements",
-      "target": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
+      "target": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8516,146 +8613,531 @@
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_4_spesifikasi_komponen_neo_brutalism_design_tokens",
-      "target": "docs_ui_ux_requirements_4_1_tombol_buttons",
+      "source": "docs_ui_ux_requirements_10_responsive_behavior",
+      "target": "docs_ui_ux_requirements_10_1_mobile",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L49",
+      "source_location": "L328",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_4_spesifikasi_komponen_neo_brutalism_design_tokens",
-      "target": "docs_ui_ux_requirements_4_2_kartu_cards",
+      "source": "docs_ui_ux_requirements_10_responsive_behavior",
+      "target": "docs_ui_ux_requirements_10_2_tablet_and_small_laptop",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L61",
+      "source_location": "L339",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_4_spesifikasi_komponen_neo_brutalism_design_tokens",
-      "target": "docs_ui_ux_requirements_4_3_lencana_tag_sticker_badges",
+      "source": "docs_ui_ux_requirements_10_responsive_behavior",
+      "target": "docs_ui_ux_requirements_10_3_desktop",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L66",
+      "source_location": "L345",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_4_spesifikasi_komponen_neo_brutalism_design_tokens",
-      "target": "docs_ui_ux_requirements_4_4_input_form_neo_inputs",
+      "source": "docs_ui_ux_requirements_10_responsive_behavior",
+      "target": "docs_ui_ux_requirements_10_4_verification_widths",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L70",
+      "source_location": "L351",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_5_rincian_antarmuka_halaman_publik_admin",
-      "target": "docs_ui_ux_requirements_5_1_beranda",
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_1_home",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L77",
+      "source_location": "L357",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_5_rincian_antarmuka_halaman_publik_admin",
-      "target": "docs_ui_ux_requirements_5_2_admin_cms_dashboard_admin",
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_2_services_index_services",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L91",
+      "source_location": "L371",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "target": "docs_ui_ux_requirements_2_palet_warna_retro_retro_color_palette",
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_3_service_detail_services_slug",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L19",
+      "source_location": "L382",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "target": "docs_ui_ux_requirements_satukelas_projects_style_retro_neo_brutalism",
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_4_portfolio_index_portfolio",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L2",
+      "source_location": "L393",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "target": "docs_ui_ux_requirements_3_tipografi_gaya_huruf",
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_5_portfolio_detail_portfolio_slug",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L35",
+      "source_location": "L405",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "target": "docs_ui_ux_requirements_4_spesifikasi_komponen_neo_brutalism_design_tokens",
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_6_about_about",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L47",
+      "source_location": "L417",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "target": "docs_ui_ux_requirements_1_filosofi_konsep_visual_retro_neo_brutalism",
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_7_contact_contact",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L6",
+      "source_location": "L427",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "target": "docs_ui_ux_requirements_5_rincian_antarmuka_halaman_publik_admin",
+      "source": "docs_ui_ux_requirements_2_design_philosophy",
+      "target": "docs_ui_ux_requirements_2_1_core_idea",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L75",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
-      "source": "docs_ui_ux_requirements_ui_ux_requirements_design_system_specifications",
-      "target": "docs_ui_ux_requirements_6_standar_responsivitas_performa",
+      "source": "docs_ui_ux_requirements_2_design_philosophy",
+      "target": "docs_ui_ux_requirements_2_2_experience_dials",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L99",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_2_design_philosophy",
+      "target": "docs_ui_ux_requirements_2_3_decision_reasons",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_3_color_system",
+      "target": "docs_ui_ux_requirements_3_1_required_palette",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_3_color_system",
+      "target": "docs_ui_ux_requirements_3_2_foundation_and_color_discipline",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L72",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_3_color_system",
+      "target": "docs_ui_ux_requirements_3_3_approved_text_pairings",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L88",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_4_design_tokens",
+      "target": "docs_ui_ux_requirements_4_2_spacing_tokens",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L116",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_4_design_tokens",
+      "target": "docs_ui_ux_requirements_4_3_shape_border_and_elevation_tokens",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L132",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_4_design_tokens",
+      "target": "docs_ui_ux_requirements_4_4_interaction_tokens",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L143",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_4_design_tokens",
+      "target": "docs_ui_ux_requirements_4_1_layout_tokens",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L98",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_5_typography",
+      "target": "docs_ui_ux_requirements_5_1_typeface_direction",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L153",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_5_typography",
+      "target": "docs_ui_ux_requirements_5_2_type_scale",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L159",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_5_typography",
+      "target": "docs_ui_ux_requirements_5_3_typography_rules",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L172",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_6_layout_and_composition",
+      "target": "docs_ui_ux_requirements_6_1_global_structure",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L185",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_6_layout_and_composition",
+      "target": "docs_ui_ux_requirements_6_2_shared_header_and_navigation",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L195",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_6_layout_and_composition",
+      "target": "docs_ui_ux_requirements_6_3_shared_footer",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L206",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_7_component_requirements",
+      "target": "docs_ui_ux_requirements_7_1_buttons_and_text_links",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L215",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_7_component_requirements",
+      "target": "docs_ui_ux_requirements_7_2_cards_and_content_modules",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L240",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_7_component_requirements",
+      "target": "docs_ui_ux_requirements_7_3_tags_labels_and_category_controls",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L249",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_7_component_requirements",
+      "target": "docs_ui_ux_requirements_7_4_forms",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L257",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_7_component_requirements",
+      "target": "docs_ui_ux_requirements_7_5_media_gallery_and_project_imagery",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L270",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_7_component_requirements",
+      "target": "docs_ui_ux_requirements_7_6_feedback_and_data_states",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L279",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_7_component_requirements",
+      "target": "docs_ui_ux_requirements_7_7_dialogs_and_overlays",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L291",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_5_typography",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L151",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_6_layout_and_composition",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L183",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_7_component_requirements",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L213",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_2_design_philosophy",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_8_interaction_and_motion",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L298",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_satukelas_projects_contra_wireframe_kit_inspired_public_website",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_9_accessibility_requirements",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L309",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_10_responsive_behavior",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L326",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L355",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_12_content_integrity_and_performance",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L439",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_13_acceptance_checklist",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L449",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_1_scope",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_3_color_system",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L53",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_ui_ux_requirements_ui_ux_requirements_and_design_system",
+      "target": "docs_ui_ux_requirements_4_design_tokens",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -9040,7 +9522,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/about/page.tsx",
-      "source_location": "L15",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -9139,7 +9621,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L120",
+      "source_location": "L141",
       "weight": 1.0
     },
     {
@@ -9150,18 +9632,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/contact/page.tsx",
-      "source_location": "L18",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_layout",
-      "target": "src_app_layout_geistmono",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L10",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -9172,7 +9643,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/layout.tsx",
-      "source_location": "L15",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -9183,7 +9654,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/layout.tsx",
-      "source_location": "L21",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -9210,6 +9681,17 @@
     },
     {
       "source": "src_app_page",
+      "target": "src_app_page_datastate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/page.tsx",
+      "source_location": "L176",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_page",
       "target": "src_app_page_categorylabels",
       "relation": "contains",
       "_origin": "ast",
@@ -9217,17 +9699,6 @@
       "confidence_score": 1.0,
       "source_file": "src/app/page.tsx",
       "source_location": "L21",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_page",
-      "target": "src_app_page_datastate",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/app/page.tsx",
-      "source_location": "L257",
       "weight": 1.0
     },
     {
@@ -9249,7 +9720,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/page.tsx",
-      "source_location": "L32",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -9260,7 +9731,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L13",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -9271,7 +9742,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L156",
+      "source_location": "L139",
       "weight": 1.0
     },
     {
@@ -9282,7 +9753,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L22",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -9293,7 +9764,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/portfolio/page.tsx",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0
     },
     {
@@ -9315,7 +9786,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/services/page.tsx",
-      "source_location": "L15",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -9331,13 +9802,24 @@
     },
     {
       "source": "src_app_services_slug_page",
-      "target": "src_app_services_slug_page_servicedetailpage",
+      "target": "src_app_services_slug_page_stateshell",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/services/[slug]/page.tsx",
       "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_services_slug_page",
+      "target": "src_app_services_slug_page_servicedetailpage",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -10211,5 +10693,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "3d86c7173206fb0a45b74b8b29d6a492de9ef514"
+  "built_at_commit": "8528665f15270efbb0e82522159020f0318c8bca"
 }

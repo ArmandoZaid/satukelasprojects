@@ -1,102 +1,464 @@
-# UI/UX REQUIREMENTS & DESIGN SYSTEM SPECIFICATIONS
-## Satukelas Projects — Style: Retro Neo-Brutalism
+# UI/UX Requirements and Design System
 
----
+## Satukelas Projects: Contra Wireframe Kit Inspired Public Website
 
-## 1. Filosofi & Konsep Visual: Retro Neo-Brutalism
+## 1. Scope
 
-Arah visual baru Satukelas Projects mengadopsi gaya **Retro Neo-Brutalism**:
-- **Nostalgia Masa Sekolah (Retro Aesthetic):** Mengambil inspirasi dari majalah zine tahun 90-an/2000-an, album foto fisik, stiker angkatan, dan poster pensi indie.
-- **Neo-Brutalism DNA:** 
-  - Garis tepi tegas hitam solid (`border-2` atau `border-3 border-black`).
-  - Bayangan jatuh geometris tanpa blur (*hard offset drop shadows*, misalnya `box-shadow: 4px 4px 0px #000` hingga `8px 8px 0px #000`).
-  - Efek tombol taktil fisik (*tactile press*): saat diklik atau di-hover, elemen berpindah posisi diagonal ke arah bayangan (`translate-x-1 translate-y-1 shadow-none`).
-  - Lencana bergaya stiker tempel (*sticker badges*), pita pengumuman (*marquee tape*), dan stempel stempel retro miring (*rotated stamps*).
-- **Kombinasi Gen Z & Kredibilitas Sekolah:** Visualnya sangat keren, otentik, dan *stand out* bagi panitia siswa, namun tetap terstruktur rapi, bersih, dan mudah dibaca oleh para guru serta kepala sekolah.
+This document defines the final visual and interaction requirements for the public Satukelas Projects website. The direction takes inspiration from the Contra Wireframe Kit through visible structure, editorial typography, modular grids, direct labels, outlined controls, and selective color blocks. It must not reproduce the kit screen for screen. Satukelas Projects must retain its own content, hierarchy, and identity.
 
----
+The public scope includes:
 
-## 2. Palet Warna Retro (Retro Color Palette)
+- `/`
+- `/services`
+- `/services/[slug]`
+- `/portfolio`
+- `/portfolio/[slug]`
+- `/about`
+- `/contact`
+- Shared public header, navigation, and footer
 
-| Token Warna | Nilai HEX / Tailwind | Fungsi & Penggunaan |
-|---|---|---|
-| **Canvas / Background** | `#FDFBF7` (`bg-[#FDFBF7]`) | Latar belakang dasar kertas krem hangat (*warm cream paper*) |
-| **Canvas Dark / Contrast** | `#121212` (`neutral-950`) | Tinta hitam solid untuk teks utama, border tebal, & hard shadow |
-| **Retro Mustard Yellow** | `#FACC15` (`bg-amber-400 / yellow-400`) | Warna utama tombol CTA, stiker sorotan, badge Yearbook AR |
-| **Retro Burnt Tangerine** | `#FB923C` (`bg-orange-400`) | Aksen pendukung, kartu After Movie, elemen marquee |
-| **Retro Mint Sage** | `#86EFAC` (`bg-emerald-300`) | Kartu Video Profile Sekolah, indikator status online/berhasil |
-| **Retro Electric Lilac** | `#C084FC` (`bg-purple-300`) | Kartu Wisuda & Live Streaming, tag kategori pensi |
-| **Retro Bubblegum Pink** | `#F472B6` (`bg-pink-300`) | Kartu Merchandise & School Branding, badge promo |
-| **Card / Surface Cream** | `#FFFFFF` | Latar kartu putih bersih dengan border hitam pekat dan shadow keras |
-| **Muted Surface** | `#F5F2EA` | Background sub-section, bilah filter, & footer |
+The Admin CMS at `/admin/*` is out of scope for this phase. Do not redesign, restyle, or add acceptance criteria for the Admin CMS under this specification. Admin work requires a separate product and design brief.
 
----
+## 2. Design philosophy
 
-## 3. Tipografi & Gaya Huruf
+### 2.1 Core idea
 
-- **Headline Display (Hero & Judul Section):**
-  - Sans-Serif tebal ekstra berani (`font-black`), *all-caps* atau *title-case* berbobot tinggi.
-  - Sering kali dipadukan dengan *highlight marker box* (kotak warna retro di belakang kata kunci) atau teks miring (*italicized punchline*).
-- **Body Text:**
-  - `font-medium`, ukuran `15px–16px`, warna `#18181b` (hitam arang dengan kontras tinggi terhadap latar krem).
-- **Sticker & Badges:**
-  - `font-bold` / `font-black`, `uppercase`, `tracking-wider`, sering diposisikan dengan rotasi sedikit miring (`-rotate-1` atau `rotate-2`) menyerupai stiker vinyl tempel.
+The site should feel like a working creative plan made presentable: clear frames, visible hierarchy, deliberate labels, and flexible content modules. The wireframe influence is a finished visual language, not an unfinished prototype.
 
----
+Use these principles:
 
-## 4. Spesifikasi Komponen Neo-Brutalism (Design Tokens)
+1. **Structure is visible.** Borders, columns, dividers, labels, and whitespace explain how content is organized.
+2. **Content leads.** Layout follows real service, portfolio, and contact content. Do not add a section only because it is common on landing pages.
+3. **One focal point per viewport.** A page may contain several strong elements, but only one should dominate each screenful.
+4. **Black and white create order.** Color supports action, state, or category. It does not decorate every component.
+5. **Variation stays controlled.** Section composition may shift between split layouts, lists, and editorial grids, while spacing and alignment remain consistent.
+6. **The interface stays flat and direct.** Avoid hard offset shadows, faux stickers, rotated stamps, tape marquees, noisy textures, glows, glass effects, and decorative animation.
+7. **Evidence replaces claims.** Show only verified services, projects, partners, customer quotes, numbers, and capabilities.
 
-### 4.1. Tombol (Buttons)
-- **Border:** `border-2 border-black` solid.
-- **Corner Radius:** `rounded-xl` atau `rounded-2xl` (Neo-brutalism modern/friendly).
-- **Shadow:** `shadow-[4px_4px_0px_0px_#000]`.
-- **Interaksi Hover / Active:**
-  - `hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000]`
-  - `active:translate-x-[4px] active:translate-y-[4px] active:shadow-none`
-- **Warna Varian:**
-  - *Primary:* Kuning Mustard (`#FACC15`)
-  - *Secondary:* Putih (`#FFFFFF`) dengan teks hitam
-  - *Orange:* Oranye Retro (`#FB923C`)
+### 2.2 Experience dials
 
-### 4.2. Kartu (Cards)
-- `bg-white border-2 border-black rounded-2xl p-6 shadow-[6px_6px_0px_0px_#000]`.
-- Efek Hover: `hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_0px_#000] transition-all`.
-- Kartu fitur dapat memiliki pita label di sudut (*corner tag*) seperti stempel inspeksi fisik.
+- **ENERGY 2:** confident headlines, clear blocks, and selective high-color moments without visual shouting.
+- **RHYTHM 2:** a consistent grid with a few purposeful changes in composition between sections.
+- **MOTION 1:** interaction feedback only. No scroll choreography, parallax, looping movement, or automatic marquee.
 
-### 4.3. Lencana & Tag (Sticker Badges)
-- `border-2 border-black font-black uppercase text-xs px-3 py-1 rounded-full shadow-[2px_2px_0px_0px_#000]`.
-- Varian AR: Berlatar `#FACC15` dengan ikon kamera/smartphone dan rotasi playful `rotate-[-2deg]`.
+### 2.3 Decision reasons
 
-### 4.4. Input & Form (Neo-Inputs)
-- `bg-white border-2 border-black rounded-xl px-4 py-3 text-sm text-black placeholder:text-neutral-500 shadow-[3px_3px_0px_0px_#000] focus:outline-none focus:bg-amber-50 focus:shadow-[4px_4px_0px_0px_#000]`.
+- Black and white are the foundation because they make the wireframe structure readable and keep media and content in control.
+- Pink is the primary accent because it creates a recognizable focal point for the most important action.
+- Supporting colors encode meaning and category so the extended palette stays useful rather than chaotic.
+- A modular grid supports changing CMS content without forcing every item into an identical card.
+- Flat outlined components preserve the wireframe character without making every element appear elevated.
+- Minimal motion keeps attention on project work and reduces distraction.
 
----
+## 3. Color system
 
-## 5. Rincian Antarmuka Halaman Publik & Admin
+### 3.1 Required palette
 
-### 5.1. Beranda (`/`)
-1. **Marquee Running Tape (Atas):** Pita teks bergerak warna kuning mustard dengan teks hitam tebal: `YEARBOOK AR ★ VIDEO PROFILE SINEMATIK ★ AFTER MOVIE PENSI ★ WISUDA STREAMING ★ SURABAYA BASED`.
-2. **Navbar:** Kotak melayang dengan latar putih, `border-2 border-black shadow-[4px_4px_0px_0px_#000]`, logo Satukelas Projects dengan stempel retro *"EST. 2024"*.
-3. **Hero Section:**
-   - Headline bergaya editorial majalah retro dengan balok warna kuning di belakang teks utama.
-   - Tombol CTA berbentuk fisik tebal: *"Tanya WhatsApp"* & *"Lihat Portofolio"*.
-   - Badge stempel: *"100% GARANSI CETAK"*, *"READY AUGMENTED REALITY"*, *"DRONE 4K KELAS CINEMA"*.
-4. **Spotlight Yearbook AR:**
-   - Ilustrasi interaktif mockup smartphone scan buku dengan garis tepi tebal dan hard shadow.
-   - Poin keunggulan disajikan seperti stiker catatan tempel (*sticky notes*).
-5. **Services Grid:** Kartu-kartu beraneka warna pastel retro (Mustard, Mint, Lilac, Pink, Orange) dengan border hitam 2px dan drop shadow 6px.
-6. **Portofolio Showcase:** Tab kategori berbentuk tombol stempel yang aktif dengan bayangan kontras.
-7. **Testimoni & Logo Sekolah:** Kartu ulasan bergaya kutipan majalah sekolah retro dengan avatar berbingkai tebal.
+Use only the following brand colors. The invalid five-digit value supplied for ink is normalized to the valid six-digit value `#000000`.
 
-### 5.2. Admin CMS Dashboard (`/admin/*`)
-- Sidebar putih/krem dengan border hitam pemisah yang tegas dan menu tombol neo-brutalism.
-- Tabel data portofolio dengan header warna mustard dan baris bergaris batas hitam tipis namun tegas.
-- Modal tambah/edit portofolio dengan tombol aksi bergaya taktil.
-- Wizard integrasi Supabase dengan balok kode hitam dan tombol salin script yang responsif.
+| Token | Value | Role |
+|---|---:|---|
+| `color-primary` | `#FD5392` | Primary action, selected state, and the main focal accent |
+| `color-surface` | `#FFFFFF` | Page background, cards, fields, and reversed text on approved dark surfaces |
+| `color-ink` | `#000000` | Primary text, borders, icons, dividers, and dark sections |
+| `color-coral` | `#F86F64` | Error, destructive warning, or urgent notice |
+| `color-amber` | `#F6BF75` | Caution, scheduling note, or highlighted supporting information |
+| `color-rose` | `#D77185` | Portfolio category code |
+| `color-violet` | `#8766AC` | Service category code |
+| `color-indigo` | `#4150B1` | Informational state, video, digital media, or AR category code |
 
----
+Do not introduce additional brand hex values. Opacity may be used for disabled content or overlays only when text and control contrast remains compliant.
 
-## 6. Standar Responsivitas & Performa
+### 3.2 Foundation and color discipline
 
-- Seluruh efek bayangan neo-brutalism diimplementasikan menggunakan class Tailwind `shadow-[...px]` murni tanpa dependensi library berat, sehingga menjaga kecepatan muat halaman (*load time*) di bawah 1 detik.
-- Pada layar mobile, offset bayangan sedikit diperhalus (`shadow-[4px_4px_0px_#000]`) agar tetap proporsional dan tidak memotong lebar layar smartphone (360px+).
+Black and white must occupy most of every page. They provide the canvas, typography, line work, and component boundaries. The primary pink identifies the most important action or selected state.
+
+Supporting colors are semantic and categorical codes:
+
+- Coral means an error, destructive consequence, or urgent issue.
+- Amber means caution, timing, or supporting emphasis.
+- Rose identifies portfolio-related grouping.
+- Violet identifies service-related grouping.
+- Indigo identifies informational, video, digital, or AR content.
+
+Apply a support color only when its meaning matches this mapping. Keep the assignment stable across routes. Do not rotate colors among cards for variety. A section should normally use the black and white foundation, primary pink, and no more than one supporting color. A viewport should not present all supporting colors at equal strength.
+
+Color must never be the only signal. Pair state and category colors with a text label, icon, pattern, or position.
+
+### 3.3 Approved text pairings
+
+- Use `#000000` text on `#FFFFFF`, `#FD5392`, `#F86F64`, `#F6BF75`, `#D77185`, and `#8766AC`.
+- Use `#FFFFFF` text on `#000000` and `#4150B1`.
+- Do not use white body text on primary pink, coral, amber, or rose.
+- Do not use black body text on indigo.
+- Test any opacity, image overlay, or composite treatment instead of assuming it passes.
+
+## 4. Design tokens
+
+### 4.1 Layout tokens
+
+| Token | Requirement |
+|---|---|
+| `container-max` | `1200px` maximum content width |
+| `page-gutter-mobile` | `20px` |
+| `page-gutter-tablet` | `32px` |
+| `page-gutter-desktop` | `48px` |
+| `grid-mobile` | 4 fluid columns |
+| `grid-tablet` | 6 fluid columns |
+| `grid-desktop` | 12 fluid columns |
+| `grid-gap-mobile` | `16px` |
+| `grid-gap-desktop` | `24px` |
+| `section-space-mobile` | `64px` |
+| `section-space-desktop` | `96px` |
+
+Breakpoints must follow content failure points rather than specific device models. The layout should typically move through single-column, intermediate, and full desktop states.
+
+### 4.2 Spacing tokens
+
+Use an 8px base rhythm:
+
+- `space-1`: `4px`, limited to tight icon or label alignment
+- `space-2`: `8px`
+- `space-3`: `12px`
+- `space-4`: `16px`
+- `space-5`: `24px`
+- `space-6`: `32px`
+- `space-7`: `48px`
+- `space-8`: `64px`
+- `space-9`: `96px`
+
+Use tighter spacing inside a component and larger spacing between content groups. Do not give every section the same top and bottom gap when the content relationship differs.
+
+### 4.3 Shape, border, and elevation tokens
+
+- Default border: `1px solid #000000`.
+- Emphasis border: `2px solid #000000` for primary controls, selected items, and key frames.
+- Default radius: `0px` to `4px`.
+- Soft radius: `8px` for dialogs, large media frames, and selected high-level containers only.
+- Pill radius is reserved for compact status or category tags whose shape improves scanning.
+- Default elevation is flat with no shadow.
+- Dialogs and temporary overlays may use one restrained black alpha shadow to establish layering.
+- Never use hard offset shadows as a site-wide component treatment.
+
+### 4.4 Interaction tokens
+
+- Minimum pointer target: `44px` by `44px`.
+- Transition duration: `120ms` to `180ms`.
+- Transition properties: color, background color, border color, opacity, and a maximum `1px` positional response when useful.
+- Focus indicator: at least `2px`, clearly separated from the component edge and visible against adjacent colors.
+- Disabled opacity may not reduce essential text below WCAG AA contrast.
+
+## 5. Typography
+
+### 5.1 Typeface direction
+
+Use a neutral grotesk or modern sans serif with clear lowercase forms and strong bold weights. The typeface should feel editorial and practical, not nostalgic, handwritten, or technical. Use the project font if it meets these requirements. The fallback stack must end with `Arial, Helvetica, sans-serif`.
+
+Use one family across display and body roles. A second family is not required. Monospace may appear only for real technical identifiers, never as decorative branding.
+
+### 5.2 Type scale
+
+| Role | Size guidance | Weight | Line height |
+|---|---|---:|---:|
+| Display | `clamp(48px, 8vw, 104px)` | 700 to 800 | 0.92 to 1.0 |
+| H1 | `clamp(40px, 6vw, 72px)` | 700 to 800 | 0.98 to 1.08 |
+| H2 | `clamp(32px, 4vw, 52px)` | 700 | 1.05 to 1.15 |
+| H3 | `24px` to `32px` | 600 to 700 | 1.15 to 1.25 |
+| Body large | `18px` to `20px` | 400 to 500 | 1.5 |
+| Body | `16px` | 400 to 500 | 1.5 to 1.65 |
+| Small | `14px` | 500 | 1.4 |
+| Label | `12px` to `14px` | 600 to 700 | 1.2 to 1.4 |
+
+### 5.3 Typography rules
+
+- Use sentence case for headings, controls, and navigation.
+- Keep display lines short and let line breaks follow meaning.
+- Use uppercase only for brief functional labels, never full paragraphs or every heading.
+- Keep label tracking at or below `0.04em`.
+- Limit body copy to about 60 to 75 characters per line.
+- Do not use italics, rotation, or highlighted words as automatic decoration.
+- Underlines identify links, not general emphasis.
+- Maintain a logical heading order with one page-level `h1`.
+
+## 6. Layout and composition
+
+### 6.1 Global structure
+
+- Use the modular grid for alignment, but allow content modules to span different column widths according to importance.
+- Prefer open editorial layouts, bordered frames, horizontal rules, and clear section labels.
+- Use asymmetry sparingly. It should clarify hierarchy, not make reading order ambiguous.
+- Use full-width black or color bands only for a major transition or final call to action.
+- Do not default every section to a centered heading followed by three equal cards.
+- Avoid decorative background grids. The actual layout grid should be felt through alignment, not drawn behind the content.
+- Media must use a defined aspect ratio and never stretch.
+
+### 6.2 Shared header and navigation
+
+- Use a white surface with black text and a clear lower divider.
+- Keep the wordmark or approved logo on the left and existing public destinations on the right.
+- Mark the current route with weight, underline, or primary color plus a non-color cue.
+- Use primary pink for the single highest-priority header action only.
+- Do not add navigation destinations until the route or anchored section exists.
+- On narrow screens, replace the desktop link row with a labeled `Menu` control.
+- The mobile menu must open on tap and keyboard activation, trap focus when modal, close with Escape, and return focus to its trigger.
+- A sticky header may be used only if it remains compact and does not cover anchored content.
+
+### 6.3 Shared footer
+
+- Use a black surface with white text or a white surface with a black top divider.
+- Include only real route links, verified contact channels, and approved social links.
+- Group links according to available content rather than forcing a template column count.
+- Keep the final hierarchy quieter than the main call to action.
+
+## 7. Component requirements
+
+### 7.1 Buttons and text links
+
+**Primary button**
+
+- Primary pink background, black text, and a `2px` black border.
+- Use once per action group for the intended next step.
+- Label the real action, such as `Tanya via WhatsApp`, `Lihat portofolio`, or `Kirim permintaan`.
+
+**Secondary button**
+
+- White background, black text, and a `1px` or `2px` black border.
+- Use for alternate navigation or lower-priority actions.
+
+**Dark button**
+
+- Black background with white text.
+- Use on light surfaces when primary pink is already serving another focal purpose.
+
+**Text link**
+
+- Black text with a persistent underline or a clear underline on hover and focus.
+- Add an arrow only when it communicates direction or an external destination.
+
+All button variants require hover, active, focus-visible, disabled, and loading states. Hover must not be the only feedback.
+
+### 7.2 Cards and content modules
+
+- Use cards only when content needs a grouped boundary or a repeated interactive target.
+- Default cards use a white surface, black border, and no shadow.
+- Vary span, media ratio, and internal arrangement according to content importance.
+- Do not color every card. Use a support color for a meaningful category or state.
+- The entire card may be clickable only when it has one destination and uses valid link semantics.
+- Keep title, metadata, description, and action order consistent within the same collection.
+
+### 7.3 Tags, labels, and category controls
+
+- Tags must identify a real category, format, availability, or state.
+- Use compact rectangular or lightly rounded shapes, not decorative sticker treatments.
+- Selected filters require a text or icon cue in addition to color.
+- Preserve the semantic color mapping from Section 3.
+- Never use a badge to repeat the heading directly below it.
+
+### 7.4 Forms
+
+- Place a persistent text label above every field.
+- White fields use black text, a black border, and a minimum control height of `44px`.
+- Placeholder text provides an example or format hint, not the only label.
+- Required fields must be indicated in text and explained once near the form heading.
+- Focus must use a visible ring rather than removing the outline.
+- Validation appears next to the affected field and in a form-level summary when several errors exist.
+- Use coral for error emphasis with a text message and icon. Do not rely on a coral border alone.
+- Preserve entered data after a failed submission.
+- During submission, keep the button label understandable and prevent duplicate submissions.
+- Success confirmation must state what happened and what the user can do next.
+
+### 7.5 Media, gallery, and project imagery
+
+- Use real project media or an explicitly labeled placeholder.
+- Keep intrinsic aspect ratios and provide responsive image sizes.
+- Every informative image requires useful alternative text. Decorative media uses empty alternative text.
+- Video controls must be keyboard accessible and include captions when speech carries meaning.
+- Do not autoplay audio or video.
+- AR and video labels use indigo with white text or a black and white treatment.
+
+### 7.6 Feedback and data states
+
+Every data-backed collection or detail route must define:
+
+- **Loading:** name what is loading; use a restrained progress indicator or skeleton matching the final structure.
+- **Empty:** explain why no content appears and offer a relevant next action.
+- **Error:** state what failed and provide retry or safe navigation.
+- **Not found:** explain that the requested item is unavailable and link to the parent collection.
+- **Success:** confirm the completed action and its next step.
+
+Use `role="status"` for non-urgent updates and `role="alert"` for blocking errors. Do not use color as the only state signal.
+
+### 7.7 Dialogs and overlays
+
+- Use a dialog only when the task should interrupt the current page.
+- Provide a visible title, close control, Escape behavior, focus trap, and focus return.
+- Keep the surface white with a black border. Use a restrained black overlay.
+- Do not place core route content inside a dialog.
+
+## 8. Interaction and motion
+
+The required motion setting is **MOTION 1**.
+
+- Limit animation to hover, active, focus, menu opening, dialog opening, filter changes, and short state transitions.
+- Keep transitions between `120ms` and `180ms` with standard ease-out timing.
+- Do not animate every item on page load.
+- Do not use looping pulses, floating objects, ticker marquees, parallax, cursor followers, or scroll-triggered reveal sequences.
+- Respect `prefers-reduced-motion`. Remove nonessential transforms and use immediate state changes when reduction is requested.
+- Loading indicators may rotate only while a real request is pending and must stop when the request resolves.
+
+## 9. Accessibility requirements
+
+Target WCAG 2.2 AA for all public routes.
+
+- Normal text requires at least `4.5:1` contrast. Large text and essential component boundaries require at least `3:1` where the criterion applies.
+- All functionality must work with keyboard alone in a logical DOM and tab order.
+- Every interactive element must have a visible focus indicator.
+- Provide a skip link to the main content.
+- Use semantic landmarks for header, navigation, main content, complementary content, and footer.
+- Keep one `h1` per page and do not skip heading levels for visual sizing.
+- Provide accessible names for icon-only controls. Mark decorative icons as hidden from assistive technology.
+- Announce loading, errors, filter result changes, and submission results where appropriate.
+- Make target areas at least `44px` by `44px` with space between adjacent controls.
+- Do not block browser zoom. Content must reflow at 200 percent text zoom without clipping or horizontal page scroll.
+- Ensure focused form fields remain visible above the mobile keyboard.
+- Captions, transcripts, and pause controls are required when the media format needs them.
+
+## 10. Responsive behavior
+
+### 10.1 Mobile
+
+- Use one primary content column with the 4-column grid for alignment.
+- Stack split sections in reading order, with text before supporting media unless the task requires otherwise.
+- Use the mobile type and spacing register rather than shrinking the desktop canvas.
+- Make buttons full width only when it improves completion or keeps a related action group clear.
+- Convert complex metadata rows into labeled stacks.
+- Keep filters in wrapping rows or an accessible disclosure. Do not allow the page itself to scroll horizontally.
+- Place wide galleries or tables in deliberate local scroll regions only when reflow is not possible.
+- Reserve space for fixed navigation and device safe areas if fixed navigation is used.
+
+### 10.2 Tablet and small laptop
+
+- Use a real intermediate state, usually two content columns or a 6-column grid.
+- Do not stretch a phone stack across the full width.
+- Do not force the complete desktop navigation or 12-column composition before it fits.
+
+### 10.3 Desktop
+
+- Use the 12-column grid and a `1200px` maximum content width.
+- Preserve readable line length even when surrounding space is available.
+- Use wider spans for primary content and narrower spans for supporting metadata or calls to action.
+
+### 10.4 Verification widths
+
+Test continuously through the supported range, including at least `320px`, `375px`, `768px`, `1024px`, `1280px`, and `1440px`. These are verification points, not device-specific breakpoint requirements.
+
+## 11. Route-specific public requirements
+
+### 11.1 Home (`/`)
+
+Purpose: introduce the studio, explain the main offering, show representative work, and guide a visitor toward a relevant service or consultation.
+
+Required structure:
+
+1. A focused hero with one `h1`, concise supporting copy, one primary consultation action, and one secondary portfolio action.
+2. A service overview that uses real service records and varied modules based on content weight.
+3. An AR or digital-media feature only when the capability is active and supported by real content.
+4. A selected portfolio preview with working category controls when multiple categories are available.
+5. A final consultation block with an explicit WhatsApp or contact route.
+
+Do not include a moving promotional tape, decorative capability stamps, fabricated guarantees, unsupported camera or production specifications, fake statistics, unverified school logos, or testimonials without approved source content.
+
+### 11.2 Services index (`/services`)
+
+Purpose: help visitors compare available services and choose the most relevant next step.
+
+- Open with a clear service proposition and brief selection guidance.
+- Present every active service from the data source with title, description, relevant media, and working detail action.
+- Use violet only as the stable service-category code, not as a random card background.
+- Let featured or complex services receive more space when their content justifies it.
+- Provide loading, empty, and error states for the service collection.
+- Include a custom-project consultation path for needs that do not match an existing service.
+
+### 11.3 Service detail (`/services/[slug]`)
+
+Purpose: explain one service well enough for a school representative to judge fit and begin a conversation.
+
+- Provide a back link or breadcrumb to `/services`.
+- Show the real service title, tagline, description, media, package contents, and available metadata.
+- Show price, duration, deliverables, or availability only when supplied by the data source.
+- Separate package contents from the consultation action through spacing and a clear divider.
+- Keep one primary inquiry action tied to the current service.
+- Provide loading, error, and not-found states with retry or parent-route navigation.
+
+### 11.4 Portfolio index (`/portfolio`)
+
+Purpose: let visitors inspect relevant work by category and search intent.
+
+- Introduce the archive and explain how to browse it.
+- Provide category filters only for categories present in the data.
+- If search is available, use a visible label and return an announced result count only when that count is computed from real data.
+- Use rose as the portfolio-category code. Use indigo for video, digital, or AR format labels.
+- Project modules must show real media, title, school or client name only when approved, category, and a working detail link.
+- Provide loading, empty-filter, empty-collection, and error states.
+- Preserve filter and search state while the visitor browses back from a detail page where practical.
+
+### 11.5 Portfolio detail (`/portfolio/[slug]`)
+
+Purpose: present one project as evidence of the studio's work without inventing outcomes.
+
+- Provide a back link or breadcrumb to `/portfolio`.
+- Show verified project title, category, description, media, and available metadata.
+- Use a clear gallery sequence with accessible image names and controls.
+- Display video or AR actions only when a working URL or configured capability exists.
+- Do not infer performance results, audience numbers, client satisfaction, or project impact.
+- Keep the consultation action secondary to the project content until the closing section.
+- Provide loading, error, and not-found states.
+
+### 11.6 About (`/about`)
+
+Purpose: explain who Satukelas Projects is, how the studio approaches school projects, and why its process is relevant.
+
+- Use an editorial introduction with one strong headline and readable body copy.
+- Present the studio profile, vision, mission, process, or team information only when approved content exists.
+- Do not create team portraits, biographies, founding dates, awards, or credentials without a source.
+- Use line work and whitespace to structure long-form content rather than filling the page with cards.
+- End with a direct consultation action and a working fallback when contact settings fail to load.
+
+### 11.7 Contact (`/contact`)
+
+Purpose: collect enough context for a useful project conversation and offer a direct contact alternative.
+
+- Show only contact channels loaded from approved settings or clearly configured fallbacks.
+- Ask only for information needed to respond, such as name, school, contact number, service interest, schedule, and project summary.
+- Use visible labels, required-field guidance, field-level validation, a submission state, error recovery, and success confirmation.
+- Preserve form values after validation or network failure.
+- Provide a working WhatsApp alternative with an understandable prefilled message.
+- Add privacy or consent copy when personal information is stored or processed.
+- Keep the form usable when the mobile keyboard is open.
+
+## 12. Content integrity and performance
+
+- Use real CMS data or explicitly labeled placeholders.
+- Do not fabricate testimonials, student or teacher identities, school logos, partner logos, project outcomes, ratings, awards, guarantees, production specifications, or customer counts.
+- Do not create a testimonial or trust-logo section until verified assets and permission are available.
+- Do not claim fixed load times, perfect performance scores, guaranteed conversion, or universal device behavior.
+- Performance statements must come from a documented measurement method, environment, date, and result.
+- Optimize responsive images, font loading, and noncritical media, then verify with real tests rather than promising an unsupported threshold.
+- Keep unavailable content absent instead of filling space with plausible copy.
+
+## 13. Acceptance checklist
+
+A public-route implementation is ready for review only when all items below pass:
+
+- [ ] The palette uses the exact values defined in Section 3.
+- [ ] Black and white remain the foundation, with support colors used only for their assigned meaning.
+- [ ] ENERGY 2, RHYTHM 2, and MOTION 1 are visible in the implementation.
+- [ ] Typography, spacing, grid, borders, and component states follow the tokens.
+- [ ] Every public route in Section 11 has its required content hierarchy and states.
+- [ ] Every link and control has a real destination or behavior.
+- [ ] Loading, empty, error, not-found, and success states appear where applicable.
+- [ ] Keyboard navigation, focus, landmarks, labels, alternative text, announcements, and contrast meet WCAG 2.2 AA requirements.
+- [ ] The layout reflows without page-level horizontal overflow from `320px` through desktop widths and at 200 percent text zoom.
+- [ ] Motion stops or simplifies under `prefers-reduced-motion`.
+- [ ] No fabricated statistics, testimonials, identities, logos, claims, or performance guarantees appear.
+- [ ] No Admin CMS visual work has been added to this phase.
