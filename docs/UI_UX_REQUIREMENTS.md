@@ -49,7 +49,7 @@ Use these principles:
 - A modular grid supports changing CMS content without forcing every item into an identical card.
 - Flat outlined components preserve the wireframe character without making every element appear elevated.
 - Minimal motion keeps attention on project work and reduces distraction.
-- Original character illustrations give selected hero and CTA modules a human anchor tied to school creative work, while real project photography remains the evidence in portfolio views.
+- Editorial Contra/Open Peeps character illustrations give selected hero and CTA modules a human anchor tied to school creative work (detailed in docs/CHARACTER_GUIDELINES.md), while real project photography remains the evidence in portfolio views.
 
 ## 3. Color system
 
@@ -277,12 +277,19 @@ All button variants require hover, active, focus-visible, disabled, and loading 
 - Do not autoplay audio or video.
 - AR and video labels use indigo with white text or a black and white treatment.
 
-### 7.6 Character person illustrations
+### 7.6 Character person illustrations and editorial system
 
-- Use original geometric line-art people as a supporting identity motif inspired by the modular character language in the visual reference. Do not trace or reproduce a character from the reference.
-- Build figures from simple black outlines, flat geometric shapes, and approved Satukelas colors only.
-- Available roles may represent a creator, reader, coordinator, or graduate. They are generic role symbols, not portraits of a real student, client, or team member.
-- Keep each illustration inside a bordered module. The illustration may anchor a hero side panel or CTA, but it must not replace real project media in portfolio cards, galleries, or case studies.
+- Visual style strictly adheres 1:1 to the Contra Wireframe Kit visual system by Vijay Verma, built using the official Open Peeps modular vector library by Pablo Stanley (licensed under Creative Commons Zero / CC0).
+- Detailed specifications, technical SVG scaling, modular atom hierarchies, and approved persona definitions are documented in `docs/CHARACTER_GUIDELINES.md`.
+- Form language: Bold organic black ink contours (`#000000`), solid black masses for hair and garments, flat white skin/fill areas (`#FFFFFF`), and zero 3D shading, gradients, or volumetric shadows. Naive rigid geometric shapes, corporate SaaS vector tropes, and generative AI raster outputs are strictly prohibited.
+- Approved pose sets:
+  1. Six-gesture character sheet (Raise Hand, Thoughtful with 3 minimal ideation dots, Arms Crossed, Presenting, Wrist Device with attached orange smartwatch, and Open Gesture) with diverse hair, eyewear, facial hair, and balanced gender presentation.
+  2. Field production team specialists (Photographer with studio camera, Layout Editor with printed yearbook proof, and Field Director).
+- Presentation format: Clean, plain off-white background (`#F8F6EF`) by default to blend naturally with the site wireframe grid, eliminating distracting circular backdrops or stacked cards.
+- Technical vector rules: Native SVG vector markup with proper viewBox expansion (e.g. `viewBox="-15 -10 300 344"`) to prevent clipping of fingers or extended arms. Subpath anomalies (such as unwanted narrative props) must be purged cleanly at the vector subpath level rather than covered with raster patches.
+- Page placement boundaries:
+  - Allowed pages: Homepage hero side panel and CTA, About Us team and collaboration values, Services introductory guide cards, and Contact form greeting.
+  - Strict photo-led restriction: Portfolio index (`/portfolio`) and Portfolio detail (`/portfolio/[slug]`) must remain 100% led by real project photography and video. Cartoon illustrations must never replace physical yearbook photography, graduation coverage, or real AR demonstration scans.
 - Limit character use to one focal placement per page region. Do not repeat figures as decorative wallpaper, float them over body copy, or animate them in a loop.
 - Decorative character illustrations use `aria-hidden="true"`. Add an accessible title only when the illustration communicates information not already stated in adjacent text.
 - On mobile, scale the entire SVG proportionally inside its container. Never crop the face, hands, or role-defining object, and never allow horizontal overflow.
