@@ -12,7 +12,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col md:flex-row antialiased selection:bg-amber-500 selection:text-neutral-950">
+    <div className="min-h-screen bg-[#F8F6EF] text-black flex flex-col md:flex-row antialiased selection:bg-[#FD5392] selection:text-black">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader />

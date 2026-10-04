@@ -16,6 +16,7 @@ import {
   Key,
   ShieldCheck
 } from 'lucide-react';
+import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
 const SQL_SCHEMA = `-- =======================================================
 -- SATUKELAS PROJECTS - DATABASE SCHEMA (SUPABASE POSTGRES)
@@ -145,95 +146,127 @@ export default function SetupSupabasePage() {
     <div className="space-y-8 max-w-4xl">
       <div>
         <div className="flex items-center gap-2 mb-2">
-          <Badge variant={supabaseConnected ? 'emerald' : 'amber'}>
+          <span className={`inline-flex items-center gap-1.5 border-2 border-black px-2.5 py-0.5 text-xs font-black uppercase ${
+            supabaseConnected ? 'bg-[#00C6AE] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-[#FFBD12] text-black shadow-[2px_2px_0px_0px_#000]'
+          }`}>
+            <span className="size-2 rounded-full bg-black" />
             {supabaseConnected ? 'Supabase Terhubung' : 'Status: Belum Terhubung (Mode Demo Aktif)'}
-          </Badge>
+          </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-white">
+        <h1 className="text-2xl sm:text-3xl font-black text-black">
           Panduan 3 Langkah Menghubungkan Supabase Cloud
         </h1>
-        <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+        <p className="text-xs sm:text-sm text-neutral-600 font-medium mt-1">
           Ikuti petunjuk praktis di bawah untuk menghubungkan database PostgreSQL Supabase (Gratis) ke website Satukelas Projects.
         </p>
       </div>
 
+      {/* Illustrated Guide Card */}
+      <div className="overflow-hidden rounded-[4px] border-2 border-black bg-[#F8F6EF] shadow-[4px_4px_0px_0px_#000]">
+        <div className="grid sm:grid-cols-[1fr_15rem] items-center">
+          <div className="p-5 sm:p-6 space-y-2">
+            <span className="border border-black bg-[#4150B1] text-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
+              Cloud Database
+            </span>
+            <h2 className="text-base sm:text-lg font-black text-black">
+              Penyimpanan Permanen Portofolio & Leads Klien
+            </h2>
+            <p className="text-xs font-medium text-neutral-700 leading-relaxed">
+              Supabase menyediakan database PostgreSQL berkecepatan tinggi dengan Row Level Security. Data leads panitia sekolah dan portofolio buku tahunan tersimpan aman dan dapat diakses multi-admin.
+            </p>
+          </div>
+          <div className="border-t-2 border-black sm:border-t-0 sm:border-l-2 sm:border-black bg-white p-4 flex flex-col items-center justify-center">
+            <div className="h-24 w-24">
+              <CharacterPerson variant="presenting" className="h-full w-full object-contain translate-y-[2px]" />
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 mt-1">
+              Integrasi Database Satukelas
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* Step 1 */}
-      <Card className="border-neutral-800 bg-neutral-900/40 p-6 space-y-4">
+      <div className="rounded-[4px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000] p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm">
+          <div className="size-9 rounded-[3px] border-2 border-black bg-[#FFBD12] text-black flex items-center justify-center font-black text-sm shadow-[2px_2px_0px_0px_#000]">
             1
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Buat Project Gratis di Supabase</h3>
-            <p className="text-xs text-neutral-400">Dibutuhkan waktu kurang dari 2 menit.</p>
+            <h3 className="text-base font-black text-black">Buat Project Gratis di Supabase</h3>
+            <p className="text-xs text-neutral-600 font-medium">Dibutuhkan waktu kurang dari 2 menit.</p>
           </div>
         </div>
 
-        <ol className="text-xs space-y-2 text-neutral-300 list-decimal pl-5">
-          <li>Buka <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline inline-flex items-center gap-1">supabase.com <ExternalLink className="w-3 h-3" /></a> dan buat akun (bisa langsung login dengan Google atau GitHub).</li>
+        <ol className="text-xs space-y-2 text-neutral-800 list-decimal pl-5 font-medium leading-relaxed">
+          <li>Buka <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" className="text-black font-bold underline inline-flex items-center gap-1">supabase.com <ExternalLink className="size-3" /></a> dan buat akun (bisa langsung login dengan Google atau GitHub).</li>
           <li>Klik <strong>"New Project"</strong>.</li>
           <li>Isi Nama Project (contoh: <code>satukelas-db</code>), buat Database Password aman, dan pilih Region <strong>Singapore</strong> (terdekat dan tercepat dari Indonesia).</li>
           <li>Klik <strong>"Create new project"</strong> dan tunggu beberapa detik sampai database siap.</li>
         </ol>
-      </Card>
+      </div>
 
       {/* Step 2 */}
-      <Card className="border-neutral-800 bg-neutral-900/40 p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="rounded-[4px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000] p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm">
+            <div className="size-9 rounded-[3px] border-2 border-black bg-[#FFBD12] text-black flex items-center justify-center font-black text-sm shadow-[2px_2px_0px_0px_#000]">
               2
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">Jalankan Script Tabel Database (1-Klik)</h3>
-              <p className="text-xs text-neutral-400">Otomatis membuat tabel portfolio, services, leads, dan settings.</p>
+              <h3 className="text-base font-black text-black">Jalankan Script Tabel Database (1-Klik)</h3>
+              <p className="text-xs text-neutral-600 font-medium">Otomatis membuat tabel portfolio, services, leads, dan settings.</p>
             </div>
           </div>
 
-          <Button onClick={handleCopy} variant="default" size="sm" className="gap-2 text-xs">
-            {copied ? <Check className="w-4 h-4 text-neutral-950" /> : <Copy className="w-4 h-4" />}
+          <Button
+            onClick={handleCopy}
+            size="sm"
+            className="gap-2 text-xs font-black border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-black shadow-[2px_2px_0px_0px_#000]"
+          >
+            {copied ? <Check className="size-4 text-black" /> : <Copy className="size-4" />}
             {copied ? 'Tersalin ke Clipboard!' : 'Salin Script SQL'}
           </Button>
         </div>
 
-        <p className="text-xs text-neutral-300">
-          Di dashboard Supabase proyekmu, klik menu <strong>"SQL Editor"</strong> di bilah kiri $\rightarrow$ klik <strong>"New Query"</strong> $\rightarrow$ paste script di bawah $\rightarrow$ klik tombol hijau <strong>"Run"</strong>.
+        <p className="text-xs text-neutral-700 font-medium leading-relaxed">
+          Di dashboard Supabase proyekmu, klik menu <strong>"SQL Editor"</strong> di bilah kiri &rarr; klik <strong>"New Query"</strong> &rarr; paste script di bawah &rarr; klik tombol hijau <strong>"Run"</strong>.
         </p>
 
-        <div className="relative rounded-xl bg-neutral-950 border border-neutral-800 p-4 font-mono text-[11px] text-neutral-400 max-h-48 overflow-y-auto">
+        <div className="relative rounded-[3px] bg-neutral-900 border-2 border-black p-4 font-mono text-[11px] text-neutral-200 max-h-48 overflow-y-auto shadow-[2px_2px_0px_0px_#000]">
           <pre>{SQL_SCHEMA}</pre>
         </div>
-      </Card>
+      </div>
 
       {/* Step 3 */}
-      <Card className="border-neutral-800 bg-neutral-900/40 p-6 space-y-4">
+      <div className="rounded-[4px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000] p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm">
+          <div className="size-9 rounded-[3px] border-2 border-black bg-[#FFBD12] text-black flex items-center justify-center font-black text-sm shadow-[2px_2px_0px_0px_#000]">
             3
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Salin Kredensial ke File .env.local</h3>
-            <p className="text-xs text-neutral-400">Masukkan Project URL dan Anon Key ke proyek Next.js.</p>
+            <h3 className="text-base font-black text-black">Salin Kredensial ke File .env.local</h3>
+            <p className="text-xs text-neutral-600 font-medium">Masukkan Project URL dan Anon Key ke proyek Next.js.</p>
           </div>
         </div>
 
-        <div className="space-y-3 text-xs text-neutral-300">
+        <div className="space-y-3 text-xs text-neutral-800 font-medium leading-relaxed">
           <p>
-            Di Supabase, buka menu <strong>Project Settings $\rightarrow$ Data API</strong> (atau <strong>API Keys</strong>), lalu salin:
+            Di Supabase, buka menu <strong>Project Settings &rarr; Data API</strong> (atau <strong>API Keys</strong>), lalu salin:
           </p>
           
-          <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] space-y-1.5 text-amber-400">
+          <div className="p-4 rounded-[3px] bg-[#F8F6EF] border-2 border-black font-mono text-[11px] space-y-1.5 text-black font-bold shadow-[2px_2px_0px_0px_#000]">
             <div>NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co</div>
             <div>NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...</div>
           </div>
 
-          <p className="text-neutral-400">
+          <p className="text-neutral-600">
             Simpan di dalam file <code>.env.local</code> di folder root proyek:
             <br />
             <code>C:\Users\MSI-PC\source\repos\satukelasprojects\.env.local</code>
           </p>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

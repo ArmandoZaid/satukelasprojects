@@ -15,32 +15,32 @@ export function AdminHeader() {
   }, []);
 
   return (
-    <header className="h-16 border-b border-neutral-800 bg-neutral-950/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30">
+    <header className="h-16 border-b-2 border-black bg-white px-6 flex items-center justify-between sticky top-0 z-30">
       <div className="flex items-center gap-3">
-        <span className="text-sm font-semibold text-white">Panel Administrasi</span>
-        <span className="text-neutral-600">/</span>
-        <span className="text-xs text-neutral-400">Satukelas Projects Web Setup</span>
+        <span className="text-sm font-black text-black">Panel Administrasi</span>
+        <span className="text-neutral-400 font-bold">/</span>
+        <span className="text-xs font-semibold text-neutral-600">Satukelas Projects Web Setup</span>
       </div>
 
       <div className="flex items-center gap-3">
         {/* Supabase Status Pill */}
         {supabaseActive ? (
-          <Badge variant="emerald" className="gap-1.5 py-1 px-3">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="inline-flex items-center gap-2 border-2 border-black bg-[#00C6AE] px-3 py-1 text-xs font-bold text-black shadow-[2px_2px_0px_0px_#000]">
+            <span className="size-2 rounded-full bg-black animate-pulse" />
             Supabase Cloud Aktif
-          </Badge>
+          </span>
         ) : (
           <Link href="/admin/setup-supabase">
-            <Badge variant="amber" className="gap-1.5 py-1 px-3 cursor-pointer hover:bg-amber-500/20">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <span className="inline-flex items-center gap-2 border-2 border-black bg-[#FFBD12] hover:bg-amber-300 px-3 py-1 text-xs font-bold text-black shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all">
+              <span className="size-2 rounded-full bg-black" />
               Mode Demo Lokal (Klik untuk Hubungkan Supabase)
-            </Badge>
+            </span>
           </Link>
         )}
 
         <Link href="/" target="_blank">
-          <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8 border-neutral-800">
-            <ExternalLink className="w-3.5 h-3.5" />
+          <Button variant="outline" size="sm" className="h-8 gap-1.5 border-2 border-black bg-white hover:bg-[#FD5392] text-xs font-bold text-black shadow-[2px_2px_0px_0px_#000]">
+            <ExternalLink className="size-3.5" />
             Buka Website
           </Button>
         </Link>

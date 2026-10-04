@@ -26,6 +26,7 @@ import {
   X,
   Play
 } from 'lucide-react';
+import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
 export default function AdminPortfolioPage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
@@ -138,31 +139,62 @@ export default function AdminPortfolioPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">
+          <div className="inline-block border border-black bg-[#FFBD12] px-2 py-0.5 text-xs font-black uppercase tracking-wider text-black">
+            Galeri & Arsip
+          </div>
+          <h1 className="mt-2 text-2xl sm:text-3xl font-black text-black">
             Manajemen Portofolio Proyek
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+          <p className="text-xs sm:text-sm text-neutral-600 font-medium mt-1">
             Tambah, perbarui konsep buku tahunan, status AR, dan video showreel sekolah.
           </p>
         </div>
 
-        <Button onClick={openAddModal} variant="default" className="gap-2 text-xs">
-          <Plus className="w-4 h-4" />
+        <Button
+          onClick={openAddModal}
+          className="h-10 gap-2 border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-xs font-black text-black shadow-[2px_2px_0px_0px_#000]"
+        >
+          <Plus className="size-4" />
           Tambah Portofolio Baru
         </Button>
       </div>
 
+      {/* Illustrated Photo Curator Card */}
+      <div className="overflow-hidden rounded-[4px] border-2 border-black bg-[#F8F6EF] shadow-[4px_4px_0px_0px_#000]">
+        <div className="grid sm:grid-cols-[1fr_15rem] items-center">
+          <div className="p-5 sm:p-6 space-y-2">
+            <span className="border border-black bg-[#4150B1] text-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
+              Standar Kurasi Visual
+            </span>
+            <h2 className="text-base sm:text-lg font-black text-black">
+              Utamakan Foto Fisik dan Bukti Karya Nyata
+            </h2>
+            <p className="text-xs font-medium text-neutral-700 leading-relaxed">
+              Sesuai pedoman portofolio Satukelas, etalase karya publik harus dipimpin oleh foto buku cetak fisik asli, tata letak editorial nyata, dan video profil sekolah. Pastikan foto cover memiliki resolusi tajam.
+            </p>
+          </div>
+          <div className="border-t-2 border-black sm:border-t-0 sm:border-l-2 sm:border-black bg-white p-4 flex flex-col items-center justify-center">
+            <div className="h-24 w-24">
+              <CharacterPerson variant="photographer" className="h-full w-full object-contain translate-y-[2px]" />
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 mt-1">
+              Tim Fotografi Satukelas
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-neutral-900/60 border border-neutral-800">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-[4px] bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000]">
         <div className="flex flex-wrap gap-2">
           {['all', 'yearbook', 'video-profile', 'after-movie', 'wisuda', 'branding'].map((cat) => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
+              className={`px-3 py-1.5 rounded-[3px] text-xs font-bold capitalize border-2 border-black transition-all ${
                 categoryFilter === cat
-                  ? 'bg-amber-400 text-neutral-950'
-                  : 'bg-neutral-800 text-neutral-400 hover:text-white'
+                  ? 'bg-[#FD5392] text-black shadow-[2px_2px_0px_0px_#000] -translate-y-0.5'
+                  : 'bg-white text-neutral-800 hover:bg-[#F8F6EF]'
               }`}
             >
               {cat === 'all' ? 'Semua' : cat.replace('-', ' ')}
@@ -171,22 +203,22 @@ export default function AdminPortfolioPage() {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="size-4 text-black absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Cari judul / sekolah..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-neutral-950 border border-neutral-800 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-amber-400"
+            className="w-full pl-9 pr-3 py-2 rounded-[3px] bg-white border-2 border-black text-xs font-medium text-black placeholder:text-neutral-500 focus:outline-none"
           />
         </div>
       </div>
 
       {/* Items Table */}
-      <div className="rounded-2xl border border-neutral-800 bg-neutral-900/40 overflow-hidden">
+      <div className="rounded-[4px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-900/80 text-neutral-400 uppercase font-semibold border-b border-neutral-800">
+            <thead className="bg-[#F8F6EF] text-black uppercase font-black border-b-2 border-black">
               <tr>
                 <th className="p-4">Cover & Judul</th>
                 <th className="p-4">Sekolah</th>
@@ -196,69 +228,71 @@ export default function AdminPortfolioPage() {
                 <th className="p-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800/80 text-neutral-200">
+            <tbody className="divide-y-2 divide-black text-black">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-neutral-500">
-                    Belum ada portofolio yang cocok.
+                  <td colSpan={6} className="p-8 text-center text-neutral-500 font-bold">
+                    Belum ada portofolio yang cocok dengan pencarian.
                   </td>
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-neutral-900/60 transition-colors">
+                  <tr key={item.id} className="hover:bg-[#F8F6EF]/50 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={item.cover_image}
                           alt={item.title}
-                          className="w-12 h-9 object-cover rounded-lg bg-neutral-800 border border-neutral-800 shrink-0"
+                          className="w-14 h-10 object-cover rounded-[3px] bg-neutral-200 border-2 border-black shrink-0 shadow-[2px_2px_0px_0px_#000]"
                         />
                         <div className="min-w-0">
-                          <span className="font-bold text-white block truncate max-w-[200px]">
+                          <span className="font-extrabold text-black block truncate max-w-[200px]">
                             {item.title}
                           </span>
-                          <span className="text-[10px] text-neutral-500 font-mono">
+                          <span className="text-[10px] text-neutral-600 font-mono font-bold">
                             /{item.slug}
                           </span>
                         </div>
                       </div>
                     </td>
-                    <td className="p-4 font-semibold text-neutral-300">
+                    <td className="p-4 font-bold text-black">
                       {item.school_name}
                     </td>
                     <td className="p-4">
-                      <Badge variant="outline" className="capitalize text-[10px]">
+                      <span className="border border-black bg-white px-2 py-0.5 text-[10px] font-bold uppercase">
                         {item.category.replace('-', ' ')}
-                      </Badge>
+                      </span>
                     </td>
                     <td className="p-4">
                       {item.has_ar ? (
-                        <Badge variant="amber" className="text-[10px] gap-1">
-                          <Sparkles className="w-3 h-3" /> AR Aktif
-                        </Badge>
+                        <span className="inline-flex items-center gap-1 border border-black bg-[#4150B1] text-white px-2 py-0.5 text-[10px] font-bold">
+                          <Sparkles className="size-3" /> AR Aktif
+                        </span>
                       ) : (
-                        <span className="text-neutral-500">-</span>
+                        <span className="text-neutral-400 font-bold">-</span>
                       )}
                     </td>
-                    <td className="p-4 font-mono">{item.year}</td>
+                    <td className="p-4 font-mono font-bold">{item.year}</td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link href={`/portfolio/${item.slug}`} target="_blank">
-                          <button className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800">
-                            <Eye className="w-4 h-4" />
+                          <button className="p-1.5 rounded-[3px] border-2 border-black bg-white hover:bg-neutral-100 text-black shadow-[2px_2px_0px_0px_#000]" title="Lihat Publik">
+                            <Eye className="size-4" />
                           </button>
                         </Link>
                         <button
                           onClick={() => openEditModal(item)}
-                          className="p-1.5 rounded-lg text-amber-400 hover:bg-neutral-800"
+                          className="p-1.5 rounded-[3px] border-2 border-black bg-[#FFBD12] hover:bg-amber-300 text-black shadow-[2px_2px_0px_0px_#000]"
+                          title="Edit Portofolio"
                         >
-                          <Edit3 className="w-4 h-4" />
+                          <Edit3 className="size-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(item.id, item.title)}
-                          className="p-1.5 rounded-lg text-rose-400 hover:bg-neutral-800"
+                          className="p-1.5 rounded-[3px] border-2 border-black bg-[#F86F64] hover:bg-red-400 text-black shadow-[2px_2px_0px_0px_#000]"
+                          title="Hapus Portofolio"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="size-4" />
                         </button>
                       </div>
                     </td>
@@ -272,46 +306,48 @@ export default function AdminPortfolioPage() {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
-              <h3 className="text-lg font-bold text-white">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-black rounded-[4px] shadow-[6px_6px_0px_0px_#000] max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
+            <div className="flex items-center justify-between border-b-2 border-black pb-4">
+              <h3 className="text-xl font-black text-black">
                 {editingItem ? 'Edit Portofolio Proyek' : 'Tambah Portofolio Proyek Baru'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-neutral-400 hover:text-white p-1 rounded-lg"
+                className="text-black hover:bg-neutral-100 p-1 border-2 border-black rounded-[3px]"
               >
-                <X className="w-5 h-5" />
+                <X className="size-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs">
+            <form onSubmit={handleSave} className="space-y-4 text-xs font-medium text-black">
               <div className="space-y-1.5">
-                <label className="font-semibold text-neutral-300">Judul Karya / Proyek *</label>
+                <label className="font-bold text-black">Judul Karya / Proyek *</label>
                 <Input
                   required
                   placeholder="contoh: Yearbook 'Nostalgia Rekah' SMAN 5"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  className="border-2 border-black bg-white text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-neutral-300">Nama Sekolah *</label>
+                  <label className="font-bold text-black">Nama Sekolah *</label>
                   <Input
                     required
                     placeholder="contoh: SMA Negeri 5 Surabaya"
                     value={formData.school_name}
                     onChange={(e) => setFormData({ ...formData, school_name: e.target.value })}
+                    className="border-2 border-black bg-white text-xs"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-neutral-300">Kategori *</label>
+                  <label className="font-bold text-black">Kategori *</label>
                   <select
-                    className="flex h-11 w-full rounded-xl border border-neutral-800 bg-neutral-900/80 px-4 py-2 text-xs text-neutral-100 focus-visible:border-amber-500 focus-visible:outline-none"
+                    className="flex h-11 w-full rounded-[3px] border-2 border-black bg-white px-3 py-2 text-xs font-bold text-black focus:outline-none"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as CategoryType })}
                   >
@@ -326,71 +362,75 @@ export default function AdminPortfolioPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-neutral-300">Tahun Produksi</label>
+                  <label className="font-bold text-black">Tahun Produksi</label>
                   <Input
                     type="number"
                     value={formData.year}
                     onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) || 2025 })}
+                    className="border-2 border-black bg-white text-xs"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-semibold text-neutral-300">URL Video Showreel (YouTube/Vimeo)</label>
+                  <label className="font-bold text-black">URL Video Showreel (YouTube/Vimeo)</label>
                   <Input
                     placeholder="https://youtube.com/watch?v=..."
                     value={formData.video_url}
                     onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+                    className="border-2 border-black bg-white text-xs"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-semibold text-neutral-300">URL Gambar Cover (Foto Utama) *</label>
+                <label className="font-bold text-black">URL Gambar Cover (Foto Utama) *</label>
                 <Input
                   required
                   placeholder="https://images.unsplash.com/..."
                   value={formData.cover_image}
                   onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
+                  className="border-2 border-black bg-white text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-semibold text-neutral-300">Deskripsi Konsep Karya</label>
+                <label className="font-bold text-black">Deskripsi Konsep Karya</label>
                 <Textarea
                   rows={3}
                   placeholder="Ceritakan tema, keunikan layout, atau sesi photoshoot..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="border-2 border-black bg-white text-xs"
                 />
               </div>
 
-              <div className="flex items-center gap-6 pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-neutral-200">
+              <div className="flex flex-wrap items-center gap-6 pt-2">
+                <label className="flex items-center gap-2 cursor-pointer font-bold text-black">
                   <input
                     type="checkbox"
                     checked={formData.has_ar}
                     onChange={(e) => setFormData({ ...formData, has_ar: e.target.checked })}
-                    className="w-4 h-4 accent-amber-400 rounded"
+                    className="size-4 accent-[#4150B1] rounded-[2px]"
                   />
                   <span>Memiliki Fitur Augmented Reality (AR)</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-neutral-200">
+                <label className="flex items-center gap-2 cursor-pointer font-bold text-black">
                   <input
                     type="checkbox"
                     checked={formData.featured}
                     onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    className="w-4 h-4 accent-amber-400 rounded"
+                    className="size-4 accent-[#FD5392] rounded-[2px]"
                   />
                   <span>Tampilkan di Beranda (Featured)</span>
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-neutral-800">
-                <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
+              <div className="flex justify-end gap-3 pt-4 border-t-2 border-black">
+                <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)} className="border-2 border-black font-bold">
                   Batal
                 </Button>
-                <Button type="submit" variant="default" size="sm">
+                <Button type="submit" size="sm" className="border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-black font-black shadow-[2px_2px_0px_0px_#000]">
                   Simpan Portofolio
                 </Button>
               </div>

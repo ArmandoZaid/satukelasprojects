@@ -109,6 +109,7 @@ Karakter dapat digunakan sebagai aksen penjelas identitas manusiawi pada bagian:
 - **About (`/about`):** Pada section profil tim kreatif, nilai kolaborasi, dan alur kerja di balik layar.
 - **Services & Detail Layanan (`/services`, `/services/[slug]`):** Pada kartu pengantar alur kerja yearbook atau penjelasan langkah pemesanan.
 - **Contact (`/contact`):** Sebagai ilustrasi pendamping formulir penawaran harga untuk menyambut calon klien.
+- **Admin CMS (`/admin/*`):** Sebagai pemandu operasional tim internal (kartu ringkasan status di Dashboard, SOP follow-up di Leads, standar kurasi visual di Portofolio, transparansi spesifikasi di Layanan, panduan hotline di Settings, dan integrasi database di Setup Supabase).
 
 ### 5.2. Halaman yang DILARANG Menggunakan Karakter (Strict Photo-Led Area)
 - **Portfolio Index (`/portfolio`) dan Portfolio Detail (`/portfolio/[slug]`):**

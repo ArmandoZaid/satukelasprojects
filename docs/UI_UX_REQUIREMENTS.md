@@ -15,9 +15,10 @@ The public scope includes:
 - `/portfolio/[slug]`
 - `/about`
 - `/contact`
-- Shared public header, navigation, and footer
+- `/admin/*` (Admin CMS Dashboard, Leads, Portfolio, Services, Settings, dan Setup Supabase)
+- Shared public and admin header, navigation, and sidebar
 
-The Admin CMS at `/admin/*` is out of scope for this phase. Do not redesign, restyle, or add acceptance criteria for the Admin CMS under this specification. Admin work requires a separate product and design brief.
+The Admin CMS at `/admin/*` adheres to the unified Contra Wireframe and Neo-Brutalist design language with off-white `#F8F6EF` canvas, thick 2px black borders, crisp drop shadows, and contextual Open Peeps character guidance cards (detailed in docs/CHARACTER_GUIDELINES.md).
 
 ## 2. Design philosophy
 
