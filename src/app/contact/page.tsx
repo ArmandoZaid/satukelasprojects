@@ -18,6 +18,26 @@ export default function ContactPage() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [dataStatus, setDataStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [activeTip, setActiveTip] = useState<number>(0);
+
+  const briefTips = [
+    {
+      chip: '💡 Belum ada tema?',
+      bubble: 'Santai saja! Ceritakan suasana sekolah yang ingin ditonjolkan, tim kreatif kami akan bantu susunkan moodboard konsep.',
+      char: 'thoughtful' as const,
+    },
+    {
+      chip: '💰 Bingung anggaran?',
+      bubble: 'Cukup masukkan perkiraan jumlah siswa per angkatan. Kami akan buatkan simulasi harga berjenjang yang paling ekonomis.',
+      char: 'wrist-device' as const,
+    },
+    {
+      chip: '⏱️ Kapan waktu terbaik?',
+      bubble: 'Idealnya 3 sampai 4 bulan sebelum kelulusan agar sesi pemotretan, desain layout, dan cetak fisik berjalan nyaman.',
+      char: 'presenting' as const,
+    },
+  ];
+
   const [formData, setFormData] = useState({
     name: '', school_name: '', role: 'Ketua Panitia BTS', whatsapp: '', email: '',
     service_interest: 'buku-tahunan-sekolah-ar', estimated_graduates: '', budget_range: '', notes: '',
@@ -66,9 +86,21 @@ export default function ContactPage() {
               <p className="mb-5 text-sm font-bold">Kontak / Brief proyek</p>
               <h1 className="max-w-4xl text-4xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Mulai dari kebutuhan yang jelas.</h1>
             </div>
-            <div className="flex flex-col border-t-2 border-black bg-[#FD5392] p-5 sm:p-6 lg:border-l-2 lg:border-t-0">
-              <CharacterPerson variant="coordinator" className="mx-auto h-auto w-full max-w-xs" />
-              <p className="mt-5 text-base font-semibold leading-7">Kirim jenis proyek, asal sekolah, dan jadwal yang tersedia. Pembahasan dapat dilanjutkan melalui WhatsApp.</p>
+            <div className="flex flex-col justify-between border-t-2 border-black bg-[#F8F6EF] p-5 sm:p-6 lg:border-l-2 lg:border-t-0">
+              <div>
+                <span className="inline-block border border-black bg-[#FD5392] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-black">Brief Proyek Sekolah</span>
+                <p className="mt-3 text-sm sm:text-base font-semibold leading-relaxed">
+                  Kirim jenis proyek, asal sekolah, dan jadwal yang tersedia. Pembahasan dapat dilanjutkan melalui WhatsApp.
+                </p>
+              </div>
+              <div className="mt-4 overflow-hidden border-t-2 border-black pt-3">
+                <div className="flex items-end justify-center">
+                  <CharacterPerson variant="open-gesture" className="h-auto w-full max-w-[15rem] translate-y-[2px]" />
+                </div>
+                <div className="border-t-2 border-black bg-white px-3 py-1.5 text-center text-xs font-bold">
+                  Tim Satukelas Siap Membantu
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -92,6 +124,37 @@ export default function ContactPage() {
                 <h2 className="mt-2 text-2xl font-bold">Lebih nyaman lewat chat?</h2>
                 <p className="mt-3 text-sm font-medium leading-6">Pesan awal akan memuat nama sekolah dan layanan yang dipilih.</p>
                 <a href={directWaUrl} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-white px-4 py-3 text-sm font-bold text-black hover:bg-[#FD5392] ${focusClass}`}><MessageSquare aria-hidden="true" className="size-5" /> Buka WhatsApp</a>
+              </div>
+
+              <div className="rounded-[4px] border-2 border-black bg-[#F8F6EF] p-5 sm:p-6">
+                <span className="border border-black bg-[#00C6AE] px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-black">Tips Panitia</span>
+                <h3 className="mt-2 text-xl font-bold">Panduan Isi Brief</h3>
+                <p className="mt-1 text-xs text-neutral-600 font-medium">Klik pertanyaan di bawah untuk panduan:</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {briefTips.map((tip, idx) => (
+                    <button
+                      key={tip.chip}
+                      type="button"
+                      onClick={() => setActiveTip(idx)}
+                      className={`border-2 border-black px-2.5 py-1 text-xs font-bold transition-all ${
+                        activeTip === idx
+                          ? 'bg-[#FFBD12] text-black shadow-[2px_2px_0px_0px_#000] -translate-y-0.5'
+                          : 'bg-white hover:bg-neutral-100 text-neutral-700'
+                      }`}
+                    >
+                      {tip.chip}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4 relative border-2 border-black bg-white p-3 text-xs sm:text-sm font-bold leading-relaxed shadow-[3px_3px_0px_0px_#000]">
+                  <p>"{briefTips[activeTip].bubble}"</p>
+                  <div className="absolute -bottom-2 left-6 size-3 rotate-45 border-b-2 border-r-2 border-black bg-white" />
+                </div>
+                <div className="mt-3 flex items-end justify-center overflow-hidden">
+                  <div className="h-32 w-32">
+                    <CharacterPerson variant={briefTips[activeTip].char} className="h-full w-full object-contain translate-y-[2px]" />
+                  </div>
+                </div>
               </div>
             </aside>
 

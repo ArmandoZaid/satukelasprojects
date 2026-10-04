@@ -32,6 +32,43 @@ export default function ServiceDetailPage() {
   const [service, setService] = useState<ServiceItem | null>(null);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'not-found' | 'error'>('loading');
+  const [selectedTip, setSelectedTip] = useState<number>(0);
+
+  const tipsBTS = [
+    {
+      q: 'Berapa lama estimasi produksi buku?',
+      a: 'Rata-rata 2 hingga 3 bulan sejak sesi pemotretan selesai, tergantung kelengkapan data siswa dan proses approval dummy cetak.',
+      char: 'wrist-device' as const,
+    },
+    {
+      q: 'Bagaimana cara siswa menikmati fitur AR?',
+      a: 'Cukup scan penanda foto di halaman fisik menggunakan ponsel, video perpisahan atau behind-the-scenes langsung berputar!',
+      char: 'thoughtful' as const,
+    },
+    {
+      q: 'Apakah bisa request konsep desain bebas?',
+      a: 'Bisa banget! Tim desainer Satukelas membuat layout custom per angkatan, bukan template kaku yang pasaran.',
+      char: 'editor' as const,
+    },
+  ];
+
+  const tipsGeneral = [
+    {
+      q: 'Apakah peralatan studio dibawa ke sekolah?',
+      a: 'Ya, seluruh perlengkapan lighting studio profesional, audio wireless, dan kamera sinema dibawa langsung ke lokasi sekolah.',
+      char: 'photographer' as const,
+    },
+    {
+      q: 'Bagaimana alur penyusunan rundown?',
+      a: 'Kami susun jadwal pemotretan dan shooting bertahap per kelas agar kegiatan belajar di sekolah tetap berjalan nyaman.',
+      char: 'director' as const,
+    },
+    {
+      q: 'Berapa format hasil akhir yang didapatkan?',
+      a: 'Mulai dari master resolusi 4K untuk arsip sekolah, teaser vertikal untuk Instagram/TikTok, hingga format cetak eksklusif.',
+      char: 'presenting' as const,
+    },
+  ];
 
   const loadData = useCallback(async () => {
     if (!slug) {
@@ -150,10 +187,77 @@ export default function ServiceDetailPage() {
           </div>
         </section>
 
-        <section className="border-y-2 border-black bg-[#4150B1] text-white">
-          <div className="mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="p-6 sm:p-10 lg:p-12"><p className="text-sm font-bold text-[#F6BF75]">Lanjutkan pembahasan</p><h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Cocokkan paket dengan kebutuhan sekolah.</h2><p className="mt-4 max-w-2xl font-medium leading-relaxed">Minta rincian harga, ruang lingkup produksi, atau jadwal pembahasan langsung melalui WhatsApp.</p></div>
-            <div className="grid content-center gap-4 border-t-2 border-white p-5 lg:border-l-2 lg:border-t-0 lg:p-6"><CharacterPerson variant="creator" className="mx-auto h-auto w-full max-w-[16rem]" /><a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-3 text-sm font-bold text-black transition-colors hover:bg-[#FD5392] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Hubungi via WhatsApp</a></div>
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+          <div className="border-2 border-black bg-[#F8F6EF]">
+            <div className="border-b-2 border-black bg-white p-6 sm:p-8">
+              <span className="border border-black bg-[#FFBD12] px-3 py-1 text-xs font-bold uppercase tracking-wider text-black">Panduan Produksi</span>
+              <h2 className="mt-3 text-3xl font-black sm:text-4xl">Pertanyaan Sering Ditanyakan seputar Layanan Ini</h2>
+              <p className="mt-2 text-sm sm:text-base font-medium text-neutral-700">Pilih topik di bawah untuk melihat penjelasan tim kreatif kami.</p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {(service.slug === 'buku-tahunan-sekolah-ar' ? tipsBTS : tipsGeneral).map((tip, idx) => (
+                  <button
+                    key={tip.q}
+                    type="button"
+                    onClick={() => setSelectedTip(idx)}
+                    className={`border-2 border-black px-3.5 py-2 text-xs sm:text-sm font-bold transition-all ${
+                      selectedTip === idx
+                        ? 'bg-[#FD5392] text-black shadow-[3px_3px_0px_0px_#000] -translate-y-0.5'
+                        : 'bg-white hover:bg-neutral-100 text-neutral-800'
+                    }`}
+                  >
+                    💬 {tip.q}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid lg:grid-cols-[1fr_20rem] items-end">
+              <div className="p-6 sm:p-8 space-y-4">
+                <div className="inline-block border-2 border-black bg-white px-3 py-1 text-xs sm:text-sm font-extrabold shadow-[2px_2px_0px_0px_#000]">
+                  Jawaban Tim Kreatif:
+                </div>
+                <div className="relative border-2 border-black bg-white p-4 sm:p-5 text-sm sm:text-base font-bold leading-relaxed shadow-[4px_4px_0px_0px_#000]">
+                  <p>"{(service.slug === 'buku-tahunan-sekolah-ar' ? tipsBTS : tipsGeneral)[selectedTip].a}"</p>
+                  <div className="absolute -bottom-2.5 left-8 size-4 rotate-45 border-b-2 border-r-2 border-black bg-white" />
+                </div>
+                <p className="text-xs font-bold text-neutral-600">
+                  Konsultasikan spesifikasi rinci buku atau video sekolahmu bersama tim produksi Satukelas Projects.
+                </p>
+              </div>
+              <div className="flex justify-center border-t-2 border-black lg:border-l-2 lg:border-t-0 bg-white p-4">
+                <div className="h-60 w-52 sm:h-72 sm:w-60 flex items-end justify-center">
+                  <CharacterPerson
+                    variant={(service.slug === 'buku-tahunan-sekolah-ar' ? tipsBTS : tipsGeneral)[selectedTip].char}
+                    className="h-full w-full object-contain translate-y-[2px]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
+          <div className="grid border-2 border-black lg:grid-cols-[minmax(0,1.2fr)_22rem]">
+            <div className="bg-black p-6 sm:p-10 text-white lg:p-12">
+              <p className="text-sm font-bold text-[#F6BF75]">Lanjutkan pembahasan</p>
+              <h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Cocokkan paket dengan kebutuhan sekolah.</h2>
+              <p className="mt-4 max-w-2xl font-medium leading-relaxed">Minta rincian harga, ruang lingkup produksi, atau jadwal pembahasan langsung melalui WhatsApp.</p>
+              <div className="mt-8">
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-white bg-[#FD5392] px-6 py-3 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Hubungi via WhatsApp</a>
+              </div>
+            </div>
+            <div className="flex flex-col justify-between border-t-2 border-black bg-[#F8F6EF] p-5 lg:border-l-2 lg:border-t-0 lg:p-6">
+              <div className="relative border-2 border-black bg-white p-3 text-xs sm:text-sm font-bold leading-relaxed shadow-[3px_3px_0px_0px_#000]">
+                <p>"Siap membantu mewujudkan {service.title} terbaik untuk sekolahmu!"</p>
+                <div className="absolute -bottom-2 left-6 size-3 rotate-45 border-b-2 border-r-2 border-black bg-white" />
+              </div>
+              <div className="mt-4 flex items-end justify-center overflow-hidden">
+                <CharacterPerson variant="presenting" className="h-auto w-full max-w-[14rem] translate-y-[2px]" />
+              </div>
+              <div className="border-t-2 border-black bg-white px-3 py-2 text-center text-xs font-bold">
+                Respon Cepat via WhatsApp
+              </div>
+            </div>
           </div>
         </section>
       </main>
