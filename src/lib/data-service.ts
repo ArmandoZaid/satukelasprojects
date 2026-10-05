@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Article,
   PortfolioItem,
   ServiceItem,
   Lead,
@@ -8,6 +9,7 @@ import {
   SiteSettings
 } from '@/types';
 import {
+  INITIAL_ARTICLES,
   INITIAL_SETTINGS,
   INITIAL_SERVICES,
   INITIAL_PORTFOLIO,
@@ -17,6 +19,7 @@ import {
 import { createClient, isSupabaseConfigured } from './supabase/client';
 
 const STORAGE_KEYS = {
+  ARTICLES: 'satukelas_articles',
   SETTINGS: 'satukelas_settings',
   SERVICES: 'satukelas_services',
   PORTFOLIO: 'satukelas_portfolio',
@@ -44,6 +47,94 @@ function setLocal<T>(key: string, data: T) {
   }
 }
 
+async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio', fallback: T): Promise<T> {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const response = await fetch(`/api/admin/content/${resource}`, { cache: 'no-store' });
+    if (!response.ok) return fallback;
+    return await response.json() as T;
+  } catch {
+    return fallback;
+  }
+}
+
+async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio', data: T): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  try {
+    const response = await fetch(`/api/admin/content/${resource}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+// -------------------------------------------------------------
+// ARTICLES
+// -------------------------------------------------------------
+export async function getArticles(): Promise<Article[]> {
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data } = await supabase.from('articles').select('*').order('created_at', { ascending: false });
+      if (data) return data as Article[];
+    }
+  }
+  const browserFallback = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, INITIAL_ARTICLES);
+  return getLocalAdminContent<Article[]>('articles', browserFallback);
+}
+
+export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
+  const articles = await getArticles();
+  return articles.find((article) => article.slug === slug);
+}
+
+export async function saveArticles(articles: Article[]): Promise<boolean> {
+  setLocal(STORAGE_KEYS.ARTICLES, articles);
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { error } = await supabase.from('articles').upsert(articles);
+      return !error;
+    }
+  }
+  return saveLocalAdminContent('articles', articles);
+}
+
+export async function addArticle(article: Omit<Article, 'id' | 'created_at' | 'updated_at'>): Promise<Article> {
+  const now = new Date().toISOString();
+  const next: Article = { ...article, id: `article-${Date.now()}`, created_at: now, updated_at: now };
+  const articles = [next, ...(await getArticles())];
+  await saveArticles(articles);
+  return next;
+}
+
+export async function updateArticle(id: string, updates: Partial<Article>): Promise<boolean> {
+  const articles = await getArticles();
+  const next = articles.map((article) => article.id === id
+    ? { ...article, ...updates, updated_at: new Date().toISOString() }
+    : article);
+  if (!articles.some((article) => article.id === id)) return false;
+  return saveArticles(next);
+}
+
+export async function deleteArticle(id: string): Promise<boolean> {
+  const articles = await getArticles();
+  const next = articles.filter((article) => article.id !== id);
+  setLocal(STORAGE_KEYS.ARTICLES, next);
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { error } = await supabase.from('articles').delete().eq('id', id);
+      return !error;
+    }
+  }
+  return saveLocalAdminContent('articles', next);
+}
+
 // -------------------------------------------------------------
 // SETTINGS
 // -------------------------------------------------------------
@@ -55,7 +146,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       if (data) return data as SiteSettings;
     }
   }
-  return getLocal<SiteSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
+  const browserFallback = getLocal<SiteSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
+  return getLocalAdminContent<SiteSettings>('settings', browserFallback);
 }
 
 export async function saveSiteSettings(settings: SiteSettings): Promise<boolean> {
@@ -67,7 +159,7 @@ export async function saveSiteSettings(settings: SiteSettings): Promise<boolean>
       return !error;
     }
   }
-  return true;
+  return saveLocalAdminContent('settings', settings);
 }
 
 // -------------------------------------------------------------
@@ -81,7 +173,8 @@ export async function getServices(): Promise<ServiceItem[]> {
       if (data && data.length > 0) return data as ServiceItem[];
     }
   }
-  return getLocal<ServiceItem[]>(STORAGE_KEYS.SERVICES, INITIAL_SERVICES);
+  const browserFallback = getLocal<ServiceItem[]>(STORAGE_KEYS.SERVICES, INITIAL_SERVICES);
+  return getLocalAdminContent<ServiceItem[]>('services', browserFallback);
 }
 
 export async function getServiceBySlug(slug: string): Promise<ServiceItem | undefined> {
@@ -91,7 +184,14 @@ export async function getServiceBySlug(slug: string): Promise<ServiceItem | unde
 
 export async function saveServices(services: ServiceItem[]): Promise<boolean> {
   setLocal(STORAGE_KEYS.SERVICES, services);
-  return true;
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { error } = await supabase.from('services').upsert(services);
+      return !error;
+    }
+  }
+  return saveLocalAdminContent('services', services);
 }
 
 // -------------------------------------------------------------
@@ -105,7 +205,8 @@ export async function getPortfolio(): Promise<PortfolioItem[]> {
       if (data && data.length > 0) return data as PortfolioItem[];
     }
   }
-  return getLocal<PortfolioItem[]>(STORAGE_KEYS.PORTFOLIO, INITIAL_PORTFOLIO);
+  const browserFallback = getLocal<PortfolioItem[]>(STORAGE_KEYS.PORTFOLIO, INITIAL_PORTFOLIO);
+  return getLocalAdminContent<PortfolioItem[]>('portfolio', browserFallback);
 }
 
 export async function getPortfolioBySlug(slug: string): Promise<PortfolioItem | undefined> {
@@ -115,7 +216,14 @@ export async function getPortfolioBySlug(slug: string): Promise<PortfolioItem | 
 
 export async function savePortfolio(items: PortfolioItem[]): Promise<boolean> {
   setLocal(STORAGE_KEYS.PORTFOLIO, items);
-  return true;
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { error } = await supabase.from('portfolio').upsert(items);
+      return !error;
+    }
+  }
+  return saveLocalAdminContent('portfolio', items);
 }
 
 export async function addPortfolioItem(item: Omit<PortfolioItem, 'id' | 'created_at'>): Promise<PortfolioItem> {
@@ -127,13 +235,6 @@ export async function addPortfolioItem(item: Omit<PortfolioItem, 'id' | 'created
   };
   const updated = [newItem, ...current];
   await savePortfolio(updated);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      await supabase.from('portfolio').insert(newItem);
-    }
-  }
   return newItem;
 }
 
@@ -143,29 +244,22 @@ export async function updatePortfolioItem(id: string, updates: Partial<Portfolio
   if (index === -1) return false;
 
   current[index] = { ...current[index], ...updates };
-  await savePortfolio(current);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      await supabase.from('portfolio').update(updates).eq('id', id);
-    }
-  }
-  return true;
+  return savePortfolio(current);
 }
 
 export async function deletePortfolioItem(id: string): Promise<boolean> {
   const current = await getPortfolio();
   const filtered = current.filter(p => p.id !== id);
-  await savePortfolio(filtered);
+  setLocal(STORAGE_KEYS.PORTFOLIO, filtered);
 
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      await supabase.from('portfolio').delete().eq('id', id);
+      const { error } = await supabase.from('portfolio').delete().eq('id', id);
+      return !error;
     }
   }
-  return true;
+  return saveLocalAdminContent('portfolio', filtered);
 }
 
 // -------------------------------------------------------------

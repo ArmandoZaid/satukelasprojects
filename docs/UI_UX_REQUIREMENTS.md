@@ -15,7 +15,10 @@ The public scope includes:
 - `/portfolio/[slug]`
 - `/about`
 - `/contact`
-- `/admin/*` (Admin CMS Dashboard, Leads, Portfolio, Services, Settings, dan Setup Supabase)
+- `/articles`
+- `/articles/[slug]`
+- `/admin/login`
+- `/admin/*` (Admin CMS Dashboard, Articles, Leads, Portfolio, Services, Settings, dan Setup Supabase)
 - Shared public and admin header, navigation, and sidebar
 
 The Admin CMS at `/admin/*` adheres to the unified Contra Wireframe and Neo-Brutalist design language with off-white `#F8F6EF` canvas, thick 2px black borders, crisp drop shadows, and contextual Open Peeps character guidance cards (detailed in docs/CHARACTER_GUIDELINES.md).
@@ -454,6 +457,24 @@ Purpose: collect enough context for a useful project conversation and offer a di
 - Provide a working WhatsApp alternative with an understandable prefilled message.
 - Add privacy or consent copy when personal information is stored or processed.
 - Keep the form usable when the mobile keyboard is open.
+
+### 11.8 Articles index and detail (`/articles`, `/articles/[slug]`)
+
+Purpose: publish production notes and practical guidance while keeping draft material private.
+
+- The index displays published records only and provides an honest empty state when none exist.
+- Article detail uses the saved title, excerpt, cover, body, publication date, and per-record SEO fields.
+- Draft records never appear in public queries and must output `noindex` in admin preview.
+- Body paragraphs preserve readable line length and do not fabricate expertise, outcomes, or statistics.
+
+### 11.9 Admin login and SEO editor
+
+- `/admin/login` is the only public admin route and uses email and password fields with persistent labels, visible errors, pending feedback, and safe redirects restricted to `/admin`.
+- Every other `/admin/*` route requires a validated Supabase or signed local server session.
+- Logout invalidates the active session and returns to `/admin/login`.
+- SEO editors contain title, description, comma-separated keywords, canonical URL, social image, and noindex controls.
+- Empty SEO fields inherit content values. Global values inherit site settings, while record values inherit their article, portfolio, or service data.
+- Metadata is rendered server-side from Supabase when connected or from the local JSON server store in local mode. Browser localStorage remains a compatibility fallback, not the metadata source.
 
 ## 12. Content integrity and performance
 

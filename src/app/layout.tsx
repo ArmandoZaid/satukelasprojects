@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { buildSeoMetadata } from '@/lib/seo';
+import { getServerSiteSettings } from '@/lib/server-content';
 import "./globals.css";
 
 const geistSans = Geist({
@@ -7,11 +9,22 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Satukelas Projects | Buku Tahunan AR, Video Profile & Dokumentasi Sekolah",
-  description: "Vendor kreatif untuk Buku Tahunan Sekolah dengan AR, Video Profile, Dokumentasi Wisuda, dan After Movie berbasis di Surabaya.",
-  keywords: ["buku tahunan sekolah", "yearbook AR", "video profile sekolah", "after movie pensi", "wisuda surabaya", "satukelas projects"],
-};
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getServerSiteSettings();
+  return {
+    metadataBase: new URL(SITE_URL),
+    ...buildSeoMetadata({
+      seo: settings,
+      fallback: { title: settings.site_name, description: settings.description },
+      siteUrl: SITE_URL,
+      pathname: '/',
+    }),
+  };
+}
 
 export default function RootLayout({
   children,

@@ -1,6 +1,15 @@
 export type CategoryType = 'yearbook' | 'video-profile' | 'after-movie' | 'wisuda' | 'branding';
 
-export interface PortfolioItem {
+export interface SeoFields {
+  seo_title?: string;
+  seo_description?: string;
+  seo_keywords?: string;
+  seo_canonical_url?: string;
+  seo_image?: string;
+  seo_no_index?: boolean;
+}
+
+export interface PortfolioItem extends SeoFields {
   id: string;
   title: string;
   slug: string;
@@ -17,7 +26,7 @@ export interface PortfolioItem {
   created_at: string;
 }
 
-export interface ServiceItem {
+export interface ServiceItem extends SeoFields {
   id: string;
   slug: string;
   title: string;
@@ -57,7 +66,20 @@ export interface Testimonial {
   year: number;
 }
 
-export interface SiteSettings {
+export interface Article extends SeoFields {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  cover_image: string;
+  status: 'draft' | 'published';
+  published_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SiteSettings extends SeoFields {
   site_name: string;
   tagline: string;
   description: string;

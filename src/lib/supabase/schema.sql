@@ -15,6 +15,12 @@ CREATE TABLE IF NOT EXISTS public.services (
   starting_price BIGINT DEFAULT 0,
   featured BOOLEAN DEFAULT false,
   features TEXT[] DEFAULT '{}',
+  seo_title TEXT,
+  seo_description TEXT,
+  seo_keywords TEXT,
+  seo_canonical_url TEXT,
+  seo_image TEXT,
+  seo_no_index BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -33,10 +39,36 @@ CREATE TABLE IF NOT EXISTS public.portfolio (
   has_ar BOOLEAN DEFAULT false,
   featured BOOLEAN DEFAULT false,
   client_feedback TEXT,
+  seo_title TEXT,
+  seo_description TEXT,
+  seo_keywords TEXT,
+  seo_canonical_url TEXT,
+  seo_image TEXT,
+  seo_no_index BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 3. Tabel Leads (Formulir Konsultasi & Permintaan Penawaran)
+-- 3. Tabel Articles (Artikel dan Insight)
+CREATE TABLE IF NOT EXISTS public.articles (
+  id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  excerpt TEXT,
+  content TEXT NOT NULL,
+  cover_image TEXT,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+  published_at TIMESTAMPTZ,
+  seo_title TEXT,
+  seo_description TEXT,
+  seo_keywords TEXT,
+  seo_canonical_url TEXT,
+  seo_image TEXT,
+  seo_no_index BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- 4. Tabel Leads (Formulir Konsultasi & Permintaan Penawaran)
 CREATE TABLE IF NOT EXISTS public.leads (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
@@ -85,36 +117,84 @@ CREATE TABLE IF NOT EXISTS public.settings (
   hero_headline TEXT,
   hero_subheadline TEXT,
   ar_feature_active BOOLEAN DEFAULT true,
+  seo_title TEXT,
+  seo_description TEXT,
+  seo_keywords TEXT,
+  seo_canonical_url TEXT,
+  seo_image TEXT,
+  seo_no_index BOOLEAN DEFAULT false,
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Migrasi aman untuk project yang sudah memakai schema versi sebelumnya
+ALTER TABLE public.services
+  ADD COLUMN IF NOT EXISTS seo_title TEXT,
+  ADD COLUMN IF NOT EXISTS seo_description TEXT,
+  ADD COLUMN IF NOT EXISTS seo_keywords TEXT,
+  ADD COLUMN IF NOT EXISTS seo_canonical_url TEXT,
+  ADD COLUMN IF NOT EXISTS seo_image TEXT,
+  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false;
+
+ALTER TABLE public.portfolio
+  ADD COLUMN IF NOT EXISTS seo_title TEXT,
+  ADD COLUMN IF NOT EXISTS seo_description TEXT,
+  ADD COLUMN IF NOT EXISTS seo_keywords TEXT,
+  ADD COLUMN IF NOT EXISTS seo_canonical_url TEXT,
+  ADD COLUMN IF NOT EXISTS seo_image TEXT,
+  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false;
+
+ALTER TABLE public.settings
+  ADD COLUMN IF NOT EXISTS seo_title TEXT,
+  ADD COLUMN IF NOT EXISTS seo_description TEXT,
+  ADD COLUMN IF NOT EXISTS seo_keywords TEXT,
+  ADD COLUMN IF NOT EXISTS seo_canonical_url TEXT,
+  ADD COLUMN IF NOT EXISTS seo_image TEXT,
+  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false;
 
 -- Row Level Security (RLS)
 ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.portfolio ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
 
 -- Policy: Publik bisa membaca konten
+DROP POLICY IF EXISTS "Public Read Services" ON public.services;
 CREATE POLICY "Public Read Services" ON public.services FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Portfolio" ON public.portfolio;
 CREATE POLICY "Public Read Portfolio" ON public.portfolio FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Published Articles" ON public.articles;
+CREATE POLICY "Public Read Published Articles" ON public.articles FOR SELECT USING (status = 'published');
+DROP POLICY IF EXISTS "Public Read Testimonials" ON public.testimonials;
 CREATE POLICY "Public Read Testimonials" ON public.testimonials FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Settings" ON public.settings;
 CREATE POLICY "Public Read Settings" ON public.settings FOR SELECT USING (true);
 
 -- Policy: Publik bisa mengirim form konsultasi (Leads)
+DROP POLICY IF EXISTS "Public Insert Leads" ON public.leads;
 CREATE POLICY "Public Insert Leads" ON public.leads FOR INSERT WITH CHECK (true);
 
 -- Policy: Authenticated admin bisa mengelola semua data
-CREATE POLICY "Admin All Services" ON public.services FOR ALL TO authenticated USING (true);
-CREATE POLICY "Admin All Portfolio" ON public.portfolio FOR ALL TO authenticated USING (true);
-CREATE POLICY "Admin All Leads" ON public.leads FOR ALL TO authenticated USING (true);
-CREATE POLICY "Admin All Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true);
-CREATE POLICY "Admin All Settings" ON public.settings FOR ALL TO authenticated USING (true);
+DROP POLICY IF EXISTS "Admin All Services" ON public.services;
+CREATE POLICY "Admin All Services" ON public.services FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin All Portfolio" ON public.portfolio;
+CREATE POLICY "Admin All Portfolio" ON public.portfolio FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin All Articles" ON public.articles;
+CREATE POLICY "Admin All Articles" ON public.articles FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin All Leads" ON public.leads;
+CREATE POLICY "Admin All Leads" ON public.leads FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin All Testimonials" ON public.testimonials;
+CREATE POLICY "Admin All Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin All Settings" ON public.settings;
+CREATE POLICY "Admin All Settings" ON public.settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- Storage bucket untuk Upload Foto/Video Cover
 INSERT INTO storage.buckets (id, name, public) 
 VALUES ('satukelas-media', 'satukelas-media', true)
 ON CONFLICT (id) DO NOTHING;
 
+DROP POLICY IF EXISTS "Public Read Bucket" ON storage.objects;
 CREATE POLICY "Public Read Bucket" ON storage.objects FOR SELECT USING (bucket_id = 'satukelas-media');
+DROP POLICY IF EXISTS "Auth Upload Bucket" ON storage.objects;
 CREATE POLICY "Auth Upload Bucket" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'satukelas-media');

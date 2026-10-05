@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/.satukelas-data/
 
 # debug
 npm-debug.log*

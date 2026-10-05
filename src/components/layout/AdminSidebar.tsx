@@ -6,6 +6,7 @@ import {
   LayoutDashboard, 
   Layers, 
   Briefcase, 
+  FileText,
   Inbox, 
   Settings, 
   Database, 
@@ -19,6 +20,7 @@ export function AdminSidebar() {
 
   const navItems = [
     { label: 'Ringkasan Dashboard', href: '/admin', icon: LayoutDashboard },
+    { label: 'Kelola Artikel', href: '/admin/articles', icon: FileText },
     { label: 'Kelola Portofolio', href: '/admin/portfolio', icon: Layers },
     { label: 'Kelola Layanan', href: '/admin/services', icon: Briefcase },
     { label: 'Formulir Klien (Leads)', href: '/admin/leads', icon: Inbox },

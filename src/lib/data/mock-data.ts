@@ -1,4 +1,6 @@
-import { PortfolioItem, ServiceItem, Lead, Testimonial, SiteSettings } from '@/types';
+import { Article, PortfolioItem, ServiceItem, Lead, Testimonial, SiteSettings } from '@/types';
+
+export const INITIAL_ARTICLES: Article[] = [];
 
 export const INITIAL_SETTINGS: SiteSettings = {
   site_name: 'Satukelas Projects',
@@ -18,6 +20,12 @@ export const INITIAL_SETTINGS: SiteSettings = {
   hero_headline: 'Abadikan Jejak Masa Sekolah dengan Sentuhan Sinematik & Teknologi AR',
   hero_subheadline: 'Kami membantu sekolah, guru, dan panitia siswa menciptakan Buku Tahunan interaktif (Augmented Reality), Video Profile institusi bergengsi, serta Dokumentasi Wisuda berstandar siaran profesional.',
   ar_feature_active: true,
+  seo_title: 'Satukelas Projects | Produksi Kreatif Sekolah',
+  seo_description: 'Layanan buku tahunan, video profil, dokumentasi acara, dan materi visual sekolah dari Surabaya.',
+  seo_keywords: 'buku tahunan sekolah, video profil sekolah, dokumentasi wisuda, Surabaya',
+  seo_canonical_url: '',
+  seo_image: '',
+  seo_no_index: false,
 };
 
 export const INITIAL_SERVICES: ServiceItem[] = [

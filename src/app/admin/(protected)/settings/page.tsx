@@ -10,6 +10,7 @@ import { SiteSettings } from '@/types';
 import { Save, CheckCircle2, Phone, MapPin, Sparkles } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/icons';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
+import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -207,6 +208,13 @@ export default function AdminSettingsPage() {
             />
           </div>
         </div>
+
+        <SeoFieldsEditor
+          value={settings}
+          onChange={setSettings}
+          fallbackTitle={settings.site_name}
+          fallbackDescription={settings.description}
+        />
 
         <div className="flex justify-end">
           <Button

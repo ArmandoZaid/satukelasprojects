@@ -9,6 +9,24 @@
 erDiagram
     SERVICES ||--o{ PORTFOLIO : "categorizes"
     SERVICES ||--o{ LEADS : "service_interest"
+
+    ARTICLES {
+        string id PK
+        string slug UK
+        string title
+        text excerpt
+        text content
+        string cover_image
+        string status
+        timestamp published_at
+        string seo_title
+        string seo_description
+        string seo_canonical_url
+        string seo_image
+        boolean seo_no_index
+        timestamp created_at
+        timestamp updated_at
+    }
     
     SERVICES {
         string id PK
@@ -22,6 +40,12 @@ erDiagram
         bigint starting_price
         boolean featured
         text[] features
+        string seo_title
+        string seo_description
+        string seo_keywords
+        string seo_canonical_url
+        string seo_image
+        boolean seo_no_index
         timestamp created_at
     }
 
@@ -39,6 +63,12 @@ erDiagram
         boolean has_ar
         boolean featured
         text client_feedback
+        string seo_title
+        string seo_description
+        string seo_keywords
+        string seo_canonical_url
+        string seo_image
+        boolean seo_no_index
         timestamp created_at
     }
 
@@ -88,6 +118,12 @@ erDiagram
         string hero_headline
         text hero_subheadline
         boolean ar_feature_active
+        string seo_title
+        string seo_description
+        string seo_keywords
+        string seo_canonical_url
+        string seo_image
+        boolean seo_no_index
         timestamp updated_at
     }
 ```
@@ -181,6 +217,33 @@ Menyimpan data narahubung resmi dan teks presentasi dinamis. Menggunakan satu ba
 
 ---
 
+### 2.5. Tabel `articles` (Artikel dan Insight)
+
+Menyimpan artikel editorial dengan status publikasi dan metadata SEO individual.
+
+| Kolom | Tipe Data | Nullable | Default | Deskripsi |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | - | Primary key artikel |
+| `slug` | `TEXT` | No | - | Identifier unik untuk `/articles/[slug]` |
+| `title` | `TEXT` | No | - | Judul artikel |
+| `excerpt` | `TEXT` | Yes | NULL | Ringkasan pada daftar dan fallback deskripsi SEO |
+| `content` | `TEXT` | No | - | Isi artikel berbasis paragraf |
+| `cover_image` | `TEXT` | Yes | NULL | URL gambar cover |
+| `status` | `TEXT` | No | `'draft'` | Nilai `draft` atau `published` |
+| `published_at` | `TIMESTAMPTZ` | Yes | NULL | Waktu artikel diterbitkan |
+| `seo_title` | `TEXT` | Yes | NULL | Judul metadata, fallback ke `title` |
+| `seo_description` | `TEXT` | Yes | NULL | Deskripsi metadata, fallback ke `excerpt` |
+| `seo_keywords` | `TEXT` | Yes | NULL | Kata kunci dipisahkan koma |
+| `seo_canonical_url` | `TEXT` | Yes | NULL | Canonical URL opsional |
+| `seo_image` | `TEXT` | Yes | NULL | Gambar Open Graph dan Twitter |
+| `seo_no_index` | `BOOLEAN` | Yes | `false` | Mencegah pengindeksan mesin pencari |
+| `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu dibuat |
+| `updated_at` | `TIMESTAMPTZ` | No | `now()` | Waktu diperbarui |
+
+Field `seo_title`, `seo_description`, `seo_keywords`, `seo_canonical_url`, `seo_image`, dan `seo_no_index` juga tersedia pada `settings`, `services`, dan `portfolio`. Metadata global memakai `settings`, sedangkan route detail memakai record terkait.
+
+---
+
 ## 3. Matriks Keamanan Baris (Row Level Security - RLS)
 
 Supabase PostgreSQL melindungi data dengan aturan kebijakan berikut:
@@ -189,6 +252,7 @@ Supabase PostgreSQL melindungi data dengan aturan kebijakan berikut:
 |---|---|---|---|
 | `services` | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat layanan; hanya admin yang bisa merubah harga. |
 | `portfolio` | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat portofolio; admin mengelola publikasi. |
+| `articles` | `SELECT` hanya status `published` | `ALL` (CRUD) | Draft tetap privat dan artikel terbit dapat dibaca publik. |
 | `leads` | `INSERT` (Create Only) | `ALL` (CRUD) | Publik bisa mengirim form penawaran; nomor WA klien tidak boleh dibaca publik. |
 | `testimonials` | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan ulasan positif kepada pengunjung. |
 | `settings` | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan kontak WA ke pengunjung; admin mengubah tujuan nomor. |

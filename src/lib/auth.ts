@@ -1,0 +1,112 @@
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { cookies } from 'next/headers';
+import { createServerSupabaseClient, isServerSupabaseConfigured } from './supabase/server';
+
+export const LOCAL_ADMIN_COOKIE = 'satukelas_admin_session';
+const SESSION_DURATION_SECONDS = 60 * 60 * 8;
+
+type AdminIdentity = {
+  email: string;
+  provider: 'local' | 'supabase';
+};
+
+function getSessionSecret() {
+  return process.env.ADMIN_SESSION_SECRET || '';
+}
+
+function signLocalSession(email: string, expiresAt: number) {
+  const payload = `${email}|${expiresAt}`;
+  const signature = createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
+  return Buffer.from(`${payload}|${signature}`).toString('base64url');
+}
+
+function verifyLocalSession(value: string): AdminIdentity | null {
+  const secret = getSessionSecret();
+  if (!secret) return null;
+
+  try {
+    const [email, expiresAtRaw, signature] = Buffer.from(value, 'base64url').toString('utf8').split('|');
+    const expiresAt = Number(expiresAtRaw);
+    if (!email || !signature || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return null;
+
+    const expected = createHmac('sha256', secret).update(`${email}|${expiresAt}`).digest('hex');
+    if (signature.length !== expected.length) return null;
+    if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
+    return { email, provider: 'local' };
+  } catch {
+    return null;
+  }
+}
+
+function safeSecretEqual(value: string, expected: string) {
+  const valueHash = createHash('sha256').update(value).digest();
+  const expectedHash = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(valueHash, expectedHash);
+}
+
+export function isLocalAdminConfigured() {
+  return Boolean(
+    process.env.ADMIN_EMAIL &&
+    process.env.ADMIN_PASSWORD &&
+    process.env.ADMIN_SESSION_SECRET
+  );
+}
+
+export async function getAdminIdentity(): Promise<AdminIdentity | null> {
+  if (isServerSupabaseConfigured()) {
+    const supabase = await createServerSupabaseClient();
+    if (supabase) {
+      const { data } = await supabase.auth.getUser();
+      if (data.user?.email) return { email: data.user.email, provider: 'supabase' };
+    }
+  }
+
+  if (!isLocalAdminConfigured()) return null;
+  const cookieStore = await cookies();
+  const session = cookieStore.get(LOCAL_ADMIN_COOKIE)?.value;
+  return session ? verifyLocalSession(session) : null;
+}
+
+export async function signInAdmin(email: string, password: string) {
+  if (isServerSupabaseConfigured()) {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return { ok: false, message: 'Supabase belum dapat diakses.' } as const;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return error
+      ? { ok: false, message: 'Email atau password tidak sesuai.' } as const
+      : { ok: true } as const;
+  }
+
+  const configuredEmail = process.env.ADMIN_EMAIL || '';
+  const configuredPassword = process.env.ADMIN_PASSWORD || '';
+  if (!isLocalAdminConfigured()) {
+    return {
+      ok: false,
+      message: 'Login admin belum dikonfigurasi. Isi Supabase atau kredensial lokal di .env.local.',
+    } as const;
+  }
+
+  if (!safeSecretEqual(email.toLowerCase(), configuredEmail.toLowerCase()) || !safeSecretEqual(password, configuredPassword)) {
+    return { ok: false, message: 'Email atau password tidak sesuai.' } as const;
+  }
+
+  const expiresAt = Date.now() + SESSION_DURATION_SECONDS * 1000;
+  const cookieStore = await cookies();
+  cookieStore.set(LOCAL_ADMIN_COOKIE, signLocalSession(configuredEmail, expiresAt), {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: SESSION_DURATION_SECONDS,
+  });
+  return { ok: true } as const;
+}
+
+export async function signOutAdmin() {
+  if (isServerSupabaseConfigured()) {
+    const supabase = await createServerSupabaseClient();
+    await supabase?.auth.signOut();
+  }
+  const cookieStore = await cookies();
+  cookieStore.delete(LOCAL_ADMIN_COOKIE);
+}

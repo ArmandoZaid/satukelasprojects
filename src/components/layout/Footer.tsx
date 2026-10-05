@@ -11,6 +11,7 @@ const pageLinks = [
   { label: 'Beranda', href: '/' },
   { label: 'Layanan', href: '/services' },
   { label: 'Portofolio', href: '/portfolio' },
+  { label: 'Artikel', href: '/articles' },
   { label: 'Tentang', href: '/about' },
   { label: 'Kontak', href: '/contact' },
 ];

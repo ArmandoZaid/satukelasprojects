@@ -27,6 +27,7 @@ import {
   Play
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
+import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
 
 export default function AdminPortfolioPage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
@@ -50,6 +51,12 @@ export default function AdminPortfolioPage() {
     has_ar: true,
     featured: false,
     client_feedback: '',
+    seo_title: '',
+    seo_description: '',
+    seo_keywords: '',
+    seo_canonical_url: '',
+    seo_image: '',
+    seo_no_index: false,
   });
 
   const loadItems = () => {
@@ -74,6 +81,12 @@ export default function AdminPortfolioPage() {
       has_ar: true,
       featured: false,
       client_feedback: '',
+      seo_title: '',
+      seo_description: '',
+      seo_keywords: '',
+      seo_canonical_url: '',
+      seo_image: '',
+      seo_no_index: false,
     });
     setIsModalOpen(true);
   };
@@ -92,6 +105,12 @@ export default function AdminPortfolioPage() {
       has_ar: item.has_ar,
       featured: item.featured,
       client_feedback: item.client_feedback || '',
+      seo_title: item.seo_title || '',
+      seo_description: item.seo_description || '',
+      seo_keywords: item.seo_keywords || '',
+      seo_canonical_url: item.seo_canonical_url || '',
+      seo_image: item.seo_image || '',
+      seo_no_index: Boolean(item.seo_no_index),
     });
     setIsModalOpen(true);
   };
@@ -403,6 +422,14 @@ export default function AdminPortfolioPage() {
                   className="border-2 border-black bg-white text-xs"
                 />
               </div>
+
+              <SeoFieldsEditor
+                value={formData}
+                onChange={setFormData}
+                fallbackTitle={formData.title || 'Judul portofolio'}
+                fallbackDescription={formData.description || 'Deskripsi proyek'}
+                fallbackImage={formData.cover_image}
+              />
 
               <div className="flex flex-wrap items-center gap-6 pt-2">
                 <label className="flex items-center gap-2 cursor-pointer font-bold text-black">

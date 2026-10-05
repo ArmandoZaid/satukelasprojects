@@ -11,6 +11,7 @@ import { ServiceItem } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { Edit3, Check, X, Sparkles, Plus, Trash2, ArrowUpRight } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
+import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
 
 export default function AdminServicesPage() {
   const [services, setServices] = useState<ServiceItem[]>([]);
@@ -210,6 +211,14 @@ export default function AdminServicesPage() {
                   className="border-2 border-black bg-white text-xs"
                 />
               </div>
+
+              <SeoFieldsEditor
+                value={editingService}
+                onChange={setEditingService}
+                fallbackTitle={editingService.title}
+                fallbackDescription={editingService.description}
+                fallbackImage={editingService.image_url}
+              />
 
               <div className="flex justify-end gap-3 pt-4 border-t-2 border-black">
                 <Button type="button" variant="outline" size="sm" onClick={() => setEditingService(null)} className="border-2 border-black font-bold">
