@@ -64,10 +64,14 @@ export function verifySessionToken(token?: string | null): AdminIdentity | null 
 
 export async function getAdminIdentity(): Promise<AdminIdentity | null> {
   if (isServerSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
-    if (supabase) {
-      const { data } = await supabase.auth.getUser();
-      if (data.user?.email) return { email: data.user.email, provider: 'supabase' };
+    try {
+      const supabase = await createServerSupabaseClient();
+      if (supabase) {
+        const { data, error } = await supabase.auth.getUser();
+        if (!error && data?.user?.email) return { email: data.user.email, provider: 'supabase' };
+      }
+    } catch {
+      // Supabase auth failed (e.g. invalid/expired refresh token or network error)
     }
   }
 
@@ -78,18 +82,26 @@ export async function getAdminIdentity(): Promise<AdminIdentity | null> {
 }
 
 export async function signInAdmin(email: string, password: string) {
+  let supabaseHadAttempt = false;
   if (isServerSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
-    if (!supabase) return { ok: false, message: 'Supabase belum dapat diakses.' } as const;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error
-      ? { ok: false, message: 'Email atau password tidak sesuai.' } as const
-      : { ok: true } as const;
+    try {
+      const supabase = await createServerSupabaseClient();
+      if (supabase) {
+        supabaseHadAttempt = true;
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (!error) return { ok: true } as const;
+      }
+    } catch {
+      // Supabase signIn failed; fall through to local credentials if configured
+    }
   }
 
   const configuredEmail = process.env.ADMIN_EMAIL || '';
   const configuredPassword = process.env.ADMIN_PASSWORD || '';
   if (!isLocalAdminConfigured()) {
+    if (supabaseHadAttempt) {
+      return { ok: false, message: 'Email atau password tidak sesuai.' } as const;
+    }
     return {
       ok: false,
       message: 'Login admin belum dikonfigurasi. Isi Supabase atau kredensial lokal di .env.local.',
@@ -114,8 +126,12 @@ export async function signInAdmin(email: string, password: string) {
 
 export async function signOutAdmin() {
   if (isServerSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
-    await supabase?.auth.signOut();
+    try {
+      const supabase = await createServerSupabaseClient();
+      await supabase?.auth.signOut();
+    } catch {
+      // Ignore Supabase sign out failure
+    }
   }
   const cookieStore = await cookies();
   cookieStore.delete(LOCAL_ADMIN_COOKIE);

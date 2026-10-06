@@ -6,10 +6,14 @@ import { parseHomepageContent } from './homepage-content';
 
 async function readOne<T>(table: string, column: string, value: string, fallback: T | undefined) {
   if (!isServerSupabaseConfigured()) return fallback;
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return fallback;
-  const { data } = await supabase.from(table).select('*').eq(column, value).maybeSingle();
-  return (data as T | null) || fallback;
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return fallback;
+    const { data } = await supabase.from(table).select('*').eq(column, value).maybeSingle();
+    return (data as T | null) || fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function getServerSiteSettings(): Promise<SiteSettings> {
@@ -28,16 +32,23 @@ export async function getServerPortfolioBySlug(slug: string): Promise<PortfolioI
 }
 
 export async function getServerArticles(): Promise<Article[]> {
+  const localArticles = await readLocalContent('articles', INITIAL_ARTICLES);
+  const fallback = localArticles
+    .filter((article) => article.status === 'published')
+    .sort((a, b) => (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at));
+
   if (!isServerSupabaseConfigured()) {
-    const articles = await readLocalContent('articles', INITIAL_ARTICLES);
-    return articles
-      .filter((article) => article.status === 'published')
-      .sort((a, b) => (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at));
+    return fallback;
   }
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return INITIAL_ARTICLES;
-  const { data } = await supabase.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false });
-  return (data as Article[] | null) || INITIAL_ARTICLES;
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return fallback;
+    const { data } = await supabase.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false });
+    return (data as Article[] | null) || fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function getServerArticleBySlug(slug: string): Promise<Article | undefined> {
@@ -52,10 +63,10 @@ export async function getServerHomepageContent(): Promise<HomePageContent> {
   if (!isServerSupabaseConfigured()) {
     return parseHomepageContent(local);
   }
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return parseHomepageContent(local);
 
   try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return parseHomepageContent(local);
     const { data } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
     if (data && (data as { content?: unknown }).content) {
       return parseHomepageContent((data as { content: unknown }).content);
