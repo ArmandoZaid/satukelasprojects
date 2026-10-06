@@ -485,6 +485,23 @@ Purpose: publish production notes and practical guidance while keeping draft mat
 - Destructive actions retain a confirmation step before mutation. The toast reports only the final result after persistence succeeds or fails.
 - The stack remains inside the narrow viewport with no page-level horizontal overflow. Admin header actions reflow into a two-column mobile layout with `44px` targets.
 
+### 11.11 Admin media upload controls
+
+- Every image field across the admin interface (articles cover, portfolio cover and gallery, service icons, SEO images, and homepage media) provides an upload file button alongside the direct URL input.
+- File uploads enforce a strict client and server ceiling of 3 MB (3 * 1024 * 1024 bytes) per file.
+- Allowed image types: JPEG, PNG, WebP, GIF, and SVG. Any attempt to upload larger files or non-image types triggers immediate accessible validation feedback before transmission.
+- Media controls display an instant image preview with image dimensions, file size indicator, clear action, and fallback when an image URL fails to load.
+- Files upload to Supabase Storage bucket `satukelas-media` when cloud storage is active, with seamless local file system fallback under `public/uploads/` during offline development.
+
+### 11.12 Dynamic homepage CMS controls
+
+- The admin interface includes a dedicated Homepage management section (`/admin/homepage`).
+- All homepage copy (hero headline, highlight, subtitle, badges, quotes, crew roles, AR spotlight copy, marquee items, and consultation topics) can be updated dynamically.
+- Section visibility toggles allow administrators to enable or disable optional sections (such as AR spotlight or marquee ticker) without editing code.
+- Homepage imagery (hero book visual, AR scan visual, and social preview assets) supports the universal 3 MB media uploader.
+- The public homepage loads content from the database or local server store dynamically with resilient static fallbacks so the page never renders blank if records are empty.
+
+
 ## 12. Content integrity and performance
 
 - Use real CMS data or explicitly labeled placeholders.

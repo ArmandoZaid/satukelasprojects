@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings';
+type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings' | 'homepage';
 
 function getDataDirectory() {
   return process.env.SATUKELAS_LOCAL_DATA_DIR || join(process.cwd(), '.satukelas-data');

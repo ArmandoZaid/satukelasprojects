@@ -1,4 +1,108 @@
-import { Article, PortfolioItem, ServiceItem, Lead, Testimonial, SiteSettings } from '@/types';
+import { Article, PortfolioItem, ServiceItem, Lead, Testimonial, SiteSettings, HomePageContent } from '@/types';
+
+export const INITIAL_HOMEPAGE_CONTENT: HomePageContent = {
+  hero_badge: 'Produksi visual untuk kebutuhan sekolah',
+  hero_title: 'Kenangan sekolah disusun jadi',
+  hero_title_highlight: 'cerita.',
+  hero_subtitle: 'Satukelas Projects mengerjakan buku tahunan, video profile, dokumentasi acara, dan materi visual sekolah. Konsep, produksi, serta hasil akhir dibahas bersama panitia dan pihak sekolah.',
+  hero_whatsapp_label: 'Tanya via WhatsApp',
+  hero_portfolio_label: 'Lihat portofolio',
+  hero_quote_badge: 'Konsultasi Konsep',
+  hero_quote_text: '"Punya ide tema buku tahunan impian? Diskusikan ide kreatifmu bersama tim kami."',
+  hero_book_image: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop',
+  hero_book_alt: 'Foto referensi buku terbuka untuk menggambarkan proses penyusunan buku tahunan',
+  hero_footer_note: 'Format editorial untuk menyimpan foto, pesan, dan cerita angkatan.',
+  hero_crew_profiles: [
+    {
+      id: 'photographer',
+      title: 'Fotografer & Pencahayaan',
+      roleBadge: 'Kru Lapangan',
+      variant: 'photographer',
+      badgeColor: 'bg-[#FFBD12]',
+      quote: 'Sesi foto angkatan, konsep candid, dan lighting studio portabel dibawa langsung ke sekolah.',
+      points: ['Foto kelas & perorangan', 'Pengarahan pose natural', 'Lighting studio profesional'],
+    },
+    {
+      id: 'editor',
+      title: 'Editor & Desainer Tata Letak',
+      roleBadge: 'Studio Desain',
+      variant: 'editor',
+      badgeColor: 'bg-[#FD5392]',
+      quote: 'Kurasi tata letak editorial, pemilihan palet warna angkatan, dan penyiapan proofing cetak.',
+      points: ['Desain layout bertema', 'Retouching & tone warna', 'Uji coba lembar cetak'],
+    },
+    {
+      id: 'director',
+      title: 'Pengarah Lapangan & Acara',
+      roleBadge: 'Koordinasi Proyek',
+      variant: 'director',
+      badgeColor: 'bg-[#00C6AE]',
+      quote: 'Memastikan rundown pemotretan berjalan tepat waktu dengan koordinasi bersama panitia.',
+      points: ['Pengaturan jadwal kelas', 'Briefing panitia sekolah', 'Kelancaran sesi foto'],
+    },
+  ],
+
+  marquee_enabled: true,
+  marquee_items: [
+    '📸 100% Tim Produksi Sendiri',
+    '📱 Fitur AR Interaktif',
+    '🎨 Layout Editorial Eksklusif',
+    '📍 Berbasis di Surabaya',
+    '💬 Konsultasi Konsep Tanpa Biaya',
+  ],
+
+  ar_section_enabled: true,
+  ar_badge: 'Fitur buku tahunan AR',
+  ar_title: 'Halaman cetak dapat terhubung ke media digital.',
+  ar_subtitle: 'Penanda pada halaman buku dipindai dengan kamera ponsel untuk membuka media yang sudah dikaitkan. Format media dan cara akses ditentukan saat perencanaan proyek.',
+  ar_scan_image: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=900&auto=format&fit=crop',
+  ar_scan_image_alt: 'Foto referensi rak buku untuk ilustrasi pemindaian konten AR',
+  ar_card_badge: 'Interaksi AR Satukelas',
+  ar_card_text: '"Halaman buku fisik discan kamera ponsel, langsung memutar video momen perpisahan atau behind-the-scenes!"',
+  ar_feature_1_title: 'Dipindai lewat ponsel',
+  ar_feature_1_desc: 'Pengguna membuka akses yang disiapkan lalu mengarahkan kamera ke penanda.',
+  ar_feature_2_title: 'Media disusun per proyek',
+  ar_feature_2_desc: 'Video atau materi digital dipilih bersama sesuai kebutuhan buku.',
+  ar_cta_label: 'Tanyakan demo AR',
+
+  services_badge: 'Pilih medium yang dibutuhkan untuk proyek sekolah.',
+  services_title: 'Layanan produksi',
+  services_subtitle: 'Daftar layanan dimuat dari katalog. Buka rincian untuk melihat ruang lingkup yang tersedia pada tiap layanan.',
+
+  portfolio_badge: 'Arsip proyek berdasarkan medium',
+  portfolio_title: 'Pilah berdasarkan kategori',
+  portfolio_cta_label: 'Buka semua portofolio',
+
+  consultation_badge: 'Bawa brief yang sudah ada',
+  consultation_title: 'Bahas kebutuhan proyek sekolahmu.',
+  consultation_subtitle: 'Sampaikan jenis proyek, jadwal, dan kebutuhan utama. Tim akan menanggapi melalui WhatsApp untuk membahas ruang lingkup berikutnya.',
+  consultation_topics: [
+    {
+      id: 'biaya',
+      tag: '💰 Biaya per Siswa',
+      bubble: 'Ingin tahu simulasi biaya per siswa? Sebutkan perkiraan jumlah angkatanmu, kami bantu hitungkan paketnya.',
+      buttonText: 'Tanya Perhitungan Biaya',
+      waMessage: 'Halo Satukelas Projects, saya ingin simulasi estimasi biaya buku tahunan untuk sekolah kami.',
+    },
+    {
+      id: 'jadwal',
+      tag: '📅 Jadwal Produksi',
+      bubble: 'Waktu terbaik pemotretan adalah sebelum masa ujian sekolah. Cek ketersediaan tanggal tim kami.',
+      buttonText: 'Cek Ketersediaan Tanggal',
+      waMessage: 'Halo Satukelas Projects, saya ingin mengecek ketersediaan jadwal pemotretan buku tahunan.',
+    },
+    {
+      id: 'konsep',
+      tag: '💡 Ide & Konsep',
+      bubble: 'Punya referensi tema buku tahunan (vintage, streetwear, atau cinematis)? Yuk diskusikan bersama.',
+      buttonText: 'Diskusi Ide Konsep',
+      waMessage: 'Halo Satukelas Projects, kami punya ide konsep untuk buku tahunan dan ingin diskusi dengan tim kreatif.',
+    },
+  ],
+  consultation_form_label: 'Gunakan formulir kontak',
+  consultation_status_label: 'Konsultasi online via WhatsApp',
+};
+
 
 export const INITIAL_ARTICLES: Article[] = [];
 

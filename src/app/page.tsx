@@ -6,9 +6,30 @@ import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { getPortfolio, getServices, getSiteSettings } from '@/lib/data-service';
-import type { CategoryType, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
-import { ArrowRight, BookOpen, Camera, MessageSquare, Play, RotateCcw, ScanLine, Smartphone } from 'lucide-react';
+import {
+  getHomepageContent,
+  getPortfolio,
+  getServices,
+  getSiteSettings,
+} from '@/lib/data-service';
+import { INITIAL_HOMEPAGE_CONTENT } from '@/lib/data/mock-data';
+import type {
+  CategoryType,
+  HomePageContent,
+  PortfolioItem,
+  ServiceItem,
+  SiteSettings,
+} from '@/types';
+import {
+  ArrowRight,
+  BookOpen,
+  Camera,
+  MessageSquare,
+  Play,
+  RotateCcw,
+  ScanLine,
+  Smartphone,
+} from 'lucide-react';
 
 const categories: Array<{ id: 'all' | CategoryType; label: string }> = [
   { id: 'all', label: 'Semua' },
@@ -27,9 +48,16 @@ const categoryLabels: Record<CategoryType, string> = {
   branding: 'Branding',
 };
 
-const serviceColors = ['bg-[#F6BF75]', 'bg-[#F86F64]', 'bg-[#8766AC] text-white', 'bg-[#4150B1] text-white'];
+const serviceColors = [
+  'bg-[#F6BF75]',
+  'bg-[#F86F64]',
+  'bg-[#8766AC] text-white',
+  'bg-[#4150B1] text-white',
+];
+
 const controlClass =
   'inline-flex min-h-11 items-center justify-center gap-2 border-2 border-black px-5 py-2.5 text-sm font-bold transition-colors hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#FD5392] active:text-black';
+
 const textLinkClass =
   'inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 decoration-[#FD5392] underline-offset-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392]';
 
@@ -37,72 +65,30 @@ export default function HomePage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
+  const [homepage, setHomepage] = useState<HomePageContent>(INITIAL_HOMEPAGE_CONTENT);
   const [activeCategory, setActiveCategory] = useState<'all' | CategoryType>('all');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const [heroView, setHeroView] = useState<'preview' | 'crew'>('preview');
-  const [activeCrew, setActiveCrew] = useState<'photographer' | 'editor' | 'director'>('photographer');
-  const [ctaTopic, setCtaTopic] = useState<'biaya' | 'jadwal' | 'konsep'>('biaya');
-
-  const crewProfiles = {
-    photographer: {
-      title: 'Fotografer & Pencahayaan',
-      roleBadge: 'Kru Lapangan',
-      variant: 'photographer' as const,
-      badgeColor: 'bg-[#FFBD12]',
-      quote: 'Sesi foto angkatan, konsep candid, dan lighting studio portabel dibawa langsung ke sekolah.',
-      points: ['Foto kelas & perorangan', 'Pengarahan pose natural', 'Lighting studio profesional'],
-    },
-    editor: {
-      title: 'Editor & Desainer Tata Letak',
-      roleBadge: 'Studio Desain',
-      variant: 'editor' as const,
-      badgeColor: 'bg-[#FD5392]',
-      quote: 'Kurasi tata letak editorial, pemilihan palet warna angkatan, dan penyiapan proofing cetak.',
-      points: ['Desain layout bertema', 'Retouching & tone warna', 'Uji coba lembar cetak'],
-    },
-    director: {
-      title: 'Pengarah Lapangan & Acara',
-      roleBadge: 'Koordinasi Proyek',
-      variant: 'director' as const,
-      badgeColor: 'bg-[#00C6AE]',
-      quote: 'Memastikan rundown pemotretan berjalan tepat waktu dengan koordinasi bersama panitia.',
-      points: ['Pengaturan jadwal kelas', 'Briefing panitia sekolah', 'Kelancaran sesi foto'],
-    },
-  };
-
-  const ctaTopics = {
-    biaya: {
-      tag: '💰 Biaya per Siswa',
-      bubble: 'Ingin tahu simulasi biaya per siswa? Sebutkan perkiraan jumlah angkatanmu, kami bantu hitungkan paketnya.',
-      buttonText: 'Tanya Perhitungan Biaya',
-      waMessage: 'Halo Satukelas Projects, saya ingin simulasi estimasi biaya buku tahunan untuk sekolah kami.',
-    },
-    jadwal: {
-      tag: '📅 Jadwal Produksi',
-      bubble: 'Waktu terbaik pemotretan adalah sebelum masa ujian sekolah. Cek ketersediaan tanggal tim kami.',
-      buttonText: 'Cek Ketersediaan Tanggal',
-      waMessage: 'Halo Satukelas Projects, saya ingin mengecek ketersediaan jadwal pemotretan buku tahunan.',
-    },
-    konsep: {
-      tag: '💡 Ide & Konsep',
-      bubble: 'Punya referensi tema buku tahunan (vintage, streetwear, atau cinematis)? Yuk diskusikan bersama.',
-      buttonText: 'Diskusi Ide Konsep',
-      waMessage: 'Halo Satukelas Projects, kami punya ide konsep untuk buku tahunan dan ingin diskusi dengan tim kreatif.',
-    },
-  };
+  const [activeCrewIndex, setActiveCrewIndex] = useState<number>(0);
+  const [activeTopicIndex, setActiveTopicIndex] = useState<number>(0);
 
   const loadData = async (showLoading = true) => {
     if (showLoading) setStatus('loading');
     try {
-      const [nextSettings, nextServices, nextPortfolio] = await Promise.all([
-        getSiteSettings(),
-        getServices(),
-        getPortfolio(),
-      ]);
+      const [nextSettings, nextServices, nextPortfolio, nextHomepage] =
+        await Promise.all([
+          getSiteSettings(),
+          getServices(),
+          getPortfolio(),
+          getHomepageContent(),
+        ]);
       setSettings(nextSettings);
       setServices(nextServices);
       setPortfolio(nextPortfolio);
+      if (nextHomepage) {
+        setHomepage(nextHomepage);
+      }
       setStatus('ready');
     } catch (error) {
       console.error('Gagal memuat data homepage', error);
@@ -118,38 +104,107 @@ export default function HomePage() {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  const waNumber = settings?.whatsapp_number?.replace(/\D/g, '') || '6281234567890';
-  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Satukelas Projects, saya ingin konsultasi tentang buku tahunan atau produksi visual sekolah.')}`;
-  const filteredPortfolio = (activeCategory === 'all' ? portfolio : portfolio.filter((item) => item.category === activeCategory)).slice(0, 6);
+  const waNumber =
+    settings?.whatsapp_number?.replace(/\D/g, '') || '6281234567890';
+  const defaultWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    'Halo Satukelas Projects, saya ingin konsultasi tentang buku tahunan atau produksi visual sekolah.'
+  )}`;
+
+  const filteredPortfolio = (
+    activeCategory === 'all'
+      ? portfolio
+      : portfolio.filter((item) => item.category === activeCategory)
+  ).slice(0, 6);
+
+  const crewList = homepage.hero_crew_profiles || [];
+  const currentCrew = crewList[activeCrewIndex] || crewList[0] || {
+    id: 'photographer',
+    title: 'Fotografer & Pencahayaan',
+    roleBadge: 'Kru Lapangan',
+    variant: 'photographer' as const,
+    badgeColor: 'bg-[#FFBD12]',
+    quote:
+      'Sesi foto angkatan, konsep candid, dan lighting studio portabel dibawa langsung ke sekolah.',
+    points: [
+      'Foto kelas & perorangan',
+      'Pengarahan pose natural',
+      'Lighting studio profesional',
+    ],
+  };
+
+  const topicList = homepage.consultation_topics || [];
+  const currentTopic = topicList[activeTopicIndex] || topicList[0] || {
+    id: 'biaya',
+    tag: 'Biaya per Siswa',
+    bubble:
+      'Ingin tahu simulasi biaya per siswa? Sebutkan perkiraan jumlah angkatanmu, kami bantu hitungkan paketnya.',
+    buttonText: 'Tanya Perhitungan Biaya',
+    waMessage:
+      'Halo Satukelas Projects, saya ingin simulasi estimasi biaya buku tahunan untuk sekolah kami.',
+  };
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-black selection:bg-[#FD5392] selection:text-black">
       <Navbar />
       <main className="flex-1 pt-20 md:pt-24">
+        {/* HERO SECTION */}
         <section className="border-b-2 border-black">
           <div className="mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
             <div className="flex flex-col justify-between px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[42rem] lg:border-r-2 lg:border-black lg:px-10 lg:py-20">
               <div>
-                <p className="mb-6 max-w-max border border-black bg-[#F6BF75] px-3 py-1.5 text-xs font-bold sm:text-sm">Produksi visual untuk kebutuhan sekolah</p>
-                <h1 className="max-w-4xl text-[clamp(3rem,8vw,6.5rem)] font-bold leading-[0.92] tracking-[-0.065em]">Kenangan sekolah disusun jadi <span className="text-[#D77185]">cerita.</span></h1>
-                <p className="mt-8 max-w-2xl text-base leading-7 sm:text-lg sm:leading-8">Satukelas Projects mengerjakan buku tahunan, video profile, dokumentasi acara, dan materi visual sekolah. Konsep, produksi, serta hasil akhir dibahas bersama panitia dan pihak sekolah.</p>
+                <p className="mb-6 max-w-max border border-black bg-[#F6BF75] px-3 py-1.5 text-xs font-bold sm:text-sm">
+                  {homepage.hero_badge || 'Produksi visual untuk kebutuhan sekolah'}
+                </p>
+                <h1 className="max-w-4xl text-[clamp(3rem,8vw,6.5rem)] font-bold leading-[0.92] tracking-[-0.065em]">
+                  {homepage.hero_title}{' '}
+                  {homepage.hero_title_highlight && (
+                    <span className="text-[#D77185]">
+                      {homepage.hero_title_highlight}
+                    </span>
+                  )}
+                </h1>
+                <p className="mt-8 max-w-2xl text-base leading-7 sm:text-lg sm:leading-8">
+                  {homepage.hero_subtitle}
+                </p>
               </div>
               <div>
                 <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`${controlClass} bg-[#FD5392]`}><MessageSquare aria-hidden="true" className="size-5" /> Tanya via WhatsApp</a>
-                  <Link href="/portfolio" className={`${controlClass} bg-white`}>Lihat portofolio <ArrowRight aria-hidden="true" className="size-5" /></Link>
+                  <a
+                    href={defaultWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${controlClass} bg-[#FD5392]`}
+                  >
+                    <MessageSquare aria-hidden="true" className="size-5" />{' '}
+                    {homepage.hero_whatsapp_label || 'Tanya via WhatsApp'}
+                  </a>
+                  <Link
+                    href="/portfolio"
+                    className={`${controlClass} bg-white`}
+                  >
+                    {homepage.hero_portfolio_label || 'Lihat portofolio'}{' '}
+                    <ArrowRight aria-hidden="true" className="size-5" />
+                  </Link>
                 </div>
                 <div className="mt-8 flex items-center gap-3.5 border-2 border-black bg-[#F8F6EF] p-3.5 shadow-[4px_4px_0px_0px_#000]">
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-full border-2 border-black bg-[#FFBD12]">
-                    <CharacterPerson variant="raise-hand" className="h-auto w-full translate-y-1" />
+                    <CharacterPerson
+                      variant="raise-hand"
+                      className="h-auto w-full translate-y-1"
+                    />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-black uppercase tracking-wider text-[#D77185]">Konsultasi Konsep</p>
-                    <p className="text-xs font-bold text-black sm:text-sm leading-snug">"Punya ide tema buku tahunan impian? Diskusikan ide kreatifmu bersama tim kami."</p>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-[#D77185]">
+                      {homepage.hero_quote_badge || 'Konsultasi Konsep'}
+                    </p>
+                    <p className="text-xs font-bold text-black sm:text-sm leading-snug">
+                      {homepage.hero_quote_text}
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
+
             <div className="grid min-h-[30rem] grid-rows-[auto_1fr_auto] bg-[#F86F64] lg:min-h-[42rem]">
               <div className="grid grid-cols-2 border-b-2 border-black bg-white">
                 <button
@@ -161,7 +216,7 @@ export default function HomePage() {
                       : 'bg-neutral-100 text-neutral-600 hover:bg-white hover:text-black'
                   }`}
                 >
-                  📖 Hasil Cetak & AR
+                  Hasil Cetak & AR
                 </button>
                 <button
                   type="button"
@@ -172,7 +227,7 @@ export default function HomePage() {
                       : 'bg-neutral-100 text-neutral-600 hover:bg-white hover:text-black'
                   }`}
                 >
-                  👥 Kru Kreatif ({crewProfiles[activeCrew].roleBadge})
+                  Kru Kreatif ({currentCrew.roleBadge})
                 </button>
               </div>
 
@@ -180,10 +235,17 @@ export default function HomePage() {
                 <div className="relative m-4 flex min-h-[22rem] flex-col justify-between overflow-hidden border-2 border-black bg-white sm:m-6 lg:m-8 lg:mb-4">
                   <div className="relative min-h-[18rem] flex-1 overflow-hidden">
                     <Image
-                      src="https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop"
-                      alt="Foto referensi buku terbuka untuk menggambarkan proses penyusunan buku tahunan"
+                      src={
+                        homepage.hero_book_image ||
+                        'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop'
+                      }
+                      alt={
+                        homepage.hero_book_alt ||
+                        'Foto referensi buku terbuka untuk menggambarkan proses penyusunan buku tahunan'
+                      }
                       fill
                       priority
+                      unoptimized
                       sizes="(max-width: 1024px) 100vw, 45vw"
                       className="object-cover"
                     />
@@ -193,37 +255,50 @@ export default function HomePage() {
                       className="group absolute right-3 top-3 z-10 flex items-center gap-2 border-2 border-black bg-[#F8F6EF] px-3 py-2 text-left shadow-[3px_3px_0px_0px_#000] transition-transform hover:-translate-y-0.5 active:translate-y-0"
                     >
                       <div className="size-8 shrink-0 overflow-hidden rounded-full border-2 border-black bg-[#FFBD12]">
-                        <CharacterPerson variant="raise-hand" className="h-auto w-full translate-y-1" />
+                        <CharacterPerson
+                          variant="raise-hand"
+                          className="h-auto w-full translate-y-1"
+                        />
                       </div>
                       <div>
-                        <span className="block text-[10px] font-black uppercase text-[#FD5392]">Kru Produksi</span>
-                        <span className="block text-xs font-bold leading-tight group-hover:underline">Kenalan dengan tim ↗</span>
+                        <span className="block text-[10px] font-black uppercase text-[#FD5392]">
+                          Kru Produksi
+                        </span>
+                        <span className="block text-xs font-bold leading-tight group-hover:underline">
+                          Kenalan dengan tim
+                        </span>
                       </div>
                     </button>
                   </div>
                   <div className="grid grid-cols-3 border-t-2 border-black bg-white text-center text-xs font-bold sm:text-sm">
-                    <span className="border-r-2 border-black px-2 py-3">Konsep</span>
-                    <span className="border-r-2 border-black px-2 py-3">Produksi</span>
+                    <span className="border-r-2 border-black px-2 py-3">
+                      Konsep
+                    </span>
+                    <span className="border-r-2 border-black px-2 py-3">
+                      Produksi
+                    </span>
                     <span className="px-2 py-3">Final</span>
                   </div>
                 </div>
               ) : (
                 <div className="m-4 flex flex-col justify-between border-2 border-black bg-[#F8F6EF] p-4 sm:m-6 sm:p-6 lg:m-8 lg:mb-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-neutral-600">Pilih Tim Produksi:</span>
+                    <span className="text-[11px] font-black uppercase tracking-wider text-neutral-600">
+                      Pilih Tim Produksi:
+                    </span>
                     <div className="flex flex-wrap gap-1.5">
-                      {(['photographer', 'editor', 'director'] as const).map((role) => (
+                      {crewList.map((crew, idx) => (
                         <button
-                          key={role}
+                          key={crew.id || idx}
                           type="button"
-                          onClick={() => setActiveCrew(role)}
+                          onClick={() => setActiveCrewIndex(idx)}
                           className={`border-2 border-black px-3 py-1.5 text-xs font-bold transition-all ${
-                            activeCrew === role
-                              ? `${crewProfiles[role].badgeColor} text-black shadow-[2px_2px_0px_0px_#000]`
+                            activeCrewIndex === idx
+                              ? `${crew.badgeColor || 'bg-[#FD5392]'} text-black shadow-[2px_2px_0px_0px_#000]`
                               : 'bg-white hover:bg-neutral-100'
                           }`}
                         >
-                          {role === 'photographer' ? '📸 Fotografer' : role === 'editor' ? '🎨 Editor' : '🎬 Director'}
+                          {crew.title}
                         </button>
                       ))}
                     </div>
@@ -232,17 +307,22 @@ export default function HomePage() {
                   <div className="my-auto grid items-center gap-6 sm:grid-cols-[1fr_auto] py-4">
                     <div className="space-y-3">
                       <div className="inline-block border-2 border-black bg-white px-2.5 py-1 text-xs font-extrabold shadow-[2px_2px_0px_0px_#000]">
-                        {crewProfiles[activeCrew].title}
+                        {currentCrew.title}
                       </div>
                       <div className="relative border-2 border-black bg-white p-3.5 text-xs sm:text-sm font-bold leading-relaxed shadow-[3px_3px_0px_0px_#000]">
-                        <p>"{crewProfiles[activeCrew].quote}"</p>
+                        <p>&ldquo;{currentCrew.quote}&rdquo;</p>
                         <div className="absolute -bottom-2 left-6 size-3 rotate-45 border-b-2 border-r-2 border-black bg-white" />
                       </div>
                       <div className="pt-2">
-                        <p className="text-[11px] font-black uppercase tracking-wider text-neutral-600 mb-1.5">Tanggung Jawab Utama:</p>
+                        <p className="text-[11px] font-black uppercase tracking-wider text-neutral-600 mb-1.5">
+                          Tanggung Jawab Utama:
+                        </p>
                         <ul className="space-y-1.5 text-xs">
-                          {crewProfiles[activeCrew].points.map((point, i) => (
-                            <li key={i} className="flex items-center gap-2 font-bold text-neutral-800">
+                          {currentCrew.points?.map((point, i) => (
+                            <li
+                              key={i}
+                              className="flex items-center gap-2 font-bold text-neutral-800"
+                            >
                               <span className="size-2 border border-black bg-[#FD5392]" />
                               {point}
                             </li>
@@ -252,13 +332,23 @@ export default function HomePage() {
                     </div>
                     <div className="flex justify-center sm:justify-end">
                       <div className="h-52 w-40 sm:h-64 sm:w-48 flex items-end justify-center">
-                        <CharacterPerson variant={crewProfiles[activeCrew].variant} className="h-full w-full object-contain translate-y-[2px]" />
+                        <CharacterPerson
+                          variant={
+                            (currentCrew.variant as
+                              | 'photographer'
+                              | 'editor'
+                              | 'director') || 'photographer'
+                          }
+                          className="h-full w-full object-contain translate-y-[2px]"
+                        />
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between border-t-2 border-black pt-3 text-xs">
-                    <span className="font-semibold text-neutral-700">Pilih tab peran di atas untuk melihat tugas kru</span>
+                    <span className="font-semibold text-neutral-700">
+                      Pilih tab peran di atas untuk melihat tugas kru
+                    </span>
                     <button
                       type="button"
                       onClick={() => setHeroView('preview')}
@@ -271,79 +361,249 @@ export default function HomePage() {
               )}
 
               <div className="grid grid-cols-[3.5rem_1fr] border-t-2 border-black bg-white">
-                <div className="flex items-center justify-center border-r-2 border-black bg-[#FD5392]"><BookOpen aria-hidden="true" className="size-6" /></div>
-                <p className="p-4 text-sm font-semibold leading-6 sm:p-5 sm:text-base">Format editorial untuk menyimpan foto, pesan, dan cerita angkatan.</p>
+                <div className="flex items-center justify-center border-r-2 border-black bg-[#FD5392]">
+                  <BookOpen aria-hidden="true" className="size-6" />
+                </div>
+                <p className="p-4 text-sm font-semibold leading-6 sm:p-5 sm:text-base">
+                  {homepage.hero_footer_note ||
+                    'Format editorial untuk menyimpan foto, pesan, dan cerita angkatan.'}
+                </p>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="border-b-2 border-black bg-[#FFBD12] py-2.5 overflow-hidden whitespace-nowrap">
-          <div className="flex items-center gap-8 text-xs sm:text-sm font-black uppercase tracking-wider">
-            <span className="flex items-center gap-2">📸 100% Tim Produksi Sendiri</span>
-            <span>✦</span>
-            <span className="flex items-center gap-2">📱 Fitur AR Interaktif</span>
-            <span>✦</span>
-            <span className="flex items-center gap-2">🎨 Layout Editorial Eksklusif</span>
-            <span>✦</span>
-            <span className="flex items-center gap-2">📍 Berbasis di Surabaya</span>
-            <span>✦</span>
-            <span className="flex items-center gap-2">💬 Konsultasi Konsep Tanpa Biaya</span>
+        {/* MARQUEE SECTION */}
+        {homepage.marquee_enabled && homepage.marquee_items?.length > 0 && (
+          <div className="border-b-2 border-black bg-[#FFBD12] py-2.5 overflow-hidden whitespace-nowrap">
+            <div className="flex items-center gap-8 text-xs sm:text-sm font-black uppercase tracking-wider">
+              {homepage.marquee_items.map((item, idx) => (
+                <span key={idx} className="flex items-center gap-8">
+                  <span className="flex items-center gap-2">{item}</span>
+                  <span>*</span>
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {status === 'error' && (
-          <section className="border-b-2 border-black bg-[#F86F64] px-4 py-8 sm:px-6" role="alert">
-            <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 sm:flex-row sm:items-center"><div><h2 className="text-xl font-bold">Data homepage belum berhasil dimuat</h2><p className="mt-1 leading-7">Periksa koneksi lalu coba lagi. Tautan konsultasi tetap dapat digunakan.</p></div><button type="button" onClick={() => void loadData()} className={`${controlClass} bg-white`}><RotateCcw aria-hidden="true" className="size-4" /> Muat ulang data</button></div>
+          <section
+            className="border-b-2 border-black bg-[#F86F64] px-4 py-8 sm:px-6"
+            role="alert"
+          >
+            <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-xl font-bold">
+                  Data homepage belum berhasil dimuat
+                </h2>
+                <p className="mt-1 leading-7">
+                  Periksa koneksi lalu coba lagi. Tautan konsultasi tetap dapat
+                  digunakan.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                className={`${controlClass} bg-white`}
+              >
+                <RotateCcw aria-hidden="true" className="size-4" /> Muat ulang
+                data
+              </button>
+            </div>
           </section>
         )}
 
-        {settings?.ar_feature_active !== false && (
+        {/* AR SECTION */}
+        {homepage.ar_section_enabled && settings?.ar_feature_active !== false && (
           <section className="border-b-2 border-black">
             <div className="mx-auto grid max-w-7xl lg:grid-cols-[minmax(20rem,0.82fr)_minmax(0,1.18fr)]">
               <div className="order-2 border-t-2 border-black bg-[#4150B1] p-4 sm:p-8 lg:order-1 lg:border-r-2 lg:border-t-0 lg:p-10">
-                <div className="mx-auto max-w-md border-2 border-black bg-white p-3"><div className="relative aspect-[4/5] overflow-hidden border-2 border-black bg-white"><Image src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=900&auto=format&fit=crop" alt="Foto referensi rak buku untuk ilustrasi pemindaian konten AR" fill sizes="(max-width: 1024px) 90vw, 32vw" className="object-cover" /><div className="absolute inset-6 border-2 border-[#FD5392]"><span className="absolute -left-1 -top-1 size-4 border-2 border-black bg-[#FD5392]" /><span className="absolute -bottom-1 -right-1 size-4 border-2 border-black bg-[#FD5392]" /></div><div className="absolute inset-x-4 bottom-4 border-2 border-black bg-white p-3"><p className="flex items-center gap-2 text-xs font-bold sm:text-sm"><ScanLine aria-hidden="true" className="size-5 shrink-0" /> Arahkan kamera ke penanda AR</p></div></div></div>
+                <div className="mx-auto max-w-md border-2 border-black bg-white p-3">
+                  <div className="relative aspect-[4/5] overflow-hidden border-2 border-black bg-white">
+                    <Image
+                      src={
+                        homepage.ar_scan_image ||
+                        'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=900&auto=format&fit=crop'
+                      }
+                      alt={
+                        homepage.ar_scan_image_alt ||
+                        'Foto referensi rak buku untuk ilustrasi pemindaian konten AR'
+                      }
+                      fill
+                      unoptimized
+                      sizes="(max-width: 1024px) 90vw, 32vw"
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-6 border-2 border-[#FD5392]">
+                      <span className="absolute -left-1 -top-1 size-4 border-2 border-black bg-[#FD5392]" />
+                      <span className="absolute -bottom-1 -right-1 size-4 border-2 border-black bg-[#FD5392]" />
+                    </div>
+                    <div className="absolute inset-x-4 bottom-4 border-2 border-black bg-white p-3">
+                      <p className="flex items-center gap-2 text-xs font-bold sm:text-sm">
+                        <ScanLine aria-hidden="true" className="size-5 shrink-0" />{' '}
+                        Arahkan kamera ke penanda AR
+                      </p>
+                    </div>
+                  </div>
+                </div>
                 <div className="mx-auto mt-4 max-w-md border-2 border-black bg-[#F8F6EF] p-3.5 shadow-[4px_4px_0px_0px_#000]">
                   <div className="flex items-start gap-3">
                     <div className="size-11 shrink-0 overflow-hidden rounded-full border-2 border-black bg-white">
-                      <CharacterPerson variant="thoughtful" className="h-auto w-full translate-y-1" />
+                      <CharacterPerson
+                        variant="thoughtful"
+                        className="h-auto w-full translate-y-1"
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-[#4150B1]">Interaksi AR Satukelas</p>
+                      <p className="text-[11px] font-black uppercase tracking-wider text-[#4150B1]">
+                        {homepage.ar_card_badge || 'Interaksi AR Satukelas'}
+                      </p>
                       <p className="text-xs font-bold leading-snug">
-                        "Halaman buku fisik discan kamera ponsel, langsung memutar video momen perpisahan atau behind-the-scenes!"
+                        {homepage.ar_card_text}
                       </p>
                     </div>
                   </div>
                 </div>
               </div>
+
               <div className="order-1 px-4 py-14 sm:px-6 sm:py-20 lg:order-2 lg:px-12 lg:py-24">
-                <p className="mb-6 max-w-max border border-black bg-[#FD5392] px-3 py-1.5 text-xs font-bold sm:text-sm">Fitur buku tahunan AR</p>
-                <h2 className="max-w-3xl text-[clamp(2.4rem,6vw,5rem)] font-bold leading-[0.96] tracking-[-0.055em]">Halaman cetak dapat terhubung ke media digital.</h2>
-                <p className="mt-7 max-w-2xl text-base leading-7 sm:text-lg sm:leading-8">Penanda pada halaman buku dipindai dengan kamera ponsel untuk membuka media yang sudah dikaitkan. Format media dan cara akses ditentukan saat perencanaan proyek.</p>
-                <div className="mt-10 grid border-2 border-black sm:grid-cols-2"><div className="border-b-2 border-black p-5 sm:border-b-0 sm:border-r-2"><Smartphone aria-hidden="true" className="mb-5 size-7 text-[#4150B1]" /><h3 className="font-bold">Dipindai lewat ponsel</h3><p className="mt-2 text-sm leading-6">Pengguna membuka akses yang disiapkan lalu mengarahkan kamera ke penanda.</p></div><div className="bg-[#F6BF75] p-5"><Play aria-hidden="true" className="mb-5 size-7" /><h3 className="font-bold">Media disusun per proyek</h3><p className="mt-2 text-sm leading-6">Video atau materi digital dipilih bersama sesuai kebutuhan buku.</p></div></div>
-                <a href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Satukelas Projects, saya ingin melihat alur demo AR.')}`} target="_blank" rel="noopener noreferrer" className={`${controlClass} mt-8 bg-[#FD5392]`}><Camera aria-hidden="true" className="size-5" /> Tanyakan demo AR</a>
+                <p className="mb-6 max-w-max border border-black bg-[#FD5392] px-3 py-1.5 text-xs font-bold sm:text-sm">
+                  {homepage.ar_badge || 'Fitur buku tahunan AR'}
+                </p>
+                <h2 className="max-w-3xl text-[clamp(2.4rem,6vw,5rem)] font-bold leading-[0.96] tracking-[-0.055em]">
+                  {homepage.ar_title}
+                </h2>
+                <p className="mt-7 max-w-2xl text-base leading-7 sm:text-lg sm:leading-8">
+                  {homepage.ar_subtitle}
+                </p>
+                <div className="mt-10 grid border-2 border-black sm:grid-cols-2">
+                  <div className="border-b-2 border-black p-5 sm:border-b-0 sm:border-r-2">
+                    <Smartphone
+                      aria-hidden="true"
+                      className="mb-5 size-7 text-[#4150B1]"
+                    />
+                    <h3 className="font-bold">{homepage.ar_feature_1_title}</h3>
+                    <p className="mt-2 text-sm leading-6">
+                      {homepage.ar_feature_1_desc}
+                    </p>
+                  </div>
+                  <div className="bg-[#F6BF75] p-5">
+                    <Play aria-hidden="true" className="mb-5 size-7" />
+                    <h3 className="font-bold">{homepage.ar_feature_2_title}</h3>
+                    <p className="mt-2 text-sm leading-6">
+                      {homepage.ar_feature_2_desc}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                    'Halo Satukelas Projects, saya ingin melihat alur demo AR.'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${controlClass} mt-8 bg-[#FD5392]`}
+                >
+                  <Camera aria-hidden="true" className="size-5" />{' '}
+                  {homepage.ar_cta_label || 'Tanyakan demo AR'}
+                </a>
               </div>
             </div>
           </section>
         )}
 
-        <section className="border-b-2 border-black px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24" id="layanan">
+        {/* LAYANAN SECTION */}
+        <section
+          className="border-b-2 border-black px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+          id="layanan"
+        >
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-6 border-b-2 border-black pb-8 md:grid-cols-[0.65fr_1.35fr] md:items-end"><p className="max-w-xs text-sm font-semibold leading-6">Pilih medium yang dibutuhkan untuk proyek sekolah.</p><div><h2 className="text-[clamp(2.5rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.055em]">Layanan produksi</h2><p className="mt-4 max-w-2xl leading-7">Daftar layanan dimuat dari katalog. Buka rincian untuk melihat ruang lingkup yang tersedia pada tiap layanan.</p></div></div>
+            <div className="grid gap-6 border-b-2 border-black pb-8 md:grid-cols-[0.65fr_1.35fr] md:items-end">
+              <p className="max-w-xs text-sm font-semibold leading-6">
+                {homepage.services_badge ||
+                  'Pilih medium yang dibutuhkan untuk proyek sekolah.'}
+              </p>
+              <div>
+                <h2 className="text-[clamp(2.5rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.055em]">
+                  {homepage.services_title || 'Layanan produksi'}
+                </h2>
+                <p className="mt-4 max-w-2xl leading-7">
+                  {homepage.services_subtitle}
+                </p>
+              </div>
+            </div>
             {status === 'loading' ? (
-              <DataState title="Memuat katalog layanan..." detail="Data layanan sedang diambil dari penyimpanan." loading />
+              <DataState
+                title="Memuat katalog layanan..."
+                detail="Data layanan sedang diambil dari penyimpanan."
+                loading
+              />
             ) : status === 'ready' && services.length === 0 ? (
-              <DataState title="Katalog layanan belum tersedia" detail="Hubungi tim melalui WhatsApp untuk membahas kebutuhan produksi sekolah." />
+              <DataState
+                title="Katalog layanan belum tersedia"
+                detail="Hubungi tim melalui WhatsApp untuk membahas kebutuhan produksi sekolah."
+              />
             ) : status === 'ready' ? (
               <div className="mt-10 border-x-2 border-t-2 border-black">
                 {services.map((service, index) => (
-                  <article key={service.id} className="grid border-b-2 border-black bg-white md:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)]">
-                    <div className="relative min-h-64 border-b-2 border-black bg-white md:min-h-72 md:border-b-0 md:border-r-2"><Image src={service.image_url} alt={`Foto referensi untuk kategori layanan ${service.title}`} fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover" /></div>
+                  <article
+                    key={service.id}
+                    className="grid border-b-2 border-black bg-white md:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)]"
+                  >
+                    <div className="relative min-h-64 border-b-2 border-black bg-white md:min-h-72 md:border-b-0 md:border-r-2">
+                      <Image
+                        src={
+                          service.image_url ||
+                          'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800&auto=format&fit=crop'
+                        }
+                        alt={`Foto referensi untuk kategori layanan ${service.title}`}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 768px) 100vw, 40vw"
+                        className="object-cover"
+                      />
+                    </div>
                     <div className="flex min-w-0 flex-col p-5 sm:p-7 lg:p-9">
-                      <div className="flex flex-wrap items-start justify-between gap-4"><span className={`border border-black px-3 py-1.5 text-xs font-bold ${serviceColors[index % serviceColors.length]}`}>Layanan {String(index + 1).padStart(2, '0')}</span>{service.badge && <span className="border border-black bg-white px-3 py-1.5 text-xs font-semibold text-black">{service.badge}</span>}</div>
-                      <h3 className="mt-6 text-2xl font-bold leading-tight sm:text-3xl">{service.title}</h3><p className="mt-2 font-semibold">{service.tagline}</p><p className="mt-5 line-clamp-4 text-sm leading-6">{service.description}</p>
-                      <div className="mt-7 flex flex-col gap-2 border-t border-black pt-4 sm:flex-row sm:items-center sm:justify-between"><Link href={`/services/${service.slug}`} className={textLinkClass}>Rincian layanan <ArrowRight aria-hidden="true" className="size-4" /></Link><a href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin bertanya tentang ${service.title}.`)}`} target="_blank" rel="noopener noreferrer" className={textLinkClass}>Tanya di WA</a></div>
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <span
+                          className={`border border-black px-3 py-1.5 text-xs font-bold ${
+                            serviceColors[index % serviceColors.length]
+                          }`}
+                        >
+                          Layanan {String(index + 1).padStart(2, '0')}
+                        </span>
+                        {service.badge && (
+                          <span className="border border-black bg-white px-3 py-1.5 text-xs font-semibold text-black">
+                            {service.badge}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-6 text-2xl font-bold leading-tight sm:text-3xl">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2 font-semibold">{service.tagline}</p>
+                      <p className="mt-5 line-clamp-4 text-sm leading-6">
+                        {service.description}
+                      </p>
+                      <div className="mt-7 flex flex-col gap-2 border-t border-black pt-4 sm:flex-row sm:items-center sm:justify-between">
+                        <Link
+                          href={`/services/${service.slug}`}
+                          className={textLinkClass}
+                        >
+                          Rincian layanan{' '}
+                          <ArrowRight aria-hidden="true" className="size-4" />
+                        </Link>
+                        <a
+                          href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                            `Halo Satukelas Projects, saya ingin bertanya tentang ${service.title}.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={textLinkClass}
+                        >
+                          Tanya di WA
+                        </a>
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -352,71 +612,196 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="border-b-2 border-black bg-[#F6BF75] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24" id="portofolio">
+        {/* PORTOFOLIO SECTION */}
+        <section
+          className="border-b-2 border-black bg-[#F6BF75] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+          id="portofolio"
+        >
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(28rem,1.15fr)] lg:items-end"><div><p className="mb-5 text-sm font-semibold">Arsip proyek berdasarkan medium</p><h2 className="text-[clamp(2.5rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.055em]">Pilah berdasarkan kategori</h2></div><div className="grid grid-cols-2 border-l-2 border-t-2 border-black sm:grid-cols-3" aria-label="Filter kategori portofolio">{categories.map((category) => (<button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} aria-pressed={activeCategory === category.id} className={`min-h-12 border-b-2 border-r-2 border-black px-3 py-2 text-sm font-bold transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#FD5392] ${activeCategory === category.id ? 'bg-black text-white' : 'bg-white hover:bg-[#FD5392] active:bg-[#F86F64]'}`}>{category.label}</button>))}</div></div>
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(28rem,1.15fr)] lg:items-end">
+              <div>
+                <p className="mb-5 text-sm font-semibold">
+                  {homepage.portfolio_badge || 'Arsip proyek berdasarkan medium'}
+                </p>
+                <h2 className="text-[clamp(2.5rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.055em]">
+                  {homepage.portfolio_title || 'Pilah berdasarkan kategori'}
+                </h2>
+              </div>
+              <div
+                className="grid grid-cols-2 border-l-2 border-t-2 border-black sm:grid-cols-3"
+                aria-label="Filter kategori portofolio"
+              >
+                {categories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => setActiveCategory(category.id)}
+                    aria-pressed={activeCategory === category.id}
+                    className={`min-h-12 border-b-2 border-r-2 border-black px-3 py-2 text-sm font-bold transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#FD5392] ${
+                      activeCategory === category.id
+                        ? 'bg-black text-white'
+                        : 'bg-white hover:bg-[#FD5392] active:bg-[#F86F64]'
+                    }`}
+                  >
+                    {category.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             {status === 'loading' ? (
-              <DataState title="Memuat arsip portofolio..." detail="Daftar proyek sedang disiapkan." loading />
+              <DataState
+                title="Memuat arsip portofolio..."
+                detail="Daftar proyek sedang disiapkan."
+                loading
+              />
             ) : status === 'ready' && filteredPortfolio.length === 0 ? (
-              <DataState title="Belum ada proyek pada kategori ini" detail="Pilih kategori lain atau buka halaman portofolio untuk melihat arsip yang tersedia." />
+              <DataState
+                title="Belum ada proyek pada kategori ini"
+                detail="Pilih kategori lain atau buka halaman portofolio untuk melihat arsip yang tersedia."
+              />
             ) : status === 'ready' ? (
               <div className="mt-10 grid border-l-2 border-t-2 border-black md:grid-cols-2 lg:grid-cols-3">
                 {filteredPortfolio.map((item) => (
-                  <article key={item.id} className="flex min-w-0 flex-col border-b-2 border-r-2 border-black bg-white"><div className="relative aspect-[4/3] border-b-2 border-black bg-white"><Image src={item.cover_image} alt={`Foto referensi visual untuk kategori ${categoryLabels[item.category]}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-200 hover:scale-[1.02]" /></div><div className="flex flex-1 flex-col p-5 sm:p-6"><div className="flex flex-wrap gap-2"><span className="border border-black bg-[#8766AC] px-2.5 py-1 text-xs font-bold text-white">{categoryLabels[item.category]}</span>{item.has_ar && <span className="border border-black bg-[#FD5392] px-2.5 py-1 text-xs font-bold">Memuat fitur AR</span>}</div><p className="mt-5 text-xs font-bold text-neutral-700">{item.school_name}</p><h3 className="mt-1 text-xl font-bold leading-tight">{item.title}</h3><p className="mt-3 line-clamp-3 text-sm leading-6 text-neutral-800">{item.description}</p><Link href={`/portfolio/${item.slug}`} className={`${textLinkClass} mt-5 border-t border-black pt-4`}>Buka rincian proyek <ArrowRight aria-hidden="true" className="size-4" /></Link></div></article>
+                  <article
+                    key={item.id}
+                    className="flex min-w-0 flex-col border-b-2 border-r-2 border-black bg-white"
+                  >
+                    <div className="relative aspect-[4/3] border-b-2 border-black bg-white">
+                      <Image
+                        src={
+                          item.cover_image ||
+                          'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=900&auto=format&fit=crop'
+                        }
+                        alt={`Foto referensi visual untuk kategori ${categoryLabels[item.category]}`}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-200 hover:scale-[1.02]"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                      <div className="flex flex-wrap gap-2">
+                        <span className="border border-black bg-[#8766AC] px-2.5 py-1 text-xs font-bold text-white">
+                          {categoryLabels[item.category]}
+                        </span>
+                        {item.has_ar && (
+                          <span className="border border-black bg-[#FD5392] px-2.5 py-1 text-xs font-bold">
+                            Memuat fitur AR
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-5 text-xs font-bold text-neutral-700">
+                        {item.school_name}
+                      </p>
+                      <h3 className="mt-1 text-xl font-bold leading-tight">
+                        {item.title}
+                      </h3>
+                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-neutral-800">
+                        {item.description}
+                      </p>
+                      <Link
+                        href={`/portfolio/${item.slug}`}
+                        className={`${textLinkClass} mt-5 border-t border-black pt-4`}
+                      >
+                        Buka rincian proyek{' '}
+                        <ArrowRight aria-hidden="true" className="size-4" />
+                      </Link>
+                    </div>
+                  </article>
                 ))}
               </div>
             ) : null}
-            <div className="mt-10 flex justify-end"><Link href="/portfolio" className={`${controlClass} bg-white`}>Buka semua portofolio <ArrowRight aria-hidden="true" className="size-5" /></Link></div>
+            <div className="mt-10 flex justify-end">
+              <Link
+                href="/portfolio"
+                className={`${controlClass} bg-white`}
+              >
+                {homepage.portfolio_cta_label || 'Buka semua portofolio'}{' '}
+                <ArrowRight aria-hidden="true" className="size-5" />
+              </Link>
+            </div>
           </div>
         </section>
 
+        {/* KONSULTASI SECTION */}
         <section className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div className="mx-auto grid max-w-7xl border-2 border-black lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]">
             <div className="bg-black p-7 text-white sm:p-10 lg:p-14">
-              <p className="text-sm font-semibold text-[#F6BF75]">Bawa brief yang sudah ada</p>
-              <h2 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.055em]">Bahas kebutuhan proyek sekolahmu.</h2>
-              <p className="mt-6 max-w-2xl text-base leading-7 sm:text-lg sm:leading-8">Sampaikan jenis proyek, jadwal, dan kebutuhan utama. Tim akan menanggapi melalui WhatsApp untuk membahas ruang lingkup berikutnya.</p>
+              <p className="text-sm font-semibold text-[#F6BF75]">
+                {homepage.consultation_badge || 'Bawa brief yang sudah ada'}
+              </p>
+              <h2 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.055em]">
+                {homepage.consultation_title || 'Bahas kebutuhan proyek sekolahmu.'}
+              </h2>
+              <p className="mt-6 max-w-2xl text-base leading-7 sm:text-lg sm:leading-8">
+                {homepage.consultation_subtitle}
+              </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href={`https://wa.me/${waNumber}?text=${encodeURIComponent(ctaTopics[ctaTopic].waMessage)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-white bg-[#FD5392] px-5 py-2.5 text-sm font-bold text-black transition-colors hover:bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#F86F64]">
-                  <MessageSquare aria-hidden="true" className="size-5" /> {ctaTopics[ctaTopic].buttonText}
+                <a
+                  href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                    currentTopic.waMessage
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-white bg-[#FD5392] px-5 py-2.5 text-sm font-bold text-black transition-colors hover:bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#F86F64]"
+                >
+                  <MessageSquare aria-hidden="true" className="size-5" />{' '}
+                  {currentTopic.buttonText}
                 </a>
-                <Link href="/contact" className="inline-flex min-h-11 items-center justify-center border-2 border-white bg-black px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#F6BF75] active:text-black">
-                  Gunakan formulir kontak
+                <Link
+                  href="/contact"
+                  className="inline-flex min-h-11 items-center justify-center border-2 border-white bg-black px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#F6BF75] active:text-black"
+                >
+                  {homepage.consultation_form_label || 'Gunakan formulir kontak'}
                 </Link>
               </div>
             </div>
+
             <div className="grid min-h-64 grid-rows-[auto_1fr_auto] border-t-2 border-black bg-[#F8F6EF] lg:border-l-2 lg:border-t-0">
               <div className="border-b-2 border-black bg-white p-3.5">
-                <p className="text-[11px] font-black uppercase tracking-wider text-neutral-600 mb-2">Pilih topik konsultasi:</p>
+                <p className="text-[11px] font-black uppercase tracking-wider text-neutral-600 mb-2">
+                  Pilih topik konsultasi:
+                </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {(['biaya', 'jadwal', 'konsep'] as const).map((topic) => (
+                  {topicList.map((topic, idx) => (
                     <button
-                      key={topic}
+                      key={topic.id || idx}
                       type="button"
-                      onClick={() => setCtaTopic(topic)}
+                      onClick={() => setActiveTopicIndex(idx)}
                       className={`border-2 border-black px-2.5 py-1 text-xs font-bold transition-all ${
-                        ctaTopic === topic
+                        activeTopicIndex === idx
                           ? 'bg-[#FD5392] text-black shadow-[2px_2px_0px_0px_#000]'
                           : 'bg-[#F8F6EF] hover:bg-neutral-100'
                       }`}
                     >
-                      {ctaTopics[topic].tag}
+                      {topic.tag}
                     </button>
                   ))}
                 </div>
               </div>
+
               <div className="flex flex-col justify-between overflow-hidden px-6 pt-5 pb-0">
                 <div className="relative mb-2 border-2 border-black bg-white p-3 text-xs sm:text-sm font-bold leading-relaxed shadow-[3px_3px_0px_0px_#000]">
-                  <p>"{ctaTopics[ctaTopic].bubble}"</p>
+                  <p>&ldquo;{currentTopic.bubble}&rdquo;</p>
                   <div className="absolute -bottom-2 left-8 size-3 rotate-45 border-b-2 border-r-2 border-black bg-white" />
                 </div>
                 <div className="flex items-end justify-center">
-                  <CharacterPerson variant="presenting" className="h-auto w-full max-w-[15.5rem] translate-y-[2px]" />
+                  <CharacterPerson
+                    variant="presenting"
+                    className="h-auto w-full max-w-[15.5rem] translate-y-[2px]"
+                  />
                 </div>
               </div>
+
               <div className="border-t-2 border-black bg-white px-6 py-3.5 text-xs font-bold flex items-center justify-between">
-                <span>Konsultasi online via WhatsApp</span>
-                <span className="flex items-center gap-1.5 text-[#FD5392]"><span className="size-2 rounded-full bg-[#FD5392] animate-pulse" /> Respon Cepat</span>
+                <span>
+                  {homepage.consultation_status_label ||
+                    'Konsultasi online via WhatsApp'}
+                </span>
+                <span className="flex items-center gap-1.5 text-[#FD5392]">
+                  <span className="size-2 rounded-full bg-[#FD5392] animate-pulse" />{' '}
+                  Respon Cepat
+                </span>
               </div>
             </div>
           </div>
@@ -427,9 +812,20 @@ export default function HomePage() {
   );
 }
 
-function DataState({ title, detail, loading = false }: { title: string; detail: string; loading?: boolean }) {
+function DataState({
+  title,
+  detail,
+  loading = false,
+}: {
+  title: string;
+  detail: string;
+  loading?: boolean;
+}) {
   return (
-    <div className="mt-10 border-2 border-black bg-white p-6" role={loading ? 'status' : undefined}>
+    <div
+      className="mt-10 border-2 border-black bg-white p-6"
+      role={loading ? 'status' : undefined}
+    >
       <h3 className="font-bold">{title}</h3>
       <p className="mt-2 text-sm leading-6">{detail}</p>
     </div>

@@ -6,7 +6,8 @@ import {
   ServiceItem,
   Lead,
   Testimonial,
-  SiteSettings
+  SiteSettings,
+  HomePageContent,
 } from '@/types';
 import {
   INITIAL_ARTICLES,
@@ -14,8 +15,10 @@ import {
   INITIAL_SERVICES,
   INITIAL_PORTFOLIO,
   INITIAL_TESTIMONIALS,
-  INITIAL_LEADS
+  INITIAL_LEADS,
+  INITIAL_HOMEPAGE_CONTENT,
 } from './data/mock-data';
+import { parseHomepageContent } from './homepage-content';
 import { createClient, isSupabaseConfigured } from './supabase/client';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 
@@ -26,6 +29,7 @@ const STORAGE_KEYS = {
   PORTFOLIO: 'satukelas_portfolio',
   TESTIMONIALS: 'satukelas_testimonials',
   LEADS: 'satukelas_leads',
+  HOMEPAGE: 'satukelas_homepage',
 };
 
 // Helper safe localStorage access
@@ -48,7 +52,7 @@ function setLocal<T>(key: string, data: T) {
   }
 }
 
-async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio', fallback: T): Promise<T> {
+async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage', fallback: T): Promise<T> {
   if (typeof window === 'undefined') return fallback;
   try {
     const response = await fetch(`/api/admin/content/${resource}`, { cache: 'no-store' });
@@ -59,7 +63,7 @@ async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'serv
   }
 }
 
-async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio', data: T): Promise<boolean> {
+async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage', data: T): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   try {
     const response = await fetch(`/api/admin/content/${resource}`, {
@@ -345,6 +349,42 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   return getLocal<Testimonial[]>(STORAGE_KEYS.TESTIMONIALS, INITIAL_TESTIMONIALS);
 }
 
+// -------------------------------------------------------------
+// HOMEPAGE
+// -------------------------------------------------------------
+export async function getHomepageContent(): Promise<HomePageContent> {
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
+      if (data && (data as { content?: unknown }).content) {
+        return parseHomepageContent((data as { content: unknown }).content);
+      }
+    }
+  }
+  const browserFallback = getLocal<HomePageContent>(STORAGE_KEYS.HOMEPAGE, INITIAL_HOMEPAGE_CONTENT);
+  const localAdmin = await getLocalAdminContent<HomePageContent>('homepage', browserFallback);
+  return parseHomepageContent(localAdmin);
+}
+
+export async function saveHomepageContent(content: HomePageContent): Promise<boolean> {
+  const parsed = parseHomepageContent(content);
+  setLocal(STORAGE_KEYS.HOMEPAGE, parsed);
+
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('homepage_content')
+        .upsert({ id: 'default', content: parsed, updated_at: new Date().toISOString() })
+        .select('id');
+      return mutationAffectedExpectedRows(data, error, ['default']);
+    }
+  }
+
+  return saveLocalAdminContent('homepage', parsed);
+}
+
 // Reset data to default (helpful for testing)
 export function resetToDemoData() {
   if (typeof window === 'undefined') return;
@@ -353,4 +393,5 @@ export function resetToDemoData() {
   localStorage.setItem(STORAGE_KEYS.PORTFOLIO, JSON.stringify(INITIAL_PORTFOLIO));
   localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(INITIAL_TESTIMONIALS));
   localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(INITIAL_LEADS));
+  localStorage.setItem(STORAGE_KEYS.HOMEPAGE, JSON.stringify(INITIAL_HOMEPAGE_CONTENT));
 }

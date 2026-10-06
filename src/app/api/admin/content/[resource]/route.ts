@@ -3,6 +3,7 @@ import { getAdminIdentity } from '@/lib/auth';
 import { readLocalContent, writeLocalContent } from '@/lib/local-content-store';
 import {
   INITIAL_ARTICLES,
+  INITIAL_HOMEPAGE_CONTENT,
   INITIAL_PORTFOLIO,
   INITIAL_SERVICES,
   INITIAL_SETTINGS,
@@ -14,6 +15,7 @@ const fallbacks = {
   portfolio: INITIAL_PORTFOLIO,
   services: INITIAL_SERVICES,
   settings: INITIAL_SETTINGS,
+  homepage: INITIAL_HOMEPAGE_CONTENT,
 } as const;
 
 type ResourceName = keyof typeof fallbacks;
@@ -63,9 +65,9 @@ export async function PUT(
     return NextResponse.json({ error: 'Payload JSON tidak valid.' }, { status: 400 });
   }
 
-  if (authorization.resource === 'settings') {
+  if (authorization.resource === 'settings' || authorization.resource === 'homepage') {
     if (!data || Array.isArray(data) || typeof data !== 'object') {
-      return NextResponse.json({ error: 'Format pengaturan tidak valid.' }, { status: 400 });
+      return NextResponse.json({ error: 'Format data konten tidak valid.' }, { status: 400 });
     }
   } else if (!Array.isArray(data)) {
     return NextResponse.json({ error: 'Format daftar konten tidak valid.' }, { status: 400 });

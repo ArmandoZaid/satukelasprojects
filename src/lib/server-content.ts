@@ -1,7 +1,8 @@
-import { INITIAL_ARTICLES, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS } from './data/mock-data';
+import { INITIAL_ARTICLES, INITIAL_HOMEPAGE_CONTENT, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS } from './data/mock-data';
 import { readLocalContent } from './local-content-store';
 import { createServerSupabaseClient, isServerSupabaseConfigured } from './supabase/server';
-import type { Article, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
+import type { Article, HomePageContent, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
+import { parseHomepageContent } from './homepage-content';
 
 async function readOne<T>(table: string, column: string, value: string, fallback: T | undefined) {
   if (!isServerSupabaseConfigured()) return fallback;
@@ -45,3 +46,23 @@ export async function getServerArticleBySlug(slug: string): Promise<Article | un
   const article = await readOne<Article>('articles', 'slug', slug, fallback);
   return article?.status === 'published' ? article : undefined;
 }
+
+export async function getServerHomepageContent(): Promise<HomePageContent> {
+  const local = await readLocalContent('homepage', INITIAL_HOMEPAGE_CONTENT);
+  if (!isServerSupabaseConfigured()) {
+    return parseHomepageContent(local);
+  }
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return parseHomepageContent(local);
+
+  try {
+    const { data } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
+    if (data && (data as { content?: unknown }).content) {
+      return parseHomepageContent((data as { content: unknown }).content);
+    }
+  } catch {
+    // fallback jika tabel belum siap
+  }
+  return parseHomepageContent(local);
+}
+

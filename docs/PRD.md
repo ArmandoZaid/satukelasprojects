@@ -97,7 +97,9 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 | **FR-11** | Admin - CRUD Artikel | Membuat, mengedit, menerbitkan, menarik ke draft, dan menghapus artikel. | P0 (Must Have) |
 | **FR-12** | Dynamic SEO | Admin dapat mengatur metadata global serta metadata per artikel, portofolio, dan layanan. | P0 (Must Have) |
 | **FR-13** | Public - Artikel | Menampilkan daftar artikel terbit dan halaman detail berdasarkan slug. | P0 (Must Have) |
-| **FR-14** | Metadata Output | Route publik menghasilkan title, description, canonical, robots, Open Graph, dan Twitter Card dari data tersimpan. | P0 (Must Have) |
+| **FR-14** | Admin - Media Uploader | Mengunggah gambar maksimal 3 MB per file sebagai alternatif berdampingan dengan input URL untuk semua field gambar admin. | P0 (Must Have) |
+| **FR-15** | Admin - Homepage CMS | Mengelola teks headline, subheadline, CTA, gambar hero/AR, urutan, dan visibilitas section beranda secara dinamis. | P0 (Must Have) |
+| **FR-16** | Metadata Output | Route publik menghasilkan title, description, canonical, robots, Open Graph, dan Twitter Card dari data tersimpan. | P0 (Must Have) |
 
 ---
 

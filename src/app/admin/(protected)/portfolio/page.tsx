@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { AdminImageInput } from '@/components/admin/AdminImageInput';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminPortfolioPage() {
@@ -114,6 +115,14 @@ export default function AdminPortfolioPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.cover_image.trim()) {
+      error({
+        title: 'Foto sampul wajib diisi',
+        message: 'Silakan masukkan URL atau unggah file gambar sampul portofolio.',
+      });
+      return;
+    }
+
     const generatedSlug = formData.slug.trim()
       ? formData.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-')
       : formData.title.toLowerCase().replace(/[^a-z0-9-]/g, '-');
@@ -421,16 +430,16 @@ export default function AdminPortfolioPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="font-bold text-black">URL Gambar Cover (Foto Utama) *</label>
-                <Input
-                  required
-                  placeholder="https://images.unsplash.com/..."
-                  value={formData.cover_image}
-                  onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
-                  className="border-2 border-black bg-white text-xs"
-                />
-              </div>
+              <AdminImageInput
+                id="portfolio-cover"
+                label="Gambar Cover (Foto Utama) *"
+                required
+                placeholder="https://images.unsplash.com/..."
+                value={formData.cover_image}
+                onChange={(url) => setFormData({ ...formData, cover_image: url })}
+                helpText="Unggah file foto karya (maks 3 MB) atau masukkan URL gambar."
+                aspectRatio="video"
+              />
 
               <div className="space-y-1.5">
                 <label className="font-bold text-black">Deskripsi Konsep Karya</label>

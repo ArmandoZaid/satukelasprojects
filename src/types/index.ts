@@ -98,3 +98,72 @@ export interface SiteSettings extends SeoFields {
   hero_subheadline: string;
   ar_feature_active: boolean;
 }
+
+export interface CrewProfileItem {
+  id: 'photographer' | 'editor' | 'director';
+  title: string;
+  roleBadge: string;
+  variant: 'photographer' | 'editor' | 'director';
+  badgeColor: string;
+  quote: string;
+  points: string[];
+}
+
+export interface CtaTopicItem {
+  id: 'biaya' | 'jadwal' | 'konsep';
+  tag: string;
+  bubble: string;
+  buttonText: string;
+  waMessage: string;
+}
+
+export interface HomePageContent extends SeoFields {
+  id?: string;
+  hero_badge: string;
+  hero_title: string;
+  hero_title_highlight: string;
+  hero_subtitle: string;
+  hero_whatsapp_label: string;
+  hero_portfolio_label: string;
+  hero_quote_badge: string;
+  hero_quote_text: string;
+  hero_book_image: string;
+  hero_book_alt: string;
+  hero_footer_note: string;
+  hero_crew_profiles: CrewProfileItem[];
+
+  marquee_enabled: boolean;
+  marquee_items: string[];
+
+  ar_section_enabled: boolean;
+  ar_badge: string;
+  ar_title: string;
+  ar_subtitle: string;
+  ar_scan_image: string;
+  ar_scan_image_alt: string;
+  ar_card_badge: string;
+  ar_card_text: string;
+  ar_feature_1_title: string;
+  ar_feature_1_desc: string;
+  ar_feature_2_title: string;
+  ar_feature_2_desc: string;
+  ar_cta_label: string;
+
+  services_badge: string;
+  services_title: string;
+  services_subtitle: string;
+
+  portfolio_badge: string;
+  portfolio_title: string;
+  portfolio_cta_label: string;
+
+  consultation_badge: string;
+  consultation_title: string;
+  consultation_subtitle: string;
+  consultation_topics: CtaTopicItem[];
+  consultation_form_label: string;
+  consultation_status_label: string;
+
+  updated_at?: string;
+}
+

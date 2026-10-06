@@ -2,6 +2,7 @@
 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminImageInput } from './AdminImageInput';
 import type { SeoFields } from '@/types';
 
 type Props<T extends SeoFields> = {
@@ -38,15 +39,20 @@ export function SeoFieldsEditor<T extends SeoFields>({ value, onChange, fallback
         <label htmlFor="seo-keywords" className="font-bold text-black">Kata kunci, pisahkan dengan koma</label>
         <Input id="seo-keywords" placeholder="yearbook, dokumentasi sekolah, Surabaya" value={value.seo_keywords || ''} onChange={(event) => setField('seo_keywords', event.target.value)} className="border-2 border-black bg-white text-xs" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-4">
         <div className="space-y-1.5">
-          <label htmlFor="seo-canonical" className="font-bold text-black">Canonical URL opsional</label>
+          <label htmlFor="seo-canonical" className="font-bold text-black text-xs uppercase tracking-wider">Canonical URL opsional</label>
           <Input id="seo-canonical" type="url" placeholder="https://domain.com/halaman" value={value.seo_canonical_url || ''} onChange={(event) => setField('seo_canonical_url', event.target.value)} className="border-2 border-black bg-white text-xs" />
         </div>
-        <div className="space-y-1.5">
-          <label htmlFor="seo-image" className="font-bold text-black">Gambar sosial</label>
-          <Input id="seo-image" placeholder={fallbackImage || 'https://domain.com/image.jpg'} value={value.seo_image || ''} onChange={(event) => setField('seo_image', event.target.value)} className="border-2 border-black bg-white text-xs" />
-        </div>
+        <AdminImageInput
+          id="seo-image"
+          label="Gambar sosial (Open Graph / Twitter)"
+          value={value.seo_image || ''}
+          onChange={(url) => setField('seo_image', url)}
+          placeholder={fallbackImage || 'https://domain.com/image.jpg'}
+          helpText="Maks 3 MB. URL fallback dari konten jika dikosongkan."
+          aspectRatio="wide"
+        />
       </div>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 border-2 border-black bg-white px-3 text-xs font-bold">
         <input type="checkbox" checked={Boolean(value.seo_no_index)} onChange={(event) => setField('seo_no_index', event.target.checked)} className="size-4 accent-[#F86F64]" />

@@ -11,6 +11,7 @@ import { formatCurrency } from '@/lib/utils';
 import { Edit3, X, ArrowUpRight } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { AdminImageInput } from '@/components/admin/AdminImageInput';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminServicesPage() {
@@ -206,14 +207,15 @@ export default function AdminServicesPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="font-bold text-black">URL Gambar Layanan</label>
-                <Input
-                  value={editingService.image_url}
-                  onChange={(e) => setEditingService({ ...editingService, image_url: e.target.value })}
-                  className="border-2 border-black bg-white text-xs"
-                />
-              </div>
+              <AdminImageInput
+                id="service-image"
+                label="Gambar Layanan"
+                value={editingService.image_url || ''}
+                onChange={(url) => setEditingService({ ...editingService, image_url: url })}
+                placeholder="https://images.unsplash.com/..."
+                helpText="Unggah icon/foto layanan (maks 3 MB) atau masukkan URL gambar."
+                aspectRatio="video"
+              />
 
               <div className="space-y-1.5">
                 <label className="font-bold text-black">Deskripsi Lengkap</label>

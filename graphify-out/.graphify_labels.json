@@ -1,12 +1,12 @@
 {
   "0": "package.json",
   "1": "next",
-  "2": "(protected)/page.tsx",
+  "2": "react",
   "3": "data-service.ts",
   "4": "PRODUCT REQUIREMENTS DOCUMENT (PRD)",
   "5": "compilerOptions",
   "6": "11. Route-specific public requirements",
-  "7": "server-content.ts",
+  "7": "[resource]/route.ts",
   "8": "seo.ts",
   "9": "AGENTS.md",
   "10": "postcss.config.mjs",
@@ -20,7 +20,7 @@
   "18": "3. Color system",
   "19": "5. Typography",
   "20": "6. Layout and composition",
-  "21": "admin/layout.tsx",
+  "21": "(protected)/page.tsx",
   "22": "AdminFeedback.tsx",
-  "23": "login/page.tsx"
+  "23": "auth.ts"
 }

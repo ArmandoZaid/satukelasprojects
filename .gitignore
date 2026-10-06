@@ -40,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# graphify cache
+graphify-out/cache/
+graphify-out/2026-*/
+
+# public uploads
+public/uploads/*
+!public/uploads/.gitkeep

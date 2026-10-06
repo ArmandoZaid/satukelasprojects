@@ -1,29 +1,29 @@
 # Graph Report - satukelasprojects  (2026-10-06)
 
 ## Corpus Check
-- 73 files · ~54,828 words
+- 84 files · ~61,609 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .ico 1, .css 1)
+- Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .ico 1, .css 1)
 
 ## Summary
-- 427 nodes · 1093 edges · 24 communities (20 shown, 4 thin omitted)
+- 469 nodes · 1248 edges · 24 communities (21 shown, 3 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f10fcbd6`
+- Built from commit: `d790e6ef`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - package.json
 - next
-- (protected)/page.tsx
+- react
 - data-service.ts
 - PRODUCT REQUIREMENTS DOCUMENT (PRD)
 - compilerOptions
 - 11. Route-specific public requirements
-- server-content.ts
+- [resource]/route.ts
 - seo.ts
 - AGENTS.md
 - postcss.config.mjs
@@ -36,54 +36,54 @@
 - 3. Color system
 - 5. Typography
 - 6. Layout and composition
-- admin/layout.tsx
+- (protected)/page.tsx
 - AdminFeedback.tsx
-- login/page.tsx
+- auth.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `next` - 31 edges
-2. `CharacterPerson()` - 27 edges
-3. `react` - 25 edges
+1. `next` - 33 edges
+2. `react` - 27 edges
+3. `CharacterPerson()` - 27 edges
 4. `getSiteSettings()` - 25 edges
-5. `lucide-react` - 22 edges
-6. `Footer()` - 22 edges
-7. `Navbar()` - 21 edges
-8. `isSupabaseConfigured()` - 21 edges
-9. `Button` - 18 edges
-10. `getPortfolio()` - 17 edges
+5. `lucide-react` - 24 edges
+6. `isSupabaseConfigured()` - 23 edges
+7. `Footer()` - 22 edges
+8. `Navbar()` - 21 edges
+9. `Button` - 20 edges
+10. `createClient()` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `PortfolioDetailPage()` --calls--> `PortfolioDetailClient()`  [EXTRACTED]
   src/app/portfolio/[slug]/page.tsx → src/app/portfolio/[slug]/PortfolioDetailClient.tsx
 - `ServiceDetailPage()` --calls--> `ServiceDetailClient()`  [EXTRACTED]
   src/app/services/[slug]/page.tsx → src/app/services/[slug]/ServiceDetailClient.tsx
-- `AdminArticlesPage()` --calls--> `useAdminFeedback()`  [EXTRACTED]
-  src/app/admin/(protected)/articles/page.tsx → src/components/admin/AdminFeedback.tsx
-- `AdminArticlesPage()` --calls--> `SeoFieldsEditor()`  [EXTRACTED]
-  src/app/admin/(protected)/articles/page.tsx → src/components/admin/SeoFieldsEditor.tsx
-- `AdminArticlesPage()` --calls--> `Button`  [EXTRACTED]
-  src/app/admin/(protected)/articles/page.tsx → src/components/ui/button.tsx
+- `AboutPage()` --calls--> `CharacterPerson()`  [EXTRACTED]
+  src/app/about/page.tsx → src/components/visual/CharacterPerson.tsx
+- `AdminArticlesPage()` --calls--> `addArticle()`  [EXTRACTED]
+  src/app/admin/(protected)/articles/page.tsx → src/lib/data-service.ts
+- `AdminArticlesPage()` --calls--> `deleteArticle()`  [EXTRACTED]
+  src/app/admin/(protected)/articles/page.tsx → src/lib/data-service.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (24 total, 4 thin omitted)
+## Communities (24 total, 3 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.05
-Nodes (42): eslintConfig, dependencies, clsx, lucide-react, next, react, react-dom, @supabase/ssr (+34 more)
+Nodes (40): eslintConfig, dependencies, clsx, lucide-react, next, react, react-dom, @supabase/ssr (+32 more)
 
 ### Community 1 - "next"
-Cohesion: 0.14
-Nodes (38): lucide-react, next, AboutPage(), ArticlesPage(), metadata, ContactPage(), Field(), categories (+30 more)
+Cohesion: 0.12
+Nodes (38): lucide-react, next, AboutPage(), metadata, ArticlesPage(), metadata, ArticleDetailPage(), generateMetadata() (+30 more)
 
-### Community 2 - "(protected)/page.tsx"
-Cohesion: 0.17
-Nodes (26): react, AdminDashboardPage(), AdminPortfolioPage(), AdminServicesPage(), AdminSettingsPage(), SetupSupabasePage(), useAdminFeedback(), Props (+18 more)
+### Community 2 - "react"
+Cohesion: 0.16
+Nodes (31): react, AdminArticlesPage(), ArticleForm, emptyArticle, slugify(), AdminHomepagePage(), AdminLeadsPage(), AdminPortfolioPage() (+23 more)
 
 ### Community 3 - "data-service.ts"
-Cohesion: 0.17
-Nodes (34): AdminArticlesPage(), ArticleForm, emptyArticle, slugify(), AdminLeadsPage(), addArticle(), addPortfolioItem(), deleteArticle() (+26 more)
+Cohesion: 0.13
+Nodes (43): INITIAL_ARTICLES, INITIAL_HOMEPAGE_CONTENT, INITIAL_LEADS, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS, INITIAL_TESTIMONIALS, PARTNER_SCHOOLS (+35 more)
 
 ### Community 4 - "PRODUCT REQUIREMENTS DOCUMENT (PRD)"
 Cohesion: 0.06
@@ -94,16 +94,16 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 6 - "11. Route-specific public requirements"
-Cohesion: 0.18
-Nodes (11): 11.10 Admin operation feedback, 11.1 Home (`/`), 11.2 Services index (`/services`), 11.3 Service detail (`/services/[slug]`), 11.4 Portfolio index (`/portfolio`), 11.5 Portfolio detail (`/portfolio/[slug]`), 11.6 About (`/about`), 11.7 Contact (`/contact`) (+3 more)
+Cohesion: 0.15
+Nodes (13): 11.10 Admin operation feedback, 11.11 Admin media upload controls, 11.12 Dynamic homepage CMS controls, 11.1 Home (`/`), 11.2 Services index (`/services`), 11.3 Service detail (`/services/[slug]`), 11.4 Portfolio index (`/portfolio`), 11.5 Portfolio detail (`/portfolio/[slug]`) (+5 more)
 
-### Community 7 - "server-content.ts"
-Cohesion: 0.09
-Nodes (37): logoutAction(), authorize(), fallbacks, GET(), isResourceName(), PUT(), ResourceName, AdminIdentity (+29 more)
+### Community 7 - "[resource]/route.ts"
+Cohesion: 0.22
+Nodes (11): authorize(), fallbacks, GET(), isResourceName(), PUT(), ResourceName, getContentPath(), getDataDirectory() (+3 more)
 
 ### Community 8 - "seo.ts"
-Cohesion: 0.13
-Nodes (19): ArticleDetailPage(), generateMetadata(), dynamic, geistSans, generateMetadata(), generateMetadata(), PortfolioDetailPage(), generateMetadata() (+11 more)
+Cohesion: 0.14
+Nodes (16): dynamic, geistSans, generateMetadata(), generateMetadata(), PortfolioDetailPage(), generateMetadata(), ServiceDetailPage(), absoluteUrl() (+8 more)
 
 ### Community 12 - "7. Component requirements"
 Cohesion: 0.22
@@ -141,33 +141,37 @@ Nodes (4): 5.1 Typeface direction, 5.2 Type scale, 5.3 Typography rules, 5. Typo
 Cohesion: 0.50
 Nodes (4): 6.1 Global structure, 6.2 Shared header and navigation, 6.3 Shared footer, 6. Layout and composition
 
-### Community 22 - "AdminFeedback.tsx"
-Cohesion: 0.11
-Nodes (21): nextConfig, vitest, ProtectedAdminLayout(), AdminFeedbackAction, AdminFeedbackState, AdminNotification, AdminNotificationType, getLatestAnnouncement() (+13 more)
+### Community 21 - "(protected)/page.tsx"
+Cohesion: 0.22
+Nodes (13): clsx, tailwind-merge, AdminDashboardPage(), Badge(), BadgeProps, Card(), CardContent(), CardDescription() (+5 more)
 
-### Community 23 - "login/page.tsx"
-Cohesion: 0.38
-Nodes (6): loginAction(), LoginState, initialState, LoginForm(), AdminLoginPage(), getSafeAdminRedirect()
+### Community 22 - "AdminFeedback.tsx"
+Cohesion: 0.12
+Nodes (20): logoutAction(), ProtectedAdminLayout(), AdminFeedbackAction, AdminFeedbackState, AdminNotification, AdminNotificationType, getLatestAnnouncement(), initialFeedbackState (+12 more)
+
+### Community 23 - "auth.ts"
+Cohesion: 0.08
+Nodes (39): nextConfig, vitest, loginAction(), LoginState, initialState, LoginForm(), AdminLoginPage(), dynamic (+31 more)
 
 ## Knowledge Gaps
-- **177 isolated node(s):** `eslintConfig`, `name`, `version`, `private`, `dev` (+172 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 187 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **186 isolated node(s):** `eslintConfig`, `name`, `version`, `private`, `dev` (+181 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 196 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `package.json`, `(protected)/page.tsx`, `data-service.ts`, `server-content.ts`, `seo.ts`, `admin/layout.tsx`, `AdminFeedback.tsx`, `login/page.tsx`?**
-  _High betweenness centrality (0.136) - this node is a cross-community bridge._
-- **Why does `react` connect `(protected)/page.tsx` to `package.json`, `next`, `data-service.ts`, `AdminFeedback.tsx`, `login/page.tsx`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Why does `lucide-react` connect `next` to `package.json`, `(protected)/page.tsx`, `data-service.ts`, `AdminFeedback.tsx`, `login/page.tsx`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `package.json`, `react`, `[resource]/route.ts`, `seo.ts`, `(protected)/page.tsx`, `AdminFeedback.tsx`, `auth.ts`?**
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `package.json`, `next`, `(protected)/page.tsx`, `AdminFeedback.tsx`, `auth.ts`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Why does `vitest` connect `auth.ts` to `package.json`, `data-service.ts`, `[resource]/route.ts`, `seo.ts`, `AdminFeedback.tsx`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **What connects `eslintConfig`, `name`, `version` to the rest of the system?**
-  _177 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _186 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
 - **Should `next` be split into smaller, more focused modules?**
-  _Cohesion score 0.1404081632653061 - nodes in this community are weakly interconnected._
-- **Should `PRODUCT REQUIREMENTS DOCUMENT (PRD)` be split into smaller, more focused modules?**
-  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12470588235294118 - nodes in this community are weakly interconnected._
+- **Should `data-service.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.12669683257918551 - nodes in this community are weakly interconnected._

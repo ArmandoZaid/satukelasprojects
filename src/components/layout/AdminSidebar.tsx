@@ -11,7 +11,8 @@ import {
   Settings, 
   Database, 
   ExternalLink,
-  Camera
+  Camera,
+  LayoutTemplate
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
@@ -20,6 +21,7 @@ export function AdminSidebar() {
 
   const navItems = [
     { label: 'Ringkasan Dashboard', href: '/admin', icon: LayoutDashboard },
+    { label: 'Konten Homepage', href: '/admin/homepage', icon: LayoutTemplate },
     { label: 'Kelola Artikel', href: '/admin/articles', icon: FileText },
     { label: 'Kelola Portofolio', href: '/admin/portfolio', icon: Layers },
     { label: 'Kelola Layanan', href: '/admin/services', icon: Briefcase },

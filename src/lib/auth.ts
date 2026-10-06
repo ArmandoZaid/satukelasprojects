@@ -52,6 +52,16 @@ export function isLocalAdminConfigured() {
   );
 }
 
+export function signSessionToken(payload: { email: string; expiresAt?: number }): string {
+  const expiresAt = payload.expiresAt ?? Date.now() + SESSION_DURATION_SECONDS * 1000;
+  return signLocalSession(payload.email, expiresAt);
+}
+
+export function verifySessionToken(token?: string | null): AdminIdentity | null {
+  if (!token) return null;
+  return verifyLocalSession(token);
+}
+
 export async function getAdminIdentity(): Promise<AdminIdentity | null> {
   if (isServerSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();

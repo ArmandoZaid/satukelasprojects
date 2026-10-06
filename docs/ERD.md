@@ -126,6 +126,12 @@ erDiagram
         boolean seo_no_index
         timestamp updated_at
     }
+
+    HOMEPAGE_CONTENT {
+        string id PK
+        jsonb content
+        timestamp updated_at
+    }
 ```
 
 ---

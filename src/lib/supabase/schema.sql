@@ -126,6 +126,13 @@ CREATE TABLE IF NOT EXISTS public.settings (
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+-- 6. Tabel Homepage Content (Konten Dinamis Teks, Urutan, dan Media Beranda)
+CREATE TABLE IF NOT EXISTS public.homepage_content (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  content JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
 -- Migrasi aman untuk project yang sudah memakai schema versi sebelumnya
 ALTER TABLE public.services
   ADD COLUMN IF NOT EXISTS seo_title TEXT,
@@ -158,6 +165,7 @@ ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.homepage_content ENABLE ROW LEVEL SECURITY;
 
 -- Policy: Publik bisa membaca konten
 DROP POLICY IF EXISTS "Public Read Services" ON public.services;
@@ -170,6 +178,8 @@ DROP POLICY IF EXISTS "Public Read Testimonials" ON public.testimonials;
 CREATE POLICY "Public Read Testimonials" ON public.testimonials FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Public Read Settings" ON public.settings;
 CREATE POLICY "Public Read Settings" ON public.settings FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Homepage" ON public.homepage_content;
+CREATE POLICY "Public Read Homepage" ON public.homepage_content FOR SELECT USING (true);
 
 -- Policy: Publik bisa mengirim form konsultasi (Leads)
 DROP POLICY IF EXISTS "Public Insert Leads" ON public.leads;
@@ -188,6 +198,8 @@ DROP POLICY IF EXISTS "Admin All Testimonials" ON public.testimonials;
 CREATE POLICY "Admin All Testimonials" ON public.testimonials FOR ALL TO authenticated USING (true) WITH CHECK (true);
 DROP POLICY IF EXISTS "Admin All Settings" ON public.settings;
 CREATE POLICY "Admin All Settings" ON public.settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin All Homepage" ON public.homepage_content;
+CREATE POLICY "Admin All Homepage" ON public.homepage_content FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- Storage bucket untuk Upload Foto/Video Cover
 INSERT INTO storage.buckets (id, name, public) 
