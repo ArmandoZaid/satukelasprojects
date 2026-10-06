@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "next.config.ts": {
-    "mtime": 1790956140.8046386,
-    "seen": 1790961537.0223281,
-    "ast_hash": "4aa1700b593619254ac367c255ea5df9",
+    "mtime": 1791259500.1461065,
+    "seen": 1791259967.7797194,
+    "ast_hash": "6577cd6939a805580c30163930042118",
     "semantic_hash": ""
   },
   "package.json": {
@@ -507,6 +507,12 @@
     "mtime": 1791257970.5524063,
     "seen": 1791258345.302037,
     "ast_hash": "90280016d6733d6e09258ea2b14c35e9",
+    "semantic_hash": ""
+  },
+  "src/lib/next-image-config.test.ts": {
+    "mtime": 1791259474.668558,
+    "seen": 1791259967.7860634,
+    "ast_hash": "1daadce711afd0642b9b490b9225fb2d",
     "semantic_hash": ""
   }
 }

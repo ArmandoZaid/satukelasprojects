@@ -1,17 +1,17 @@
 # Graph Report - satukelasprojects  (2026-10-06)
 
 ## Corpus Check
-- 72 files · ~54,777 words
+- 73 files · ~54,828 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .ico 1, .css 1)
 
 ## Summary
-- 426 nodes · 1090 edges · 23 communities (19 shown, 4 thin omitted)
+- 427 nodes · 1093 edges · 24 communities (20 shown, 4 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `be2fdc89`
+- Built from commit: `f10fcbd6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,6 +24,7 @@
 - compilerOptions
 - 11. Route-specific public requirements
 - server-content.ts
+- seo.ts
 - AGENTS.md
 - postcss.config.mjs
 - 7. Component requirements
@@ -37,7 +38,7 @@
 - 6. Layout and composition
 - admin/layout.tsx
 - AdminFeedback.tsx
-- auth.ts
+- login/page.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `next` - 31 edges
@@ -66,23 +67,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (23 total, 4 thin omitted)
+## Communities (24 total, 4 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.05
 Nodes (42): eslintConfig, dependencies, clsx, lucide-react, next, react, react-dom, @supabase/ssr (+34 more)
 
 ### Community 1 - "next"
-Cohesion: 0.12
-Nodes (43): nextConfig, lucide-react, next, AboutPage(), ArticlesPage(), metadata, ContactPage(), Field() (+35 more)
+Cohesion: 0.14
+Nodes (38): lucide-react, next, AboutPage(), ArticlesPage(), metadata, ContactPage(), Field(), categories (+30 more)
 
 ### Community 2 - "(protected)/page.tsx"
 Cohesion: 0.17
 Nodes (26): react, AdminDashboardPage(), AdminPortfolioPage(), AdminServicesPage(), AdminSettingsPage(), SetupSupabasePage(), useAdminFeedback(), Props (+18 more)
 
 ### Community 3 - "data-service.ts"
-Cohesion: 0.19
-Nodes (32): AdminArticlesPage(), ArticleForm, emptyArticle, slugify(), AdminLeadsPage(), addArticle(), addPortfolioItem(), deleteArticle() (+24 more)
+Cohesion: 0.17
+Nodes (34): AdminArticlesPage(), ArticleForm, emptyArticle, slugify(), AdminLeadsPage(), addArticle(), addPortfolioItem(), deleteArticle() (+26 more)
 
 ### Community 4 - "PRODUCT REQUIREMENTS DOCUMENT (PRD)"
 Cohesion: 0.06
@@ -97,8 +98,12 @@ Cohesion: 0.18
 Nodes (11): 11.10 Admin operation feedback, 11.1 Home (`/`), 11.2 Services index (`/services`), 11.3 Service detail (`/services/[slug]`), 11.4 Portfolio index (`/portfolio`), 11.5 Portfolio detail (`/portfolio/[slug]`), 11.6 About (`/about`), 11.7 Contact (`/contact`) (+3 more)
 
 ### Community 7 - "server-content.ts"
-Cohesion: 0.07
-Nodes (42): authorize(), fallbacks, GET(), isResourceName(), PUT(), ResourceName, ArticleDetailPage(), generateMetadata() (+34 more)
+Cohesion: 0.09
+Nodes (37): logoutAction(), authorize(), fallbacks, GET(), isResourceName(), PUT(), ResourceName, AdminIdentity (+29 more)
+
+### Community 8 - "seo.ts"
+Cohesion: 0.13
+Nodes (19): ArticleDetailPage(), generateMetadata(), dynamic, geistSans, generateMetadata(), generateMetadata(), PortfolioDetailPage(), generateMetadata() (+11 more)
 
 ### Community 12 - "7. Component requirements"
 Cohesion: 0.22
@@ -137,32 +142,32 @@ Cohesion: 0.50
 Nodes (4): 6.1 Global structure, 6.2 Shared header and navigation, 6.3 Shared footer, 6. Layout and composition
 
 ### Community 22 - "AdminFeedback.tsx"
-Cohesion: 0.10
-Nodes (23): vitest, logoutAction(), ProtectedAdminLayout(), AdminFeedbackAction, AdminFeedbackState, AdminNotification, AdminNotificationType, getLatestAnnouncement() (+15 more)
+Cohesion: 0.11
+Nodes (21): nextConfig, vitest, ProtectedAdminLayout(), AdminFeedbackAction, AdminFeedbackState, AdminNotification, AdminNotificationType, getLatestAnnouncement() (+13 more)
 
-### Community 23 - "auth.ts"
-Cohesion: 0.19
-Nodes (15): loginAction(), LoginState, initialState, LoginForm(), AdminLoginPage(), AdminIdentity, getAdminIdentity(), getSessionSecret() (+7 more)
+### Community 23 - "login/page.tsx"
+Cohesion: 0.38
+Nodes (6): loginAction(), LoginState, initialState, LoginForm(), AdminLoginPage(), getSafeAdminRedirect()
 
 ## Knowledge Gaps
-- **178 isolated node(s):** `eslintConfig`, `nextConfig`, `name`, `version`, `private` (+173 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 188 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **177 isolated node(s):** `eslintConfig`, `name`, `version`, `private`, `dev` (+172 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 187 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `package.json`, `(protected)/page.tsx`, `data-service.ts`, `server-content.ts`, `admin/layout.tsx`, `AdminFeedback.tsx`, `auth.ts`?**
+- **Why does `next` connect `next` to `package.json`, `(protected)/page.tsx`, `data-service.ts`, `server-content.ts`, `seo.ts`, `admin/layout.tsx`, `AdminFeedback.tsx`, `login/page.tsx`?**
   _High betweenness centrality (0.136) - this node is a cross-community bridge._
-- **Why does `react` connect `(protected)/page.tsx` to `package.json`, `next`, `data-service.ts`, `AdminFeedback.tsx`, `auth.ts`?**
+- **Why does `react` connect `(protected)/page.tsx` to `package.json`, `next`, `data-service.ts`, `AdminFeedback.tsx`, `login/page.tsx`?**
   _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Why does `lucide-react` connect `next` to `package.json`, `(protected)/page.tsx`, `data-service.ts`, `AdminFeedback.tsx`, `auth.ts`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
-- **What connects `eslintConfig`, `nextConfig`, `name` to the rest of the system?**
-  _178 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `lucide-react` connect `next` to `package.json`, `(protected)/page.tsx`, `data-service.ts`, `AdminFeedback.tsx`, `login/page.tsx`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **What connects `eslintConfig`, `name`, `version` to the rest of the system?**
+  _177 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
 - **Should `next` be split into smaller, more focused modules?**
-  _Cohesion score 0.12077922077922078 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1404081632653061 - nodes in this community are weakly interconnected._
 - **Should `PRODUCT REQUIREMENTS DOCUMENT (PRD)` be split into smaller, more focused modules?**
   _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
