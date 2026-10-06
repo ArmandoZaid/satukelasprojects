@@ -4,17 +4,17 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { getSiteSettings, saveSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
-import { Save, CheckCircle2, Phone, MapPin, Sparkles } from 'lucide-react';
+import { Save, Phone, Sparkles } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/icons';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const { success, error } = useAdminFeedback();
 
   useEffect(() => {
     getSiteSettings().then(setSettings);
@@ -24,9 +24,19 @@ export default function AdminSettingsPage() {
     e.preventDefault();
     if (!settings) return;
 
-    await saveSiteSettings(settings);
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 3000);
+    try {
+      const saved = await saveSiteSettings(settings);
+      if (!saved) throw new Error('Pengaturan gagal disimpan.');
+      success({
+        title: 'Pengaturan diperbarui',
+        message: 'Kontak, tampilan, dan metadata global sudah tersimpan.',
+      });
+    } catch {
+      error({
+        title: 'Pengaturan gagal disimpan',
+        message: 'Periksa koneksi database lalu coba lagi.',
+      });
+    }
   };
 
   if (!settings) {
@@ -52,12 +62,6 @@ export default function AdminSettingsPage() {
           </p>
         </div>
 
-        {savedNotice && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-[#00C6AE] text-black text-xs font-black border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-            <CheckCircle2 className="size-4" />
-            Pengaturan Berhasil Disimpan!
-          </div>
-        )}
       </div>
 
       {/* Illustrated Hotline Guidance Card */}

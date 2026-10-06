@@ -2,25 +2,21 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { getLeads, updateLeadStatus, deleteLead } from '@/lib/data-service';
 import { Lead } from '@/types';
-import { 
-  Inbox, 
-  MessageSquare, 
-  Trash2, 
-  School, 
-  User, 
-  Calendar, 
-  CheckCircle, 
-  Clock,
-  Filter
+import {
+  MessageSquare,
+  Trash2,
+  School,
+  User,
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
+import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminLeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [statusFilter, setStatusFilter] = useState('all');
+  const { success, error } = useAdminFeedback();
 
   const loadLeads = () => {
     getLeads().then(setLeads);
@@ -31,14 +27,38 @@ export default function AdminLeadsPage() {
   }, []);
 
   const handleStatusChange = async (id: string, status: Lead['status']) => {
-    await updateLeadStatus(id, status);
-    loadLeads();
+    try {
+      const updated = await updateLeadStatus(id, status);
+      if (!updated) throw new Error('Status gagal diperbarui.');
+      await loadLeads();
+      success({
+        title: 'Status calon klien diperbarui',
+        message: 'Perubahan pipeline sudah tersimpan.',
+      });
+    } catch {
+      error({
+        title: 'Status gagal diperbarui',
+        message: 'Periksa koneksi database lalu coba lagi.',
+      });
+    }
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Hapus formulir pesan dari ${name}?`)) {
-      await deleteLead(id);
-      loadLeads();
+    if (!confirm(`Hapus formulir pesan dari ${name}?`)) return;
+
+    try {
+      const deleted = await deleteLead(id);
+      if (!deleted) throw new Error('Formulir gagal dihapus.');
+      await loadLeads();
+      success({
+        title: 'Formulir konsultasi dihapus',
+        message: `Pesan dari ${name} sudah dihapus.`,
+      });
+    } catch {
+      error({
+        title: 'Formulir gagal dihapus',
+        message: 'Periksa koneksi database lalu coba lagi.',
+      });
     }
   };
 
@@ -198,7 +218,7 @@ export default function AdminLeadsPage() {
                   {lead.notes && (
                     <div className="text-xs text-neutral-800 bg-white p-3.5 rounded-[3px] border-2 border-black shadow-[2px_2px_0px_0px_#000] leading-relaxed">
                       <span className="text-neutral-500 font-bold block mb-0.5">Catatan Calon Klien:</span>
-                      "{lead.notes}"
+                      &ldquo;{lead.notes}&rdquo;
                     </div>
                   )}
                 </div>

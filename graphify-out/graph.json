@@ -56,6 +56,19 @@
       "source_location": "L14"
     },
     {
+      "id": "src_types_index_article",
+      "label": "Article",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "next",
+      "file_type": "code",
+      "norm_label": "article",
+      "source_file": "src/types/index.ts",
+      "source_location": "L69"
+    },
+    {
       "id": "src_types_index_categorytype",
       "label": "CategoryType",
       "_callable": true,
@@ -69,6 +82,45 @@
       "source_location": "L1"
     },
     {
+      "id": "src_types_index_portfolioitem",
+      "label": "PortfolioItem",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "next",
+      "file_type": "code",
+      "norm_label": "portfolioitem",
+      "source_file": "src/types/index.ts",
+      "source_location": "L12"
+    },
+    {
+      "id": "src_types_index_seofields",
+      "label": "SeoFields",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "next",
+      "file_type": "code",
+      "norm_label": "seofields",
+      "source_file": "src/types/index.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "src_types_index_serviceitem",
+      "label": "ServiceItem",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "next",
+      "file_type": "code",
+      "norm_label": "serviceitem",
+      "source_file": "src/types/index.ts",
+      "source_location": "L29"
+    },
+    {
       "id": "src_types_index_sitesettings",
       "label": "SiteSettings",
       "_callable": true,
@@ -80,19 +132,6 @@
       "norm_label": "sitesettings",
       "source_file": "src/types/index.ts",
       "source_location": "L82"
-    },
-    {
-      "id": "src_app_admin_protected_articles_page_articleform",
-      "label": "ArticleForm",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "(protected)/page.tsx",
-      "file_type": "code",
-      "norm_label": "articleform",
-      "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L13"
     },
     {
       "id": "src_components_admin_seofieldseditor_props",
@@ -160,17 +199,147 @@
       "source_location": "L4"
     },
     {
+      "id": "src_components_admin_admin_feedback_state_adminfeedbackaction",
+      "label": "AdminFeedbackAction",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminfeedbackaction",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_state_adminfeedbackstate",
+      "label": "AdminFeedbackState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminfeedbackstate",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_state_adminnotification",
+      "label": "AdminNotification",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminnotification",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_state_adminnotificationtype",
+      "label": "AdminNotificationType",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminnotificationtype",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_adminfeedbackcontextvalue",
+      "label": "AdminFeedbackContextValue",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminfeedbackcontextvalue",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L22"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_notificationinput",
+      "label": "NotificationInput",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "notificationinput",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L20"
+    },
+    {
+      "id": "src_lib_supabase_mutation_result_mutationrow",
+      "label": "MutationRow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "mutationrow",
+      "source_file": "src/lib/supabase-mutation-result.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "src_app_admin_login_actions_loginstate",
       "label": "LoginState",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 7,
+      "community": 23,
       "community_name": "auth.ts",
       "file_type": "code",
       "norm_label": "loginstate",
       "source_file": "src/app/admin/login/actions.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "src_lib_auth_adminidentity",
+      "label": "AdminIdentity",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "adminidentity",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "src_app_admin_protected_articles_page_articleform",
+      "label": "ArticleForm",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "data-service.ts",
+      "file_type": "code",
+      "norm_label": "articleform",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_types_index_lead",
+      "label": "Lead",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "data-service.ts",
+      "file_type": "code",
+      "norm_label": "lead",
+      "source_file": "src/types/index.ts",
+      "source_location": "L43"
     },
     {
       "id": "src_app_api_admin_content_resource_route_resourcename",
@@ -179,24 +348,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "resourcename",
       "source_file": "src/app/api/admin/content/[resource]/route.ts",
       "source_location": "L19"
-    },
-    {
-      "id": "src_lib_auth_adminidentity",
-      "label": "AdminIdentity",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "adminidentity",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L8"
     },
     {
       "id": "src_lib_local_content_store_localcontentname",
@@ -205,7 +361,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "localcontentname",
       "source_file": "src/lib/local-content-store.ts",
@@ -217,8 +373,8 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
+      "community": 7,
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "buildseometadataoptions",
       "source_file": "src/lib/seo.ts",
@@ -230,77 +386,12 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
+      "community": 7,
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "seofallback",
       "source_file": "src/lib/seo.ts",
       "source_location": "L4"
-    },
-    {
-      "id": "src_types_index_article",
-      "label": "Article",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "article",
-      "source_file": "src/types/index.ts",
-      "source_location": "L69"
-    },
-    {
-      "id": "src_types_index_lead",
-      "label": "Lead",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "lead",
-      "source_file": "src/types/index.ts",
-      "source_location": "L43"
-    },
-    {
-      "id": "src_types_index_portfolioitem",
-      "label": "PortfolioItem",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "portfolioitem",
-      "source_file": "src/types/index.ts",
-      "source_location": "L12"
-    },
-    {
-      "id": "src_types_index_seofields",
-      "label": "SeoFields",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "seofields",
-      "source_file": "src/types/index.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "src_types_index_serviceitem",
-      "label": "ServiceItem",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "serviceitem",
-      "source_file": "src/types/index.ts",
-      "source_location": "L29"
     },
     {
       "id": "src_types_index_testimonial",
@@ -308,8 +399,8 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
+      "community": 7,
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "testimonial",
       "source_file": "src/types/index.ts",
@@ -338,18 +429,6 @@
       "norm_label": "articlespage()",
       "source_file": "src/app/articles/page.tsx",
       "source_location": "L12"
-    },
-    {
-      "id": "src_app_articles_slug_page_articledetailpage",
-      "label": "ArticleDetailPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "next",
-      "file_type": "code",
-      "norm_label": "articledetailpage()",
-      "source_file": "src/app/articles/[slug]/page.tsx",
-      "source_location": "L19"
     },
     {
       "id": "src_app_contact_page_contactpage",
@@ -508,6 +587,18 @@
       "source_location": "L116"
     },
     {
+      "id": "src_lib_data_service_getlocaladmincontent",
+      "label": "getLocalAdminContent()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "next",
+      "file_type": "code",
+      "norm_label": "getlocaladmincontent()",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L51"
+    },
+    {
       "id": "src_lib_data_service_getservicebyslug",
       "label": "getServiceBySlug()",
       "_callable": true,
@@ -517,7 +608,7 @@
       "file_type": "code",
       "norm_label": "getservicebyslug()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L180"
+      "source_location": "L182"
     },
     {
       "id": "src_lib_data_service_getservices",
@@ -529,7 +620,7 @@
       "file_type": "code",
       "norm_label": "getservices()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L168"
+      "source_location": "L170"
     },
     {
       "id": "src_lib_data_service_getsitesettings",
@@ -541,7 +632,7 @@
       "file_type": "code",
       "norm_label": "getsitesettings()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L141"
+      "source_location": "L143"
     },
     {
       "id": "src_lib_utils_formatcurrency",
@@ -554,30 +645,6 @@
       "norm_label": "formatcurrency()",
       "source_file": "src/lib/utils.ts",
       "source_location": "L8"
-    },
-    {
-      "id": "src_app_admin_protected_articles_page_adminarticlespage",
-      "label": "AdminArticlesPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "(protected)/page.tsx",
-      "file_type": "code",
-      "norm_label": "adminarticlespage()",
-      "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L35"
-    },
-    {
-      "id": "src_app_admin_protected_articles_page_slugify",
-      "label": "slugify()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "(protected)/page.tsx",
-      "file_type": "code",
-      "norm_label": "slugify()",
-      "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L31"
     },
     {
       "id": "src_app_admin_protected_page_admindashboardpage",
@@ -601,7 +668,7 @@
       "file_type": "code",
       "norm_label": "adminportfoliopage()",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L32"
+      "source_location": "L28"
     },
     {
       "id": "src_app_admin_protected_services_page_adminservicespage",
@@ -638,6 +705,18 @@
       "norm_label": "setupsupabasepage()",
       "source_file": "src/app/admin/(protected)/setup-supabase/page.tsx",
       "source_location": "L131"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_useadminfeedback",
+      "label": "useAdminFeedback()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "(protected)/page.tsx",
+      "file_type": "code",
+      "norm_label": "useadminfeedback()",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L120"
     },
     {
       "id": "src_components_admin_seofieldseditor_seofieldseditor",
@@ -757,7 +836,7 @@
       "file_type": "code",
       "norm_label": "resettodemodata()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L344"
+      "source_location": "L349"
     },
     {
       "id": "src_lib_utils_cn",
@@ -796,6 +875,270 @@
       "source_location": "L9"
     },
     {
+      "id": "src_app_admin_actions_logoutaction",
+      "label": "logoutAction()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "logoutaction()",
+      "source_file": "src/app/admin/actions.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_app_admin_protected_layout_protectedadminlayout",
+      "label": "ProtectedAdminLayout()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "protectedadminlayout()",
+      "source_file": "src/app/admin/(protected)/layout.tsx",
+      "source_location": "L7"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_state_getlatestannouncement",
+      "label": "getLatestAnnouncement()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "getlatestannouncement()",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L22"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_state_notificationreducer",
+      "label": "notificationReducer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "notificationreducer()",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L36"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_adminfeedbackprovider",
+      "label": "AdminFeedbackProvider()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminfeedbackprovider()",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L49"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_createnotificationid",
+      "label": "createNotificationId()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "createnotificationid()",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "src_components_layout_adminheader_adminheader",
+      "label": "AdminHeader()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminheader()",
+      "source_file": "src/components/layout/AdminHeader.tsx",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_components_layout_adminsidebar_adminsidebar",
+      "label": "AdminSidebar()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminsidebar()",
+      "source_file": "src/components/layout/AdminSidebar.tsx",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_lib_auth_signoutadmin",
+      "label": "signOutAdmin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "signoutadmin()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L105"
+    },
+    {
+      "id": "src_app_admin_login_actions_loginaction",
+      "label": "loginAction()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "loginaction()",
+      "source_file": "src/app/admin/login/actions.ts",
+      "source_location": "L11"
+    },
+    {
+      "id": "src_app_admin_login_loginform_loginform",
+      "label": "LoginForm()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "loginform()",
+      "source_file": "src/app/admin/login/LoginForm.tsx",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_app_admin_login_page_adminloginpage",
+      "label": "AdminLoginPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "adminloginpage()",
+      "source_file": "src/app/admin/login/page.tsx",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_lib_auth_getadminidentity",
+      "label": "getAdminIdentity()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "getadminidentity()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L55"
+    },
+    {
+      "id": "src_lib_auth_getsessionsecret",
+      "label": "getSessionSecret()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "getsessionsecret()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_lib_auth_islocaladminconfigured",
+      "label": "isLocalAdminConfigured()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "islocaladminconfigured()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L47"
+    },
+    {
+      "id": "src_lib_auth_redirect_getsafeadminredirect",
+      "label": "getSafeAdminRedirect()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "getsafeadminredirect()",
+      "source_file": "src/lib/auth-redirect.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_auth_safesecretequal",
+      "label": "safeSecretEqual()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "safesecretequal()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L41"
+    },
+    {
+      "id": "src_lib_auth_signinadmin",
+      "label": "signInAdmin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "signinadmin()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L70"
+    },
+    {
+      "id": "src_lib_auth_signlocalsession",
+      "label": "signLocalSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "signlocalsession()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "src_lib_auth_verifylocalsession",
+      "label": "verifyLocalSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "verifylocalsession()",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "src_app_admin_protected_articles_page_adminarticlespage",
+      "label": "AdminArticlesPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "data-service.ts",
+      "file_type": "code",
+      "norm_label": "adminarticlespage()",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L36"
+    },
+    {
+      "id": "src_app_admin_protected_articles_page_slugify",
+      "label": "slugify()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "data-service.ts",
+      "file_type": "code",
+      "norm_label": "slugify()",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L32"
+    },
+    {
       "id": "src_app_admin_protected_leads_page_adminleadspage",
       "label": "AdminLeadsPage()",
       "_callable": true,
@@ -805,7 +1148,7 @@
       "file_type": "code",
       "norm_label": "adminleadspage()",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L21"
+      "source_location": "L16"
     },
     {
       "id": "src_lib_data_service_addarticle",
@@ -817,7 +1160,7 @@
       "file_type": "code",
       "norm_label": "addarticle()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L107"
+      "source_location": "L108"
     },
     {
       "id": "src_lib_data_service_addportfolioitem",
@@ -829,7 +1172,7 @@
       "file_type": "code",
       "norm_label": "addportfolioitem()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L229"
+      "source_location": "L231"
     },
     {
       "id": "src_lib_data_service_deletearticle",
@@ -841,7 +1184,7 @@
       "file_type": "code",
       "norm_label": "deletearticle()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L124"
+      "source_location": "L126"
     },
     {
       "id": "src_lib_data_service_deletelead",
@@ -853,7 +1196,7 @@
       "file_type": "code",
       "norm_label": "deletelead()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L315"
+      "source_location": "L319"
     },
     {
       "id": "src_lib_data_service_deleteportfolioitem",
@@ -865,7 +1208,7 @@
       "file_type": "code",
       "norm_label": "deleteportfolioitem()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L250"
+      "source_location": "L253"
     },
     {
       "id": "src_lib_data_service_getarticlebyslug",
@@ -877,7 +1220,7 @@
       "file_type": "code",
       "norm_label": "getarticlebyslug()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L90"
+      "source_location": "L91"
     },
     {
       "id": "src_lib_data_service_getarticles",
@@ -889,7 +1232,7 @@
       "file_type": "code",
       "norm_label": "getarticles()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L78"
+      "source_location": "L79"
     },
     {
       "id": "src_lib_data_service_getleads",
@@ -901,7 +1244,7 @@
       "file_type": "code",
       "norm_label": "getleads()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L268"
+      "source_location": "L271"
     },
     {
       "id": "src_lib_data_service_getlocal",
@@ -913,19 +1256,7 @@
       "file_type": "code",
       "norm_label": "getlocal()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L31"
-    },
-    {
-      "id": "src_lib_data_service_getlocaladmincontent",
-      "label": "getLocalAdminContent()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "data-service.ts",
-      "file_type": "code",
-      "norm_label": "getlocaladmincontent()",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L50"
+      "source_location": "L32"
     },
     {
       "id": "src_lib_data_service_getportfolio",
@@ -937,7 +1268,7 @@
       "file_type": "code",
       "norm_label": "getportfolio()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L200"
+      "source_location": "L202"
     },
     {
       "id": "src_lib_data_service_getportfoliobyslug",
@@ -949,7 +1280,7 @@
       "file_type": "code",
       "norm_label": "getportfoliobyslug()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L212"
+      "source_location": "L214"
     },
     {
       "id": "src_lib_data_service_gettestimonials",
@@ -961,7 +1292,7 @@
       "file_type": "code",
       "norm_label": "gettestimonials()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L332"
+      "source_location": "L337"
     },
     {
       "id": "src_lib_data_service_savearticles",
@@ -973,7 +1304,7 @@
       "file_type": "code",
       "norm_label": "savearticles()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L95"
+      "source_location": "L96"
     },
     {
       "id": "src_lib_data_service_savelocaladmincontent",
@@ -985,7 +1316,7 @@
       "file_type": "code",
       "norm_label": "savelocaladmincontent()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L61"
+      "source_location": "L62"
     },
     {
       "id": "src_lib_data_service_saveportfolio",
@@ -997,7 +1328,7 @@
       "file_type": "code",
       "norm_label": "saveportfolio()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L217"
+      "source_location": "L219"
     },
     {
       "id": "src_lib_data_service_saveservices",
@@ -1009,7 +1340,7 @@
       "file_type": "code",
       "norm_label": "saveservices()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L185"
+      "source_location": "L187"
     },
     {
       "id": "src_lib_data_service_savesitesettings",
@@ -1021,7 +1352,7 @@
       "file_type": "code",
       "norm_label": "savesitesettings()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L153"
+      "source_location": "L155"
     },
     {
       "id": "src_lib_data_service_setlocal",
@@ -1033,7 +1364,7 @@
       "file_type": "code",
       "norm_label": "setlocal()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L41"
+      "source_location": "L42"
     },
     {
       "id": "src_lib_data_service_submitlead",
@@ -1045,7 +1376,7 @@
       "file_type": "code",
       "norm_label": "submitlead()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L279"
+      "source_location": "L282"
     },
     {
       "id": "src_lib_data_service_updatearticle",
@@ -1057,7 +1388,7 @@
       "file_type": "code",
       "norm_label": "updatearticle()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L115"
+      "source_location": "L117"
     },
     {
       "id": "src_lib_data_service_updateleadstatus",
@@ -1069,7 +1400,7 @@
       "file_type": "code",
       "norm_label": "updateleadstatus()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L299"
+      "source_location": "L302"
     },
     {
       "id": "src_lib_data_service_updateportfolioitem",
@@ -1081,7 +1412,7 @@
       "file_type": "code",
       "norm_label": "updateportfolioitem()",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L241"
+      "source_location": "L244"
     },
     {
       "id": "src_lib_supabase_client_createclient",
@@ -1108,64 +1439,16 @@
       "source_location": "L14"
     },
     {
-      "id": "src_app_admin_actions_logoutaction",
-      "label": "logoutAction()",
+      "id": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "label": "mutationAffectedExpectedRows()",
       "_callable": true,
       "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
+      "community": 3,
+      "community_name": "data-service.ts",
       "file_type": "code",
-      "norm_label": "logoutaction()",
-      "source_file": "src/app/admin/actions.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "src_app_admin_login_actions_loginaction",
-      "label": "loginAction()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "loginaction()",
-      "source_file": "src/app/admin/login/actions.ts",
-      "source_location": "L11"
-    },
-    {
-      "id": "src_app_admin_login_loginform_loginform",
-      "label": "LoginForm()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "loginform()",
-      "source_file": "src/app/admin/login/LoginForm.tsx",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_app_admin_login_page_adminloginpage",
-      "label": "AdminLoginPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "adminloginpage()",
-      "source_file": "src/app/admin/login/page.tsx",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_app_admin_protected_layout_protectedadminlayout",
-      "label": "ProtectedAdminLayout()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "protectedadminlayout()",
-      "source_file": "src/app/admin/(protected)/layout.tsx",
-      "source_location": "L6"
+      "norm_label": "mutationaffectedexpectedrows()",
+      "source_file": "src/lib/supabase-mutation-result.ts",
+      "source_location": "L3"
     },
     {
       "id": "src_app_api_admin_content_resource_route_authorize",
@@ -1173,7 +1456,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "authorize()",
       "source_file": "src/app/api/admin/content/[resource]/route.ts",
@@ -1185,7 +1468,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "src/app/api/admin/content/[resource]/route.ts",
@@ -1197,7 +1480,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "isresourcename()",
       "source_file": "src/app/api/admin/content/[resource]/route.ts",
@@ -1209,143 +1492,107 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "put()",
       "source_file": "src/app/api/admin/content/[resource]/route.ts",
       "source_location": "L51"
     },
     {
-      "id": "src_components_layout_adminheader_adminheader",
-      "label": "AdminHeader()",
+      "id": "src_app_articles_slug_page_articledetailpage",
+      "label": "ArticleDetailPage()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "adminheader()",
-      "source_file": "src/components/layout/AdminHeader.tsx",
-      "source_location": "L9"
+      "norm_label": "articledetailpage()",
+      "source_file": "src/app/articles/[slug]/page.tsx",
+      "source_location": "L19"
     },
     {
-      "id": "src_components_layout_adminsidebar_adminsidebar",
-      "label": "AdminSidebar()",
+      "id": "src_app_articles_slug_page_generatemetadata",
+      "label": "generateMetadata()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "adminsidebar()",
-      "source_file": "src/components/layout/AdminSidebar.tsx",
-      "source_location": "L18"
+      "norm_label": "generatemetadata()",
+      "source_file": "src/app/articles/[slug]/page.tsx",
+      "source_location": "L12"
     },
     {
-      "id": "src_lib_auth_getadminidentity",
-      "label": "getAdminIdentity()",
+      "id": "src_app_layout_generatemetadata",
+      "label": "generateMetadata()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "getadminidentity()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L55"
+      "norm_label": "generatemetadata()",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L16"
     },
     {
-      "id": "src_lib_auth_getsessionsecret",
-      "label": "getSessionSecret()",
+      "id": "src_app_layout_rootlayout",
+      "label": "RootLayout()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "getsessionsecret()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L13"
+      "norm_label": "rootlayout()",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L29"
     },
     {
-      "id": "src_lib_auth_islocaladminconfigured",
-      "label": "isLocalAdminConfigured()",
+      "id": "src_app_portfolio_slug_page_generatemetadata",
+      "label": "generateMetadata()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "islocaladminconfigured()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L47"
+      "norm_label": "generatemetadata()",
+      "source_file": "src/app/portfolio/[slug]/page.tsx",
+      "source_location": "L8"
     },
     {
-      "id": "src_lib_auth_redirect_getsafeadminredirect",
-      "label": "getSafeAdminRedirect()",
+      "id": "src_app_portfolio_slug_page_portfoliodetailpage",
+      "label": "PortfolioDetailPage()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "getsafeadminredirect()",
-      "source_file": "src/lib/auth-redirect.ts",
-      "source_location": "L1"
+      "norm_label": "portfoliodetailpage()",
+      "source_file": "src/app/portfolio/[slug]/page.tsx",
+      "source_location": "L21"
     },
     {
-      "id": "src_lib_auth_safesecretequal",
-      "label": "safeSecretEqual()",
+      "id": "src_app_services_slug_page_generatemetadata",
+      "label": "generateMetadata()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "safesecretequal()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L41"
+      "norm_label": "generatemetadata()",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L8"
     },
     {
-      "id": "src_lib_auth_signinadmin",
-      "label": "signInAdmin()",
+      "id": "src_app_services_slug_page_servicedetailpage",
+      "label": "ServiceDetailPage()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "signinadmin()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L70"
-    },
-    {
-      "id": "src_lib_auth_signlocalsession",
-      "label": "signLocalSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "signlocalsession()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L17"
-    },
-    {
-      "id": "src_lib_auth_signoutadmin",
-      "label": "signOutAdmin()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "signoutadmin()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L105"
-    },
-    {
-      "id": "src_lib_auth_verifylocalsession",
-      "label": "verifyLocalSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "verifylocalsession()",
-      "source_file": "src/lib/auth.ts",
-      "source_location": "L23"
+      "norm_label": "servicedetailpage()",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L20"
     },
     {
       "id": "src_lib_local_content_store_getcontentpath",
@@ -1353,7 +1600,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "getcontentpath()",
       "source_file": "src/lib/local-content-store.ts",
@@ -1365,7 +1612,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "getdatadirectory()",
       "source_file": "src/lib/local-content-store.ts",
@@ -1377,7 +1624,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "readlocalcontent()",
       "source_file": "src/lib/local-content-store.ts",
@@ -1389,11 +1636,71 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "writelocalcontent()",
       "source_file": "src/lib/local-content-store.ts",
       "source_location": "L23"
+    },
+    {
+      "id": "src_lib_seo_absoluteurl",
+      "label": "absoluteUrl()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "absoluteurl()",
+      "source_file": "src/lib/seo.ts",
+      "source_location": "L22"
+    },
+    {
+      "id": "src_lib_seo_buildseometadata",
+      "label": "buildSeoMetadata()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "buildseometadata()",
+      "source_file": "src/lib/seo.ts",
+      "source_location": "L45"
+    },
+    {
+      "id": "src_lib_seo_normalizeseofields",
+      "label": "normalizeSeoFields()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "normalizeseofields()",
+      "source_file": "src/lib/seo.ts",
+      "source_location": "L31"
+    },
+    {
+      "id": "src_lib_seo_uniquekeywords",
+      "label": "uniqueKeywords()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "uniquekeywords()",
+      "source_file": "src/lib/seo.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_lib_server_content_getserverarticlebyslug",
+      "label": "getServerArticleBySlug()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "getserverarticlebyslug()",
+      "source_file": "src/lib/server-content.ts",
+      "source_location": "L42"
     },
     {
       "id": "src_lib_server_content_getserverarticles",
@@ -1401,11 +1708,47 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "getserverarticles()",
       "source_file": "src/lib/server-content.ts",
       "source_location": "L29"
+    },
+    {
+      "id": "src_lib_server_content_getserverportfoliobyslug",
+      "label": "getServerPortfolioBySlug()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "getserverportfoliobyslug()",
+      "source_file": "src/lib/server-content.ts",
+      "source_location": "L24"
+    },
+    {
+      "id": "src_lib_server_content_getserverservicebyslug",
+      "label": "getServerServiceBySlug()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "getserverservicebyslug()",
+      "source_file": "src/lib/server-content.ts",
+      "source_location": "L19"
+    },
+    {
+      "id": "src_lib_server_content_getserversitesettings",
+      "label": "getServerSiteSettings()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "getserversitesettings()",
+      "source_file": "src/lib/server-content.ts",
+      "source_location": "L14"
     },
     {
       "id": "src_lib_server_content_readone",
@@ -1413,7 +1756,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "readone()",
       "source_file": "src/lib/server-content.ts",
@@ -1425,7 +1768,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "createserversupabaseclient()",
       "source_file": "src/lib/supabase/server.ts",
@@ -1437,191 +1780,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "isserversupabaseconfigured()",
       "source_file": "src/lib/supabase/server.ts",
       "source_location": "L4"
-    },
-    {
-      "id": "src_app_articles_slug_page_generatemetadata",
-      "label": "generateMetadata()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "generatemetadata()",
-      "source_file": "src/app/articles/[slug]/page.tsx",
-      "source_location": "L12"
-    },
-    {
-      "id": "src_app_layout_generatemetadata",
-      "label": "generateMetadata()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "generatemetadata()",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L16"
-    },
-    {
-      "id": "src_app_layout_rootlayout",
-      "label": "RootLayout()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "rootlayout()",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L29"
-    },
-    {
-      "id": "src_app_portfolio_slug_page_generatemetadata",
-      "label": "generateMetadata()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "generatemetadata()",
-      "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L8"
-    },
-    {
-      "id": "src_app_portfolio_slug_page_portfoliodetailpage",
-      "label": "PortfolioDetailPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "portfoliodetailpage()",
-      "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L21"
-    },
-    {
-      "id": "src_app_services_slug_page_generatemetadata",
-      "label": "generateMetadata()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "generatemetadata()",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L8"
-    },
-    {
-      "id": "src_app_services_slug_page_servicedetailpage",
-      "label": "ServiceDetailPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "servicedetailpage()",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L20"
-    },
-    {
-      "id": "src_lib_seo_absoluteurl",
-      "label": "absoluteUrl()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "absoluteurl()",
-      "source_file": "src/lib/seo.ts",
-      "source_location": "L22"
-    },
-    {
-      "id": "src_lib_seo_buildseometadata",
-      "label": "buildSeoMetadata()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "buildseometadata()",
-      "source_file": "src/lib/seo.ts",
-      "source_location": "L45"
-    },
-    {
-      "id": "src_lib_seo_normalizeseofields",
-      "label": "normalizeSeoFields()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "normalizeseofields()",
-      "source_file": "src/lib/seo.ts",
-      "source_location": "L31"
-    },
-    {
-      "id": "src_lib_seo_uniquekeywords",
-      "label": "uniqueKeywords()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "uniquekeywords()",
-      "source_file": "src/lib/seo.ts",
-      "source_location": "L18"
-    },
-    {
-      "id": "src_lib_server_content_getserverarticlebyslug",
-      "label": "getServerArticleBySlug()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "getserverarticlebyslug()",
-      "source_file": "src/lib/server-content.ts",
-      "source_location": "L42"
-    },
-    {
-      "id": "src_lib_server_content_getserverportfoliobyslug",
-      "label": "getServerPortfolioBySlug()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "getserverportfoliobyslug()",
-      "source_file": "src/lib/server-content.ts",
-      "source_location": "L24"
-    },
-    {
-      "id": "src_lib_server_content_getserverservicebyslug",
-      "label": "getServerServiceBySlug()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "getserverservicebyslug()",
-      "source_file": "src/lib/server-content.ts",
-      "source_location": "L19"
-    },
-    {
-      "id": "src_lib_server_content_getserversitesettings",
-      "label": "getServerSiteSettings()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "getserversitesettings()",
-      "source_file": "src/lib/server-content.ts",
-      "source_location": "L14"
     },
     {
       "id": "eslint_config",
@@ -1965,6 +2128,17 @@
       "source_location": "L3"
     },
     {
+      "id": "ref_clsx",
+      "label": "clsx",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "package.json",
+      "file_type": "concept",
+      "norm_label": "clsx",
+      "source_file": "package.json",
+      "source_location": "L15"
+    },
+    {
       "id": "ref_eslint",
       "label": "eslint",
       "_origin": "ast",
@@ -2018,6 +2192,17 @@
       "norm_label": "@supabase/supabase-js",
       "source_file": "package.json",
       "source_location": "L14"
+    },
+    {
+      "id": "ref_tailwind_merge",
+      "label": "tailwind-merge",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "package.json",
+      "file_type": "concept",
+      "norm_label": "tailwind-merge",
+      "source_file": "package.json",
+      "source_location": "L20"
     },
     {
       "id": "ref_tailwindcss",
@@ -2139,17 +2324,6 @@
       "norm_label": "metadata",
       "source_file": "src/app/articles/page.tsx",
       "source_location": "L7"
-    },
-    {
-      "id": "src_app_articles_slug_page",
-      "label": "articles/[slug]/page.tsx",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "next",
-      "file_type": "code",
-      "norm_label": "articles/[slug]/page.tsx",
-      "source_file": "src/app/articles/[slug]/page.tsx",
-      "source_location": "L1"
     },
     {
       "id": "src_app_contact_page",
@@ -2348,6 +2522,17 @@
       "norm_label": "character_configs",
       "source_file": "src/components/visual/CharacterPerson.tsx",
       "source_location": "L30"
+    },
+    {
+      "id": "src_types_index",
+      "label": "index.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "next",
+      "file_type": "code",
+      "norm_label": "index.ts",
+      "source_file": "src/types/index.ts",
+      "source_location": "L1"
     },
     {
       "id": "ref_lucide_react",
@@ -2775,7 +2960,7 @@
       "node_kind": "heading",
       "norm_label": "12. content integrity and performance",
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L479"
+      "source_location": "L488"
     },
     {
       "id": "docs_ui_ux_requirements_13_acceptance_checklist",
@@ -2787,7 +2972,7 @@
       "node_kind": "heading",
       "norm_label": "13. acceptance checklist",
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L489"
+      "source_location": "L498"
     },
     {
       "id": "docs_ui_ux_requirements_1_scope",
@@ -3114,28 +3299,6 @@
       "source_location": "L156"
     },
     {
-      "id": "src_app_admin_protected_articles_page",
-      "label": "(protected)/articles/page.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "(protected)/page.tsx",
-      "file_type": "code",
-      "norm_label": "(protected)/articles/page.tsx",
-      "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_protected_articles_page_emptyarticle",
-      "label": "emptyArticle",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "(protected)/page.tsx",
-      "file_type": "code",
-      "norm_label": "emptyarticle",
-      "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L15"
-    },
-    {
       "id": "src_app_admin_protected_page",
       "label": "(protected)/page.tsx",
       "_origin": "ast",
@@ -3312,17 +3475,6 @@
       "source_location": "L1"
     },
     {
-      "id": "ref_clsx",
-      "label": "clsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "(protected)/page.tsx",
-      "file_type": "concept",
-      "norm_label": "clsx",
-      "source_file": "package.json",
-      "source_location": "L15"
-    },
-    {
       "id": "ref_react",
       "label": "react",
       "_origin": "ast",
@@ -3332,17 +3484,6 @@
       "norm_label": "react",
       "source_file": "package.json",
       "source_location": "L18"
-    },
-    {
-      "id": "ref_tailwind_merge",
-      "label": "tailwind-merge",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "(protected)/page.tsx",
-      "file_type": "concept",
-      "norm_label": "tailwind-merge",
-      "source_file": "package.json",
-      "source_location": "L20"
     },
     {
       "id": "docs_ui_ux_requirements_6_1_global_structure",
@@ -3415,6 +3556,314 @@
       "source_location": "L3"
     },
     {
+      "id": "src_app_admin_actions",
+      "label": "admin/actions.ts",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "admin/actions.ts",
+      "source_file": "src/app/admin/actions.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_admin_protected_layout",
+      "label": "(protected)/layout.tsx",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "(protected)/layout.tsx",
+      "source_file": "src/app/admin/(protected)/layout.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_state",
+      "label": "admin-feedback-state.ts",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "admin-feedback-state.ts",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_state_initialfeedbackstate",
+      "label": "initialFeedbackState",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "initialfeedbackstate",
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_test",
+      "label": "admin-feedback.test.ts",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "admin-feedback.test.ts",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_admin_admin_feedback_test_success",
+      "label": "success",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "success",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_components_admin_adminfeedback",
+      "label": "AdminFeedback.tsx",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminfeedback.tsx",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_adminfeedbackcontext",
+      "label": "AdminFeedbackContext",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminfeedbackcontext",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L29"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_notificationicons",
+      "label": "notificationIcons",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "notificationicons",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L37"
+    },
+    {
+      "id": "src_components_admin_adminfeedback_notificationstyles",
+      "label": "notificationStyles",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "notificationstyles",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L31"
+    },
+    {
+      "id": "src_components_layout_admin_header_layout",
+      "label": "admin-header-layout.ts",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "admin-header-layout.ts",
+      "source_file": "src/components/layout/admin-header-layout.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_layout_admin_header_layout_adminheaderlayout",
+      "label": "adminHeaderLayout",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminheaderlayout",
+      "source_file": "src/components/layout/admin-header-layout.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_layout_admin_header_test",
+      "label": "admin-header.test.tsx",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "admin-header.test.tsx",
+      "source_file": "src/components/layout/admin-header.test.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_layout_adminheader",
+      "label": "AdminHeader.tsx",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminheader.tsx",
+      "source_file": "src/components/layout/AdminHeader.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_layout_adminsidebar",
+      "label": "AdminSidebar.tsx",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "adminsidebar.tsx",
+      "source_file": "src/components/layout/AdminSidebar.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_supabase_mutation_result",
+      "label": "supabase-mutation-result.ts",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "supabase-mutation-result.ts",
+      "source_file": "src/lib/supabase-mutation-result.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_supabase_mutation_result_test",
+      "label": "supabase-mutation-result.test.ts",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "code",
+      "norm_label": "supabase-mutation-result.test.ts",
+      "source_file": "src/lib/supabase-mutation-result.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_vitest",
+      "label": "vitest",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "AdminFeedback.tsx",
+      "file_type": "concept",
+      "norm_label": "vitest",
+      "source_file": "package.json",
+      "source_location": "L31"
+    },
+    {
+      "id": "src_app_admin_login_actions",
+      "label": "login/actions.ts",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "login/actions.ts",
+      "source_file": "src/app/admin/login/actions.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_admin_login_loginform",
+      "label": "LoginForm.tsx",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "loginform.tsx",
+      "source_file": "src/app/admin/login/LoginForm.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_admin_login_loginform_initialstate",
+      "label": "initialState",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "initialstate",
+      "source_file": "src/app/admin/login/LoginForm.tsx",
+      "source_location": "L7"
+    },
+    {
+      "id": "src_app_admin_login_page",
+      "label": "login/page.tsx",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "login/page.tsx",
+      "source_file": "src/app/admin/login/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_auth",
+      "label": "auth.ts",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "auth.ts",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_auth_local_admin_cookie",
+      "label": "LOCAL_ADMIN_COOKIE",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "local_admin_cookie",
+      "source_file": "src/lib/auth.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_lib_auth_redirect",
+      "label": "auth-redirect.ts",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "auth-redirect.ts",
+      "source_file": "src/lib/auth-redirect.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_auth_redirect_test",
+      "label": "auth-redirect.test.ts",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "auth.ts",
+      "file_type": "code",
+      "norm_label": "auth-redirect.test.ts",
+      "source_file": "src/lib/auth-redirect.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_admin_protected_articles_page",
+      "label": "(protected)/articles/page.tsx",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "data-service.ts",
+      "file_type": "code",
+      "norm_label": "(protected)/articles/page.tsx",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_admin_protected_articles_page_emptyarticle",
+      "label": "emptyArticle",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "data-service.ts",
+      "file_type": "code",
+      "norm_label": "emptyarticle",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L16"
+    },
+    {
       "id": "src_app_admin_protected_leads_page",
       "label": "leads/page.tsx",
       "_origin": "ast",
@@ -3445,7 +3894,7 @@
       "file_type": "code",
       "norm_label": "storage_keys",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L21"
+      "source_location": "L22"
     },
     {
       "id": "src_lib_supabase_client",
@@ -4076,6 +4525,18 @@
       "source_location": "L25"
     },
     {
+      "id": "docs_ui_ux_requirements_11_10_admin_operation_feedback",
+      "label": "11.10 Admin operation feedback",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "11. Route-specific public requirements",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11.10 admin operation feedback",
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L479"
+    },
+    {
       "id": "docs_ui_ux_requirements_11_1_home",
       "label": "11.1 Home (`/`)",
       "_origin": "ast",
@@ -4196,77 +4657,11 @@
       "source_location": "L377"
     },
     {
-      "id": "src_app_admin_actions",
-      "label": "admin/actions.ts",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "admin/actions.ts",
-      "source_file": "src/app/admin/actions.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_login_actions",
-      "label": "login/actions.ts",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "login/actions.ts",
-      "source_file": "src/app/admin/login/actions.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_login_loginform",
-      "label": "LoginForm.tsx",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "loginform.tsx",
-      "source_file": "src/app/admin/login/LoginForm.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_login_loginform_initialstate",
-      "label": "initialState",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "initialstate",
-      "source_file": "src/app/admin/login/LoginForm.tsx",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_app_admin_login_page",
-      "label": "login/page.tsx",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "login/page.tsx",
-      "source_file": "src/app/admin/login/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_protected_layout",
-      "label": "(protected)/layout.tsx",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "(protected)/layout.tsx",
-      "source_file": "src/app/admin/(protected)/layout.tsx",
-      "source_location": "L1"
-    },
-    {
       "id": "src_app_api_admin_content_resource_route",
       "label": "route.ts",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "route.ts",
       "source_file": "src/app/api/admin/content/[resource]/route.ts",
@@ -4277,84 +4672,172 @@
       "label": "fallbacks",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "fallbacks",
       "source_file": "src/app/api/admin/content/[resource]/route.ts",
       "source_location": "L12"
     },
     {
-      "id": "src_components_layout_adminheader",
-      "label": "AdminHeader.tsx",
+      "id": "src_app_articles_slug_page",
+      "label": "articles/[slug]/page.tsx",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "adminheader.tsx",
-      "source_file": "src/components/layout/AdminHeader.tsx",
+      "norm_label": "articles/[slug]/page.tsx",
+      "source_file": "src/app/articles/[slug]/page.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_components_layout_adminsidebar",
-      "label": "AdminSidebar.tsx",
+      "id": "src_app_layout",
+      "label": "app/layout.tsx",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "adminsidebar.tsx",
-      "source_file": "src/components/layout/AdminSidebar.tsx",
+      "norm_label": "app/layout.tsx",
+      "source_file": "src/app/layout.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_lib_auth",
-      "label": "auth.ts",
+      "id": "src_app_layout_dynamic",
+      "label": "dynamic",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "auth.ts",
-      "source_file": "src/lib/auth.ts",
+      "norm_label": "dynamic",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_app_layout_geistsans",
+      "label": "geistSans",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "geistsans",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L7"
+    },
+    {
+      "id": "src_app_portfolio_slug_page",
+      "label": "portfolio/[slug]/page.tsx",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "portfolio/[slug]/page.tsx",
+      "source_file": "src/app/portfolio/[slug]/page.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_lib_auth_local_admin_cookie",
-      "label": "LOCAL_ADMIN_COOKIE",
+      "id": "src_app_services_slug_page",
+      "label": "services/[slug]/page.tsx",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "local_admin_cookie",
-      "source_file": "src/lib/auth.ts",
+      "norm_label": "services/[slug]/page.tsx",
+      "source_file": "src/app/services/[slug]/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_data_mock_data",
+      "label": "mock-data.ts",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "mock-data.ts",
+      "source_file": "src/lib/data/mock-data.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_data_mock_data_initial_articles",
+      "label": "INITIAL_ARTICLES",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "initial_articles",
+      "source_file": "src/lib/data/mock-data.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "src_lib_data_mock_data_initial_leads",
+      "label": "INITIAL_LEADS",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "initial_leads",
+      "source_file": "src/lib/data/mock-data.ts",
+      "source_location": "L275"
+    },
+    {
+      "id": "src_lib_data_mock_data_initial_portfolio",
+      "label": "INITIAL_PORTFOLIO",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "initial_portfolio",
+      "source_file": "src/lib/data/mock-data.ts",
+      "source_location": "L123"
+    },
+    {
+      "id": "src_lib_data_mock_data_initial_services",
+      "label": "INITIAL_SERVICES",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "initial_services",
+      "source_file": "src/lib/data/mock-data.ts",
+      "source_location": "L31"
+    },
+    {
+      "id": "src_lib_data_mock_data_initial_settings",
+      "label": "INITIAL_SETTINGS",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "file_type": "code",
+      "norm_label": "initial_settings",
+      "source_file": "src/lib/data/mock-data.ts",
       "source_location": "L5"
     },
     {
-      "id": "src_lib_auth_redirect",
-      "label": "auth-redirect.ts",
+      "id": "src_lib_data_mock_data_initial_testimonials",
+      "label": "INITIAL_TESTIMONIALS",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "auth-redirect.ts",
-      "source_file": "src/lib/auth-redirect.ts",
-      "source_location": "L1"
+      "norm_label": "initial_testimonials",
+      "source_file": "src/lib/data/mock-data.ts",
+      "source_location": "L231"
     },
     {
-      "id": "src_lib_auth_redirect_test",
-      "label": "auth-redirect.test.ts",
+      "id": "src_lib_data_mock_data_partner_schools",
+      "label": "PARTNER_SCHOOLS",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "auth-redirect.test.ts",
-      "source_file": "src/lib/auth-redirect.test.ts",
-      "source_location": "L1"
+      "norm_label": "partner_schools",
+      "source_file": "src/lib/data/mock-data.ts",
+      "source_location": "L264"
     },
     {
       "id": "src_lib_local_content_store",
       "label": "local-content-store.ts",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "local-content-store.ts",
       "source_file": "src/lib/local-content-store.ts",
@@ -4365,183 +4848,18 @@
       "label": "local-content-store.test.ts",
       "_origin": "ast",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "local-content-store.test.ts",
       "source_file": "src/lib/local-content-store.test.ts",
       "source_location": "L1"
     },
     {
-      "id": "src_lib_supabase_server",
-      "label": "server.ts",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "code",
-      "norm_label": "server.ts",
-      "source_file": "src/lib/supabase/server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "ref_vitest",
-      "label": "vitest",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "auth.ts",
-      "file_type": "concept",
-      "norm_label": "vitest",
-      "source_file": "package.json",
-      "source_location": "L31"
-    },
-    {
-      "id": "src_app_layout",
-      "label": "app/layout.tsx",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "app/layout.tsx",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_layout_dynamic",
-      "label": "dynamic",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "dynamic",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_app_layout_geistsans",
-      "label": "geistSans",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "geistsans",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_app_portfolio_slug_page",
-      "label": "portfolio/[slug]/page.tsx",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "portfolio/[slug]/page.tsx",
-      "source_file": "src/app/portfolio/[slug]/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_services_slug_page",
-      "label": "services/[slug]/page.tsx",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "services/[slug]/page.tsx",
-      "source_file": "src/app/services/[slug]/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_data_mock_data",
-      "label": "mock-data.ts",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "mock-data.ts",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_data_mock_data_initial_articles",
-      "label": "INITIAL_ARTICLES",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "initial_articles",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "src_lib_data_mock_data_initial_leads",
-      "label": "INITIAL_LEADS",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "initial_leads",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L275"
-    },
-    {
-      "id": "src_lib_data_mock_data_initial_portfolio",
-      "label": "INITIAL_PORTFOLIO",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "initial_portfolio",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L123"
-    },
-    {
-      "id": "src_lib_data_mock_data_initial_services",
-      "label": "INITIAL_SERVICES",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "initial_services",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L31"
-    },
-    {
-      "id": "src_lib_data_mock_data_initial_settings",
-      "label": "INITIAL_SETTINGS",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "initial_settings",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "src_lib_data_mock_data_initial_testimonials",
-      "label": "INITIAL_TESTIMONIALS",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "initial_testimonials",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L231"
-    },
-    {
-      "id": "src_lib_data_mock_data_partner_schools",
-      "label": "PARTNER_SCHOOLS",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
-      "file_type": "code",
-      "norm_label": "partner_schools",
-      "source_file": "src/lib/data/mock-data.ts",
-      "source_location": "L264"
-    },
-    {
       "id": "src_lib_seo",
       "label": "seo.ts",
       "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
+      "community": 7,
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "seo.ts",
       "source_file": "src/lib/seo.ts",
@@ -4551,8 +4869,8 @@
       "id": "src_lib_seo_test",
       "label": "seo.test.ts",
       "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
+      "community": 7,
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "seo.test.ts",
       "source_file": "src/lib/seo.test.ts",
@@ -4562,22 +4880,22 @@
       "id": "src_lib_server_content",
       "label": "server-content.ts",
       "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
+      "community": 7,
+      "community_name": "server-content.ts",
       "file_type": "code",
       "norm_label": "server-content.ts",
       "source_file": "src/lib/server-content.ts",
       "source_location": "L1"
     },
     {
-      "id": "src_types_index",
-      "label": "index.ts",
+      "id": "src_lib_supabase_server",
+      "label": "server.ts",
       "_origin": "ast",
-      "community": 8,
-      "community_name": "index.ts",
+      "community": 7,
+      "community_name": "server-content.ts",
       "file_type": "code",
-      "norm_label": "index.ts",
-      "source_file": "src/types/index.ts",
+      "norm_label": "server.ts",
+      "source_file": "src/lib/supabase/server.ts",
       "source_location": "L1"
     },
     {
@@ -4605,21 +4923,10 @@
       "source_location": "L3"
     },
     {
-      "id": "src_app_globals",
-      "label": "src_app_globals",
-      "_origin": "semantic",
-      "community": 8,
-      "community_name": "index.ts",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_app_globals",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "ref_node_crypto",
       "label": "ref_node_crypto",
-      "community": 7,
+      "_origin": "semantic",
+      "community": 23,
       "community_name": "auth.ts",
       "external": true,
       "file_type": "concept",
@@ -4630,8 +4937,9 @@
     {
       "id": "ref_node_fs",
       "label": "ref_node_fs",
+      "_origin": "semantic",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_fs",
@@ -4641,8 +4949,9 @@
     {
       "id": "ref_node_os",
       "label": "ref_node_os",
+      "_origin": "semantic",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_os",
@@ -4652,11 +4961,24 @@
     {
       "id": "ref_node_path",
       "label": "ref_node_path",
+      "_origin": "semantic",
       "community": 7,
-      "community_name": "auth.ts",
+      "community_name": "server-content.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_path",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_app_globals",
+      "label": "src_app_globals",
+      "_origin": "semantic",
+      "community": 7,
+      "community_name": "server-content.ts",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_app_globals",
       "source_file": "",
       "type": "external"
     }
@@ -4796,6 +5118,18 @@
     },
     {
       "source": "src_app_admin_protected_articles_page_adminarticlespage",
+      "target": "src_lib_data_service_deletearticle",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L117",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_articles_page_adminarticlespage",
       "target": "src_components_ui_button_button",
       "relation": "calls",
       "_origin": "ast",
@@ -4803,7 +5137,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L109",
+      "source_location": "L140",
       "weight": 1.0
     },
     {
@@ -4815,7 +5149,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L127",
+      "source_location": "L158",
       "weight": 1.0
     },
     {
@@ -4827,7 +5161,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L127",
+      "source_location": "L158",
       "weight": 1.0
     },
     {
@@ -4839,7 +5173,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L127",
+      "source_location": "L158",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_articles_page_adminarticlespage",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -4851,7 +5197,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L44",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -4863,7 +5209,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L85",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
@@ -4875,7 +5221,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L89",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -4887,19 +5233,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L90",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_articles_page_adminarticlespage",
-      "target": "src_lib_data_service_deletearticle",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L97",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -4911,12 +5245,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/layout.tsx",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
       "source": "src_app_admin_protected_layout_protectedadminlayout",
-      "target": "src_components_layout_adminsidebar_adminsidebar",
+      "target": "src_components_admin_adminfeedback_adminfeedbackprovider",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4928,7 +5262,7 @@
     },
     {
       "source": "src_app_admin_protected_layout_protectedadminlayout",
-      "target": "src_components_layout_adminheader_adminheader",
+      "target": "src_components_layout_adminsidebar_adminsidebar",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4939,51 +5273,15 @@
       "weight": 1.0
     },
     {
-      "source": "src_app_admin_protected_leads_page_adminleadspage",
-      "target": "src_components_ui_button_button",
+      "source": "src_app_admin_protected_layout_protectedadminlayout",
+      "target": "src_components_layout_adminheader_adminheader",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
-      "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L159",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_leads_page_adminleadspage",
-      "target": "src_lib_data_service_getleads",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L26",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_leads_page_adminleadspage",
-      "target": "src_lib_data_service_updateleadstatus",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L34",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_leads_page_adminleadspage",
-      "target": "src_lib_data_service_deletelead",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L40",
+      "source_file": "src/app/admin/(protected)/layout.tsx",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -4995,7 +5293,67 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L81",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_leads_page_adminleadspage",
+      "target": "src_components_ui_button_button",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/leads/page.tsx",
+      "source_location": "L179",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_leads_page_adminleadspage",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/leads/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_leads_page_adminleadspage",
+      "target": "src_lib_data_service_getleads",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/leads/page.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_leads_page_adminleadspage",
+      "target": "src_lib_data_service_updateleadstatus",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/leads/page.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_leads_page_adminleadspage",
+      "target": "src_lib_data_service_deletelead",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/leads/page.tsx",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -5091,7 +5449,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L125",
+      "source_location": "L124",
       "weight": 1.0
     },
     {
@@ -5103,7 +5461,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L130",
+      "source_location": "L128",
       "weight": 1.0
     },
     {
@@ -5115,7 +5473,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L143",
+      "source_location": "L153",
       "weight": 1.0
     },
     {
@@ -5127,7 +5485,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L172",
+      "source_location": "L192",
       "weight": 1.0
     },
     {
@@ -5139,7 +5497,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L197",
+      "source_location": "L217",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_portfolio_page_adminportfoliopage",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -5151,7 +5521,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L345",
+      "source_location": "L365",
       "weight": 1.0
     },
     {
@@ -5163,7 +5533,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L417",
+      "source_location": "L437",
       "weight": 1.0
     },
     {
@@ -5175,7 +5545,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L426",
+      "source_location": "L446",
       "weight": 1.0
     },
     {
@@ -5187,91 +5557,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L63",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page_adminservicespage",
-      "target": "src_components_ui_button_button",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L127",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page_adminservicespage",
-      "target": "src_components_ui_input_input",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L157",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page_adminservicespage",
-      "target": "src_components_ui_textarea_textarea",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L207",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page_adminservicespage",
-      "target": "src_lib_data_service_getservices",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L21",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page_adminservicespage",
-      "target": "src_components_admin_seofieldseditor_seofieldseditor",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L215",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page_adminservicespage",
-      "target": "src_lib_data_service_saveservices",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L37",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page_adminservicespage",
-      "target": "src_components_visual_characterperson_characterperson",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L74",
+      "source_location": "L60",
       "weight": 1.0
     },
     {
@@ -5283,7 +5569,115 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L97",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_components_ui_button_button",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L140",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_components_ui_input_input",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L170",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_lib_data_service_getservices",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_components_ui_textarea_textarea",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L220",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_components_admin_seofieldseditor_seofieldseditor",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L228",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_lib_data_service_saveservices",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page_adminservicespage",
+      "target": "src_components_visual_characterperson_characterperson",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L87",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_settings_page_adminsettingspage",
+      "target": "src_components_ui_input_input",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/settings/page.tsx",
+      "source_location": "L103",
       "weight": 1.0
     },
     {
@@ -5295,7 +5689,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L151",
+      "source_location": "L155",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_settings_page_adminsettingspage",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/admin/(protected)/settings/page.tsx",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -5319,7 +5725,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L203",
+      "source_location": "L207",
       "weight": 1.0
     },
     {
@@ -5331,7 +5737,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L212",
+      "source_location": "L216",
       "weight": 1.0
     },
     {
@@ -5343,7 +5749,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L220",
+      "source_location": "L224",
       "weight": 1.0
     },
     {
@@ -5355,7 +5761,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -5367,19 +5773,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L79",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_settings_page_adminsettingspage",
-      "target": "src_components_ui_input_input",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L99",
+      "source_location": "L83",
       "weight": 1.0
     },
     {
@@ -6139,6 +6533,30 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_admin_adminfeedback_adminfeedbackprovider",
+      "target": "src_components_admin_adminfeedback_createnotificationid",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback_adminfeedbackprovider",
+      "target": "src_components_admin_admin_feedback_state_getlatestannouncement",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L76",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_admin_seofieldseditor_seofieldseditor",
       "target": "src_components_ui_input_input",
       "relation": "calls",
@@ -6171,7 +6589,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/layout/AdminHeader.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -6183,7 +6601,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/layout/AdminHeader.tsx",
-      "source_location": "L38",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -6519,7 +6937,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L110",
+      "source_location": "L111",
       "weight": 1.0
     },
     {
@@ -6531,7 +6949,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L111",
+      "source_location": "L112",
       "weight": 1.0
     },
     {
@@ -6543,7 +6961,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L230",
+      "source_location": "L232",
       "weight": 1.0
     },
     {
@@ -6555,24 +6973,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L237",
+      "source_location": "L239",
       "weight": 1.0
     },
     {
       "source": "src_lib_data_service_deletearticle",
       "target": "src_lib_data_service_getarticles",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L125",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_deletearticle",
-      "target": "src_lib_data_service_setlocal",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6584,19 +6990,7 @@
     },
     {
       "source": "src_lib_data_service_deletearticle",
-      "target": "src_lib_supabase_client_issupabaseconfigured",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L128",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_deletearticle",
-      "target": "src_lib_supabase_client_createclient",
+      "target": "src_lib_data_service_setlocal",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6608,6 +7002,42 @@
     },
     {
       "source": "src_lib_data_service_deletearticle",
+      "target": "src_lib_supabase_client_issupabaseconfigured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L130",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deletearticle",
+      "target": "src_lib_supabase_client_createclient",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L131",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deletearticle",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L134",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deletearticle",
       "target": "src_lib_data_service_savelocaladmincontent",
       "relation": "calls",
       "_origin": "ast",
@@ -6615,36 +7045,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L135",
+      "source_location": "L137",
       "weight": 1.0
     },
     {
       "source": "src_lib_data_service_deletelead",
       "target": "src_lib_data_service_getleads",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L316",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_deletelead",
-      "target": "src_lib_data_service_setlocal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L318",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_deletelead",
-      "target": "src_lib_supabase_client_issupabaseconfigured",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6656,6 +7062,30 @@
     },
     {
       "source": "src_lib_data_service_deletelead",
+      "target": "src_lib_data_service_setlocal",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L322",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deletelead",
+      "target": "src_lib_supabase_client_issupabaseconfigured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L324",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deletelead",
       "target": "src_lib_supabase_client_createclient",
       "relation": "calls",
       "_origin": "ast",
@@ -6663,7 +7093,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L321",
+      "source_location": "L325",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deletelead",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L328",
       "weight": 1.0
     },
     {
@@ -6675,36 +7117,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L251",
+      "source_location": "L254",
       "weight": 1.0
     },
     {
       "source": "src_lib_data_service_deleteportfolioitem",
       "target": "src_lib_data_service_setlocal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L253",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_deleteportfolioitem",
-      "target": "src_lib_supabase_client_issupabaseconfigured",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L255",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_deleteportfolioitem",
-      "target": "src_lib_supabase_client_createclient",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6716,7 +7134,31 @@
     },
     {
       "source": "src_lib_data_service_deleteportfolioitem",
-      "target": "src_lib_data_service_savelocaladmincontent",
+      "target": "src_lib_supabase_client_issupabaseconfigured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L258",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deleteportfolioitem",
+      "target": "src_lib_supabase_client_createclient",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L259",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deleteportfolioitem",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6724,6 +7166,18 @@
       "context": "call",
       "source_file": "src/lib/data-service.ts",
       "source_location": "L262",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_deleteportfolioitem",
+      "target": "src_lib_data_service_savelocaladmincontent",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L265",
       "weight": 1.0
     },
     {
@@ -6735,24 +7189,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L91",
+      "source_location": "L92",
       "weight": 1.0
     },
     {
       "source": "src_lib_data_service_getarticles",
       "target": "src_lib_supabase_client_issupabaseconfigured",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L79",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_getarticles",
-      "target": "src_lib_supabase_client_createclient",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6764,6 +7206,18 @@
     },
     {
       "source": "src_lib_data_service_getarticles",
+      "target": "src_lib_supabase_client_createclient",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_getarticles",
       "target": "src_lib_data_service_getlocal",
       "relation": "calls",
       "_origin": "ast",
@@ -6771,7 +7225,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L86",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
@@ -6783,7 +7237,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L87",
+      "source_location": "L88",
       "weight": 1.0
     },
     {
@@ -6795,7 +7249,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L269",
+      "source_location": "L272",
       "weight": 1.0
     },
     {
@@ -6807,7 +7261,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L270",
+      "source_location": "L273",
       "weight": 1.0
     },
     {
@@ -6819,7 +7273,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L276",
+      "source_location": "L279",
       "weight": 1.0
     },
     {
@@ -6831,7 +7285,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L201",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -6843,7 +7297,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L202",
+      "source_location": "L204",
       "weight": 1.0
     },
     {
@@ -6855,7 +7309,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L208",
+      "source_location": "L210",
       "weight": 1.0
     },
     {
@@ -6867,7 +7321,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L209",
+      "source_location": "L211",
       "weight": 1.0
     },
     {
@@ -6879,7 +7333,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L213",
+      "source_location": "L215",
       "weight": 1.0
     },
     {
@@ -6891,7 +7345,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L181",
+      "source_location": "L183",
       "weight": 1.0
     },
     {
@@ -6903,7 +7357,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L169",
+      "source_location": "L171",
       "weight": 1.0
     },
     {
@@ -6915,7 +7369,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L170",
+      "source_location": "L172",
       "weight": 1.0
     },
     {
@@ -6927,7 +7381,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L176",
+      "source_location": "L178",
       "weight": 1.0
     },
     {
@@ -6939,7 +7393,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L177",
+      "source_location": "L179",
       "weight": 1.0
     },
     {
@@ -6951,7 +7405,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L142",
+      "source_location": "L144",
       "weight": 1.0
     },
     {
@@ -6963,7 +7417,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L143",
+      "source_location": "L145",
       "weight": 1.0
     },
     {
@@ -6975,7 +7429,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L149",
+      "source_location": "L151",
       "weight": 1.0
     },
     {
@@ -6987,7 +7441,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L150",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -6999,7 +7453,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L333",
+      "source_location": "L338",
       "weight": 1.0
     },
     {
@@ -7011,7 +7465,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L334",
+      "source_location": "L339",
       "weight": 1.0
     },
     {
@@ -7023,7 +7477,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L340",
+      "source_location": "L345",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_savearticles",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -7035,24 +7501,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L104",
+      "source_location": "L105",
       "weight": 1.0
     },
     {
       "source": "src_lib_data_service_savearticles",
       "target": "src_lib_data_service_setlocal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L96",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_savearticles",
-      "target": "src_lib_supabase_client_issupabaseconfigured",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7064,7 +7518,7 @@
     },
     {
       "source": "src_lib_data_service_savearticles",
-      "target": "src_lib_supabase_client_createclient",
+      "target": "src_lib_supabase_client_issupabaseconfigured",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7075,32 +7529,20 @@
       "weight": 1.0
     },
     {
+      "source": "src_lib_data_service_savearticles",
+      "target": "src_lib_supabase_client_createclient",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L99",
+      "weight": 1.0
+    },
+    {
       "source": "src_lib_data_service_saveportfolio",
       "target": "src_lib_data_service_setlocal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L218",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_saveportfolio",
-      "target": "src_lib_supabase_client_issupabaseconfigured",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L219",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_saveportfolio",
-      "target": "src_lib_supabase_client_createclient",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7112,30 +7554,6 @@
     },
     {
       "source": "src_lib_data_service_saveportfolio",
-      "target": "src_lib_data_service_savelocaladmincontent",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L226",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_saveservices",
-      "target": "src_lib_data_service_setlocal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L186",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_saveservices",
       "target": "src_lib_supabase_client_issupabaseconfigured",
       "relation": "calls",
       "_origin": "ast",
@@ -7143,12 +7561,48 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L187",
+      "source_location": "L221",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_saveportfolio",
+      "target": "src_lib_supabase_client_createclient",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L222",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_saveportfolio",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L225",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_saveportfolio",
+      "target": "src_lib_data_service_savelocaladmincontent",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L228",
       "weight": 1.0
     },
     {
       "source": "src_lib_data_service_saveservices",
-      "target": "src_lib_supabase_client_createclient",
+      "target": "src_lib_data_service_setlocal",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7160,30 +7614,6 @@
     },
     {
       "source": "src_lib_data_service_saveservices",
-      "target": "src_lib_data_service_savelocaladmincontent",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L194",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_savesitesettings",
-      "target": "src_lib_data_service_setlocal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L154",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service_savesitesettings",
       "target": "src_lib_supabase_client_issupabaseconfigured",
       "relation": "calls",
       "_origin": "ast",
@@ -7191,12 +7621,48 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L155",
+      "source_location": "L189",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_saveservices",
+      "target": "src_lib_supabase_client_createclient",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L190",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_saveservices",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L193",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_saveservices",
+      "target": "src_lib_data_service_savelocaladmincontent",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L196",
       "weight": 1.0
     },
     {
       "source": "src_lib_data_service_savesitesettings",
-      "target": "src_lib_supabase_client_createclient",
+      "target": "src_lib_data_service_setlocal",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7208,6 +7674,42 @@
     },
     {
       "source": "src_lib_data_service_savesitesettings",
+      "target": "src_lib_supabase_client_issupabaseconfigured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L157",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_savesitesettings",
+      "target": "src_lib_supabase_client_createclient",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L158",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_savesitesettings",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L161",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_savesitesettings",
       "target": "src_lib_data_service_savelocaladmincontent",
       "relation": "calls",
       "_origin": "ast",
@@ -7215,7 +7717,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L162",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -7227,7 +7729,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L280",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -7239,7 +7741,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L288",
+      "source_location": "L291",
       "weight": 1.0
     },
     {
@@ -7251,7 +7753,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L290",
+      "source_location": "L293",
       "weight": 1.0
     },
     {
@@ -7263,7 +7765,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L291",
+      "source_location": "L294",
       "weight": 1.0
     },
     {
@@ -7275,7 +7777,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L116",
+      "source_location": "L118",
       "weight": 1.0
     },
     {
@@ -7287,7 +7789,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L121",
+      "source_location": "L123",
       "weight": 1.0
     },
     {
@@ -7299,7 +7801,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L300",
+      "source_location": "L303",
       "weight": 1.0
     },
     {
@@ -7311,7 +7813,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L304",
+      "source_location": "L307",
       "weight": 1.0
     },
     {
@@ -7323,7 +7825,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L306",
+      "source_location": "L309",
       "weight": 1.0
     },
     {
@@ -7335,7 +7837,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L307",
+      "source_location": "L310",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service_updateleadstatus",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L313",
       "weight": 1.0
     },
     {
@@ -7347,7 +7861,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L242",
+      "source_location": "L245",
       "weight": 1.0
     },
     {
@@ -7359,7 +7873,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L247",
+      "source_location": "L250",
       "weight": 1.0
     },
     {
@@ -7940,7 +8454,7 @@
     },
     {
       "source": "src_app_admin_protected_articles_page",
-      "target": "src_lib_data_service_addarticle",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7948,6 +8462,18 @@
       "context": "import",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
       "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_articles_page",
+      "target": "src_lib_data_service_addarticle",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -7959,7 +8485,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -7971,7 +8497,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -7983,7 +8509,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -7995,7 +8521,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -8072,7 +8598,7 @@
     },
     {
       "source": "src_app_admin_protected_layout",
-      "target": "src_lib_auth_getadminidentity",
+      "target": "src_components_admin_adminfeedback_adminfeedbackprovider",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8080,6 +8606,18 @@
       "context": "import",
       "source_file": "src/app/admin/(protected)/layout.tsx",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_layout",
+      "target": "src_lib_auth_getadminidentity",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/layout.tsx",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -8091,7 +8629,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L19",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_leads_page",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/leads/page.tsx",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -8108,7 +8658,7 @@
     },
     {
       "source": "src_app_admin_protected_leads_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_lib_data_service_deletelead",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8120,18 +8670,6 @@
     },
     {
       "source": "src_app_admin_protected_leads_page",
-      "target": "src_lib_data_service_deletelead",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L6",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_leads_page",
       "target": "src_lib_data_service_getleads",
       "relation": "imports",
       "_origin": "ast",
@@ -8139,7 +8677,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -8151,7 +8689,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -8163,7 +8701,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -8360,54 +8898,6 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_lib_data_service_addportfolioitem",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_lib_data_service_deleteportfolioitem",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_lib_data_service_getportfolio",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_lib_data_service_updateportfolioitem",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_portfolio_page",
       "target": "src_types_index_categorytype",
       "relation": "imports",
       "_origin": "ast",
@@ -8415,7 +8905,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L16",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -8427,7 +8917,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L16",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -8439,7 +8929,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L29",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -8451,7 +8941,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L30",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_portfolio_page",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -8468,7 +8970,7 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_components_ui_input_input",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8480,7 +8982,7 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_input_input",
+      "target": "src_components_ui_textarea_textarea",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8492,7 +8994,7 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_textarea_textarea",
+      "target": "src_lib_data_service_addportfolioitem",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8504,26 +9006,38 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_card_card",
+      "target": "src_lib_data_service_deleteportfolioitem",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L9",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
-      "source": "src_app_admin_protected_services_page",
-      "target": "src_types_index_serviceitem",
+      "source": "src_app_admin_protected_portfolio_page",
+      "target": "src_lib_data_service_getportfolio",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L10",
+      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_portfolio_page",
+      "target": "src_lib_data_service_updateportfolioitem",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -8535,7 +9049,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -8547,12 +9061,24 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L13",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
       "source": "src_app_admin_protected_services_page",
       "target": "src_components_admin_seofieldseditor_seofieldseditor",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8576,7 +9102,7 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_components_ui_badge_badge",
+      "target": "src_components_ui_input_input",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8588,7 +9114,7 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_components_ui_input_input",
+      "target": "src_components_ui_textarea_textarea",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8600,7 +9126,7 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_components_ui_textarea_textarea",
+      "target": "src_lib_data_service_getservices",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8612,19 +9138,19 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_lib_data_service_getservices",
+      "target": "src_lib_data_service_saveservices",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L9",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_lib_data_service_saveservices",
+      "target": "src_types_index_serviceitem",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8643,7 +9169,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -8655,12 +9181,24 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
       "source": "src_app_admin_protected_settings_page",
       "target": "src_components_admin_seofieldseditor_seofieldseditor",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/settings/page.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_settings_page",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8708,54 +9246,6 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_ui_card_card",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_ui_card_cardcontent",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_ui_card_cardheader",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_ui_card_cardtitle",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_settings_page",
       "target": "src_lib_data_service_getsitesettings",
       "relation": "imports",
       "_origin": "ast",
@@ -8763,7 +9253,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -8775,7 +9265,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -8787,7 +9277,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/settings/page.tsx",
-      "source_location": "L9",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -9703,6 +10193,114 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_admin_admin_feedback_test",
+      "target": "src_components_admin_admin_feedback_state_adminnotification",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_test",
+      "target": "src_components_admin_admin_feedback_state_getlatestannouncement",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_test",
+      "target": "src_components_admin_admin_feedback_state_initialfeedbackstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_test",
+      "target": "src_components_admin_admin_feedback_state_notificationreducer",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_admin_feedback_state_adminnotification",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_admin_feedback_state_adminnotificationtype",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_admin_feedback_state_getlatestannouncement",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_admin_feedback_state_initialfeedbackstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_admin_feedback_state_notificationreducer",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_admin_seofieldseditor",
       "target": "src_components_ui_input_input",
       "relation": "imports",
@@ -9739,6 +10337,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_layout_admin_header_test",
+      "target": "src_components_layout_admin_header_layout_adminheaderlayout",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/layout/admin-header.test.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_layout_adminheader",
       "target": "src_components_ui_button_button",
       "relation": "imports",
@@ -9772,6 +10382,18 @@
       "context": "import",
       "source_file": "src/components/layout/AdminHeader.tsx",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_adminheader",
+      "target": "src_components_layout_admin_header_layout_adminheaderlayout",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/layout/AdminHeader.tsx",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -10112,6 +10734,18 @@
     },
     {
       "source": "src_lib_data_service",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service",
       "target": "src_types_index_article",
       "relation": "imports",
       "_origin": "ast",
@@ -10372,6 +11006,18 @@
       "context": "import",
       "source_file": "src/lib/server-content.ts",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_supabase_mutation_result_test",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/lib/supabase-mutation-result.test.ts",
+      "source_location": "L2",
       "weight": 1.0
     },
     {
@@ -10690,7 +11336,7 @@
     },
     {
       "source": "src_app_admin_protected_articles_page",
-      "target": "src_lib_data_service",
+      "target": "src_components_admin_adminfeedback",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10702,7 +11348,7 @@
     },
     {
       "source": "src_app_admin_protected_articles_page",
-      "target": "src_types_index",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10710,6 +11356,18 @@
       "context": "import",
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
       "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_articles_page",
+      "target": "src_types_index",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/articles/page.tsx",
+      "source_location": "L12",
       "type_only": true,
       "weight": 1.0
     },
@@ -10835,7 +11493,7 @@
     },
     {
       "source": "src_app_admin_protected_layout",
-      "target": "src_lib_auth",
+      "target": "src_components_admin_adminfeedback",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10843,6 +11501,18 @@
       "context": "import",
       "source_file": "src/app/admin/(protected)/layout.tsx",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_layout",
+      "target": "src_lib_auth",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/layout.tsx",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -10854,7 +11524,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L19",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_leads_page",
+      "target": "src_components_admin_adminfeedback",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/leads/page.tsx",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -10883,7 +11565,7 @@
     },
     {
       "source": "src_app_admin_protected_leads_page",
-      "target": "src_components_ui_badge",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10895,7 +11577,7 @@
     },
     {
       "source": "src_app_admin_protected_leads_page",
-      "target": "src_lib_data_service",
+      "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10907,18 +11589,6 @@
     },
     {
       "source": "src_app_admin_protected_leads_page",
-      "target": "src_types_index",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_leads_page",
       "target": "ref_lucide_react",
       "relation": "imports_from",
       "_origin": "ast",
@@ -10926,7 +11596,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -11039,18 +11709,6 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_lib_data_service",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_portfolio_page",
       "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
@@ -11058,7 +11716,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L16",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -11070,7 +11728,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L17",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -11082,7 +11740,31 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L29",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_portfolio_page",
+      "target": "src_components_admin_seofieldseditor",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_portfolio_page",
+      "target": "src_components_admin_adminfeedback",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -11095,18 +11777,6 @@
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
       "source_location": "L3",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_admin_seofieldseditor",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -11135,7 +11805,7 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_badge",
+      "target": "src_components_ui_input",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11147,7 +11817,7 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_input",
+      "target": "src_components_ui_textarea",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11159,7 +11829,7 @@
     },
     {
       "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_textarea",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11167,30 +11837,6 @@
       "context": "import",
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
       "source_location": "L8",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_portfolio_page",
-      "target": "src_components_ui_card",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L9",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_admin_protected_services_page",
-      "target": "src_types_index",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -11202,7 +11848,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -11214,7 +11860,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -11226,12 +11872,24 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/admin/(protected)/services/page.tsx",
-      "source_location": "L13",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
       "source": "src_app_admin_protected_services_page",
       "target": "src_components_admin_seofieldseditor",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/admin/(protected)/services/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_admin_protected_services_page",
+      "target": "src_components_admin_adminfeedback",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11279,7 +11937,7 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_components_ui_badge",
+      "target": "src_components_ui_input",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11291,7 +11949,7 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_components_ui_input",
+      "target": "src_components_ui_textarea",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11303,7 +11961,7 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_components_ui_textarea",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11315,7 +11973,7 @@
     },
     {
       "source": "src_app_admin_protected_services_page",
-      "target": "src_lib_data_service",
+      "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11327,7 +11985,7 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "ref_lucide_react",
+      "target": "src_components_ui_icons",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11339,7 +11997,7 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_ui_icons",
+      "target": "src_components_visual_characterperson",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11351,7 +12009,7 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_visual_characterperson",
+      "target": "src_components_admin_seofieldseditor",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11363,7 +12021,7 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_admin_seofieldseditor",
+      "target": "src_components_admin_adminfeedback",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11423,7 +12081,7 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "src_components_ui_card",
+      "target": "src_lib_data_service",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11435,7 +12093,7 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "src_lib_data_service",
+      "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11447,7 +12105,7 @@
     },
     {
       "source": "src_app_admin_protected_settings_page",
-      "target": "src_types_index",
+      "target": "ref_lucide_react",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -12426,6 +13084,66 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_admin_admin_feedback_test",
+      "target": "ref_vitest",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_test",
+      "target": "src_components_admin_admin_feedback_state",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "ref_lucide_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_admin_feedback_state",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_admin_seofieldseditor",
       "target": "src_components_ui_input",
       "relation": "imports_from",
@@ -12460,6 +13178,30 @@
       "source_file": "src/components/admin/SeoFieldsEditor.tsx",
       "source_location": "L5",
       "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_admin_header_test",
+      "target": "ref_vitest",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/layout/admin-header.test.tsx",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_admin_header_test",
+      "target": "src_components_layout_admin_header_layout",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/layout/admin-header.test.tsx",
+      "source_location": "L2",
       "weight": 1.0
     },
     {
@@ -12520,6 +13262,18 @@
       "context": "import",
       "source_file": "src/components/layout/AdminHeader.tsx",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_adminheader",
+      "target": "src_components_layout_admin_header_layout",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/layout/AdminHeader.tsx",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -12932,6 +13686,18 @@
     },
     {
       "source": "src_lib_data_service",
+      "target": "src_lib_supabase_mutation_result",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service",
       "target": "src_types_index",
       "relation": "imports_from",
       "_origin": "ast",
@@ -13135,6 +13901,30 @@
       "context": "import",
       "source_file": "src/lib/supabase/client.ts",
       "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_supabase_mutation_result_test",
+      "target": "ref_vitest",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/lib/supabase-mutation-result.test.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_supabase_mutation_result_test",
+      "target": "src_lib_supabase_mutation_result",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/lib/supabase-mutation-result.test.ts",
+      "source_location": "L2",
       "weight": 1.0
     },
     {
@@ -13894,6 +14684,17 @@
       "weight": 1.0
     },
     {
+      "source": "docs_ui_ux_requirements_11_route_specific_public_requirements",
+      "target": "docs_ui_ux_requirements_11_10_admin_operation_feedback",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/UI_UX_REQUIREMENTS.md",
+      "source_location": "L479",
+      "weight": 1.0
+    },
+    {
       "source": "docs_ui_ux_requirements_2_design_philosophy",
       "target": "docs_ui_ux_requirements_2_1_core_idea",
       "relation": "contains",
@@ -14275,7 +15076,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L479",
+      "source_location": "L488",
       "weight": 1.0
     },
     {
@@ -14286,7 +15087,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/UI_UX_REQUIREMENTS.md",
-      "source_location": "L489",
+      "source_location": "L498",
       "weight": 1.0
     },
     {
@@ -14814,7 +15615,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -14825,7 +15626,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -14836,7 +15637,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -14847,7 +15648,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/admin/(protected)/articles/page.tsx",
-      "source_location": "L35",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
@@ -14858,7 +15659,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/admin/(protected)/layout.tsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -14869,7 +15670,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/admin/(protected)/leads/page.tsx",
-      "source_location": "L21",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -14891,7 +15692,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/admin/(protected)/portfolio/page.tsx",
-      "source_location": "L32",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -15302,6 +16103,182 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_admin_admin_feedback_state",
+      "target": "src_components_admin_admin_feedback_state_adminnotificationtype",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_state",
+      "target": "src_components_admin_admin_feedback_state_adminfeedbackstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_state",
+      "target": "src_components_admin_admin_feedback_state_adminfeedbackaction",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_state",
+      "target": "src_components_admin_admin_feedback_state_initialfeedbackstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_state",
+      "target": "src_components_admin_admin_feedback_state_getlatestannouncement",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_state",
+      "target": "src_components_admin_admin_feedback_state_adminnotification",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_state",
+      "target": "src_components_admin_admin_feedback_state_notificationreducer",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback-state.ts",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_admin_feedback_test",
+      "target": "src_components_admin_admin_feedback_test_success",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/admin-feedback.test.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_useadminfeedback",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L120",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_notificationinput",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_adminfeedbackcontextvalue",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_adminfeedbackcontext",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_notificationstyles",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_notificationicons",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L37",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_createnotificationid",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback",
+      "target": "src_components_admin_adminfeedback_adminfeedbackprovider",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L49",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_admin_seofieldseditor",
       "target": "src_components_admin_seofieldseditor_seofieldseditor",
       "relation": "contains",
@@ -15324,6 +16301,17 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_layout_admin_header_layout",
+      "target": "src_components_layout_admin_header_layout_adminheaderlayout",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/layout/admin-header-layout.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_layout_adminheader",
       "target": "src_components_layout_adminheader_adminheader",
       "relation": "contains",
@@ -15331,7 +16319,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/layout/AdminHeader.tsx",
-      "source_location": "L9",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -15826,7 +16814,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L107",
+      "source_location": "L108",
       "weight": 1.0
     },
     {
@@ -15837,7 +16825,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L115",
+      "source_location": "L117",
       "weight": 1.0
     },
     {
@@ -15848,7 +16836,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L124",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -15859,7 +16847,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L141",
+      "source_location": "L143",
       "weight": 1.0
     },
     {
@@ -15870,7 +16858,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L153",
+      "source_location": "L155",
       "weight": 1.0
     },
     {
@@ -15881,7 +16869,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L168",
+      "source_location": "L170",
       "weight": 1.0
     },
     {
@@ -15892,7 +16880,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L180",
+      "source_location": "L182",
       "weight": 1.0
     },
     {
@@ -15903,7 +16891,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L185",
+      "source_location": "L187",
       "weight": 1.0
     },
     {
@@ -15914,18 +16902,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L200",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service",
-      "target": "src_lib_data_service_storage_keys",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L21",
+      "source_location": "L202",
       "weight": 1.0
     },
     {
@@ -15936,7 +16913,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L212",
+      "source_location": "L214",
       "weight": 1.0
     },
     {
@@ -15947,7 +16924,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L217",
+      "source_location": "L219",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service",
+      "target": "src_lib_data_service_storage_keys",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -15958,7 +16946,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L229",
+      "source_location": "L231",
       "weight": 1.0
     },
     {
@@ -15969,7 +16957,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L241",
+      "source_location": "L244",
       "weight": 1.0
     },
     {
@@ -15980,7 +16968,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L250",
+      "source_location": "L253",
       "weight": 1.0
     },
     {
@@ -15991,7 +16979,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L268",
+      "source_location": "L271",
       "weight": 1.0
     },
     {
@@ -16002,7 +16990,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L279",
+      "source_location": "L282",
       "weight": 1.0
     },
     {
@@ -16013,18 +17001,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L299",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_data_service",
-      "target": "src_lib_data_service_getlocal",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/lib/data-service.ts",
-      "source_location": "L31",
+      "source_location": "L302",
       "weight": 1.0
     },
     {
@@ -16035,7 +17012,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L315",
+      "source_location": "L319",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_data_service",
+      "target": "src_lib_data_service_getlocal",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/data-service.ts",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -16046,7 +17034,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L332",
+      "source_location": "L337",
       "weight": 1.0
     },
     {
@@ -16057,7 +17045,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L344",
+      "source_location": "L349",
       "weight": 1.0
     },
     {
@@ -16068,7 +17056,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L41",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -16079,7 +17067,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -16090,7 +17078,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L61",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
@@ -16101,7 +17089,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L78",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
@@ -16112,7 +17100,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L90",
+      "source_location": "L91",
       "weight": 1.0
     },
     {
@@ -16123,7 +17111,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/data-service.ts",
-      "source_location": "L95",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -16332,6 +17320,28 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/supabase/client.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_supabase_mutation_result",
+      "target": "src_lib_supabase_mutation_result_mutationrow",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/supabase-mutation-result.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_supabase_mutation_result",
+      "target": "src_lib_supabase_mutation_result_mutationaffectedexpectedrows",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/supabase-mutation-result.ts",
       "source_location": "L3",
       "weight": 1.0
     },
@@ -16720,8 +17730,20 @@
       "source_file": "src/app/admin/login/LoginForm.tsx",
       "source_location": "L10",
       "weight": 1.0
+    },
+    {
+      "source": "src_components_admin_adminfeedback_adminfeedbackprovider",
+      "target": "src_components_admin_admin_feedback_state_notificationreducer",
+      "relation": "indirect_call",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "source_file": "src/components/admin/AdminFeedback.tsx",
+      "source_location": "L50",
+      "weight": 1.0
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "5bf1bb4953a5bf6a2dbec6074d3fa51f737fa6c8"
+  "built_at_commit": "be2fdc89b4c3fdc542b28721fc0d5593cd4514e8"
 }

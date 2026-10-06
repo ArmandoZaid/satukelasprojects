@@ -3,10 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card } from '@/components/ui/card';
 import { 
   getPortfolio, 
   addPortfolioItem, 
@@ -14,25 +12,24 @@ import {
   deletePortfolioItem 
 } from '@/lib/data-service';
 import { PortfolioItem, CategoryType } from '@/types';
-import { 
-  Plus, 
-  Search, 
-  Sparkles, 
-  Trash2, 
-  Edit3, 
-  Eye, 
-  ExternalLink, 
-  Check, 
+import {
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  Edit3,
+  Eye,
   X,
-  Play
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminPortfolioPage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const { success, error } = useAdminFeedback();
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -117,31 +114,54 @@ export default function AdminPortfolioPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const generatedSlug = formData.slug.trim() 
+    const generatedSlug = formData.slug.trim()
       ? formData.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-')
       : formData.title.toLowerCase().replace(/[^a-z0-9-]/g, '-');
 
-    if (editingItem) {
-      await updatePortfolioItem(editingItem.id, {
-        ...formData,
-        slug: generatedSlug,
+    try {
+      const isEditing = Boolean(editingItem);
+      const saved = editingItem
+        ? await updatePortfolioItem(editingItem.id, {
+            ...formData,
+            slug: generatedSlug,
+          })
+        : Boolean(await addPortfolioItem({
+            ...formData,
+            slug: generatedSlug,
+            gallery_images: [formData.cover_image],
+          }));
+      if (!saved) throw new Error('Portofolio gagal disimpan.');
+
+      setIsModalOpen(false);
+      await loadItems();
+      success({
+        title: isEditing ? 'Portofolio diperbarui' : 'Portofolio ditambahkan',
+        message: `Perubahan untuk "${formData.title}" sudah tersimpan.`,
       });
-    } else {
-      await addPortfolioItem({
-        ...formData,
-        slug: generatedSlug,
-        gallery_images: [formData.cover_image],
+    } catch {
+      error({
+        title: 'Portofolio gagal disimpan',
+        message: 'Periksa koneksi database lalu coba lagi.',
       });
     }
-
-    setIsModalOpen(false);
-    loadItems();
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (confirm(`Yakin ingin menghapus portofolio "${title}"?`)) {
-      await deletePortfolioItem(id);
-      loadItems();
+    if (!confirm(`Yakin ingin menghapus portofolio "${title}"?`)) return;
+
+    try {
+      const deleted = await deletePortfolioItem(id);
+      if (!deleted) throw new Error('Portofolio gagal dihapus.');
+      await loadItems();
+      success({
+        title: 'Portofolio dihapus',
+        message: `"${title}" sudah dihapus dari daftar.`,
+      });
+    } catch {
+      error({
+        title: 'Portofolio gagal dihapus',
+        message: 'Periksa koneksi database lalu coba lagi.',
+      });
     }
   };
 

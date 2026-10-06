@@ -17,6 +17,7 @@ import {
   INITIAL_LEADS
 } from './data/mock-data';
 import { createClient, isSupabaseConfigured } from './supabase/client';
+import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 
 const STORAGE_KEYS = {
   ARTICLES: 'satukelas_articles',
@@ -97,8 +98,8 @@ export async function saveArticles(articles: Article[]): Promise<boolean> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { error } = await supabase.from('articles').upsert(articles);
-      return !error;
+      const { data, error } = await supabase.from('articles').upsert(articles).select('id');
+      return mutationAffectedExpectedRows(data, error, articles.map((article) => article.id));
     }
   }
   return saveLocalAdminContent('articles', articles);
@@ -108,7 +109,8 @@ export async function addArticle(article: Omit<Article, 'id' | 'created_at' | 'u
   const now = new Date().toISOString();
   const next: Article = { ...article, id: `article-${Date.now()}`, created_at: now, updated_at: now };
   const articles = [next, ...(await getArticles())];
-  await saveArticles(articles);
+  const saved = await saveArticles(articles);
+  if (!saved) throw new Error('Artikel gagal disimpan.');
   return next;
 }
 
@@ -128,8 +130,8 @@ export async function deleteArticle(id: string): Promise<boolean> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { error } = await supabase.from('articles').delete().eq('id', id);
-      return !error;
+      const { data, error } = await supabase.from('articles').delete().eq('id', id).select('id');
+      return mutationAffectedExpectedRows(data, error, [id]);
     }
   }
   return saveLocalAdminContent('articles', next);
@@ -155,8 +157,8 @@ export async function saveSiteSettings(settings: SiteSettings): Promise<boolean>
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { error } = await supabase.from('settings').upsert({ id: 'default', ...settings });
-      return !error;
+      const { data, error } = await supabase.from('settings').upsert({ id: 'default', ...settings }).select('id');
+      return mutationAffectedExpectedRows(data, error, ['default']);
     }
   }
   return saveLocalAdminContent('settings', settings);
@@ -187,8 +189,8 @@ export async function saveServices(services: ServiceItem[]): Promise<boolean> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { error } = await supabase.from('services').upsert(services);
-      return !error;
+      const { data, error } = await supabase.from('services').upsert(services).select('id');
+      return mutationAffectedExpectedRows(data, error, services.map((service) => service.id));
     }
   }
   return saveLocalAdminContent('services', services);
@@ -219,8 +221,8 @@ export async function savePortfolio(items: PortfolioItem[]): Promise<boolean> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { error } = await supabase.from('portfolio').upsert(items);
-      return !error;
+      const { data, error } = await supabase.from('portfolio').upsert(items).select('id');
+      return mutationAffectedExpectedRows(data, error, items.map((item) => item.id));
     }
   }
   return saveLocalAdminContent('portfolio', items);
@@ -234,7 +236,8 @@ export async function addPortfolioItem(item: Omit<PortfolioItem, 'id' | 'created
     created_at: new Date().toISOString()
   };
   const updated = [newItem, ...current];
-  await savePortfolio(updated);
+  const saved = await savePortfolio(updated);
+  if (!saved) throw new Error('Portofolio gagal disimpan.');
   return newItem;
 }
 
@@ -255,8 +258,8 @@ export async function deletePortfolioItem(id: string): Promise<boolean> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { error } = await supabase.from('portfolio').delete().eq('id', id);
-      return !error;
+      const { data, error } = await supabase.from('portfolio').delete().eq('id', id).select('id');
+      return mutationAffectedExpectedRows(data, error, [id]);
     }
   }
   return saveLocalAdminContent('portfolio', filtered);
@@ -306,7 +309,8 @@ export async function updateLeadStatus(id: string, status: Lead['status']): Prom
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      await supabase.from('leads').update({ status }).eq('id', id);
+      const { data, error } = await supabase.from('leads').update({ status }).eq('id', id).select('id');
+      return mutationAffectedExpectedRows(data, error, [id]);
     }
   }
   return true;
@@ -320,7 +324,8 @@ export async function deleteLead(id: string): Promise<boolean> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      await supabase.from('leads').delete().eq('id', id);
+      const { data, error } = await supabase.from('leads').delete().eq('id', id).select('id');
+      return mutationAffectedExpectedRows(data, error, [id]);
     }
   }
   return true;

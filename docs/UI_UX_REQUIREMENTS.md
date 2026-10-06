@@ -476,6 +476,15 @@ Purpose: publish production notes and practical guidance while keeping draft mat
 - Empty SEO fields inherit content values. Global values inherit site settings, while record values inherit their article, portfolio, or service data.
 - Metadata is rendered server-side from Supabase when connected or from the local JSON server store in local mode. Browser localStorage remains a compatibility fallback, not the metadata source.
 
+### 11.10 Admin operation feedback
+
+- Successful and failed create, update, status-change, settings-save, and delete operations use a shared toast stack in the protected admin layout.
+- Persistent screen-reader regions use `role="status"` with polite announcements for success and information, plus `role="alert"` with assertive announcements for errors.
+- Each toast includes a visible status icon, descriptive text, and a keyboard-operable close button with a minimum `44px` touch target.
+- Toasts dismiss automatically after 4.5 seconds, remain manually dismissible, and keep at most the three newest notifications on screen.
+- Destructive actions retain a confirmation step before mutation. The toast reports only the final result after persistence succeeds or fails.
+- The stack remains inside the narrow viewport with no page-level horizontal overflow. Admin header actions reflow into a two-column mobile layout with `44px` targets.
+
 ## 12. Content integrity and performance
 
 - Use real CMS data or explicitly labeled placeholders.

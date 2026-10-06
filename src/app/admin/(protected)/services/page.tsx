@@ -3,19 +3,20 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { getServices, saveServices } from '@/lib/data-service';
 import { ServiceItem } from '@/types';
 import { formatCurrency } from '@/lib/utils';
-import { Edit3, Check, X, Sparkles, Plus, Trash2, ArrowUpRight } from 'lucide-react';
+import { Edit3, X, ArrowUpRight } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminServicesPage() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [editingService, setEditingService] = useState<ServiceItem | null>(null);
+  const { success, error } = useAdminFeedback();
 
   const loadServices = () => {
     getServices().then(setServices);
@@ -34,9 +35,21 @@ export default function AdminServicesPage() {
     if (!editingService) return;
 
     const updated = services.map(s => s.id === editingService.id ? editingService : s);
-    await saveServices(updated);
-    setServices(updated);
-    setEditingService(null);
+    try {
+      const saved = await saveServices(updated);
+      if (!saved) throw new Error('Layanan gagal disimpan.');
+      setServices(updated);
+      setEditingService(null);
+      success({
+        title: 'Layanan diperbarui',
+        message: `Perubahan untuk "${editingService.title}" sudah tersimpan.`,
+      });
+    } catch {
+      error({
+        title: 'Layanan gagal disimpan',
+        message: 'Periksa koneksi database lalu coba lagi.',
+      });
+    }
   };
 
   return (

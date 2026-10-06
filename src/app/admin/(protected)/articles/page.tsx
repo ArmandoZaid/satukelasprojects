@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 import { addArticle, deleteArticle, getArticles, updateArticle } from '@/lib/data-service';
 import type { Article } from '@/types';
 
@@ -38,6 +39,7 @@ export default function AdminArticlesPage() {
   const [form, setForm] = useState<ArticleForm>(emptyArticle);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const { success, error } = useAdminFeedback();
 
   const load = async () => {
     try {
@@ -86,16 +88,45 @@ export default function AdminArticlesPage() {
       published_at: form.status === 'published' ? (form.published_at || new Date().toISOString()) : undefined,
       seo_no_index: form.status === 'draft' ? true : Boolean(form.seo_no_index),
     };
-    if (editing) await updateArticle(editing.id, next);
-    else await addArticle(next);
-    setOpen(false);
-    await load();
+
+    try {
+      const isEditing = Boolean(editing);
+      const saved = editing
+        ? await updateArticle(editing.id, next)
+        : Boolean(await addArticle(next));
+      if (!saved) throw new Error('Artikel gagal disimpan.');
+
+      setOpen(false);
+      await load();
+      success({
+        title: isEditing ? 'Artikel diperbarui' : 'Artikel ditambahkan',
+        message: `Perubahan untuk "${next.title}" sudah tersimpan.`,
+      });
+    } catch {
+      error({
+        title: 'Artikel gagal disimpan',
+        message: 'Periksa koneksi database lalu coba lagi.',
+      });
+    }
   };
 
   const remove = async (article: Article) => {
     if (!confirm(`Hapus artikel "${article.title}"?`)) return;
-    await deleteArticle(article.id);
-    await load();
+
+    try {
+      const deleted = await deleteArticle(article.id);
+      if (!deleted) throw new Error('Artikel gagal dihapus.');
+      await load();
+      success({
+        title: 'Artikel dihapus',
+        message: `"${article.title}" sudah dihapus dari daftar.`,
+      });
+    } catch {
+      error({
+        title: 'Artikel gagal dihapus',
+        message: 'Periksa koneksi database lalu coba lagi.',
+      });
+    }
   };
 
   return (
