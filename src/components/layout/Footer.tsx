@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Camera, Mail, MapPin, MessageSquare } from 'lucide-react';
+import Image from 'next/image';
+import { Mail, MapPin, MessageSquare } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/icons';
 import { getSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
@@ -41,10 +42,16 @@ export function Footer() {
               href="/"
               className={`inline-flex min-h-11 items-center gap-3 rounded-sm ${focusStyles}`}
             >
-              <span className="flex size-11 items-center justify-center rounded-sm border-2 border-black bg-[#FD5392]">
-                <Camera className="size-5" aria-hidden="true" />
-              </span>
-              <span className="text-lg font-bold tracking-tight">Satukelas Projects</span>
+              <div className="relative flex items-center justify-center">
+                <Image
+                  src={settings?.logo_url || '/brand/satukelas-logo-tight.png'}
+                  alt={settings?.logo_alt || 'Satukelas Projects'}
+                  width={160}
+                  height={44}
+                  unoptimized
+                  className="h-10 w-auto object-contain"
+                />
+              </div>
             </Link>
 
             <h2

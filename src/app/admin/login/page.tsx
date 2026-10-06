@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { Camera, LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { getAdminIdentity } from '@/lib/auth';
 import { getSafeAdminRedirect } from '@/lib/auth-redirect';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
@@ -21,8 +22,16 @@ export default async function AdminLoginPage({
       <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl border-2 border-black bg-white sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,1fr)_28rem]">
         <section className="flex min-h-[24rem] flex-col justify-between overflow-hidden bg-[#FD5392] p-6 sm:p-10">
           <Link href="/" className="inline-flex min-h-11 w-fit items-center gap-3 rounded-[3px] focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-black">
-            <span className="flex size-11 items-center justify-center rounded-[3px] border-2 border-black bg-white"><Camera aria-hidden="true" className="size-5" /></span>
-            <span className="font-black">Satukelas Projects</span>
+            <div className="flex h-11 items-center justify-center rounded-[3px] border-2 border-black bg-white px-3 py-1 shadow-[2px_2px_0px_0px_#000]">
+              <Image
+                src="/brand/satukelas-logo-tight.png"
+                alt="Satukelas Projects"
+                width={120}
+                height={36}
+                unoptimized
+                className="h-7 w-auto object-contain"
+              />
+            </div>
           </Link>
           <div className="grid items-end gap-6 sm:grid-cols-[minmax(0,1fr)_15rem]">
             <div>

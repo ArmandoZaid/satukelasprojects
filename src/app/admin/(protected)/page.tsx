@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
   getPortfolio, 
@@ -17,7 +15,6 @@ import {
   Layers, 
   Briefcase, 
   Inbox, 
-  Settings, 
   Database, 
   Plus, 
   ArrowUpRight, 
@@ -98,7 +95,7 @@ export default function AdminDashboardPage() {
           <div className="border-t-2 border-black lg:border-t-0 lg:border-l-2 lg:border-black bg-[#F8F6EF] p-5 sm:p-6 flex flex-col justify-between">
             <div className="relative border-2 border-black bg-white p-3 text-xs font-bold leading-relaxed shadow-[3px_3px_0px_0px_#000]">
               <p>
-                "Halo Tim Satukelas! Ada <span className="text-[#FD5392] font-black">{newLeads.length} formulir baru</span> yang menunggu, dan <span className="font-black">{portfolio.length} proyek</span> tercatat di katalog."
+                &quot;Halo Tim Satukelas! Ada <span className="text-[#FD5392] font-black">{newLeads.length} formulir baru</span> yang menunggu, dan <span className="font-black">{portfolio.length} proyek</span> tercatat di katalog.&quot;
               </p>
               <div className="absolute -bottom-2 left-6 size-3 rotate-45 border-b-2 border-r-2 border-black bg-white" />
             </div>

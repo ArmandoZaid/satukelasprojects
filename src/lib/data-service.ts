@@ -8,6 +8,7 @@ import {
   Testimonial,
   SiteSettings,
   HomePageContent,
+  LogoAsset,
 } from '@/types';
 import {
   INITIAL_ARTICLES,
@@ -17,6 +18,7 @@ import {
   INITIAL_TESTIMONIALS,
   INITIAL_LEADS,
   INITIAL_HOMEPAGE_CONTENT,
+  INITIAL_LOGOS,
 } from './data/mock-data';
 import { parseHomepageContent } from './homepage-content';
 import { createClient, isSupabaseConfigured } from './supabase/client';
@@ -30,6 +32,7 @@ const STORAGE_KEYS = {
   TESTIMONIALS: 'satukelas_testimonials',
   LEADS: 'satukelas_leads',
   HOMEPAGE: 'satukelas_homepage',
+  LOGOS: 'satukelas_logos',
 };
 
 // Helper safe localStorage access
@@ -52,7 +55,7 @@ function setLocal<T>(key: string, data: T) {
   }
 }
 
-async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage', fallback: T): Promise<T> {
+async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos', fallback: T): Promise<T> {
   if (typeof window === 'undefined') return fallback;
   try {
     const response = await fetch(`/api/admin/content/${resource}`, { cache: 'no-store' });
@@ -63,7 +66,7 @@ async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'serv
   }
 }
 
-async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage', data: T): Promise<boolean> {
+async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos', data: T): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   try {
     const response = await fetch(`/api/admin/content/${resource}`, {
@@ -385,6 +388,138 @@ export async function saveHomepageContent(content: HomePageContent): Promise<boo
   return saveLocalAdminContent('homepage', parsed);
 }
 
+// -------------------------------------------------------------
+// LOGOS & BRAND ASSETS
+// -------------------------------------------------------------
+export async function getLogos(): Promise<LogoAsset[]> {
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data } = await supabase.from('logos').select('*').order('created_at', { ascending: true });
+      if (data && data.length > 0) return data as LogoAsset[];
+    }
+  }
+  const browserFallback = getLocal<LogoAsset[]>(STORAGE_KEYS.LOGOS, INITIAL_LOGOS);
+  return getLocalAdminContent<LogoAsset[]>('logos', browserFallback);
+}
+
+export async function saveLogos(logos: LogoAsset[]): Promise<boolean> {
+  setLocal(STORAGE_KEYS.LOGOS, logos);
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data, error } = await supabase.from('logos').upsert(logos).select('id');
+      return mutationAffectedExpectedRows(data, error, logos.map((l) => l.id));
+    }
+  }
+  return saveLocalAdminContent('logos', logos);
+}
+
+export async function createLogo(
+  item: Omit<LogoAsset, 'id' | 'created_at' | 'updated_at'>
+): Promise<LogoAsset | null> {
+  const current = await getLogos();
+  const now = new Date().toISOString();
+  const id = `logo-${Date.now()}`;
+  const newLogo: LogoAsset = {
+    ...item,
+    id,
+    created_at: now,
+    updated_at: now,
+  };
+
+  let nextLogos = [...current, newLogo];
+  if (newLogo.is_active) {
+    nextLogos = nextLogos.map((l) => ({
+      ...l,
+      is_active: l.id === id,
+    }));
+    const currentSettings = await getSiteSettings();
+    await saveSiteSettings({
+      ...currentSettings,
+      logo_url: newLogo.image_url,
+      logo_alt: newLogo.alt_text,
+    });
+  }
+
+  const ok = await saveLogos(nextLogos);
+  return ok ? newLogo : null;
+}
+
+export async function updateLogo(id: string, updates: Partial<LogoAsset>): Promise<boolean> {
+  const current = await getLogos();
+  const now = new Date().toISOString();
+  let updatedLogo: LogoAsset | undefined;
+  let nextLogos = current.map((item) => {
+    if (item.id === id) {
+      updatedLogo = { ...item, ...updates, updated_at: now };
+      return updatedLogo;
+    }
+    return item;
+  });
+
+  if (updates.is_active) {
+    nextLogos = nextLogos.map((l) => ({
+      ...l,
+      is_active: l.id === id,
+    }));
+  }
+
+  const ok = await saveLogos(nextLogos);
+  if (ok && updatedLogo && (updates.is_active || updates.image_url || updates.alt_text)) {
+    if (updatedLogo.is_active) {
+      const currentSettings = await getSiteSettings();
+      await saveSiteSettings({
+        ...currentSettings,
+        logo_url: updatedLogo.image_url,
+        logo_alt: updatedLogo.alt_text,
+      });
+    }
+  }
+  return ok;
+}
+
+export async function deleteLogo(id: string): Promise<boolean> {
+  const current = await getLogos();
+  const target = current.find((l) => l.id === id);
+  if (!target) return false;
+
+  const nextLogos = current.filter((l) => l.id !== id);
+  if (target.is_active && nextLogos.length > 0) {
+    nextLogos[0].is_active = true;
+    const currentSettings = await getSiteSettings();
+    await saveSiteSettings({
+      ...currentSettings,
+      logo_url: nextLogos[0].image_url,
+      logo_alt: nextLogos[0].alt_text,
+    });
+  }
+  return saveLogos(nextLogos);
+}
+
+export async function setActiveLogo(id: string): Promise<boolean> {
+  const current = await getLogos();
+  const target = current.find((l) => l.id === id);
+  if (!target) return false;
+
+  const nextLogos = current.map((l) => ({
+    ...l,
+    is_active: l.id === id,
+    updated_at: l.id === id ? new Date().toISOString() : l.updated_at,
+  }));
+
+  const saved = await saveLogos(nextLogos);
+  if (saved) {
+    const currentSettings = await getSiteSettings();
+    await saveSiteSettings({
+      ...currentSettings,
+      logo_url: target.image_url,
+      logo_alt: target.alt_text,
+    });
+  }
+  return saved;
+}
+
 // Reset data to default (helpful for testing)
 export function resetToDemoData() {
   if (typeof window === 'undefined') return;
@@ -394,4 +529,5 @@ export function resetToDemoData() {
   localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(INITIAL_TESTIMONIALS));
   localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(INITIAL_LEADS));
   localStorage.setItem(STORAGE_KEYS.HOMEPAGE, JSON.stringify(INITIAL_HOMEPAGE_CONTENT));
+  localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(INITIAL_LOGOS));
 }

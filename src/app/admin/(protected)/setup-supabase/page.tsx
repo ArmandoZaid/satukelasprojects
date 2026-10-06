@@ -145,6 +145,21 @@ CREATE TABLE IF NOT EXISTS public.homepage_content (
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+-- 7. Tabel Logos (Pustaka Logo Brand, Simbol, dan Aset Visual)
+CREATE TABLE IF NOT EXISTS public.logos (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  image_url TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'primary',
+  is_active BOOLEAN NOT NULL DEFAULT false,
+  alt_text TEXT NOT NULL DEFAULT 'Satukelas Projects',
+  notes TEXT,
+  width INTEGER,
+  height INTEGER,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
 -- Migrasi aman untuk project yang sudah memakai schema versi sebelumnya
 ALTER TABLE public.services
   ADD COLUMN IF NOT EXISTS seo_title TEXT,
@@ -168,7 +183,12 @@ ALTER TABLE public.settings
   ADD COLUMN IF NOT EXISTS seo_keywords TEXT,
   ADD COLUMN IF NOT EXISTS seo_canonical_url TEXT,
   ADD COLUMN IF NOT EXISTS seo_image TEXT,
-  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false;
+  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS logo_url TEXT,
+  ADD COLUMN IF NOT EXISTS logo_alt TEXT,
+  ADD COLUMN IF NOT EXISTS logo_height INTEGER DEFAULT 40,
+  ADD COLUMN IF NOT EXISTS logo_variant TEXT DEFAULT 'logo_only',
+  ADD COLUMN IF NOT EXISTS favicon_url TEXT;
 
 -- Row Level Security (RLS)
 ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
@@ -178,6 +198,7 @@ ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.homepage_content ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.logos ENABLE ROW LEVEL SECURITY;
 
 -- Policy: Publik bisa membaca konten
 DROP POLICY IF EXISTS "Public Read Services" ON public.services;
@@ -192,6 +213,8 @@ DROP POLICY IF EXISTS "Public Read Settings" ON public.settings;
 CREATE POLICY "Public Read Settings" ON public.settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Public Read Homepage" ON public.homepage_content;
 CREATE POLICY "Public Read Homepage" ON public.homepage_content FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Logos" ON public.logos;
+CREATE POLICY "Public Read Logos" ON public.logos FOR SELECT USING (true);
 
 -- Policy: Publik bisa mengirim form konsultasi (Leads)
 DROP POLICY IF EXISTS "Public Insert Leads" ON public.leads;
@@ -212,6 +235,8 @@ DROP POLICY IF EXISTS "Admin All Settings" ON public.settings;
 CREATE POLICY "Admin All Settings" ON public.settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 DROP POLICY IF EXISTS "Admin All Homepage" ON public.homepage_content;
 CREATE POLICY "Admin All Homepage" ON public.homepage_content FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin All Logos" ON public.logos;
+CREATE POLICY "Admin All Logos" ON public.logos FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- Storage bucket untuk Upload Foto/Video Cover
 INSERT INTO storage.buckets (id, name, public) 

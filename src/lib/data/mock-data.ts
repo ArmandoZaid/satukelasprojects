@@ -1,4 +1,4 @@
-import { Article, PortfolioItem, ServiceItem, Lead, Testimonial, SiteSettings, HomePageContent } from '@/types';
+import { Article, PortfolioItem, ServiceItem, Lead, Testimonial, SiteSettings, HomePageContent, LogoAsset } from '@/types';
 
 export const INITIAL_HOMEPAGE_CONTENT: HomePageContent = {
   hero_badge: 'Produksi visual untuk kebutuhan sekolah',
@@ -106,6 +106,48 @@ export const INITIAL_HOMEPAGE_CONTENT: HomePageContent = {
 
 export const INITIAL_ARTICLES: Article[] = [];
 
+export const INITIAL_LOGOS: LogoAsset[] = [
+  {
+    id: 'logo-official-primary',
+    name: 'Logo Resmi Satukelas Projects (Horizontal)',
+    image_url: '/brand/satukelas-logo-tight.png',
+    type: 'primary',
+    is_active: true,
+    alt_text: 'Satukelas Projects',
+    notes: 'Logo utama resmi dengan ikon kamera pink dan teks tebal Satukelas Projects. Ideal untuk navbar dan kop dokumen.',
+    width: 845,
+    height: 493,
+    created_at: '2026-10-06T00:00:00.000Z',
+    updated_at: '2026-10-06T00:00:00.000Z',
+  },
+  {
+    id: 'logo-official-full',
+    name: 'Master Logo Resolusi Penuh (1024x1024)',
+    image_url: '/brand/satukelas-logo.png',
+    type: 'secondary',
+    is_active: false,
+    alt_text: 'Master Logo Satukelas Projects',
+    notes: 'File master asli berformat PNG transparan resolusi tinggi untuk kebutuhan cetak, backdrop, dan merchandise.',
+    width: 1024,
+    height: 1024,
+    created_at: '2026-10-06T00:00:00.000Z',
+    updated_at: '2026-10-06T00:00:00.000Z',
+  },
+  {
+    id: 'logo-official-symbol',
+    name: 'Simbol Kamera Satukelas (Icon/Badge)',
+    image_url: '/brand/satukelas-symbol.png',
+    type: 'symbol',
+    is_active: false,
+    alt_text: 'Ikon Kamera Satukelas Projects',
+    notes: 'Ikon kamera tunggal dengan outline tegas dan aksen pink, ideal untuk favicon, avatar profil media sosial, dan stiker.',
+    width: 420,
+    height: 472,
+    created_at: '2026-10-06T00:00:00.000Z',
+    updated_at: '2026-10-06T00:00:00.000Z',
+  },
+];
+
 export const INITIAL_SETTINGS: SiteSettings = {
   site_name: 'Satukelas Projects',
   tagline: 'Yearbook AR • Video Profile • After Movie • School Branding',
@@ -124,6 +166,11 @@ export const INITIAL_SETTINGS: SiteSettings = {
   hero_headline: 'Abadikan Jejak Masa Sekolah dengan Sentuhan Sinematik & Teknologi AR',
   hero_subheadline: 'Kami membantu sekolah, guru, dan panitia siswa menciptakan Buku Tahunan interaktif (Augmented Reality), Video Profile institusi bergengsi, serta Dokumentasi Wisuda berstandar siaran profesional.',
   ar_feature_active: true,
+  logo_url: '/brand/satukelas-logo-tight.png',
+  logo_alt: 'Satukelas Projects',
+  logo_height: 40,
+  logo_variant: 'logo_only',
+  favicon_url: '/brand/satukelas-icon.png',
   seo_title: 'Satukelas Projects | Produksi Kreatif Sekolah',
   seo_description: 'Layanan buku tahunan, video profil, dokumentasi acara, dan materi visual sekolah dari Surabaya.',
   seo_keywords: 'buku tahunan sekolah, video profil sekolah, dokumentasi wisuda, Surabaya',

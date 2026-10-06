@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Camera, Menu, MessageSquare, X } from 'lucide-react';
+import { Menu, MessageSquare, X } from 'lucide-react';
 import { getSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
 
@@ -57,19 +58,30 @@ export function Navbar() {
           <Link
             href="/"
             aria-label="Satukelas Projects, kembali ke beranda"
-            className="group flex min-h-11 min-w-0 items-center gap-3 rounded-sm focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392]"
+            className="group flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm py-1 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392]"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-sm border-2 border-black bg-[#FD5392] transition-colors duration-150 group-hover:bg-white">
-              <Camera className="size-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate text-base font-bold tracking-tight text-black">
-                Satukelas
+            <div className="relative flex items-center justify-center">
+              <Image
+                src={settings?.logo_url || '/brand/satukelas-logo-tight.png'}
+                alt={settings?.logo_alt || 'Satukelas Projects'}
+                width={160}
+                height={settings?.logo_height || 40}
+                priority
+                unoptimized
+                className="h-9 sm:h-10 w-auto object-contain transition-transform duration-150 group-hover:scale-105"
+                style={{ maxHeight: `${Math.max(28, Math.min(60, settings?.logo_height || 40))}px` }}
+              />
+            </div>
+            {settings?.logo_variant === 'logo_and_text' && (
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-base font-black tracking-tight text-black">
+                  Satukelas
+                </span>
+                <span className="block truncate text-xs font-bold text-black">
+                  Projects
+                </span>
               </span>
-              <span className="block truncate text-xs font-medium text-black">
-                Projects
-              </span>
-            </span>
+            )}
           </Link>
 
           <nav aria-label="Navigasi utama" className="hidden self-stretch lg:flex">

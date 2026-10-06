@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, 
@@ -11,8 +12,8 @@ import {
   Settings, 
   Database, 
   ExternalLink,
-  Camera,
-  LayoutTemplate
+  LayoutTemplate,
+  Palette
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
@@ -22,6 +23,7 @@ export function AdminSidebar() {
   const navItems = [
     { label: 'Ringkasan Dashboard', href: '/admin', icon: LayoutDashboard },
     { label: 'Konten Homepage', href: '/admin/homepage', icon: LayoutTemplate },
+    { label: 'Kelola Logo Brand', href: '/admin/branding', icon: Palette },
     { label: 'Kelola Artikel', href: '/admin/articles', icon: FileText },
     { label: 'Kelola Portofolio', href: '/admin/portfolio', icon: Layers },
     { label: 'Kelola Layanan', href: '/admin/services', icon: Briefcase },
@@ -34,9 +36,16 @@ export function AdminSidebar() {
     <aside className="w-64 border-r-2 border-black bg-white p-5 sm:p-6 flex flex-col justify-between shrink-0 min-h-screen">
       <div className="space-y-6">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-3">
-          <div className="size-10 rounded-[3px] border-2 border-black bg-[#FD5392] flex items-center justify-center text-black font-black shadow-[2px_2px_0px_0px_#000]">
-            <Camera className="size-5 text-black" />
+        <Link href="/" className="group flex items-center gap-3">
+          <div className="size-10 rounded-[3px] border-2 border-black bg-white flex items-center justify-center p-1 shadow-[2px_2px_0px_0px_#000] group-hover:bg-[#FFF4F8] transition-colors">
+            <Image
+              src="/brand/satukelas-symbol.png"
+              alt="Logo Satukelas"
+              width={32}
+              height={32}
+              unoptimized
+              className="h-full w-full object-contain"
+            />
           </div>
           <div>
             <div className="text-base font-black tracking-tight text-black">SATUKELAS</div>

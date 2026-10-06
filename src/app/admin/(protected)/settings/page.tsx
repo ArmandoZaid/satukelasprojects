@@ -1,15 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { getSiteSettings, saveSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
-import { Save, Phone, Sparkles } from 'lucide-react';
+import { Save, Phone, Sparkles, Palette, ExternalLink } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/icons';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { AdminImageInput } from '@/components/admin/AdminImageInput';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminSettingsPage() {
@@ -90,6 +92,66 @@ export default function AdminSettingsPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Identitas Logo & Branding */}
+        <div className="border-2 border-black bg-white rounded-[4px] shadow-[4px_4px_0px_0px_#000] p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-black pb-3">
+            <h3 className="text-base font-black text-black flex items-center gap-2">
+              <Palette className="size-4 text-[#FD5392]" />
+              Identitas Logo & Branding Header
+            </h3>
+            <Link
+              href="/admin/branding"
+              className="inline-flex items-center gap-1.5 text-xs font-black text-[#FD5392] hover:text-black underline underline-offset-4"
+            >
+              Kelola Seluruh Varian Logo di Pustaka Brand
+              <ExternalLink className="size-3" />
+            </Link>
+          </div>
+
+          <AdminImageInput
+            label="Logo Aktif Website (PNG Transparan / WebP) *"
+            value={settings.logo_url || '/brand/satukelas-logo-tight.png'}
+            onChange={(url) => setSettings({ ...settings, logo_url: url })}
+            helpText="Maksimal 3 MB. Logo ini langsung tampil di bilah navigasi utama dan footer website."
+            aspectRatio="wide"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-bold text-black">
+            <div className="space-y-1.5">
+              <label>Alt Text Aksesibilitas Logo</label>
+              <Input
+                value={settings.logo_alt || 'Satukelas Projects'}
+                onChange={(e) => setSettings({ ...settings, logo_alt: e.target.value })}
+                className="border-2 border-black bg-white text-xs font-medium text-black"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label>Tinggi Logo di Header (px)</label>
+              <Input
+                type="number"
+                min={28}
+                max={60}
+                value={settings.logo_height || 40}
+                onChange={(e) => setSettings({ ...settings, logo_height: Number(e.target.value) || 40 })}
+                className="border-2 border-black bg-white text-xs font-medium text-black"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label>Mode Tampilan Header</label>
+              <select
+                value={settings.logo_variant || 'logo_only'}
+                onChange={(e) => setSettings({ ...settings, logo_variant: e.target.value as SiteSettings['logo_variant'] })}
+                className="w-full h-10 px-3 text-xs font-medium rounded-[3px] border-2 border-black bg-white"
+              >
+                <option value="logo_only">Hanya Logo Grafis (Direkomendasikan)</option>
+                <option value="logo_and_text">Logo Grafis + Teks Satukelas Projects</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         {/* Kontak & WhatsApp */}
         <div className="border-2 border-black bg-white rounded-[4px] shadow-[4px_4px_0px_0px_#000] p-6 space-y-4">
           <h3 className="text-base font-black text-black border-b-2 border-black pb-3 flex items-center gap-2">

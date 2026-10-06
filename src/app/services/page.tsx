@@ -173,7 +173,7 @@ export default function ServicesPage() {
                   Langkah {workflowSteps[activeStep].step}: {workflowSteps[activeStep].title}
                 </div>
                 <div className="relative border-2 border-black bg-white p-4 sm:p-5 text-sm sm:text-base font-bold leading-relaxed shadow-[4px_4px_0px_0px_#000]">
-                  <p>"{workflowSteps[activeStep].bubble}"</p>
+                  <p>&quot;{workflowSteps[activeStep].bubble}&quot;</p>
                   <div className="absolute -bottom-2.5 left-8 size-4 rotate-45 border-b-2 border-r-2 border-black bg-white" />
                 </div>
                 <div>
@@ -210,7 +210,7 @@ export default function ServicesPage() {
             </div>
             <div className="flex flex-col justify-between border-t-2 border-black bg-[#F8F6EF] p-5 lg:border-l-2 lg:border-t-0 lg:p-6">
               <div className="relative border-2 border-black bg-white p-3 text-xs sm:text-sm font-bold leading-relaxed shadow-[3px_3px_0px_0px_#000]">
-                <p>"Kombinasikan buku tahunan dengan video dokumentasi atau drone sesuai kebutuhan."</p>
+                <p>&quot;Kombinasikan buku tahunan dengan video dokumentasi atau drone sesuai kebutuhan.&quot;</p>
                 <div className="absolute -bottom-2 left-6 size-3 rotate-45 border-b-2 border-r-2 border-black bg-white" />
               </div>
               <div className="mt-4 flex items-end justify-center overflow-hidden">

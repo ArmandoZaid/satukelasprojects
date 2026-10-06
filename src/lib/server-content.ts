@@ -1,7 +1,7 @@
-import { INITIAL_ARTICLES, INITIAL_HOMEPAGE_CONTENT, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS } from './data/mock-data';
+import { INITIAL_ARTICLES, INITIAL_HOMEPAGE_CONTENT, INITIAL_LOGOS, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS } from './data/mock-data';
 import { readLocalContent } from './local-content-store';
 import { createServerSupabaseClient, isServerSupabaseConfigured } from './supabase/server';
-import type { Article, HomePageContent, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
+import type { Article, HomePageContent, LogoAsset, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
 import { parseHomepageContent } from './homepage-content';
 
 async function readOne<T>(table: string, column: string, value: string, fallback: T | undefined) {
@@ -19,6 +19,21 @@ async function readOne<T>(table: string, column: string, value: string, fallback
 export async function getServerSiteSettings(): Promise<SiteSettings> {
   const fallback = await readLocalContent('settings', INITIAL_SETTINGS);
   return (await readOne<SiteSettings>('settings', 'id', 'default', fallback)) || fallback;
+}
+
+export async function getServerLogos(): Promise<LogoAsset[]> {
+  const localLogos = await readLocalContent('logos', INITIAL_LOGOS);
+  if (!isServerSupabaseConfigured()) {
+    return localLogos;
+  }
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return localLogos;
+    const { data } = await supabase.from('logos').select('*').order('created_at', { ascending: true });
+    return (data as LogoAsset[] | null) || localLogos;
+  } catch {
+    return localLogos;
+  }
 }
 
 export async function getServerServiceBySlug(slug: string): Promise<ServiceItem | undefined> {

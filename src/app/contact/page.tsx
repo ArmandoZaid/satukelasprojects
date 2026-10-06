@@ -147,7 +147,7 @@ export default function ContactPage() {
                   ))}
                 </div>
                 <div className="mt-4 relative border-2 border-black bg-white p-3 text-xs sm:text-sm font-bold leading-relaxed shadow-[3px_3px_0px_0px_#000]">
-                  <p>"{briefTips[activeTip].bubble}"</p>
+                  <p>&quot;{briefTips[activeTip].bubble}&quot;</p>
                   <div className="absolute -bottom-2 left-6 size-3 rotate-45 border-b-2 border-r-2 border-black bg-white" />
                 </div>
                 <div className="mt-3 flex items-end justify-center overflow-hidden">

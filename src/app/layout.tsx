@@ -17,6 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getServerSiteSettings();
   return {
     metadataBase: new URL(SITE_URL),
+    icons: {
+      icon: settings.favicon_url || '/brand/satukelas-icon.png',
+      apple: '/brand/satukelas-icon.png',
+    },
     ...buildSeoMetadata({
       seo: settings,
       fallback: { title: settings.site_name, description: settings.description },

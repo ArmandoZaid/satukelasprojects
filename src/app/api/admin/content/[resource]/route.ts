@@ -7,6 +7,7 @@ import {
   INITIAL_PORTFOLIO,
   INITIAL_SERVICES,
   INITIAL_SETTINGS,
+  INITIAL_LOGOS,
 } from '@/lib/data/mock-data';
 import { isServerSupabaseConfigured } from '@/lib/supabase/server';
 
@@ -16,6 +17,7 @@ const fallbacks = {
   services: INITIAL_SERVICES,
   settings: INITIAL_SETTINGS,
   homepage: INITIAL_HOMEPAGE_CONTENT,
+  logos: INITIAL_LOGOS,
 } as const;
 
 type ResourceName = keyof typeof fallbacks;

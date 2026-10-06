@@ -79,6 +79,20 @@ export interface Article extends SeoFields {
   updated_at: string;
 }
 
+export interface LogoAsset {
+  id: string;
+  name: string;
+  image_url: string;
+  type: 'primary' | 'secondary' | 'symbol' | 'monochrome';
+  is_active: boolean;
+  alt_text: string;
+  notes?: string;
+  width?: number;
+  height?: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SiteSettings extends SeoFields {
   site_name: string;
   tagline: string;
@@ -97,6 +111,11 @@ export interface SiteSettings extends SeoFields {
   hero_headline: string;
   hero_subheadline: string;
   ar_feature_active: boolean;
+  logo_url?: string;
+  logo_alt?: string;
+  logo_height?: number;
+  logo_variant?: 'logo_only' | 'logo_and_text';
+  favicon_url?: string;
 }
 
 export interface CrewProfileItem {
