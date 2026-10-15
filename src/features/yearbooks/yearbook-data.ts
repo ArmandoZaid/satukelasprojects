@@ -18,6 +18,14 @@ export type YearbookPageLayout =
   | 'quote'
   | 'credits';
 
+export interface YearbookPhoto {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+export type YearbookPagePhoto = YearbookPhoto;
+
 export interface YearbookPage {
   number: number;
   kind: YearbookPageKind;
@@ -27,6 +35,7 @@ export interface YearbookPage {
   body?: string;
   quote?: string;
   items?: string[];
+  photos?: YearbookPhoto[];
   accent?: string;
 }
 
@@ -40,6 +49,7 @@ export interface DemoYearbook {
   year: number;
   edition: string;
   description: string;
+  coverImage?: string;
   accent: string;
   secondary: string;
   paper: string;

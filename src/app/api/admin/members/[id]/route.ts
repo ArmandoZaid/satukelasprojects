@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { LOCAL_ADMIN_COOKIE, verifySessionToken, getAdminIdentity } from '@/lib/auth';
+import { getAdminIdentity } from '@/lib/auth';
 import {
   deleteMember,
   getMemberById,
   updateMember,
+  MemberValidationError,
+  normalizeMemberYearbookIds,
   type MemberRecord,
 } from '@/lib/member-management';
 
@@ -15,20 +17,11 @@ function sanitizeMember(member: MemberRecord) {
   return rest;
 }
 
-async function authenticateAdmin(req: NextRequest) {
-  const sessionToken = req.cookies.get(LOCAL_ADMIN_COOKIE)?.value;
-  if (sessionToken) {
-    const verified = verifySessionToken(sessionToken);
-    if (verified) return verified;
-  }
-  return await getAdminIdentity();
-}
-
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const adminSession = await authenticateAdmin(req);
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(
@@ -38,23 +31,22 @@ export async function GET(
   }
 
   const { id } = await context.params;
-  const member = await getMemberById(id);
-
-  if (!member) {
-    return NextResponse.json(
-      { error: 'Akun member tidak ditemukan.' },
-      { status: 404 },
-    );
+  try {
+    const member = await getMemberById(id);
+    if (!member) {
+      return NextResponse.json({ error: 'Akun member tidak ditemukan.' }, { status: 404 });
+    }
+    return NextResponse.json(sanitizeMember(member));
+  } catch {
+    return NextResponse.json({ error: 'Gagal mengambil data akun member.' }, { status: 500 });
   }
-
-  return NextResponse.json(sanitizeMember(member));
 }
 
 export async function PUT(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const adminSession = await authenticateAdmin(req);
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(
@@ -67,7 +59,11 @@ export async function PUT(
 
   let body: Record<string, unknown>;
   try {
-    body = (await req.json()) as Record<string, unknown>;
+    const payload: unknown = await req.json();
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return NextResponse.json({ error: 'Payload harus berupa objek JSON.' }, { status: 400 });
+    }
+    body = payload as Record<string, unknown>;
   } catch {
     return NextResponse.json(
       { error: 'Payload JSON tidak valid.' },
@@ -91,7 +87,20 @@ export async function PUT(
     );
   }
 
+  for (const field of ['name', 'schoolId', 'schoolName'] as const) {
+    if (body[field] !== undefined && (typeof body[field] !== 'string' || !body[field].trim())) {
+      return NextResponse.json({ error: 'Nama dan data sekolah member tidak boleh kosong.' }, { status: 400 });
+    }
+  }
+  if (role !== undefined && !['student', 'committee', 'school_admin'].includes(String(role))) {
+    return NextResponse.json({ error: 'Peran member tidak valid.' }, { status: 400 });
+  }
+  if (isActive !== undefined && typeof isActive !== 'boolean') {
+    return NextResponse.json({ error: 'Status aktif member harus berupa boolean.' }, { status: 400 });
+  }
+
   try {
+    const yearbookIds = assignedYearbookIds === undefined ? undefined : normalizeMemberYearbookIds(assignedYearbookIds);
     const updated = await updateMember(id, {
       email: typeof email === 'string' ? email : undefined,
       name: typeof name === 'string' ? name : undefined,
@@ -99,7 +108,7 @@ export async function PUT(
       schoolName: typeof schoolName === 'string' ? schoolName : undefined,
       role: role as 'student' | 'committee' | 'school_admin' | undefined,
       password: typeof password === 'string' && password.length >= 6 ? password : undefined,
-      assignedYearbookIds: Array.isArray(assignedYearbookIds) ? (assignedYearbookIds as string[]) : undefined,
+      assignedYearbookIds: yearbookIds,
       isActive: typeof isActive === 'boolean' ? isActive : undefined,
     });
 
@@ -111,7 +120,10 @@ export async function PUT(
     }
 
     return NextResponse.json(sanitizeMember(updated));
-  } catch {
+  } catch (err) {
+    if (err instanceof MemberValidationError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     return NextResponse.json(
       { error: 'Gagal memperbarui akun member.' },
       { status: 500 },
@@ -120,10 +132,10 @@ export async function PUT(
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const adminSession = await authenticateAdmin(req);
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(

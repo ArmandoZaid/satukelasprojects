@@ -17,7 +17,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { DEMO_YEARBOOKS } from '@/features/yearbooks/yearbook-data';
 import { DEFAULT_SCHOOLS } from '@/lib/schools';
 
 interface MemberData {
@@ -48,6 +47,7 @@ const AVAILABLE_SCHOOLS = DEFAULT_SCHOOLS.map((s) => ({ id: s.id, name: s.name }
 export default function AdminMembersPage() {
   const [members, setMembers] = useState<MemberData[]>([]);
   const [yearbooks, setYearbooks] = useState<YearbookSummary[]>([]);
+  const [yearbooksLoadError, setYearbooksLoadError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [schoolFilter, setSchoolFilter] = useState('all');
@@ -95,10 +95,16 @@ export default function AdminMembersPage() {
           const ybData = (await ybRes.json()) as YearbookSummary[];
           if (isMounted && Array.isArray(ybData)) {
             setYearbooks(ybData);
+            setYearbooksLoadError(false);
+          }
+        } else {
+          if (isMounted) {
+            setYearbooksLoadError(true);
           }
         }
       } catch (err) {
         if (isMounted) {
+          setYearbooksLoadError(true);
           error({
             title: 'Gagal memuat member',
             message: err instanceof Error ? err.message : 'Periksa koneksi lalu coba kembali.',
@@ -129,14 +135,12 @@ export default function AdminMembersPage() {
 
   // Yearbooks available for current selected school in form
   const availableYearbooksForSchool = useMemo(() => {
-    const pool = yearbooks.length > 0 ? yearbooks : DEMO_YEARBOOKS;
-    return pool.filter((yb) => yb.schoolId === formData.schoolId);
+    return yearbooks.filter((yb) => yb.schoolId === formData.schoolId);
   }, [formData.schoolId, yearbooks]);
 
   // Open modal for new member
   const handleOpenCreate = () => {
     setEditingMember(null);
-    const activePool = yearbooks.length > 0 ? yearbooks : DEMO_YEARBOOKS;
     setFormData({
       name: '',
       email: '',
@@ -144,7 +148,7 @@ export default function AdminMembersPage() {
       schoolName: AVAILABLE_SCHOOLS[0].name,
       role: 'student',
       password: '',
-      assignedYearbookIds: activePool.filter(yb => yb.schoolId === AVAILABLE_SCHOOLS[0].id).map(yb => yb.id),
+      assignedYearbookIds: [],
       isActive: true,
     });
     setFormError('');
@@ -161,7 +165,9 @@ export default function AdminMembersPage() {
       schoolName: member.schoolName,
       role: member.role,
       password: '',
-      assignedYearbookIds: member.assignedYearbookIds || [],
+      assignedYearbookIds: (member.assignedYearbookIds || []).filter((id) =>
+        yearbooks.some((yb) => yb.id === id && yb.schoolId === member.schoolId)
+      ),
       isActive: member.isActive,
     });
     setFormError('');
@@ -172,6 +178,11 @@ export default function AdminMembersPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
+
+    if (yearbooksLoadError) {
+      setFormError('Katalog buku tahunan gagal dimuat dari server. Muat ulang halaman sebelum menyimpan.');
+      return;
+    }
 
     if (!formData.name.trim()) {
       setFormError('Nama lengkap wajib diisi.');
@@ -459,7 +470,7 @@ export default function AdminMembersPage() {
                 filteredMembers.map((member) => {
                   const assignedCount = member.assignedYearbookIds?.length || 0;
                   const assignedTitles = (member.assignedYearbookIds || [])
-                    .map((id) => yearbooks.find((yb) => yb.id === id)?.title || DEMO_YEARBOOKS.find((yb) => yb.id === id)?.title || id);
+                    .map((id) => yearbooks.find((yb) => yb.id === id)?.title || id);
 
                   return (
                     <tr key={member.id} className="hover:bg-[#FFFDF9] transition-colors">
@@ -621,15 +632,12 @@ export default function AdminMembersPage() {
                     onChange={(e) => {
                       const selected = AVAILABLE_SCHOOLS.find((s) => s.id === e.target.value);
                       if (selected) {
-                        // Switch school and auto-assign yearbooks for that school
-                        const activePool = yearbooks.length > 0 ? yearbooks : DEMO_YEARBOOKS;
-                        const newSchoolYearbooks = activePool.filter(yb => yb.schoolId === selected.id).map(yb => yb.id);
-                        setFormData({
-                          ...formData,
+                        setFormData((prev) => ({
+                          ...prev,
                           schoolId: selected.id,
                           schoolName: selected.name,
-                          assignedYearbookIds: newSchoolYearbooks,
-                        });
+                          assignedYearbookIds: [],
+                        }));
                       }
                     }}
                     className="w-full min-h-11 rounded-[3px] border-2 border-black bg-[#F8F6EF] px-3 text-xs font-bold text-black focus:border-[#FD5392] focus:outline-none"
@@ -714,7 +722,11 @@ export default function AdminMembersPage() {
                 </div>
 
                 <div className="mt-3 space-y-2">
-                  {availableYearbooksForSchool.length === 0 ? (
+                  {yearbooksLoadError ? (
+                    <p className="text-xs font-bold text-rose-600 py-2">
+                      Gagal memuat katalog buku tahunan dari server. Muat ulang halaman untuk mencoba kembali.
+                    </p>
+                  ) : availableYearbooksForSchool.length === 0 ? (
                     <p className="text-xs font-semibold text-neutral-500 py-2">
                       Belum ada buku digital terdaftar untuk sekolah ini.
                     </p>

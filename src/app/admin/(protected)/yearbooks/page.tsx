@@ -24,6 +24,8 @@ import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { DEFAULT_SCHOOLS } from '@/lib/schools';
 import type { YearbookRecord } from '@/lib/yearbook-management';
 import type { YearbookPage } from '@/features/yearbooks/yearbook-data';
+import { YearbookPagesEditor, YearbookAssetUpload } from '@/components/admin/YearbookPagesEditor';
+import { YearbookCover } from '@/features/yearbooks/YearbookCover';
 
 const PRESET_ACCENTS = [
   { name: 'Pink Neon', hex: '#FD5392' },
@@ -83,18 +85,12 @@ export default function AdminYearbooksPage() {
     paper: '#FFF9F1',
     ink: '#111111',
     tags: '',
-    isPublished: true,
+    isPublished: false,
     pages: [] as YearbookPage[],
   });
 
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // New Page State in Pages Tab
-  const [newPageLayout, setNewPageLayout] = useState<YearbookPage['layout']>('photo-grid');
-  const [newPageTitle, setNewPageTitle] = useState('');
-  const [newPageKicker, setNewPageKicker] = useState('');
-  const [newPageSubtitle, setNewPageSubtitle] = useState('');
 
   // Delete Confirmation State
   const [deleteTarget, setDeleteTarget] = useState<YearbookRecord | null>(null);
@@ -134,6 +130,16 @@ export default function AdminYearbooksPage() {
       isMounted = false;
     };
   }, [error]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFormOpen && !isSubmitting) {
+        setIsFormOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isFormOpen, isSubmitting]);
 
   // Filtered List
   const filteredYearbooks = useMemo(() => {
@@ -180,39 +186,8 @@ export default function AdminYearbooksPage() {
       paper: '#FFF9F1',
       ink: '#111111',
       tags: 'Yearbook, Kenangan, SMA',
-      isPublished: true,
-      pages: [
-        {
-          number: 1,
-          kind: 'front-cover',
-          layout: 'cover',
-          title: 'Cover Depan',
-          kicker: 'Buku Tahunan Digital',
-        },
-        {
-          number: 2,
-          kind: 'message',
-          layout: 'statement',
-          title: 'Sambutan Kepala Sekolah & Ketua Panitia',
-          kicker: 'Prakata',
-          body: 'Kenangan terindah terukir bersama rekan-rekan angkatan.',
-        },
-        {
-          number: 3,
-          kind: 'gallery',
-          layout: 'photo-grid',
-          title: 'Momen Kilas Balik',
-          kicker: 'Galeri Bersama',
-        },
-        {
-          number: 4,
-          kind: 'back-cover',
-          layout: 'statement',
-          title: 'Sampul Belakang',
-          kicker: 'Satukelas Projects',
-          body: 'Sampai jumpa di masa depan gemilang.',
-        },
-      ],
+      isPublished: false,
+      pages: [],
     });
     setFormError('');
     setIsFormOpen(true);
@@ -284,7 +259,7 @@ export default function AdminYearbooksPage() {
             year: Number(formData.year),
             edition: formData.edition.trim(),
             description: formData.description.trim(),
-            coverImage: formData.coverImage.trim() || undefined,
+            coverImage: formData.coverImage.trim(),
             accent: formData.accent,
             secondary: formData.secondary,
             paper: formData.paper,
@@ -298,13 +273,15 @@ export default function AdminYearbooksPage() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal memperbarui buku tahunan.');
 
+        const updated = data as YearbookRecord;
         setYearbooks((prev) =>
-          prev.map((yb) => (yb.id === editingYearbook.id ? (data as YearbookRecord) : yb)),
+          prev.map((yb) => (yb.id === editingYearbook.id ? updated : yb)),
         );
         success({
           title: 'Buku Diperbarui',
-          message: `Buku tahunan "${data.title}" berhasil disimpan.`,
+          message: `Buku tahunan "${updated.title}" berhasil disimpan.`,
         });
+        setIsFormOpen(false);
       } else {
         // POST create
         const res = await fetch('/api/admin/yearbooks', {
@@ -333,14 +310,14 @@ export default function AdminYearbooksPage() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal menambahkan buku tahunan.');
 
-        setYearbooks((prev) => [data as YearbookRecord, ...prev]);
+        const created = data as YearbookRecord;
+        setYearbooks((prev) => [created, ...prev]);
         success({
           title: 'Buku Ditambahkan',
-          message: `Buku tahunan "${data.title}" berhasil dibuat.`,
+          message: `Buku tahunan "${created.title}" berhasil dibuat (Draf). Anda kini dapat mengunggah sampul dan foto halaman.`,
         });
+        handleOpenEdit(created);
       }
-
-      setIsFormOpen(false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Terjadi kesalahan sistem.');
     } finally {
@@ -404,38 +381,6 @@ export default function AdminYearbooksPage() {
     }
   };
 
-  // Add Page in Tab Pages
-  const handleAddPage = () => {
-    if (!newPageTitle.trim()) return;
-    const nextNumber = formData.pages.length + 1;
-    const newPage: YearbookPage = {
-      number: nextNumber,
-      kind: newPageLayout === 'cover' ? 'front-cover' : 'gallery',
-      layout: newPageLayout,
-      title: newPageTitle.trim(),
-      kicker: newPageKicker.trim() || `Lembar ${nextNumber}`,
-      body: newPageSubtitle.trim() || undefined,
-    };
-    setFormData((prev) => ({
-      ...prev,
-      pages: [...prev.pages, newPage],
-    }));
-    setNewPageTitle('');
-    setNewPageKicker('');
-    setNewPageSubtitle('');
-  };
-
-  // Remove Page
-  const handleRemovePage = (index: number) => {
-    setFormData((prev) => {
-      const updated = prev.pages.filter((_, idx) => idx !== index);
-      // Re-number
-      return {
-        ...prev,
-        pages: updated.map((p, idx) => ({ ...p, number: idx + 1 })),
-      };
-    });
-  };
 
   return (
     <div className="space-y-8">
@@ -722,7 +667,7 @@ export default function AdminYearbooksPage() {
 
       {/* Modal Form: Create / Edit Buku */}
       {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="yearbook-modal-title">
           <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[4px] border-2 border-black bg-[#F8F6EF] p-6 shadow-[8px_8px_0px_0px_#000]">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b-2 border-black pb-4">
@@ -731,7 +676,7 @@ export default function AdminYearbooksPage() {
                   <BookOpen className="size-4" />
                 </span>
                 <div>
-                  <h2 className="text-lg font-black text-black">
+                  <h2 id="yearbook-modal-title" className="text-lg font-black text-black">
                     {editingYearbook ? 'Sunting Buku Tahunan' : 'Tambah Buku Tahunan Baru'}
                   </h2>
                   <p className="text-xs font-semibold text-neutral-600">
@@ -740,7 +685,9 @@ export default function AdminYearbooksPage() {
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsFormOpen(false)}
+                aria-label="Tutup formulir"
                 className="flex size-8 items-center justify-center rounded-[3px] border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] hover:bg-[#F86F64] hover:text-white"
               >
                 <X className="size-4" />
@@ -985,50 +932,54 @@ export default function AdminYearbooksPage() {
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-xs font-black text-black">Cover Image URL (Opsional)</label>
-                        <Input
-                          type="text"
-                          placeholder="https://... atau /uploads/..."
-                          value={formData.coverImage}
-                          onChange={(e) => setFormData((prev) => ({ ...prev, coverImage: e.target.value }))}
-                          className="mt-1 border-2 border-black bg-white text-xs font-medium shadow-[2px_2px_0px_#000]"
-                        />
+                      <div className="space-y-3">
+                        <label className="block text-xs font-black text-black">Foto Sampul Utama (Cover)</label>
+                        {editingYearbook ? (
+                          <div className="space-y-2">
+                            <YearbookAssetUpload
+                              yearbookId={editingYearbook.id}
+                              label="Unggah Foto Sampul"
+                              onUploaded={(url) => setFormData((prev) => ({ ...prev, coverImage: url }))}
+                            />
+                            {formData.coverImage ? (
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs font-semibold text-neutral-700 truncate max-w-xs">
+                                  {formData.coverImage}
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => setFormData((prev) => ({ ...prev, coverImage: '' }))}
+                                  className="border-2 border-black bg-white text-xs font-bold text-[#F86F64] hover:bg-[#F86F64] hover:text-white"
+                                >
+                                  Hapus Sampul
+                                </Button>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <div className="rounded-[3px] border-2 border-black bg-white p-3 text-xs font-semibold text-neutral-700">
+                            Simpan draf buku terlebih dahulu untuk mengunggah foto sampul pribadi.
+                          </div>
+                        )}
                       </div>
                     </div>
 
                     {/* Live Preview Sampul */}
                     <div>
                       <label className="block text-xs font-black text-black mb-2">Pratinjau Sampul Depan</label>
-                      <div
-                        className="relative aspect-[3/4] w-full max-w-[15rem] overflow-hidden rounded-[3px] border-2 border-black p-4 shadow-[4px_4px_0px_#000] transition-transform"
-                        style={{ backgroundColor: formData.accent, color: formData.ink }}
-                      >
-                        <div
-                          className="absolute inset-y-0 right-[15%] w-[25%] border-x-2 border-black"
-                          style={{ backgroundColor: formData.secondary }}
+                      <div className="aspect-[3/4] w-full max-w-[15rem] overflow-hidden rounded-[3px] shadow-[4px_4px_0px_#000]">
+                        <YearbookCover
+                          yearbook={{
+                            ...formData,
+                            id: editingYearbook?.id || 'preview',
+                            slug: formData.slug || 'preview',
+                            coverImage: formData.coverImage,
+                            featured: false,
+                            tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
+                          }}
+                          compact
                         />
-                        <div className="absolute -right-[10%] top-[10%] size-[45%] rounded-full border-2 border-black bg-white" />
-                        <div
-                          className="absolute bottom-[10%] left-[8%] h-[18%] w-[55%] border-2 border-black"
-                          style={{ backgroundColor: formData.paper }}
-                        />
-
-                        <div className="relative z-10 flex h-full flex-col justify-between">
-                          <div className="flex justify-between border-b-2 border-black pb-2 text-[9px] font-black uppercase">
-                            <span>{formData.cohort || 'Angkatan 2026'}</span>
-                            <span>{formData.year || '2026'}</span>
-                          </div>
-                          <div className="my-auto">
-                            <p className="text-[9px] font-black uppercase tracking-wider">Yearbook</p>
-                            <h3 className="text-xl font-black leading-tight tracking-tight mt-1">
-                              {formData.title || 'Judul Buku'}
-                            </h3>
-                          </div>
-                          <div className="border-t-2 border-black pt-2 text-[9px] font-bold">
-                            <p className="truncate">{formData.schoolName}</p>
-                          </div>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -1038,102 +989,30 @@ export default function AdminYearbooksPage() {
               {/* TAB 3: HALAMAN BUKU */}
               {activeTab === 'pages' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-black text-black">
-                      Susunan Lembar Cover-to-Cover ({formData.pages.length} Halaman)
-                    </p>
-                    <span className="text-[11px] font-semibold text-neutral-600">
-                      Halaman akan disajikan dalam tampilan spread interaktif
-                    </span>
-                  </div>
-
-                  {/* List Existing Pages */}
-                  <div className="max-h-60 overflow-y-auto space-y-2 rounded-[3px] border-2 border-black bg-white p-3 shadow-[2px_2px_0px_#000]">
-                    {formData.pages.length === 0 ? (
-                      <p className="text-xs font-semibold text-neutral-500 text-center py-4">
-                        Belum ada halaman. Tambahkan minimal cover depan dan isi di bawah.
-                      </p>
-                    ) : (
-                      formData.pages.map((p, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between rounded-[2px] border border-black bg-[#FFF9F1] p-2 text-xs"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="flex size-6 items-center justify-center rounded-[2px] border border-black bg-[#FD5392] font-black text-black text-[10px]">
-                              {p.number}
-                            </span>
-                            <div>
-                              <span className="font-black text-black">{p.title}</span>
-                              <span className="ml-2 font-mono text-[10px] text-neutral-500">
-                                [{p.layout}] {p.kicker}
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRemovePage(idx)}
-                            className="rounded-[2px] border border-black bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#F86F64] hover:bg-[#F86F64] hover:text-white"
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  {/* Add New Page Box */}
-                  <div className="rounded-[3px] border-2 border-black bg-[#FFF9F1] p-4 shadow-[2px_2px_0px_#000]">
-                    <h4 className="text-xs font-black uppercase text-black mb-3">Tambah Lembar Halaman Baru</h4>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <label className="block text-[11px] font-bold text-black">Layout</label>
-                        <select
-                          value={newPageLayout}
-                          onChange={(e) => setNewPageLayout(e.target.value as YearbookPage['layout'])}
-                          className="mt-1 w-full rounded-[2px] border border-black bg-white p-1.5 text-xs font-bold"
-                        >
-                          <option value="cover">Cover</option>
-                          <option value="statement">Sambutan / Statement</option>
-                          <option value="contents">Daftar Isi</option>
-                          <option value="portrait-grid">Portrait Siswa (Grid)</option>
-                          <option value="photo-grid">Galeri Foto (Grid)</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-black">Judul Halaman</label>
-                        <Input
-                          type="text"
-                          placeholder="Momen Terbaik Angkatan"
-                          value={newPageTitle}
-                          onChange={(e) => setNewPageTitle(e.target.value)}
-                          className="mt-1 border border-black bg-white text-xs"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-black">Kicker / Label Atas</label>
-                        <Input
-                          type="text"
-                          placeholder="Galeri Foto"
-                          value={newPageKicker}
-                          onChange={(e) => setNewPageKicker(e.target.value)}
-                          className="mt-1 border border-black bg-white text-xs"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex justify-end">
-                      <Button
-                        type="button"
-                        onClick={handleAddPage}
-                        className="border border-black bg-[#4150B1] text-xs font-black text-white hover:bg-[#344092]"
-                      >
-                        + Tambah Halaman Ini
-                      </Button>
-                    </div>
-                  </div>
+                  <YearbookPagesEditor
+                    yearbookId={editingYearbook?.id}
+                    pages={formData.pages}
+                    yearbook={{
+                      id: editingYearbook?.id || 'draft',
+                      slug: formData.slug || 'draft',
+                      title: formData.title,
+                      schoolId: formData.schoolId,
+                      schoolName: formData.schoolName,
+                      cohort: formData.cohort,
+                      year: formData.year,
+                      edition: formData.edition,
+                      description: formData.description,
+                      coverImage: formData.coverImage,
+                      accent: formData.accent,
+                      secondary: formData.secondary,
+                      paper: formData.paper,
+                      ink: formData.ink,
+                      featured: false,
+                      tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
+                      pages: formData.pages,
+                    }}
+                    onChange={(pages) => setFormData((prev) => ({ ...prev, pages }))}
+                  />
                 </div>
               )}
 

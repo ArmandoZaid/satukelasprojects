@@ -7,6 +7,22 @@ interface YearbookCoverProps {
 }
 
 export function YearbookCover({ yearbook, compact = false }: YearbookCoverProps) {
+  const coverImage = 'coverImage' in yearbook ? yearbook.coverImage : undefined;
+  if (coverImage) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden border-2 border-black" style={{ backgroundColor: yearbook.paper, color: yearbook.ink }} aria-hidden="true">
+        {/* Private cookie-bound images must bypass the Next.js optimizer. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={coverImage} alt="" className="min-h-0 w-full flex-1 border-b-2 border-black object-cover" />
+        <div className={compact ? 'p-3' : 'p-5'}>
+          <p className="text-[10px] font-bold">{yearbook.cohort} / {yearbook.year}</p>
+          <p className={`${compact ? 'text-xl' : 'text-3xl'} mt-2 break-words font-black leading-tight`}>{yearbook.title}</p>
+          <p className="mt-2 text-xs font-semibold">{yearbook.schoolName}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="relative isolate h-full w-full overflow-hidden border-2 border-black"

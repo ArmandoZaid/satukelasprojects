@@ -361,6 +361,13 @@ Tabel junction many-to-many yang menghubungkan akun member ke buku tahunan yang 
 
 **Constraint:** PRIMARY KEY (`member_id`, `yearbook_id`). Satu member tidak dapat di-assign ke buku yang sama dua kali.
 
+#### Aset Privat dan Struktur Halaman
+- `yearbooks.cover_image` menyimpan path opsional ke `/api/yearbooks/{id}/assets/{uuid}.{jpg|png|webp}`, bukan URL publik/signed URL.
+- `pages` memuat `number` berurutan mulai 0, `kind`, `layout`, `kicker`, `title`, opsional `body`, `quote`, `items`, `accent`, dan `photos: [{src, alt, caption?}]`. Maksimal 300 halaman dan 12 foto per halaman. Semua referensi foto harus ke aset buku yang sama.
+- Bucket `satukelas-yearbooks-private` bersifat private; akses Storage hanya melalui service role server. Tidak ada policy anon/authenticated yang mengizinkan bucket ini; bucket publik `satukelas-media` terpisah.
+- Mode lokal menyimpan aset di `<SATUKELAS_LOCAL_DATA_DIR atau .satukelas-data>/private-yearbook-assets/{bookId}/`, di luar `public`. Konfigurasi cloud parsial atau Storage error tidak boleh fallback ke disk.
+- Upload dan penyimpanan metadata merupakan dua operasi. Menghapus slot/halaman/buku mencabut akses, tetapi tidak menghapus blob lebih dahulu; orphan privat dipertahankan sampai proses retensi/cleanup terpisah disetujui. Tidak ada garbage collection otomatis pada tahap ini.
+
 #### Semantik Revokasi Akses Instan (Real-time Revocation)
 1. **Penghapusan Member:** Menghapus baris pada `members` mengeksekusi `CASCADE` ke `member_yearbook_assignments`. Sesi cookie member segera ditolak pada request berikutnya.
 2. **Penarikan Publikasi (`is_published = false`):** Segera memblokir akses baca di katalog dan reader tanpa menunggu sesi berakhir. Query reader merespons dengan HTTP 404 seragam.

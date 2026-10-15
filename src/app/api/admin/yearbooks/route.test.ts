@@ -2,7 +2,12 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { rm, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { NextRequest } from 'next/server';
-import { signSessionToken, LOCAL_ADMIN_COOKIE } from '@/lib/auth';
+import { getAdminIdentity, signSessionToken, LOCAL_ADMIN_COOKIE } from '@/lib/auth';
+
+vi.mock('@/lib/auth', async (load) => ({
+  ...await load<typeof import('@/lib/auth')>(),
+  getAdminIdentity: vi.fn(),
+}));
 import { GET as getYearbooksRoute, POST as createYearbookRoute } from './route';
 import {
   GET as getYearbookByIdRoute,
@@ -17,6 +22,7 @@ describe('Admin Yearbooks API Routes', () => {
   const originalEnv = process.env.SATUKELAS_LOCAL_DATA_DIR;
 
   beforeEach(async () => {
+    vi.mocked(getAdminIdentity).mockResolvedValue(null);
     vi.stubEnv('ADMIN_EMAIL', 'admin@satukelas.com');
     vi.stubEnv('ADMIN_SESSION_SECRET', 'test-secret-at-least-32-chars-length!!');
     adminCookie = `${LOCAL_ADMIN_COOKIE}=${signSessionToken({ email: 'admin@satukelas.com' })}`;
@@ -73,7 +79,27 @@ describe('Admin Yearbooks API Routes', () => {
     expect(delRes.status).toBe(401);
   });
 
+  it('rejects malformed editor payloads with 400 without persisting them', async () => {
+    vi.mocked(getAdminIdentity).mockResolvedValue({ email: 'admin@satukelas.com', provider: 'local' });
+    const valid = { title: 'Buku validasi', schoolId: 'school-cakrawala', cohort: '2026', year: 2026 };
+    const post = (body: unknown) => createYearbookRoute(new NextRequest('http://localhost/api/admin/yearbooks', { method: 'POST', body: JSON.stringify(body) }));
+    expect((await post({ ...valid, pages: 'invalid' })).status).toBe(400);
+    expect((await post({ ...valid, isPublished: true, pages: [] })).status).toBe(400);
+    const created = await (await post(valid)).json();
+    const context = { params: Promise.resolve({ id: created.id }) };
+    for (const body of [null, [], { pages: {} }, { title: '' }, { year: '2026oops' }, { accent: 'url(https://tracker.test)' }, { tags: [12] }, { isPublished: 'false' }, { pages: [{ number: 0 }] }]) {
+      const response = await updateYearbookRoute(new NextRequest('http://localhost/api/admin/yearbooks/book', { method: 'PUT', body: JSON.stringify(body) }), context);
+      expect(response.status).toBe(400);
+      const stored = await (await getYearbookByIdRoute(new NextRequest('http://localhost/api/admin/yearbooks/book'), context)).json();
+      expect(stored).toEqual(created);
+    }
+    for (const body of [null, [], { ...valid, year: '2026oops' }, { ...valid, coverImage: 13 }]) {
+      expect((await post(body)).status).toBe(400);
+    }
+  });
+
   it('allows authenticated admin to list yearbooks and perform validation', async () => {
+    vi.mocked(getAdminIdentity).mockResolvedValue({ email: 'admin@satukelas.com', provider: 'local' });
     const listReq = new NextRequest('http://localhost:3000/api/admin/yearbooks', {
       method: 'GET',
       headers: { cookie: adminCookie },
@@ -102,7 +128,7 @@ describe('Admin Yearbooks API Routes', () => {
         cohort: '2026',
         year: 2026,
         description: 'Buku tahunan sekolah uji API',
-        isPublished: true,
+        isPublished: false,
       }),
     });
     const createRes = await createYearbookRoute(createReq);

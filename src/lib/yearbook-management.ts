@@ -2,6 +2,7 @@ import { readLocalContent, writeLocalContent, hasLocalContent } from './local-co
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
 import { getSchoolName } from './schools';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
+import { validateYearbookImages, validateYearbookPages } from './yearbook-validation';
 import type { YearbookPage, DemoYearbook } from '@/features/yearbooks/yearbook-data';
 import { DEMO_YEARBOOKS } from '@/features/yearbooks/yearbook-data';
 import type { MemberRecord } from './member-management';
@@ -252,6 +253,9 @@ export async function createYearbook(input: CreateYearbookInput): Promise<Yearbo
     updatedAt: now,
   };
 
+  validateYearbookPages(newYearbook.pages, newYearbook.isPublished);
+  validateYearbookImages(newYearbook.id, newYearbook.pages, newYearbook.coverImage);
+
   if (isServerSupabaseConfigured()) {
     const supabase = createAdminServiceClient();
     if (!supabase) throw new Error('Penyimpanan buku tahunan belum dikonfigurasi dengan aman.');
@@ -338,6 +342,9 @@ export async function updateYearbook(
     isPublished: input.isPublished !== undefined ? input.isPublished : existing.isPublished,
     updatedAt: new Date().toISOString(),
   };
+
+  validateYearbookPages(updatedRecord.pages, updatedRecord.isPublished);
+  validateYearbookImages(updatedRecord.id, updatedRecord.pages, updatedRecord.coverImage);
 
   if (isServerSupabaseConfigured()) {
     const supabase = createAdminServiceClient();

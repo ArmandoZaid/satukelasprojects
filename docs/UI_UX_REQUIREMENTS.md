@@ -534,7 +534,10 @@ Purpose: allow the admin to create, edit, manage cover-to-cover pages, configure
   - Instant access revocation notice: changing to draft immediately revokes member access.
 - **Pages editor / viewer:**
   - Interface to review and manage cover, inner spreads, and back cover.
-  - Each page has: Page Number, Kind (`cover` | `spread` | `closing`), Layout, Title, Subtitle, Body/Narrative, and photo slots.
+  - Each page has: sequential page number, Kind (`front-cover`, `inside-cover`, `title`, `contents`, `class`, `gallery`, `message`, `credits`, `back-cover`), Layout (`cover`, `statement`, `contents`, `portrait-grid`, `photo-grid`, `quote`, `credits`), kicker, title, body, quote, list items, accent, and private photos with required alt and optional caption.
+  - Add, duplicate, move up/down, and delete inner pages; front/back covers remain at the boundaries. Publishing requires both covers and at least two pages; drafts may be empty. Show unsaved-change and saving/error feedback; editor remains open when persistence fails.
+  - Save a draft before upload. JPEG/PNG/WebP only, maximum 3 MiB; display validation/upload progress and preview. Private image URLs are rendered directly without the shared Next.js image optimizer, public URLs, or signed Storage URLs. Removing a slot does not delete the underlying private file.
+  - Member assignment choices use actual fetched books only. No demo fallback or automatic selection on create/school change; show draft badges, empty state and explicit load error. A load error disables saving instead of silently clearing existing assignments.
 - **Delete yearbook confirmation:**
   - Destructive modal with coral `#F86F64` accent.
   - Warns that deleting the yearbook permanently revokes all member assignments associated with it.

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { LOCAL_ADMIN_COOKIE, verifySessionToken, getAdminIdentity } from '@/lib/auth';
-import { createMember, getMembers, type MemberRecord } from '@/lib/member-management';
+import { getAdminIdentity } from '@/lib/auth';
+import { createMember, getMembers, MemberValidationError, normalizeMemberYearbookIds, type MemberRecord } from '@/lib/member-management';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,17 +10,9 @@ function sanitizeMember(member: MemberRecord) {
   return rest;
 }
 
-async function authenticateAdmin(req: NextRequest) {
-  const sessionToken = req.cookies.get(LOCAL_ADMIN_COOKIE)?.value;
-  if (sessionToken) {
-    const verified = verifySessionToken(sessionToken);
-    if (verified) return verified;
-  }
-  return await getAdminIdentity();
-}
-
-export async function GET(req: NextRequest) {
-  const adminSession = await authenticateAdmin(req);
+export async function GET(_req?: NextRequest) {
+  void _req;
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(
@@ -41,7 +33,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const adminSession = await authenticateAdmin(req);
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(
@@ -52,7 +44,11 @@ export async function POST(req: NextRequest) {
 
   let body: Record<string, unknown>;
   try {
-    body = (await req.json()) as Record<string, unknown>;
+    const payload: unknown = await req.json();
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return NextResponse.json({ error: 'Payload harus berupa objek JSON.' }, { status: 400 });
+    }
+    body = payload as Record<string, unknown>;
   } catch {
     return NextResponse.json(
       { error: 'Payload JSON tidak valid.' },
@@ -97,7 +93,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (role !== undefined && !['student', 'committee', 'school_admin'].includes(String(role))) {
+    return NextResponse.json({ error: 'Peran member tidak valid.' }, { status: 400 });
+  }
+  if (isActive !== undefined && typeof isActive !== 'boolean') {
+    return NextResponse.json({ error: 'Status aktif member harus berupa boolean.' }, { status: 400 });
+  }
+
   try {
+    const yearbookIds = normalizeMemberYearbookIds(assignedYearbookIds);
     // Check if email already exists
     const existingMembers = await getMembers();
     if (existingMembers.some((m) => m.email.toLowerCase() === email.toLowerCase().trim())) {
@@ -119,12 +123,15 @@ export async function POST(req: NextRequest) {
       schoolName,
       role: validRole,
       password,
-      assignedYearbookIds: Array.isArray(assignedYearbookIds) ? (assignedYearbookIds as string[]) : [],
+      assignedYearbookIds: yearbookIds,
       isActive: typeof isActive === 'boolean' ? isActive : true,
     });
 
     return NextResponse.json(sanitizeMember(created), { status: 201 });
-  } catch {
+  } catch (err) {
+    if (err instanceof MemberValidationError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     return NextResponse.json(
       { error: 'Gagal membuat akun member baru.' },
       { status: 500 },

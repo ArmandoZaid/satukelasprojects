@@ -12,6 +12,8 @@ import {
 } from './member-management';
 import { authenticateMemberCredentials } from './member-auth';
 import { createYearbook } from './yearbook-management';
+import { writeLocalContent } from './local-content-store';
+import type { CreateMemberInput, UpdateMemberInput } from './member-management';
 
 vi.mock('./supabase/server', () => ({
   isServerSupabaseConfigured: () => false,
@@ -22,6 +24,11 @@ let dataDirectory: string;
 beforeEach(async () => {
   dataDirectory = await mkdtemp(join(process.env.TMPDIR!, 'satukelas-member-test-'));
   vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', dataDirectory);
+  await writeLocalContent('yearbooks', [
+    { id: 'demo-yb-01', schoolId: 'school-cakrawala', isPublished: true },
+    { id: 'cakrawala-draft', schoolId: 'school-cakrawala', isPublished: false },
+    { id: 'other-yb', schoolId: 'school-pelita', isPublished: true },
+  ]);
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -66,6 +73,85 @@ describe('local member email uniqueness', () => {
     const persisted = JSON.parse(await readFile(join(dataDirectory, 'members.json'), 'utf8'));
     expect(persisted.find((member: { id: string }) => member.id === created.id)).toEqual(updated);
     expect((await readdir(dataDirectory)).filter((file) => file.endsWith('.tmp'))).toEqual([]);
+  });
+});
+
+describe('explicit school-safe local assignments', () => {
+  const input = {
+    email: 'assignment@example.test', name: 'Anggota',
+    schoolId: 'school-cakrawala', schoolName: 'Cakrawala',
+    password: 'Test-password-123', assignedYearbookIds: ['demo-yb-01'],
+  };
+
+  it.each(['missing-book', 'other-yb'])('rejects create with %s without modifying stored members', async (id) => {
+    await getMembers();
+    const before = await readFile(join(dataDirectory, 'members.json'), 'utf8');
+    await expect(createMember({ ...input, assignedYearbookIds: [id] })).rejects.toThrow(/buku|yearbook/i);
+    expect(await readFile(join(dataDirectory, 'members.json'), 'utf8')).toBe(before);
+  });
+
+  it.each(['missing-book', 'other-yb'])('rejects update with %s and preserves all original fields', async (id) => {
+    const created = await createMember(input);
+    const before = await readFile(join(dataDirectory, 'members.json'), 'utf8');
+    await expect(updateMember(created.id, {
+      name: 'Must not persist', password: 'New-password-123', assignedYearbookIds: [id],
+    })).rejects.toThrow(/buku|yearbook/i);
+    expect(await readFile(join(dataDirectory, 'members.json'), 'utf8')).toBe(before);
+    expect(await getMemberById(created.id)).toEqual(created);
+  });
+
+  it.each([null, 'demo-yb-01', {}, [null], [2], [''], ['   '], ['demo-yb-01', false]])('rejects malformed assignment shape %# on create and update', async (ids) => {
+    const created = await createMember(input);
+    const before = await readFile(join(dataDirectory, 'members.json'), 'utf8');
+    await expect(createMember({ ...input, email: 'another@example.test', assignedYearbookIds: ids } as CreateMemberInput)).rejects.toThrow(/buku|yearbook/i);
+    await expect(updateMember(created.id, { assignedYearbookIds: ids } as UpdateMemberInput)).rejects.toThrow(/buku|yearbook/i);
+    expect(await readFile(join(dataDirectory, 'members.json'), 'utf8')).toBe(before);
+  });
+
+  it.each(['missing', 'empty'])('never recreates demo rights from a %s stored catalog', async (state) => {
+    await getMembers();
+    if (state === 'missing') await rm(join(dataDirectory, 'yearbooks.json'));
+    else await writeLocalContent('yearbooks', []);
+    const before = await readFile(join(dataDirectory, 'members.json'), 'utf8');
+    await expect(createMember(input)).rejects.toThrow(/buku|yearbook/i);
+    expect(await readFile(join(dataDirectory, 'members.json'), 'utf8')).toBe(before);
+    if (state === 'missing') await expect(readFile(join(dataDirectory, 'yearbooks.json'))).rejects.toThrow();
+    else expect(JSON.parse(await readFile(join(dataDirectory, 'yearbooks.json'), 'utf8'))).toEqual([]);
+  });
+
+  it('normalizes and deduplicates explicit real published and draft book IDs', async () => {
+    const created = await createMember({ ...input, assignedYearbookIds: [' demo-yb-01 ', 'demo-yb-01', 'cakrawala-draft'] });
+    expect(created.assignedYearbookIds).toEqual(['demo-yb-01', 'cakrawala-draft']);
+    const updated = await updateMember(created.id, { assignedYearbookIds: [' cakrawala-draft ', 'cakrawala-draft'] });
+    expect(updated?.assignedYearbookIds).toEqual(['cakrawala-draft']);
+    expect((await getMemberById(created.id))?.assignedYearbookIds).toEqual(['cakrawala-draft']);
+  });
+
+  it('grants nothing when a new member omits assignments', async () => {
+    const created = await createMember({ ...input, assignedYearbookIds: undefined });
+    expect(created.assignedYearbookIds).toEqual([]);
+  });
+
+  it('clears old rights when school changes without a replacement list', async () => {
+    const created = await createMember(input);
+    const updated = await updateMember(created.id, { schoolId: 'school-pelita', schoolName: 'Pelita' });
+    expect(updated?.assignedYearbookIds).toEqual([]);
+    expect((await getMemberById(created.id))?.assignedYearbookIds).toEqual([]);
+  });
+
+  it('accepts only explicit new-school assignments on a school change', async () => {
+    const created = await createMember(input);
+    const before = await readFile(join(dataDirectory, 'members.json'), 'utf8');
+    await expect(updateMember(created.id, { schoolId: 'school-pelita', assignedYearbookIds: ['demo-yb-01'] })).rejects.toThrow(/buku|yearbook/i);
+    expect(await readFile(join(dataDirectory, 'members.json'), 'utf8')).toBe(before);
+    const updated = await updateMember(created.id, { schoolId: 'school-pelita', assignedYearbookIds: ['other-yb'] });
+    expect(updated?.assignedYearbookIds).toEqual(['other-yb']);
+  });
+
+  it('preserves rights on same-school edits until an explicit revocation', async () => {
+    const created = await createMember(input);
+    expect((await updateMember(created.id, { schoolId: ' school-cakrawala ', name: 'Edited' }))?.assignedYearbookIds).toEqual(['demo-yb-01']);
+    expect((await updateMember(created.id, { assignedYearbookIds: [] }))?.assignedYearbookIds).toEqual([]);
   });
 });
 

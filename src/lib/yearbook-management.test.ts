@@ -12,6 +12,12 @@ import {
   getPublishedYearbookBySlugForMember,
 } from './yearbook-management';
 import { createMember, getMemberById } from './member-management';
+import type { YearbookPage } from '@/features/yearbooks/yearbook-data';
+
+const pages: YearbookPage[] = [
+  { number: 0, kind: 'front-cover', layout: 'cover', kicker: '', title: 'Depan' },
+  { number: 1, kind: 'back-cover', layout: 'cover', kicker: '', title: 'Belakang' },
+];
 
 const TEST_DATA_DIR = join(process.cwd(), '.satukelas-data-test-yb');
 
@@ -50,6 +56,7 @@ describe('Yearbook Management & Access Control', () => {
       edition: 'Edisi Pertama',
       description: 'Kenangan indah angkatan 2026',
       isPublished: true,
+      pages,
       tags: ['digital', 'bts'],
     });
 
@@ -101,6 +108,8 @@ describe('Yearbook Management & Access Control', () => {
     expect(updated?.title).toBe('Buku Tahunan Cakrawala 2026 (Revisi)');
     expect(updated?.isPublished).toBe(false);
 
+    await createYearbook({ id: 'other-yb', schoolId: 'school-cakrawala', title: 'Buku Lain', cohort: '2026', year: 2026 });
+
     // 6. Create a member assigned to this yearbook
     const member = await createMember({
       email: 'siswa@cakrawala.test',
@@ -136,6 +145,7 @@ describe('Yearbook Management & Access Control', () => {
       cohort: '2026',
       year: 2026,
       isPublished: true,
+      pages,
     });
 
     await createYearbook({
@@ -158,6 +168,7 @@ describe('Yearbook Management & Access Control', () => {
       cohort: '2026',
       year: 2026,
       isPublished: true,
+      pages,
     });
 
     // Member Cakrawala with assignment to published book only

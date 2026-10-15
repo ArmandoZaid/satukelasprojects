@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { LOCAL_ADMIN_COOKIE, verifySessionToken, getAdminIdentity } from '@/lib/auth';
+import { getAdminIdentity } from '@/lib/auth';
 import {
   deleteYearbook,
   getYearbookById,
@@ -7,23 +7,26 @@ import {
   type UpdateYearbookInput,
 } from '@/lib/yearbook-management';
 import { getSchoolName } from '@/lib/schools';
+import { YearbookValidationError } from '@/lib/yearbook-validation';
 
 export const dynamic = 'force-dynamic';
 
-async function authenticateAdmin(req: NextRequest) {
-  const sessionToken = req.cookies.get(LOCAL_ADMIN_COOKIE)?.value;
-  if (sessionToken) {
-    const verified = verifySessionToken(sessionToken);
-    if (verified) return verified;
+function parseYear(val: unknown): number | null {
+  if (typeof val === 'number') {
+    return Number.isInteger(val) && val >= 2000 && val <= 2100 ? val : null;
   }
-  return await getAdminIdentity();
+  if (typeof val === 'string' && /^\d{4}$/.test(val.trim())) {
+    const parsed = parseInt(val.trim(), 10);
+    return parsed >= 2000 && parsed <= 2100 ? parsed : null;
+  }
+  return null;
 }
 
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const adminSession = await authenticateAdmin(req);
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(
@@ -49,7 +52,7 @@ export async function PUT(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const adminSession = await authenticateAdmin(req);
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(
@@ -60,15 +63,24 @@ export async function PUT(
 
   const { id } = await context.params;
 
-  let body: Record<string, unknown>;
+  let rawBody: unknown;
   try {
-    body = (await req.json()) as Record<string, unknown>;
+    rawBody = await req.json();
   } catch {
     return NextResponse.json(
       { error: 'Payload JSON tidak valid.' },
       { status: 400 },
     );
   }
+
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { error: 'Payload tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  const body = rawBody as Record<string, unknown>;
 
   const {
     schoolId,
@@ -90,16 +102,98 @@ export async function PUT(
     isPublished,
   } = body;
 
-  const parsedYear =
-    year !== undefined
-      ? typeof year === 'number'
-        ? year
-        : parseInt(String(year || ''), 10)
-      : undefined;
-
-  if (parsedYear !== undefined && (isNaN(parsedYear) || parsedYear < 2000 || parsedYear > 2100)) {
+  if (title !== undefined && (typeof title !== 'string' || title.trim().length === 0)) {
     return NextResponse.json(
-      { error: 'Tahun buku tahunan tidak valid.' },
+      { error: 'Judul buku tahunan tidak boleh kosong.' },
+      { status: 400 },
+    );
+  }
+
+  if (schoolId !== undefined && (typeof schoolId !== 'string' || schoolId.trim().length === 0)) {
+    return NextResponse.json(
+      { error: 'ID sekolah tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (cohort !== undefined && (typeof cohort !== 'string' || cohort.trim().length === 0)) {
+    return NextResponse.json(
+      { error: 'Cohort tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  let parsedYear: number | undefined;
+  if (year !== undefined) {
+    const checked = parseYear(year);
+    if (checked === null) {
+      return NextResponse.json(
+        { error: 'Tahun buku tahunan tidak valid.' },
+        { status: 400 },
+      );
+    }
+    parsedYear = checked;
+  }
+
+  if (pages !== undefined && !Array.isArray(pages)) {
+    return NextResponse.json(
+      { error: 'Halaman buku tahunan tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (coverImage !== undefined && typeof coverImage !== 'string') {
+    return NextResponse.json(
+      { error: 'Cover image tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (tags !== undefined && (!Array.isArray(tags) || !tags.every((t) => typeof t === 'string'))) {
+    return NextResponse.json(
+      { error: 'Tags tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (isPublished !== undefined && typeof isPublished !== 'boolean') {
+    return NextResponse.json(
+      { error: 'Status publikasi tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (accent !== undefined && (typeof accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(accent))) {
+    return NextResponse.json(
+      { error: 'Warna aksen tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (secondary !== undefined && (typeof secondary !== 'string' || !/^#[0-9a-f]{6}$/i.test(secondary))) {
+    return NextResponse.json(
+      { error: 'Warna sekunder tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (paper !== undefined && typeof paper !== 'string') {
+    return NextResponse.json(
+      { error: 'Warna kertas tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (ink !== undefined && typeof ink !== 'string') {
+    return NextResponse.json(
+      { error: 'Warna tinta tidak valid.' },
+      { status: 400 },
+    );
+  }
+
+  if (featured !== undefined && typeof featured !== 'boolean') {
+    return NextResponse.json(
+      { error: 'Status featured tidak valid.' },
       { status: 400 },
     );
   }
@@ -139,6 +233,9 @@ export async function PUT(
     }
     return NextResponse.json(updated);
   } catch (err: unknown) {
+    if (err instanceof YearbookValidationError || (err instanceof Error && err.name === 'YearbookValidationError')) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     const message = err instanceof Error ? err.message : 'Gagal memperbarui buku tahunan.';
     const status = message.includes('sudah ada') ? 409 : 500;
     return NextResponse.json({ error: message }, { status });
@@ -149,7 +246,7 @@ export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const adminSession = await authenticateAdmin(req);
+  const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
     return NextResponse.json(

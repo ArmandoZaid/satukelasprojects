@@ -40,6 +40,34 @@ export interface UpdateMemberInput {
   isActive?: boolean;
 }
 
+export class MemberValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MemberValidationError';
+  }
+}
+
+export function normalizeMemberYearbookIds(value: unknown): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.some((id) => typeof id !== 'string' || !id.trim())) {
+    throw new MemberValidationError('Hak akses buku tahunan harus berupa daftar ID buku yang tidak kosong.');
+  }
+  return [...new Set(value.map((id: string) => id.trim()))];
+}
+
+async function assertLocalYearbookAssignments(schoolId: string, ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  // Read persisted records directly: a missing catalog must not seed demo rights.
+  const yearbooks = await readLocalContent<unknown>('yearbooks', []);
+  if (!Array.isArray(yearbooks) || ids.some((id) => !yearbooks.some((book: unknown) => {
+    if (!book || typeof book !== 'object') return false;
+    const record = book as Record<string, unknown>;
+    return record.id === id && record.schoolId === schoolId;
+  }))) {
+    throw new MemberValidationError('Satu atau lebih buku tahunan tidak ditemukan atau bukan milik sekolah member.');
+  }
+}
+
 export async function hashMemberPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString('hex');
   const derivedKey = scryptSync(password, salt, 64);
@@ -203,7 +231,12 @@ async function saveCloudMember(member: MemberRecord, create: boolean): Promise<v
     p_yearbook_ids: member.assignedYearbookIds,
     p_create: create,
   });
-  if (error) throw new Error(`Gagal menyimpan member: ${error.message}`);
+  if (error) {
+    if (['P0001', '22023', '23503', '23514'].includes(error.code)) {
+      throw new MemberValidationError('Data member atau hak akses buku tahunan tidak valid untuk sekolah yang dipilih.');
+    }
+    throw new Error(`Gagal menyimpan member: ${error.message}`);
+  }
   if (data !== member.id) {
     throw new Error('Penyimpanan member tidak mengembalikan ID yang diharapkan.');
   }
@@ -217,6 +250,10 @@ function assertUniqueMemberEmail(member: MemberRecord, members: MemberRecord[]):
 }
 
 export async function createMember(input: CreateMemberInput): Promise<MemberRecord> {
+  const assignedYearbookIds = normalizeMemberYearbookIds(input.assignedYearbookIds);
+  if (!isServerSupabaseConfigured()) {
+    await assertLocalYearbookAssignments(input.schoolId.trim(), assignedYearbookIds);
+  }
   const members = await getMembers();
   const now = new Date().toISOString();
   const passwordHash = await hashMemberPassword(input.password);
@@ -230,7 +267,7 @@ export async function createMember(input: CreateMemberInput): Promise<MemberReco
     schoolId: input.schoolId.trim(),
     schoolName: input.schoolName.trim(),
     role: input.role || 'student',
-    assignedYearbookIds: input.assignedYearbookIds || [],
+    assignedYearbookIds,
     isActive: input.isActive ?? true,
     createdAt: now,
     updatedAt: now,
@@ -258,6 +295,14 @@ export async function updateMember(
   if (index === -1) return null;
 
   const existing = members[index];
+  const schoolId = input.schoolId !== undefined ? input.schoolId.trim() : existing.schoolId;
+  // A school change revokes old rights unless the caller explicitly supplies new ones.
+  const assignedYearbookIds = normalizeMemberYearbookIds(input.assignedYearbookIds !== undefined
+    ? input.assignedYearbookIds
+    : schoolId !== existing.schoolId ? [] : existing.assignedYearbookIds);
+  if (!isServerSupabaseConfigured()) {
+    await assertLocalYearbookAssignments(schoolId, assignedYearbookIds);
+  }
   const now = new Date().toISOString();
 
   let passwordHash = existing.password_hash;
@@ -269,14 +314,11 @@ export async function updateMember(
     ...existing,
     email: input.email !== undefined ? input.email.toLowerCase().trim() : existing.email,
     name: input.name !== undefined ? input.name.trim() : existing.name,
-    schoolId: input.schoolId !== undefined ? input.schoolId.trim() : existing.schoolId,
+    schoolId,
     schoolName: input.schoolName !== undefined ? input.schoolName.trim() : existing.schoolName,
     role: input.role !== undefined ? input.role : existing.role,
     password_hash: passwordHash,
-    assignedYearbookIds:
-      input.assignedYearbookIds !== undefined
-        ? input.assignedYearbookIds
-        : existing.assignedYearbookIds,
+    assignedYearbookIds,
     isActive: input.isActive !== undefined ? input.isActive : existing.isActive,
     updatedAt: now,
   };

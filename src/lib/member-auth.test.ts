@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as memberManagement from './member-management';
+import { writeLocalContent } from './local-content-store';
 import {
   MEMBER_SESSION_COOKIE,
   DEMO_MEMBERS,
@@ -31,6 +32,11 @@ beforeEach(async () => {
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
   vi.stubEnv('MEMBER_SESSION_SECRET', 'member-auth-test-secret');
   vi.stubEnv('ADMIN_SESSION_SECRET', '');
+  await writeLocalContent('yearbooks', [
+    { id: 'demo-yb-01', schoolId: 'school-cakrawala', isPublished: true },
+    { id: 'demo-yb-02', schoolId: 'school-arunika', isPublished: true },
+    { id: 'demo-yb-03', schoolId: 'school-nawasena', isPublished: true },
+  ]);
   cookieGet.mockReset();
   cookiesMock.mockReset();
   cookiesMock.mockResolvedValue({ get: cookieGet });

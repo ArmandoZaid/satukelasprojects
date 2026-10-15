@@ -54,13 +54,29 @@ function PageRegistration({ page, pageCount }: { page: YearbookPage; pageCount: 
   );
 }
 
-function CoverLayout({ page, yearbook }: { page: YearbookPage; yearbook: DemoYearbook }) {
+function CoverLayout({ page, yearbook }: { page: YearbookPage; yearbook: DemoYearbook | YearbookRecord }) {
+  const coverImage = 'coverImage' in yearbook ? yearbook.coverImage : undefined;
+  const photo = page.photos?.[0] || (page.kind === 'front-cover' && coverImage
+    ? { src: coverImage, alt: `Sampul ${yearbook.title}`, caption: undefined }
+    : undefined);
+
   return (
-    <div className="relative my-auto py-10">
-      <div className="absolute -right-16 top-2 size-44 rounded-full border-2 border-current bg-white/35" aria-hidden="true" />
-      <div className="absolute -left-7 bottom-4 h-20 w-44 border-2 border-current" style={{ backgroundColor: yearbook.paper }} aria-hidden="true" />
-      <p className="relative z-10 max-w-[82%] whitespace-pre-line text-6xl font-black leading-[0.8] tracking-[-0.08em] sm:text-7xl">{page.title}</p>
-      {page.body && <p className="relative z-10 mt-7 max-w-[70%] text-sm font-black uppercase tracking-[0.12em]">{page.body}</p>}
+    <div className="relative my-auto min-h-0 overflow-y-auto py-6">
+      {photo ? (
+        <figure className="mb-5">
+          {/* Private cookie-bound images must bypass the Next.js optimizer. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo.src} alt={photo.alt} className="aspect-[4/3] w-full border-2 border-current object-cover" />
+          {photo.caption && <figcaption className="mt-2 text-xs font-bold">{photo.caption}</figcaption>}
+        </figure>
+      ) : (
+        <>
+          <div className="absolute -right-16 top-2 size-44 rounded-full border-2 border-current bg-white/35" aria-hidden="true" />
+          <div className="absolute -left-7 bottom-4 h-20 w-44 border-2 border-current" style={{ backgroundColor: yearbook.paper }} aria-hidden="true" />
+        </>
+      )}
+      <p className={`relative z-10 whitespace-pre-line font-black leading-[0.9] tracking-[-0.06em] ${photo ? 'text-4xl sm:text-5xl' : 'max-w-[82%] text-6xl sm:text-7xl'}`}>{page.title}</p>
+      {page.body && <p className="relative z-10 mt-5 whitespace-pre-line text-sm font-bold">{page.body}</p>}
     </div>
   );
 }
@@ -95,39 +111,28 @@ function ContentsLayout({ page }: { page: YearbookPage }) {
 }
 
 function PortraitGridLayout({ page }: { page: YearbookPage }) {
-  return (
-    <div className="py-6">
-      <h2 className="text-4xl font-black tracking-[-0.055em]">{page.title}</h2>
-      {page.body && <p className="mt-2 text-xs font-semibold">{page.body}</p>}
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        {page.items?.map((item, index) => (
-          <div key={item} className="border-2 border-current bg-white p-2 text-black">
-            <div className="relative aspect-[4/3] overflow-hidden border-2 border-black" style={{ backgroundColor: index % 3 === 0 ? '#FD5392' : index % 3 === 1 ? '#F6BF75' : '#8766AC' }}>
-              <span className="absolute -bottom-8 left-1/2 size-20 -translate-x-1/2 rounded-full border-2 border-black bg-white" />
-              <span className="absolute left-1/2 top-3 size-10 -translate-x-1/2 rounded-full border-2 border-black bg-black" />
-            </div>
-            <p className="mt-2 text-[10px] font-black uppercase tracking-[0.12em]">{item}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  return <PhotoGridLayout page={page} portrait />;
 }
 
-function PhotoGridLayout({ page }: { page: YearbookPage }) {
+function PhotoGridLayout({ page, portrait = false }: { page: YearbookPage; portrait?: boolean }) {
   return (
-    <div className="py-6">
+    <div className="min-h-0 flex-1 overflow-y-auto py-6">
       <h2 className="max-w-[90%] text-4xl font-black leading-none tracking-[-0.055em]">{page.title}</h2>
-      {page.body && <p className="mt-3 max-w-[80%] text-xs font-semibold leading-5">{page.body}</p>}
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        {page.items?.map((item, index) => (
-          <div key={item} className={`${index === 0 ? 'col-span-2 aspect-[2/1]' : 'aspect-square'} relative overflow-hidden border-2 border-current bg-white p-3 text-black`}>
-            <span className="absolute inset-x-0 top-1/2 rotate-[-8deg] border-t-2 border-black" aria-hidden="true" />
-            <span className="relative z-10 inline-block border-2 border-black bg-white px-2 py-1 text-[9px] font-black uppercase">{item}</span>
-            <span className="absolute bottom-2 right-2 text-[8px] font-bold uppercase">Slot foto produksi</span>
-          </div>
-        ))}
-      </div>
+      {page.body && <p className="mt-3 whitespace-pre-line text-xs font-semibold leading-5">{page.body}</p>}
+      {page.photos?.length ? (
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          {page.photos.map((photo, index) => (
+            <figure key={`${photo.src}-${index}`} className="min-w-0 border-2 border-current bg-white p-2 text-black">
+              {/* Private cookie-bound images must bypass the Next.js optimizer. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.src} alt={photo.alt} loading="lazy" className={`w-full border-2 border-black object-cover ${portrait ? 'aspect-[3/4]' : 'aspect-[4/3]'}`} />
+              {photo.caption && <figcaption className="mt-2 break-words text-[10px] font-bold leading-4">{photo.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-5 border-2 border-current p-4 text-xs font-semibold">Belum ada foto pada halaman ini.</p>
+      )}
     </div>
   );
 }

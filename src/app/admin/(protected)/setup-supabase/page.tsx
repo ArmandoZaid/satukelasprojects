@@ -379,6 +379,31 @@ CREATE POLICY "Public Read Bucket" ON storage.objects FOR SELECT USING (bucket_i
 DROP POLICY IF EXISTS "Auth Upload Bucket" ON storage.objects;
 CREATE POLICY "Auth Upload Bucket" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'satukelas-media');
 
+-- Storage bucket privat untuk Gambar Buku Tahunan (Service-role only proxy)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'satukelas-yearbooks-private',
+  'satukelas-yearbooks-private',
+  false,
+  3145728,
+  ARRAY['image/jpeg', 'image/png', 'image/webp']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = false,
+  file_size_limit = 3145728,
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp'];
+
+DROP POLICY IF EXISTS "Deny Public Read Private Yearbooks" ON storage.objects;
+CREATE POLICY "Deny Public Read Private Yearbooks"
+ON storage.objects FOR SELECT TO anon
+USING (bucket_id <> 'satukelas-yearbooks-private');
+
+DROP POLICY IF EXISTS "Deny Auth Direct Access Private Yearbooks" ON storage.objects;
+CREATE POLICY "Deny Auth Direct Access Private Yearbooks"
+ON storage.objects FOR ALL TO authenticated
+USING (bucket_id <> 'satukelas-yearbooks-private')
+WITH CHECK (bucket_id <> 'satukelas-yearbooks-private');
+
 -- 11. RPC: Atomic Member Creation and Updates (admin_save_member)
 CREATE OR REPLACE FUNCTION public.admin_save_member(
   p_member jsonb,

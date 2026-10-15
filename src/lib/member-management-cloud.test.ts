@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createMember, deleteMember, getMemberById, getMembers, updateMember, verifyMemberPassword } from './member-management';
+import { createMember, deleteMember, getMemberById, getMembers, updateMember, verifyMemberPassword, MemberValidationError } from './member-management';
 import type { CreateMemberInput } from './member-management';
 
 const mocks = vi.hoisted(() => ({
@@ -100,6 +100,32 @@ describe('atomic cloud member creation', () => {
   });
 });
 
+describe('cloud assignment input validation', () => {
+  it.each(['P0001', '22023', '23503', '23514'])('classifies database validation %s without exposing database diagnostics', async (code) => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { code, message: 'private database diagnostic and password_hash' } });
+    for (const save of [() => createMember(createInput), () => updateMember(memberRow.id, { assignedYearbookIds: ['missing'] })]) {
+      await expect(save()).rejects.toBeInstanceOf(MemberValidationError);
+      await expect(save()).rejects.not.toThrow('private database diagnostic');
+    }
+    expectNoLocalAccess();
+  });
+  it.each([null, 'demo-yb-01', {}, [''], [42]])('rejects malformed lists %# before any RPC', async (assignedYearbookIds) => {
+    await expect(createMember({ ...createInput, assignedYearbookIds } as CreateMemberInput)).rejects.toThrow(/buku|yearbook/i);
+    await expect(updateMember(memberRow.id, { assignedYearbookIds } as unknown as import('./member-management').UpdateMemberInput)).rejects.toThrow(/buku|yearbook/i);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expectNoLocalAccess();
+  });
+
+  it('deduplicates create assignments without replacing database school/existence validation', async () => {
+    mocks.rpc.mockImplementation(async (_name, args) => ({ data: args.p_member.id, error: null }));
+    const created = await createMember({ ...createInput, assignedYearbookIds: [' demo-yb-01 ', 'demo-yb-01'] });
+    expect(created.assignedYearbookIds).toEqual(['demo-yb-01']);
+    expect(mocks.rpc.mock.calls[0][1].p_yearbook_ids).toEqual(['demo-yb-01']);
+    expect(mocks.from).toHaveBeenCalledExactlyOnceWith('members');
+    expectNoLocalAccess();
+  });
+});
+
 describe('atomic cloud member updates', () => {
   it.each([
     ['unchanged assignments', { name: ' Nama Baru ' }, ['demo-yb-01']],
@@ -130,6 +156,24 @@ describe('atomic cloud member updates', () => {
     expect(updated?.assignedYearbookIds).toEqual(expectedIds);
     expect(mocks.from).toHaveBeenCalledTimes(1);
     expect(mocks.from).toHaveBeenCalledWith('members');
+    expectNoLocalAccess();
+  });
+
+  it('clears old-school assignments when no new list is supplied, with no extra cloud reads', async () => {
+    mocks.rpc.mockResolvedValue({ data: memberRow.id, error: null });
+    const updated = await updateMember(memberRow.id, { schoolId: 'school-pelita' });
+    expect(updated?.assignedYearbookIds).toEqual([]);
+    expect(mocks.rpc.mock.calls[0][1].p_yearbook_ids).toEqual([]);
+    expect(mocks.from).toHaveBeenCalledExactlyOnceWith('members');
+    expectNoLocalAccess();
+  });
+
+  it('normalizes explicit assignment IDs before the single validating database transaction', async () => {
+    mocks.rpc.mockResolvedValue({ data: memberRow.id, error: null });
+    const updated = await updateMember(memberRow.id, { assignedYearbookIds: [' demo-yb-01 ', 'demo-yb-01'] });
+    expect(updated?.assignedYearbookIds).toEqual(['demo-yb-01']);
+    expect(mocks.rpc.mock.calls[0][1].p_yearbook_ids).toEqual(['demo-yb-01']);
+    expect(mocks.from).toHaveBeenCalledExactlyOnceWith('members');
     expectNoLocalAccess();
   });
 
