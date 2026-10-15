@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach, afterAll } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST } from './route';
 import { signSessionToken } from '@/lib/auth';
@@ -8,8 +8,11 @@ import path from 'path';
 describe('Admin Media Upload API (/api/admin/upload)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.ADMIN_SESSION_SECRET = 'test-secret-super-long-secure-and-random-32-chars';
+    vi.stubEnv('ADMIN_EMAIL', 'admin@satukelasprojects.com');
+    vi.stubEnv('ADMIN_SESSION_SECRET', 'test-secret-super-long-secure-and-random-32-chars');
   });
+
+  afterEach(() => vi.unstubAllEnvs());
 
   afterAll(async () => {
     const uploadDir = path.join(process.cwd(), 'public', 'uploads');

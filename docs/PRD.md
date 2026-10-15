@@ -57,11 +57,14 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
   - Halaman Tentang Kami (`/about`) yang memuat profil Surabaya, visi, misi, dan nilai tim kreatif.
   - Halaman Layanan (`/services`) dan Rincian Layanan Dinamis (`/services/[slug]`).
   - Halaman Portofolio (`/portfolio`) dengan filter kategori, pencarian, dan Rincian Proyek (`/portfolio/[slug]`).
+  - Katalog buku tahunan digital privat (`/yearbooks`) dan reader cover-to-cover (`/yearbooks/[slug]`) berbasis keanggotaan sekolah. Pengguna anonim wajib login sebagai member terdaftar; member hanya dapat melihat dan membaca buku tahunan milik sekolahnya sendiri; akses ke buku sekolah lain ditolak secara seragam tanpa membocorkan eksistensi buku.
   - Halaman Kontak (`/contact`) berisi formulir konsultasi interaktif dan info resmi studio.
 - **Panel Admin CMS (`/admin`):**
   - Login admin melalui Supabase Auth atau kredensial server untuk mode lokal.
   - Proteksi seluruh rute `/admin/*`, kecuali `/admin/login`, disertai logout dan redirect aman.
   - Ringkasan dashboard analitik sederhana.
+  - Manajemen Akun Member & Assignment Buku Tahunan (`/admin/members`): Membuat, membaca, memperbarui, dan menghapus akun member sekolah serta menentukan daftar buku tahunan digital yang dapat diakses oleh masing-masing member.
+  - Manajemen Buku Tahunan Digital (`/admin/yearbooks`): Membuat, mengedit metadata, mengatur lembar halaman buku (cover-to-cover), mengunggah aset visual, mengelola status terbit (draft/published), dan menghapus buku dengan pencabutan akses instan.
   - Manajemen Artikel (Create, Read, Update, Delete) dengan status draft atau terbit.
   - Manajemen Portofolio (Create, Read, Update, Delete) dengan dukungan status AR dan link video.
   - Manajemen Layanan & Paket Harga.
@@ -100,6 +103,23 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 | **FR-14** | Admin - Media Uploader | Mengunggah gambar maksimal 3 MB per file sebagai alternatif berdampingan dengan input URL untuk semua field gambar admin. | P0 (Must Have) |
 | **FR-15** | Admin - Homepage CMS | Mengelola teks headline, subheadline, CTA, gambar hero/AR, urutan, dan visibilitas section beranda secara dinamis. | P0 (Must Have) |
 | **FR-16** | Metadata Output | Route publik menghasilkan title, description, canonical, robots, Open Graph, dan Twitter Card dari data tersimpan. | P0 (Must Have) |
+| **FR-17** | Member - Private Digital Yearbook | Katalog dan reader buku tahunan digital privat berbasis keanggotaan sekolah. Pengguna anonim wajib login sebagai member terdaftar; katalog hanya menampilkan buku milik sekolah member; akses ke buku sekolah lain ditolak secara seragam tanpa membocorkan eksistensi buku. | P0 (Must Have) |
+| **FR-18** | Admin - CRUD Akun Member | Membuat, menampilkan daftar, memperbarui, dan menghapus akun member. Admin menentukan sekolah, email, nama, peran, dan status aktif. Penghapusan akun mencabut seluruh assignment dan menolak login berikutnya secara instan. | P0 (Must Have) |
+| **FR-19** | Admin - Assignment Buku per Member | Admin menentukan secara eksplisit daftar buku tahunan digital yang dapat diakses oleh setiap akun member (many-to-many). Member hanya dapat melihat dan membaca buku yang di-assign kepadanya; buku lain — meskipun satu sekolah — tidak tertampil dan ditolak secara seragam saat akses langsung. | P0 (Must Have) |
+| **FR-20** | Admin - CRUD Buku Tahunan Digital | Mengelola publikasi buku digital: pembuatan judul/slug/sekolah, editor halaman cover-to-cover, konfigurasi tema visual (accent/secondary/paper/ink), penentuan status publikasi, dan penghapusan buku yang otomatis mencabut akses assignment terkait. | P0 (Must Have) |
+
+### 5.1 Spesifikasi Buku Tahunan Digital Privat Berbasis Sekolah
+
+- **Akses Eksklusif Member:** Buku digital tidak dapat diakses publik atau pengguna anonim. Navigasi ke `/yearbooks` dan `/yearbooks/[slug]` wajib memvalidasi sesi member terdaftar (`satukelas_member_session`). Pengguna yang belum login otomatis diarahkan ke halaman login member (`/yearbooks/login`).
+- **Isolasi Berbasis Sekolah:** Setiap akun member dan entitas buku tahunan terikat pada `school_id`. Katalog `/yearbooks` hanya menyajikan buku milik sekolah yang sama dengan member aktif.
+- **Assignment Eksplisit per Member:** Selain isolasi sekolah, setiap member memiliki daftar buku tahunan yang di-assign secara eksplisit oleh admin (many-to-many melalui tabel `member_yearbook_assignments`). Katalog `/yearbooks` hanya menampilkan buku yang terdaftar dalam daftar assignment member aktif. Buku lain dalam sekolah yang sama tetapi tidak di-assign tidak akan muncul di katalog maupun dapat diakses di reader.
+- **Pencegahan Kebocoran Eksistensi (Uniform Denial):** Jika member mencoba mengakses URL slug buku yang tidak di-assign kepadanya, buku milik sekolah lain, atau slug tidak dikenal, server merespons secara seragam dengan status 404 (Not Found) tanpa membocorkan apakah buku tersebut ada atau milik siapa.
+- **Enforcement Server & Database:** Otorisasi assignment diperiksa di tingkat server-side loader/action dan didukung oleh Row Level Security (RLS) serta tabel junction `member_yearbook_assignments` di Supabase, bukan sekadar penyaringan di lapisan tampilan UI client-side.
+- **Revokasi Akses Real-Time:** Jika admin menarik publikasi buku (`is_published = false`), menghapus assignment member, atau menghapus buku dari sistem, akses member langsung terblokir pada request berikutnya tanpa menunggu sesi kedaluwarsa.
+- **Manajemen Akun Tertutup:** Tidak ada pendaftaran mandiri (self-signup) oleh siswa umum di website; akun member dipersiapkan oleh admin secara terkelola sesuai data angkatan/sekolah.
+- **Penghapusan Akun & Pencabutan Akses:** Ketika admin menghapus akun member, seluruh assignment buku dihapus bersamaan (cascade) dan sesi aktif menjadi tidak valid sehingga akses berhenti segera.
+- **Reader Cover-to-Cover:** Desktop menampilkan spread dua halaman, mobile satu halaman; cover depan dan belakang tampil tunggal. Navigasi deterministik via tombol, keyboard (`ArrowLeft`/`ArrowRight`, `Home`, `End`), dan dropdown nomor halaman tetap menjadi jalur utama.
+- **File & Pipeline Skala Besar:** Berkas PDF master (dapat mencapai ~1 GB), worker konversi, dan penyimpanan objek tetap berada di luar API route reguler Next.js/Vercel.
 
 ---
 

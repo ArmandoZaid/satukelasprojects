@@ -132,6 +132,57 @@ erDiagram
         jsonb content
         timestamp updated_at
     }
+
+    SCHOOLS ||--o{ MEMBERS : "enrolls"
+    SCHOOLS ||--o{ YEARBOOKS : "publishes"
+    MEMBERS ||--o{ MEMBER_YEARBOOK_ASSIGNMENTS : "has_access"
+    YEARBOOKS ||--o{ MEMBER_YEARBOOK_ASSIGNMENTS : "assigned_to"
+
+    SCHOOLS {
+        string id PK
+        string slug UK
+        string name
+        string city
+        timestamp created_at
+    }
+
+    MEMBERS {
+        uuid id PK
+        string school_id FK
+        string email UK
+        string full_name
+        string password_hash
+        string role
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    YEARBOOKS {
+        string id PK
+        string school_id FK
+        string slug UK
+        string title
+        string cohort
+        integer year
+        string edition
+        text description
+        string accent
+        string secondary
+        string paper
+        string ink
+        boolean featured
+        text_arr tags
+        jsonb pages
+        boolean is_published
+        timestamp created_at
+    }
+
+    MEMBER_YEARBOOK_ASSIGNMENTS {
+        uuid member_id PK_FK
+        string yearbook_id PK_FK
+        timestamp assigned_at
+    }
 ```
 
 ---
@@ -248,17 +299,95 @@ Menyimpan artikel editorial dengan status publikasi dan metadata SEO individual.
 
 Field `seo_title`, `seo_description`, `seo_keywords`, `seo_canonical_url`, `seo_image`, dan `seo_no_index` juga tersedia pada `settings`, `services`, dan `portfolio`. Metadata global memakai `settings`, sedangkan route detail memakai record terkait.
 
+### 2.6. Entitas Buku Tahunan Privat Berbasis Sekolah
+
+#### Tabel `schools` (Daftar Sekolah Mitra)
+Menyimpan identitas resmi sekolah yang bekerja sama dengan Satukelas Projects.
+
+| Nama Kolom | Tipe Data | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | - | Primary Key (contoh: `sch-cakrawala`) |
+| `slug` | `TEXT` | No | - | Slug unik sekolah (contoh: `sekolah-demo-cakrawala`) |
+| `name` | `TEXT` | No | - | Nama resmi sekolah (contoh: *SMA Cakrawala Surabaya*) |
+| `city` | `TEXT` | Yes | `'Surabaya'` | Kota/lokasi sekolah |
+| `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu data dibuat |
+
+#### Tabel `members` (Akun Siswa/Anggota Terdaftar)
+Menyimpan data anggota terdaftar yang memiliki izin mengakses buku tahunan digital. **Tidak ada registrasi mandiri publik**; akun dibuat dan di-assign secara eksplisit oleh admin studio.
+
+| Nama Kolom | Tipe Data | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `UUID` | No | `gen_random_uuid()` | Primary Key (berkorelasi dengan `auth.users.id` di Supabase) |
+| `school_id` | `TEXT` | No | - | Foreign Key mengarah ke `schools(id)` |
+| `email` | `TEXT` | No | - | Email unik anggota untuk login |
+| `full_name` | `TEXT` | No | - | Nama lengkap anggota/siswa |
+| `password_hash` | `TEXT` | No | - | Hash password (scrypt/PBKDF2 + salt). Tidak pernah dikirim ke client |
+| `role` | `TEXT` | No | `'student'` | Peran anggota: `'student'`, `'committee'`, atau `'school_admin'` |
+| `is_active` | `BOOLEAN` | No | `true` | Status aktif akun anggota |
+| `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu anggota didaftarkan |
+| `updated_at` | `TIMESTAMPTZ` | No | `now()` | Waktu terakhir data diperbarui |
+
+#### Tabel `yearbooks` (Metadata dan Halaman Buku Digital)
+Menyimpan publikasi buku tahunan digital yang terisolasi per sekolah.
+
+| Nama Kolom | Tipe Data | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | - | Primary Key (contoh: `yb-cakrawala-2026`) |
+| `school_id` | `TEXT` | No | - | Foreign Key mengarah ke `schools(id)` |
+| `slug` | `TEXT` | No | - | Slug unik buku (contoh: `ruang-bertumbuh-2026`) |
+| `title` | `TEXT` | No | - | Judul buku tahunan |
+| `cohort` | `TEXT` | No | - | Angkatan (contoh: *Angkatan 2026*) |
+| `year` | `INTEGER` | No | - | Tahun kelulusan |
+| `edition` | `TEXT` | Yes | NULL | Edisi/versi buku |
+| `description` | `TEXT` | Yes | NULL | Deskripsi tema editorial buku |
+| `accent` | `TEXT` | Yes | `'#FD5392'` | Kode warna aksen primer buku |
+| `secondary` | `TEXT` | Yes | `'#4150B1'` | Kode warna sekunder buku |
+| `paper` | `TEXT` | Yes | `'#FFF9F1'` | Warna latar lembar baca |
+| `ink` | `TEXT` | Yes | `'#111111'` | Warna teks lembar baca |
+| `featured` | `BOOLEAN` | Yes | `false` | Penanda sorotan di katalog sekolah |
+| `tags` | `TEXT[]` | Yes | `'{}'` | Label karakteristik/fitur buku |
+| `pages` | `JSONB` | No | `'[]'` | Struktur halaman (nomor, kind, layout, judul, teks, slot foto) |
+| `is_published` | `BOOLEAN` | No | `false` | Status terbit buku |
+| `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu buku dibuat |
+
+#### Tabel `member_yearbook_assignments` (Relasi Assignment Buku per Member)
+Tabel junction many-to-many yang menghubungkan akun member ke buku tahunan yang dapat diakses. Admin mengelola assignment ini melalui panel CRUD member. Menghapus member secara otomatis menghapus seluruh baris assignment terkait (ON DELETE CASCADE).
+
+| Nama Kolom | Tipe Data | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `member_id` | `UUID` | No | - | Foreign Key mengarah ke `members(id)` ON DELETE CASCADE. Bagian dari composite PK |
+| `yearbook_id` | `TEXT` | No | - | Foreign Key mengarah ke `yearbooks(id)` ON DELETE CASCADE. Bagian dari composite PK |
+| `assigned_at` | `TIMESTAMPTZ` | No | `now()` | Waktu assignment dibuat oleh admin |
+
+**Constraint:** PRIMARY KEY (`member_id`, `yearbook_id`). Satu member tidak dapat di-assign ke buku yang sama dua kali.
+
+#### Semantik Revokasi Akses Instan (Real-time Revocation)
+1. **Penghapusan Member:** Menghapus baris pada `members` mengeksekusi `CASCADE` ke `member_yearbook_assignments`. Sesi cookie member segera ditolak pada request berikutnya.
+2. **Penarikan Publikasi (`is_published = false`):** Segera memblokir akses baca di katalog dan reader tanpa menunggu sesi berakhir. Query reader merespons dengan HTTP 404 seragam.
+3. **Pencabutan Assignment:** Menghapus relasi pada `member_yearbook_assignments` langsung mengeluarkan buku terkait dari katalog dan reader milik member tersebut.
+4. **Penghapusan Buku:** Menghapus baris pada `yearbooks` mengeksekusi `CASCADE` ke `member_yearbook_assignments` dan menghapus data halaman secara permanen.
+
+#### Prosedur Transaksi Atomik (`public.admin_save_member`)
+Untuk mencegah orphaned assignment atau inkonsistensi saat admin membuat atau mengedit member, sistem menggunakan stored procedure PostgreSQL `public.admin_save_member(p_member jsonb, p_yearbook_ids text[], p_create boolean)`:
+- Menjalankan validasi input, keberadaan sekolah, keunikan normalized email, serta memvalidasi bahwa seluruh yearbook yang di-assign terdaftar pada sekolah yang sama (`FOR SHARE`).
+- Melakukan upsert data member dan me-replace tabel junction `member_yearbook_assignments` dalam satu transaksi tunggal.
+- Diberi hak eksekusi eksklusif ke role `service_role`.
+
 ---
 
 ## 3. Matriks Keamanan Baris (Row Level Security - RLS)
 
 Supabase PostgreSQL melindungi data dengan aturan kebijakan berikut:
 
-| Tabel | Hak Akses Publik (Anonim) | Hak Akses Admin (Authenticated) | Alasan Bisnis |
-|---|---|---|---|
-| `services` | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat layanan; hanya admin yang bisa merubah harga. |
-| `portfolio` | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat portofolio; admin mengelola publikasi. |
-| `articles` | `SELECT` hanya status `published` | `ALL` (CRUD) | Draft tetap privat dan artikel terbit dapat dibaca publik. |
-| `leads` | `INSERT` (Create Only) | `ALL` (CRUD) | Publik bisa mengirim form penawaran; nomor WA klien tidak boleh dibaca publik. |
-| `testimonials` | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan ulasan positif kepada pengunjung. |
-| `settings` | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan kontak WA ke pengunjung; admin mengubah tujuan nomor. |
+| Tabel | Hak Akses Publik (Anonim) | Hak Akses Member Terdaftar | Hak Akses Admin (Authenticated) | Alasan Bisnis |
+|---|---|---|---|---|
+| `services` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat layanan; hanya admin yang bisa merubah harga. |
+| `portfolio` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat portofolio; admin mengelola publikasi. |
+| `articles` | `SELECT` hanya status `published` | `SELECT` hanya status `published` | `ALL` (CRUD) | Draft tetap privat dan artikel terbit dapat dibaca publik. |
+| `leads` | `INSERT` (Create Only) | `INSERT` (Create Only) | `ALL` (CRUD) | Publik bisa mengirim form penawaran; nomor WA klien tidak boleh dibaca publik. |
+| `testimonials` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan ulasan positif kepada pengunjung. |
+| `settings` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan kontak WA ke pengunjung; admin mengubah tujuan nomor. |
+| `schools` | `DENY` (Tidak ada akses) | `SELECT` hanya sekolah miliknya (`id = member.school_id`) | `ALL` (CRUD) | Anonim dilarang melihat daftar sekolah; member hanya melihat data sekolahnya sendiri. |
+| `members` | `DENY` (Tidak ada akses) | `SELECT` hanya profil miliknya (`id = auth.uid()`) | `ALL` (CRUD) | Informasi anggota tertutup rapat dari anonim dan anggota sekolah lain. |
+| `yearbooks` | `DENY` (Tidak ada akses) | `SELECT` jika `is_published = true AND school_id = member.school_id AND id IN (SELECT yearbook_id FROM member_yearbook_assignments WHERE member_id = auth.uid())` | `ALL` (CRUD) | Buku digital terisolasi per sekolah dan per assignment. Member hanya dapat membaca buku yang di-assign kepadanya. |
+| `member_yearbook_assignments` | `DENY` (Tidak ada akses) | `SELECT` hanya assignment miliknya (`member_id = auth.uid()`) | `ALL` (CRUD) | Member hanya melihat buku yang di-assign; admin mengelola seluruh assignment. |

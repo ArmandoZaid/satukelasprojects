@@ -17,6 +17,8 @@ The public scope includes:
 - `/contact`
 - `/articles`
 - `/articles/[slug]`
+- `/yearbooks`
+- `/yearbooks/[slug]`
 - `/admin/login`
 - `/admin/*` (Admin CMS Dashboard, Articles, Leads, Portfolio, Services, Settings, dan Setup Supabase)
 - Shared public and admin header, navigation, and sidebar
@@ -467,7 +469,78 @@ Purpose: publish production notes and practical guidance while keeping draft mat
 - Draft records never appear in public queries and must output `noindex` in admin preview.
 - Body paragraphs preserve readable line length and do not fabricate expertise, outcomes, or statistics.
 
-### 11.9 Admin login and SEO editor
+### 11.9 Private school-scoped yearbook catalog, member login, and reader (`/yearbooks`, `/yearbooks/login`, `/yearbooks/[slug]`)
+
+Purpose: provide secure, private digital yearbook reading exclusively to registered school members, strictly isolated by school affiliation and explicit per-member yearbook assignments.
+
+- **Authentication Requirement:** Anonymous visitors attempting to access `/yearbooks` or `/yearbooks/[slug]` are immediately redirected to `/yearbooks/login` with a sanitized redirect query parameter (`next`).
+- **Member Login Interface (`/yearbooks/login`):**
+  - Uses the Contra Wireframe design language (black borders, white/cream foundation, primary pink `#FD5392`, bold typography, accessible labels).
+  - Clear messaging informing users that yearbook access is restricted to registered students and school members.
+  - Email and password fields with persistent labels, clear validation errors, loading state during submission, and visible keyboard focus states (minimum 44px touch targets).
+  - Provides a helpful demo credentials card during local/testing mode so reviewers can test multi-school isolation without guessing passwords.
+  - Authenticated members visiting `/yearbooks/login` are redirected to `/yearbooks`.
+- **School-Scoped Catalog (`/yearbooks`):**
+  - Displays authenticated member information: student name, assigned school badge, and a prominent "Keluar / Logout" action.
+  - Queries and renders **only** the digital yearbooks that are explicitly assigned to the logged-in member via `member_yearbook_assignments` (filtered by `school_id` AND assignment).
+  - Yearbooks from other schools, unassigned yearbooks within the same school, and unpublished yearbooks are completely omitted from the DOM, payload, and query responses.
+- **Cross-School and Unassigned Denial & Anti-Enumeration (`/yearbooks/[slug]`):**
+  - When a logged-in member requests a yearbook slug that is not in their assignment list (even if it belongs to the same school), the server unconditionally renders a standard `notFound()` 404 page.
+  - The response must be identical to an invalid/non-existent slug to ensure no timing or state leak reveals whether the requested yearbook exists.
+- **Reader Experience:**
+  - Reader sequence is strictly cover-to-cover. Desktop supports two-page spread; mobile adapts to single-page with zero horizontal overflow.
+  - Deterministic controls: previous/next buttons, `ArrowLeft`/`ArrowRight`, `Home`/`End`, page selector dropdown, and `aria-live` page announcements.
+  - Respects `prefers-reduced-motion` with instant page transitions.
+  - Preserves the abstraction boundary: `YearbookReader -> FlipbookAdapter -> @gullabs/react-flipbook`.
+- **Session Termination:**
+  - Dedicated member logout action destroys the `satukelas_member_session` cookie and redirects the user to `/yearbooks/login`.
+
+### 11.9a Admin member management and yearbook assignment (`/admin/members`)
+
+Purpose: allow the admin to create, view, update, and delete member accounts and explicitly assign which digital yearbooks each member can access.
+
+- **Navigation:** A new `Anggota` link in `AdminSidebar.tsx` navigates to `/admin/members`, positioned after the existing menu items (or in a logical grouping with yearbook management).
+- **Member list table:**
+  - Columns: Nama Lengkap, Email, Sekolah, Peran, Status (Aktif/Nonaktif), Jumlah Buku, Tanggal Dibuat.
+  - Searchable by name or email; filterable by school and active status.
+  - Each row has Edit and Hapus action buttons with `44px` minimum touch targets.
+  - Neo-brutalist styling: `border-2 border-black`, solid shadow `shadow-[4px_4px_0px_0px_#000]`, `rounded-[3px]`, `#F8F6EF` surface.
+- **Create/Edit member modal form:**
+  - Fields: Nama Lengkap (required), Email (required, unique), Password (required on create, optional on edit), Sekolah (dropdown from schools list, required), Peran (dropdown: `student`, `committee`, `school_admin`), Status Aktif (toggle).
+  - **Assignment buku tahunan section:** A checkbox list or multi-select of available yearbooks filtered by the selected school. Admin selects one or more yearbooks to assign to the member. Changing the school selection refreshes the available yearbooks list.
+  - Validation: email format, password minimum length 6 characters, at least one yearbook assigned (warning but not blocking).
+  - Submit triggers server action or API call; success shows `AdminFeedback` toast; error shows accessible error message.
+- **Delete member confirmation:**
+  - Destructive action requires confirmation dialog (Neo-brutalist modal with coral `#F86F64` accent).
+  - Confirmation text states that deleting the member will revoke all yearbook access and cannot be undone.
+  - On confirmation: member record and all junction assignments are deleted atomically; active sessions invalidated.
+- **Empty state:** When no members exist, display a centered message with a CTA button to create the first member.
+- **Accessibility:** All form inputs have persistent visible labels, error messages use `role="alert"`, focus is trapped in modals, and interactive elements have `44px` minimum targets.
+
+### 11.9b Admin digital yearbook management (`/admin/yearbooks`)
+
+Purpose: allow the admin to create, edit, manage cover-to-cover pages, configure visual theme tokens, publish/unpublish, and delete digital yearbooks.
+
+- **Navigation:** A dedicated `Buku Digital` menu item in `AdminSidebar.tsx` navigating to `/admin/yearbooks` with a book/magazine icon.
+- **Yearbook list table:**
+  - Columns: Cover / Judul, Sekolah, Angkatan/Tahun, Jumlah Halaman, Status (Terbit / Draft), Aksi (Edit, Halaman, Hapus).
+  - Searchable by title, school, or cohort; filterable by publication status and school.
+  - Neo-brutalist styling: `border-2 border-black`, solid shadow `shadow-[4px_4px_0px_0px_#000]`, `rounded-[3px]`, `#F8F6EF` surface.
+- **Create/Edit yearbook modal form:**
+  - Fields: Judul Buku (required), Slug (auto-generated or custom), Sekolah Mitra (dropdown from schools, required), Angkatan (e.g. "Angkatan 2026", required), Tahun (number, required), Edisi/Subjudul, Deskripsi Singkat.
+  - Theme colors: Accent color picker (default `#FD5392`), Secondary color picker (default `#4150B1`), Paper color (default `#FFF9F1`), Ink color (default `#111111`).
+  - Tags: comma-separated or pill tags (e.g. `ar-ready`, `interactive`).
+  - Publication Status: Toggle Terbit / Draft.
+  - Instant access revocation notice: changing to draft immediately revokes member access.
+- **Pages editor / viewer:**
+  - Interface to review and manage cover, inner spreads, and back cover.
+  - Each page has: Page Number, Kind (`cover` | `spread` | `closing`), Layout, Title, Subtitle, Body/Narrative, and photo slots.
+- **Delete yearbook confirmation:**
+  - Destructive modal with coral `#F86F64` accent.
+  - Warns that deleting the yearbook permanently revokes all member assignments associated with it.
+- **Accessibility:** Minimum `44px` touch targets, visible focus states, form labels, `role="alert"` for validation feedback, keyboard accessible modals.
+
+### 11.10 Admin login and SEO editor
 
 - `/admin/login` is the only public admin route and uses email and password fields with persistent labels, visible errors, pending feedback, and safe redirects restricted to `/admin`.
 - Every other `/admin/*` route requires a validated Supabase or signed local server session.
@@ -476,7 +549,7 @@ Purpose: publish production notes and practical guidance while keeping draft mat
 - Empty SEO fields inherit content values. Global values inherit site settings, while record values inherit their article, portfolio, or service data.
 - Metadata is rendered server-side from Supabase when connected or from the local JSON server store in local mode. Browser localStorage remains a compatibility fallback, not the metadata source.
 
-### 11.10 Admin operation feedback
+### 11.11 Admin operation feedback
 
 - Successful and failed create, update, status-change, settings-save, and delete operations use a shared toast stack in the protected admin layout.
 - Persistent screen-reader regions use `role="status"` with polite announcements for success and information, plus `role="alert"` with assertive announcements for errors.
@@ -485,7 +558,7 @@ Purpose: publish production notes and practical guidance while keeping draft mat
 - Destructive actions retain a confirmation step before mutation. The toast reports only the final result after persistence succeeds or fails.
 - The stack remains inside the narrow viewport with no page-level horizontal overflow. Admin header actions reflow into a two-column mobile layout with `44px` targets.
 
-### 11.11 Admin media upload controls
+### 11.12 Admin media upload controls
 
 - Every image field across the admin interface (articles cover, portfolio cover and gallery, service icons, SEO images, and homepage media) provides an upload file button alongside the direct URL input.
 - File uploads enforce a strict client and server ceiling of 3 MB (3 * 1024 * 1024 bytes) per file.
@@ -493,7 +566,7 @@ Purpose: publish production notes and practical guidance while keeping draft mat
 - Media controls display an instant image preview with image dimensions, file size indicator, clear action, and fallback when an image URL fails to load.
 - Files upload to Supabase Storage bucket `satukelas-media` when cloud storage is active, with seamless local file system fallback under `public/uploads/` during offline development.
 
-### 11.12 Dynamic homepage CMS controls
+### 11.13 Dynamic homepage CMS controls
 
 - The admin interface includes a dedicated Homepage management section (`/admin/homepage`).
 - All homepage copy (hero headline, highlight, subtitle, badges, quotes, crew roles, AR spotlight copy, marquee items, and consultation topics) can be updated dynamically.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSafeAdminRedirect } from './auth-redirect';
+import { getSafeAdminRedirect, getSafeYearbookRedirect } from './auth-redirect';
 
 describe('getSafeAdminRedirect', () => {
   it('keeps an internal admin destination', () => {
@@ -15,5 +15,22 @@ describe('getSafeAdminRedirect', () => {
     null,
   ])('falls back for unsafe destination %s', (destination) => {
     expect(getSafeAdminRedirect(destination)).toBe('/admin');
+  });
+});
+
+describe('getSafeYearbookRedirect', () => {
+  it('keeps an internal yearbook destination', () => {
+    expect(getSafeYearbookRedirect('/yearbooks/ruang-bertumbuh-2026')).toBe('/yearbooks/ruang-bertumbuh-2026');
+  });
+
+  it.each([
+    'https://malicious.example/yearbooks',
+    '//malicious.example/yearbooks',
+    '/admin',
+    '/yearbooks/login',
+    '',
+    null,
+  ])('falls back for unsafe destination %s', (destination) => {
+    expect(getSafeYearbookRedirect(destination)).toBe('/yearbooks');
   });
 });

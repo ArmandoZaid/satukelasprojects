@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings' | 'homepage' | 'logos';
+type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings' | 'homepage' | 'logos' | 'members' | 'yearbooks';
 
 function getDataDirectory() {
   return process.env.SATUKELAS_LOCAL_DATA_DIR || join(process.cwd(), '.satukelas-data');
@@ -17,6 +17,15 @@ export async function readLocalContent<T>(name: LocalContentName, fallback: T): 
     return JSON.parse(content) as T;
   } catch {
     return fallback;
+  }
+}
+
+export async function hasLocalContent(name: LocalContentName): Promise<boolean> {
+  try {
+    await readFile(getContentPath(name), 'utf8');
+    return true;
+  } catch {
+    return false;
   }
 }
 

@@ -13,7 +13,9 @@ import {
   Database, 
   ExternalLink,
   LayoutTemplate,
-  Palette
+  Palette,
+  Users,
+  BookOpen
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
@@ -27,6 +29,8 @@ export function AdminSidebar() {
     { label: 'Kelola Artikel', href: '/admin/articles', icon: FileText },
     { label: 'Kelola Portofolio', href: '/admin/portfolio', icon: Layers },
     { label: 'Kelola Layanan', href: '/admin/services', icon: Briefcase },
+    { label: 'Buku Digital', href: '/admin/yearbooks', icon: BookOpen },
+    { label: 'Anggota Yearbook', href: '/admin/members', icon: Users },
     { label: 'Formulir Klien (Leads)', href: '/admin/leads', icon: Inbox },
     { label: 'Pengaturan Website', href: '/admin/settings', icon: Settings },
     { label: 'Panduan Supabase', href: '/admin/setup-supabase', icon: Database },
