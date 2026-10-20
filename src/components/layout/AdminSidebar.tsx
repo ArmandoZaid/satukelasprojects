@@ -15,7 +15,8 @@ import {
   LayoutTemplate,
   Palette,
   Users,
-  BookOpen
+  BookOpen,
+  MessageSquareQuote
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
@@ -29,6 +30,7 @@ export function AdminSidebar() {
     { label: 'Kelola Artikel', href: '/admin/articles', icon: FileText },
     { label: 'Kelola Portofolio', href: '/admin/portfolio', icon: Layers },
     { label: 'Kelola Layanan', href: '/admin/services', icon: Briefcase },
+    { label: 'Kelola Testimoni', href: '/admin/testimonials', icon: MessageSquareQuote },
     { label: 'Buku Digital', href: '/admin/yearbooks', icon: BookOpen },
     { label: 'Anggota Yearbook', href: '/admin/members', icon: Users },
     { label: 'Formulir Klien (Leads)', href: '/admin/leads', icon: Inbox },

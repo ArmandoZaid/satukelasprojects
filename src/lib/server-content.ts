@@ -1,7 +1,7 @@
-import { INITIAL_ARTICLES, INITIAL_HOMEPAGE_CONTENT, INITIAL_LOGOS, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS } from './data/mock-data';
+import { INITIAL_ARTICLES, INITIAL_HOMEPAGE_CONTENT, INITIAL_LOGOS, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS, INITIAL_TESTIMONIALS } from './data/mock-data';
 import { readLocalContent } from './local-content-store';
 import { createServerSupabaseClient, isServerSupabaseConfigured } from './supabase/server';
-import type { Article, HomePageContent, LogoAsset, PortfolioItem, ServiceItem, SiteSettings } from '@/types';
+import type { Article, HomePageContent, LogoAsset, PortfolioItem, ServiceItem, SiteSettings, Testimonial } from '@/types';
 import { parseHomepageContent } from './homepage-content';
 
 async function readOne<T>(table: string, column: string, value: string, fallback: T | undefined) {
@@ -33,6 +33,36 @@ export async function getServerLogos(): Promise<LogoAsset[]> {
     return (data as LogoAsset[] | null) || localLogos;
   } catch {
     return localLogos;
+  }
+}
+
+export async function getServerServices(): Promise<ServiceItem[]> {
+  const localServices = await readLocalContent('services', INITIAL_SERVICES);
+  if (!isServerSupabaseConfigured()) {
+    return localServices;
+  }
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return localServices;
+    const { data } = await supabase.from('services').select('*').order('created_at', { ascending: true });
+    return (data as ServiceItem[] | null) || localServices;
+  } catch {
+    return localServices;
+  }
+}
+
+export async function getServerPortfolio(): Promise<PortfolioItem[]> {
+  const localPortfolio = await readLocalContent('portfolio', INITIAL_PORTFOLIO);
+  if (!isServerSupabaseConfigured()) {
+    return localPortfolio;
+  }
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return localPortfolio;
+    const { data } = await supabase.from('portfolio').select('*').order('created_at', { ascending: false });
+    return (data as PortfolioItem[] | null) || localPortfolio;
+  } catch {
+    return localPortfolio;
   }
 }
 
@@ -90,5 +120,20 @@ export async function getServerHomepageContent(): Promise<HomePageContent> {
     // fallback jika tabel belum siap
   }
   return parseHomepageContent(local);
+}
+
+export async function getServerTestimonials(): Promise<Testimonial[]> {
+  const local = await readLocalContent('testimonials', INITIAL_TESTIMONIALS);
+  if (!isServerSupabaseConfigured()) {
+    return local;
+  }
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return local;
+    const { data } = await supabase.from('testimonials').select('*');
+    return (data as Testimonial[] | null) || local;
+  } catch {
+    return local;
+  }
 }
 

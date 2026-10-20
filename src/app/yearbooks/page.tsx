@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, Layers3, MousePointer2, LogOut, School, UserCheck
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { YearbookCover } from '@/features/yearbooks/YearbookCover';
+import { getYearbookPageCount } from '@/features/yearbooks/yearbook-reader-model';
 import { getPublishedYearbooksForMember } from '@/lib/yearbook-management';
 import { getMemberSession } from '@/lib/member-auth';
 import { logoutMemberAction } from '@/app/yearbooks/login/actions';
@@ -87,7 +88,7 @@ export default async function YearbooksPage() {
             <div className="flex flex-col justify-between gap-8 border-t-2 border-black bg-[#FD5392] p-6 sm:p-8 lg:border-l-2 lg:border-t-0">
               <BookOpen className="size-10 text-black" strokeWidth={2.2} aria-hidden="true" />
               <p className="max-w-sm text-base font-bold leading-7 text-black">
-                Buku digital di bawah ini terenkripsi khusus untuk anggota sekolah Anda. Pengguna di luar sekolah tidak memiliki akses ke arsip ini.
+                Buku digital di bawah ini hanya tersedia untuk anggota sekolah Anda yang telah diberi akses. Pengguna di luar sekolah tidak memiliki akses ke arsip ini.
               </p>
             </div>
           </div>
@@ -148,7 +149,7 @@ export default async function YearbooksPage() {
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-[0.1em]">
                       <span style={{ backgroundColor: yearbook.accent }} className="border-2 border-black px-2 py-1">{yearbook.year}</span>
-                      <span className="border-2 border-black bg-white px-2 py-1">{yearbook.pages.length} lembar</span>
+                      <span className="border-2 border-black bg-white px-2 py-1">{getYearbookPageCount(yearbook)} halaman</span>
                     </div>
                     <h3 className="mt-4 text-3xl font-black leading-none tracking-[-0.045em]">{yearbook.title}</h3>
                     <p className="mt-2 text-sm font-bold text-neutral-700">{yearbook.schoolName} · {yearbook.cohort}</p>

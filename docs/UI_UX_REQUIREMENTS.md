@@ -23,7 +23,7 @@ The public scope includes:
 - `/admin/*` (Admin CMS Dashboard, Articles, Leads, Portfolio, Services, Settings, dan Setup Supabase)
 - Shared public and admin header, navigation, and sidebar
 
-The Admin CMS at `/admin/*` adheres to the unified Contra Wireframe and Neo-Brutalist design language with off-white `#F8F6EF` canvas, thick 2px black borders, crisp drop shadows, and contextual Open Peeps character guidance cards (detailed in docs/CHARACTER_GUIDELINES.md).
+The Admin CMS at `/admin/*` adheres to the Contra Wireframe and Neo-Brutalist design language. The school, member, and digital-yearbook admin screens use white `#FFFFFF` surfaces, black `#000000` text and 2px borders, primary pink `#FD5392`, and hard black offset shadows. These admin requirements take precedence over the flat public-component defaults below. Contextual Open Peeps guidance remains optional as detailed in docs/CHARACTER_GUIDELINES.md.
 
 ## 2. Design philosophy
 
@@ -38,7 +38,7 @@ Use these principles:
 3. **One focal point per viewport.** A page may contain several strong elements, but only one should dominate each screenful.
 4. **Black and white create order.** Color supports action, state, or category. It does not decorate every component.
 5. **Variation stays controlled.** Section composition may shift between split layouts, lists, and editorial grids, while spacing and alignment remain consistent.
-6. **The interface stays flat and direct.** Avoid hard offset shadows, faux stickers, rotated stamps, tape marquees, noisy textures, glows, glass effects, and decorative animation.
+6. **The public interface stays flat and direct.** Avoid hard offset shadows, faux stickers, rotated stamps, tape marquees, noisy textures, glows, glass effects, and decorative animation. The scoped Neo-Brutalist admin exceptions in 11.9a–11.9c retain hard black shadows.
 7. **Evidence replaces claims.** Show only verified services, projects, partners, customer quotes, numbers, and capabilities.
 
 ### 2.2 Experience dials
@@ -145,7 +145,7 @@ Use tighter spacing inside a component and larger spacing between content groups
 - Pill radius is reserved for compact status or category tags whose shape improves scanning.
 - Default elevation is flat with no shadow.
 - Dialogs and temporary overlays may use one restrained black alpha shadow to establish layering.
-- Never use hard offset shadows as a site-wide component treatment.
+- Never use hard offset shadows as a site-wide component treatment. The school/member/yearbook admin screens in 11.9a–11.9c explicitly use `2px solid #000000` borders and hard `4px 4px 0 #000000` shadows on white surfaces; this does not change the public-route defaults.
 
 ### 4.4 Interaction tokens
 
@@ -433,6 +433,9 @@ Purpose: present one project as evidence of the studio's work without inventing 
 - Provide a back link or breadcrumb to `/portfolio`.
 - Show verified project title, category, description, media, and available metadata.
 - Use a clear gallery sequence with accessible image names and controls.
+- Display embedded video playback when `video_url` exists, supporting YouTube (standard, short URL, embed, shorts) and Vimeo with responsive 16:9 aspect ratio and accessible frame titles.
+- Provide a clean media view toggle between "Foto Galeri" and "Video Showreel" when a video URL is configured, maintaining Neo-brutalist framing (`border-2 border-black rounded-[4px] shadow-[4px_4px_0px_#000]`).
+- Display verified school committee feedback (`client_feedback`) when provided, styled as an editorial testimonial card with quotation markup, school context attribution, and Neo-brutalist border/shadow accent (`bg-[#F8F6EF]`, `border-2 border-black`, `shadow-[3px_3px_0px_#000]`). If `client_feedback` is absent or empty, the section remains gracefully hidden without placeholder clutter.
 - Display video or AR actions only when a working URL or configured capability exists.
 - Do not infer performance results, audience numbers, client satisfaction, or project impact.
 - Keep the consultation action secondary to the project content until the closing section.
@@ -476,22 +479,24 @@ Purpose: provide secure, private digital yearbook reading exclusively to registe
 - **Authentication Requirement:** Anonymous visitors attempting to access `/yearbooks` or `/yearbooks/[slug]` are immediately redirected to `/yearbooks/login` with a sanitized redirect query parameter (`next`).
 - **Member Login Interface (`/yearbooks/login`):**
   - Uses the Contra Wireframe design language (black borders, white/cream foundation, primary pink `#FD5392`, bold typography, accessible labels).
-  - Clear messaging informing users that yearbook access is restricted to registered students and school members.
+  - Clear messaging informing users that yearbook access is restricted to registered students and school members. No public school/member self-registration link or form; accounts are managed by the admin.
   - Email and password fields with persistent labels, clear validation errors, loading state during submission, and visible keyboard focus states (minimum 44px touch targets).
   - Provides a helpful demo credentials card during local/testing mode so reviewers can test multi-school isolation without guessing passwords.
   - Authenticated members visiting `/yearbooks/login` are redirected to `/yearbooks`.
 - **School-Scoped Catalog (`/yearbooks`):**
   - Displays authenticated member information: student name, assigned school badge, and a prominent "Keluar / Logout" action.
-  - Queries and renders **only** the digital yearbooks that are explicitly assigned to the logged-in member via `member_yearbook_assignments` (filtered by `school_id` AND assignment).
+  - Requires an active member and renders **only** published digital yearbooks explicitly assigned via `member_yearbook_assignments` (matching `school_id` AND assignment). Uploading a PDF never adds a book to a member's assignment list.
   - Yearbooks from other schools, unassigned yearbooks within the same school, and unpublished yearbooks are completely omitted from the DOM, payload, and query responses.
 - **Cross-School and Unassigned Denial & Anti-Enumeration (`/yearbooks/[slug]`):**
   - When a logged-in member requests a yearbook slug that is not in their assignment list (even if it belongs to the same school), the server unconditionally renders a standard `notFound()` 404 page.
   - The response must be identical to an invalid/non-existent slug to ensure no timing or state leak reveals whether the requested yearbook exists.
 - **Reader Experience:**
-  - Reader sequence is strictly cover-to-cover. Desktop supports two-page spread; mobile adapts to single-page with zero horizontal overflow.
-  - Deterministic controls: previous/next buttons, `ArrowLeft`/`ArrowRight`, `Home`/`End`, page selector dropdown, and `aria-live` page announcements.
+  - PDF-only uploads are read cover-to-cover in their original page order. Desktop supports two-page spread with first/last pages shown singly; mobile adapts to single-page with zero horizontal overflow.
+  - Preserves the abstraction boundary `YearbookReader -> FlipbookAdapter`; the adapter renders PDF pages with PDF.js canvas and a self-hosted worker, loading/rendering pages lazily rather than mounting all pages at once. Legacy `pages[]` books retain their existing reader fallback.
+  - Deterministic controls: previous/next buttons, `ArrowLeft`/`ArrowRight`, `Home`/`End`, page selector dropdown using the actual PDF page count, and `aria-live` page announcements. Fullscreen and zoom remain available as specified in 11.18.
+  - Show accessible document/page loading and load-error feedback; failed loads must not silently display demo content. Canvas pages need accessible page labels and controls; do not claim that canvas alone exposes PDF text to assistive technology.
+  - Fetch only the protected same-origin PDF proxy, never an external/public/signed PDF URL or a third-party viewer. Each request rechecks admin authorization or active member + same school + explicit assignment + publication; failures use uniform 404 and responses use `private, no-store` and `Vary: Cookie`.
   - Respects `prefers-reduced-motion` with instant page transitions.
-  - Preserves the abstraction boundary: `YearbookReader -> FlipbookAdapter -> @gullabs/react-flipbook`.
 - **Session Termination:**
   - Dedicated member logout action destroys the `satukelas_member_session` cookie and redirects the user to `/yearbooks/login`.
 
@@ -507,7 +512,8 @@ Purpose: allow the admin to create, view, update, and delete member accounts and
   - Neo-brutalist styling: `border-2 border-black`, solid shadow `shadow-[4px_4px_0px_0px_#000]`, `rounded-[3px]`, `#F8F6EF` surface.
 - **Create/Edit member modal form:**
   - Fields: Nama Lengkap (required), Email (required, unique), Password (required on create, optional on edit), Sekolah (dropdown from schools list, required), Peran (dropdown: `student`, `committee`, `school_admin`), Status Aktif (toggle).
-  - **Assignment buku tahunan section:** A checkbox list or multi-select of available yearbooks filtered by the selected school. Admin selects one or more yearbooks to assign to the member. Changing the school selection refreshes the available yearbooks list.
+  - **Dynamic school selector:** School options are populated dynamically from `/api/admin/schools`. Shows explicit loading state (`role="status"`, "Memuat data sekolah..."), empty state ("Belum ada sekolah terdaftar. Tambahkan sekolah terlebih dahulu."), and accessible error state with retry. If school list fails to load, submission is blocked to prevent orphan/invalid member records. When editing an existing member, their current school selection is strictly preserved.
+  - **Assignment buku tahunan section:** A checkbox list or multi-select of actual fetched yearbooks filtered by the selected school. Admin explicitly selects books; newly uploaded PDFs are never automatically assigned. New members and school changes start with no selection. Show draft badges, empty state, and explicit load errors; a load error disables saving instead of silently clearing existing assignments. No demo fallback.
   - Validation: email format, password minimum length 6 characters, at least one yearbook assigned (warning but not blocking).
   - Submit triggers server action or API call; success shows `AdminFeedback` toast; error shows accessible error message.
 - **Delete member confirmation:**
@@ -519,29 +525,63 @@ Purpose: allow the admin to create, view, update, and delete member accounts and
 
 ### 11.9b Admin digital yearbook management (`/admin/yearbooks`)
 
-Purpose: allow the admin to create, edit, manage cover-to-cover pages, configure visual theme tokens, publish/unpublish, and delete digital yearbooks.
+Purpose: let the admin choose a school, manage schools inline, upload one PDF, preview or replace it, toggle publication, and delete the book. The admin does not compose pages or enter book metadata.
 
 - **Navigation:** A dedicated `Buku Digital` menu item in `AdminSidebar.tsx` navigating to `/admin/yearbooks` with a book/magazine icon.
-- **Yearbook list table:**
-  - Columns: Cover / Judul, Sekolah, Angkatan/Tahun, Jumlah Halaman, Status (Terbit / Draft), Aksi (Edit, Halaman, Hapus).
-  - Searchable by title, school, or cohort; filterable by publication status and school.
-  - Neo-brutalist styling: `border-2 border-black`, solid shadow `shadow-[4px_4px_0px_0px_#000]`, `rounded-[3px]`, `#F8F6EF` surface.
-- **Create/Edit yearbook modal form:**
-  - Fields: Judul Buku (required), Slug (auto-generated or custom), Sekolah Mitra (dropdown from schools, required), Angkatan (e.g. "Angkatan 2026", required), Tahun (number, required), Edisi/Subjudul, Deskripsi Singkat.
-  - Theme colors: Accent color picker (default `#FD5392`), Secondary color picker (default `#4150B1`), Paper color (default `#FFF9F1`), Ink color (default `#111111`).
-  - Tags: comma-separated or pill tags (e.g. `ar-ready`, `interactive`).
-  - Publication Status: Toggle Terbit / Draft.
-  - Instant access revocation notice: changing to draft immediately revokes member access.
-- **Pages editor / viewer:**
-  - Interface to review and manage cover, inner spreads, and back cover.
-  - Each page has: sequential page number, Kind (`front-cover`, `inside-cover`, `title`, `contents`, `class`, `gallery`, `message`, `credits`, `back-cover`), Layout (`cover`, `statement`, `contents`, `portrait-grid`, `photo-grid`, `quote`, `credits`), kicker, title, body, quote, list items, accent, and private photos with required alt and optional caption.
-  - Add, duplicate, move up/down, and delete inner pages; front/back covers remain at the boundaries. Publishing requires both covers and at least two pages; drafts may be empty. Show unsaved-change and saving/error feedback; editor remains open when persistence fails.
-  - Save a draft before upload. JPEG/PNG/WebP only, maximum 3 MiB; display validation/upload progress and preview. Private image URLs are rendered directly without the shared Next.js image optimizer, public URLs, or signed Storage URLs. Removing a slot does not delete the underlying private file.
-  - Member assignment choices use actual fetched books only. No demo fallback or automatic selection on create/school change; show draft badges, empty state and explicit load error. A load error disables saving instead of silently clearing existing assignments.
+- **School Context Selector & Inline Management:**
+  - At the top of `/admin/yearbooks`, the admin selects the active school context from a dynamic catalog loaded from `/api/admin/schools`.
+  - Next to the selector, dedicated actions allow the admin to add (`Tambah Sekolah`), edit (`Edit Sekolah`), or delete (`Hapus Sekolah`) the selected school inline via `SchoolDialog`.
+  - Selecting a school renders a canonical summary card (Nama, Kota, Tahun Berdiri, Alamat).
+  - If school data is loading or fails to load, explicit loading/error states with retry are shown; if no schools exist, an empty-state card prompts creating a school before PDF uploads can proceed.
+- **PDF-only upload form:**
+  - Exactly two inputs: `Sekolah Mitra` (bound to the active school context) and `File PDF` (required single file, `.pdf` / `application/pdf`). Submit action: `Unggah PDF`.
+  - No title, slug, cohort, year, edition, description, tags, theme color, cover image, image URL, or page editor fields. Do not ask the admin to save a draft before upload or split a PDF into images.
+  - Explain limits before selection: maximum 50 MiB and 1,000 pages. Client checks help users, but server signature checks and `pdf-lib` parsing are authoritative; encrypted, corrupt, non-PDF, empty, oversized, and over-page-limit files fail with accessible feedback.
+  - Submit multipart `{schoolId, file, yearbookId?}` to admin-only `POST /api/admin/yearbooks/pdf`. While pending, show uploading/validation state and prevent duplicate submissions; retain the form and show an inline error on failure.
+  - Title is derived from the filename; year uses a valid 2000–2100 year in the filename or the current year. Page count is parsed from the PDF; school identity is canonical. Display these as read-only list information, not extra form inputs.
+  - On success, refresh the list and confirm: `PDF berhasil diunggah. Buku terbit; atur akses anggota di menu Anggota.` A newly uploaded book is published but has no automatic member assignments; provide a link to `/admin/members`.
+- **Yearbook list:**
+  - Show the automatic title/original PDF filename, school, year, actual page count, publication status, and actions `Pratinjau`, `Ganti PDF`, `Terbitkan` / `Jadikan Draft`, and `Hapus`. Search by title or school; filter by school and publication status.
+  - Neo-brutalist styling: `border-2 border-black`, solid shadow `shadow-[4px_4px_0px_0px_#000]`, `rounded-[3px]`, `#F8F6EF` surface. Keep empty, loading, and failure states explicit.
+  - Existing `pages[]` books remain readable for compatibility, but no legacy metadata/pages/image editor is exposed.
+- **Replace PDF:**
+  - Start from an existing row; keep its school fixed and request only the replacement PDF. Send its `yearbookId` and matching `schoolId` through the same upload endpoint.
+  - Explain that replacement preserves book ID, slug, member assignments, and current publication status; automatic metadata and the PDF descriptor/page count update from the replacement. It does not grant new access.
+  - Use the same validation and pending/error states as creation; a failed replacement must not appear as a successful update.
+- **Preview and publication:**
+  - Admin preview uses the protected same-origin PDF proxy `GET /api/yearbooks/[id]/pdf/[filename]`, including for drafts; do not expose public or signed Storage URLs or use a third-party PDF viewer.
+  - Publication is toggled from the list, not entered during upload. State clearly that draft status revokes member access on the next request; publishing alone does not assign the book to anyone.
 - **Delete yearbook confirmation:**
   - Destructive modal with coral `#F86F64` accent.
   - Warns that deleting the yearbook permanently revokes all member assignments associated with it.
-- **Accessibility:** Minimum `44px` touch targets, visible focus states, form labels, `role="alert"` for validation feedback, keyboard accessible modals.
+- **Accessibility:** Minimum `44px` touch targets, visible focus states, persistent labels, `role="alert"` for validation feedback, keyboard-accessible dialogs and status announcements.
+
+### 11.9c Dynamic school management modal and lifecycle (`SchoolDialog`)
+
+Purpose: provide full CRUD control over school partner entities directly within the yearbook admin and member management workflows.
+
+- **Dialog Modal UI (`SchoolDialog.tsx`):**
+  - Follows Neo-Brutalist design: `border-2 border-black`, hard offset shadow `shadow-[5px_5px_0px_#000]`, `rounded-[3px]`, crisp `#FFFFFF` card surface, high-contrast `#000000` text, and `#FD5392` primary button accent.
+  - Header displays contextual action: `Tambah Sekolah Mitra Baru` (mode `create`) or `Edit Data Sekolah Mitra` (mode `edit`).
+- **Form Fields & Validation:**
+  - `Nama Sekolah`: Required text input, 2–100 characters. Persistent visible label. Placeholder example: `SMA Negeri 1 Surabaya`.
+  - `Kota`: Required text input, 2–100 characters, defaulting to `Surabaya`.
+  - `Tahun Berdiri`: Optional numeric input, valid integer between 1800–2100. Supports clearing back to empty/null.
+  - `Alamat Sekolah`: Optional textarea, up to 500 characters. Supports clearing back to empty/null.
+  - `Slug`: Generated deterministically from school name (`school-<slug>`) via pure utility `slugifySchoolName` from `@/lib/schools-shared`. Uniqueness enforced on creation and update; conflicts return HTTP 409 Conflict.
+- **Delete School Confirmation & Relational Safety:**
+  - Destructive modal with coral `#F86F64` accent requiring explicit confirmation.
+  - **Relational Integrity Check:** Deletion is strictly blocked (HTTP 409 Conflict) if the school currently has active digital yearbooks or registered member accounts.
+  - Dialog copy explicitly warns: `Sekolah hanya dapat dihapus jika tidak memiliki buku tahunan digital aktif dan tidak memiliki anggota terdaftar.`
+  - If rejected by server, an accessible error alert displays the rejection reason without corrupting UI state.
+- **Storage, Seed, and Fail-Closed Semantics:**
+  - Local dev fallback (`.satukelas-data/schools.json`) initializes from `DEFAULT_SCHOOLS` only on empty first run; deleted default schools are tracked and never resurrected.
+  - Cloud fail-closed: Under active Supabase connection, database errors return HTTP 500 rather than falling back to local defaults, preventing silent state desynchronization.
+- **Accessibility & Focus Management:**
+  - Implements `role="dialog"`, `aria-modal="true"`, focus trap within modal container, and initial focus on first interactive input.
+  - Accessible close button with `aria-label="Tutup dialog sekolah"`.
+  - Pressing `Escape` closes the dialog unless a mutation is currently in-flight (`aria-busy="true"`).
+  - Minimum `44px` interactive touch targets with tactile active press offsets (`active:translate-x-0.5 active:translate-y-0.5`).
 
 ### 11.10 Admin login and SEO editor
 
@@ -577,6 +617,55 @@ Purpose: allow the admin to create, edit, manage cover-to-cover pages, configure
 - Homepage imagery (hero book visual, AR scan visual, and social preview assets) supports the universal 3 MB media uploader.
 - The public homepage loads content from the database or local server store dynamically with resilient static fallbacks so the page never renders blank if records are empty.
 
+### 11.14 Multi-image portfolio gallery uploader (`/admin/portfolio`)
+
+- The portfolio editor provides a dedicated gallery manager for `gallery_images[]`.
+- Each gallery item displays a thumbnail preview, index number, reordering buttons (move up/down), and an explicit delete action.
+- Images can be added via the universal 3 MB file uploader (`/api/admin/upload`) or via direct external image URL input.
+- Empty states prompt administrators to add supporting documentation photos (e.g. photobook layout spreads, behind-the-scenes shoots, merchandise closeups).
+- Validation ensures valid URL strings and filters out empty inputs prior to persistence.
+- Provides a dedicated multiline input for `client_feedback` (Ulasan / Testimoni Panitia Sekolah) enabling administrators to record genuine committee impressions alongside project photos and specifications.
+
+### 11.15 Dynamic service packages & feature list editor (`/admin/services`)
+
+- Full CRUD lifecycle for service offerings: create new service package, edit existing packages, and delete service package with explicit confirmation dialog.
+- The service package editor features a dynamic array editor for `features[]`:
+  - "+ Tambah Fasilitas" appends a new editable line item.
+  - Per-item delete action removes unwanted line items.
+  - Numbered indicators maintain visual sequence.
+- Full configuration of package attributes: promotional badge (`badge`), short tagline, full description, representative image with 3 MB uploader, and individual SEO metadata. Public presentation omits fixed price figures, prioritizing bespoke consultation tailored to each school's unique cohort size and specifications.
+
+### 11.16 Centralized site settings & content decoupling (`/admin/settings`)
+
+- Site Settings manages global application parameters: studio contact points (WhatsApp number), official social links (Instagram, TikTok, Threads), operational workshop address, and site-wide SEO metadata defaults.
+- Homepage Hero copy and banner imagery are strictly decoupled and managed via `/admin/homepage` as the single source of truth.
+- Settings UI avoids duplicate ghost inputs (`hero_headline`, `hero_subheadline`) by providing a prominent Neo-brutalist navigation card directing administrators to `/admin/homepage` for hero storytelling controls, preventing conflicting edits.
+
+### 11.17 Scale & interactive creative concept showcase (`/` Homepage section)
+
+- An informative and interactive showcase section on the homepage illustrating Satukelas Projects' operational scale and creative range:
+  - **Operational Metrics Counters (Neo-Brutalist cards):**
+    - Jumlah Sekolah: 65+ Sekolah Terlayani (SMA, SMK, SMP terkemuka).
+    - Jangkauan Kota: 14+ Kota di Jawa Timur & Indonesia (Surabaya, Malang, Sidoarjo, Gresik, Mojokerto, dsb.).
+    - Total Yearbook: 140+ Edisi Buku Tahunan Cetak & Flipbook Digital AR.
+    - Sesi Konsep: 350+ Sesi Konsep & Visual Kreatif.
+  - **Interactive Concept Moodboard Explorer (Foto & Video Konsep):**
+    - Filterable theme tabs (e.g. "Editorial & Studio", "Cinematic Outdoor", "Retro 90s & Nostalgia", "Pop Color & Creative", "Aftermovie & Teaser").
+    - Active concept highlight: High-resolution concept photography gallery with interactive thumbnail selector and embedded video trailer/concept player.
+    - Concept palette & visual notes: Color swatches, concept philosophy, and direct WhatsApp inquiry for that specific creative concept.
+  - Styled with high-contrast Neo-Brutalist aesthetic (`border-2 border-black`, `shadow-[4px_4px_0px_0px_#000]`, accent colors `#FFBD12`, `#FD5392`, `#00C6AE`, `#8766AC`, `#F8F6EF`) and Open Peeps character integration (`CharacterPerson`).
+
+### 11.18 Enhanced flipbook reader controls (`/yearbooks/[slug]`)
+
+- Reader controls bar provides intuitive viewing ergonomics for mobile and desktop screens.
+- Native Fullscreen Mode:
+  - Toggle button triggers the HTML5 Fullscreen API (`requestFullscreen` / `exitFullscreen`).
+  - Adapts icon between Maximize and Minimize with proper ARIA accessibility labels (`aria-label`).
+- Zoom & Detail Loupe:
+  - Zoom toggles (100%, 125%, 150%) allow students to zoom into photo details and small typography within page spreads.
+  - Maintains touch/mouse panning or centered scroll container without breaking page flip transitions.
+
+
 
 ## 12. Content integrity and performance
 
@@ -603,4 +692,4 @@ A public-route implementation is ready for review only when all items below pass
 - [ ] The layout reflows without page-level horizontal overflow from `320px` through desktop widths and at 200 percent text zoom.
 - [ ] Motion stops or simplifies under `prefers-reduced-motion`.
 - [ ] No fabricated statistics, testimonials, identities, logos, claims, or performance guarantees appear.
-- [ ] No Admin CMS visual work has been added to this phase.
+- [ ] The scoped Admin CMS screens (Buku Digital PDF at 11.9b, Kelola Anggota at 11.9a, and Kelola Sekolah at 11.9c) conform to the Neo-Brutalist specification with 2px solid black borders, hard offset shadows, white surfaces, #FD5392 accents, dynamic school catalogs, and WCAG 2.2 AA accessibility.

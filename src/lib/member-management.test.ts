@@ -153,6 +153,26 @@ describe('explicit school-safe local assignments', () => {
     expect((await updateMember(created.id, { schoolId: ' school-cakrawala ', name: 'Edited' }))?.assignedYearbookIds).toEqual(['demo-yb-01']);
     expect((await updateMember(created.id, { assignedYearbookIds: [] }))?.assignedYearbookIds).toEqual([]);
   });
+
+  it('accepts dynamically created schools for member creation and updates without hardcoded bounds', async () => {
+    const created = await createMember({
+      email: 'siswa.dynamis@example.test',
+      name: 'Siswa Dynamis',
+      schoolId: 'school-dynamis-baru',
+      schoolName: 'SMA Dynamis Baru',
+      password: 'Password123!',
+    });
+    expect(created.schoolId).toBe('school-dynamis-baru');
+    expect(created.schoolName).toBe('SMA Dynamis Baru');
+    expect(created.assignedYearbookIds).toEqual([]);
+
+    const updated = await updateMember(created.id, {
+      schoolId: 'school-lain-dinamis',
+      schoolName: 'SMA Lain Dinamis',
+    });
+    expect(updated?.schoolId).toBe('school-lain-dinamis');
+    expect(updated?.schoolName).toBe('SMA Lain Dinamis');
+  });
 });
 
 describe('member management and assignment service', () => {

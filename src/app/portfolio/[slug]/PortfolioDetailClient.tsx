@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, MessageSquare, Play, RefreshCw, School } from 'lucide-react';
+import { ArrowLeft, MessageSquare, Play, RefreshCw, School, Image as ImageIcon, Quote } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { PortfolioVideoPlayer } from '@/components/portfolio/PortfolioVideoPlayer';
 import { getPortfolioBySlug, getSiteSettings } from '@/lib/data-service';
 import type { PortfolioItem, SiteSettings } from '@/types';
 
@@ -19,6 +20,7 @@ export default function PortfolioDetailClient() {
   const [item, setItem] = useState<PortfolioItem | null>(null);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [activeMediaTab, setActiveMediaTab] = useState<'gallery' | 'video'>('gallery');
   const [status, setStatus] = useState<'loading' | 'ready' | 'not-found' | 'error'>('loading');
 
   const loadData = useCallback(async () => {
@@ -75,7 +77,7 @@ export default function PortfolioDetailClient() {
 
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin membahas proyek ${item.title}.`)}`;
-  const allImages = [item.cover_image, ...(item.gallery_images || [])];
+  const allImages = [item.cover_image, ...(item.gallery_images || [])].filter((url, index, arr) => arr.indexOf(url) === index);
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-black selection:bg-[#FD5392] selection:text-black">
@@ -104,33 +106,113 @@ export default function PortfolioDetailClient() {
         <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
             <div className="min-w-0 lg:col-span-8">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] border-2 border-black bg-neutral-100">
-                <Image src={selectedImage || item.cover_image} alt={`Visual proyek ${item.title}`} fill sizes="(max-width: 1024px) 92vw, 65vw" className="object-cover" priority />
-              </div>
-              {allImages.length > 1 && (
-                <div className="mt-4 border-2 border-black bg-[#F6BF75] p-3">
-                  <p className="mb-3 text-sm font-bold">Galeri / Pilih foto</p>
-                  <div className="flex gap-3 overflow-x-auto pb-2" aria-label="Pilih foto galeri">
-                    {allImages.map((imageUrl, index) => (
-                      <button key={`${imageUrl}-${index}`} type="button" onClick={() => setSelectedImage(imageUrl)} aria-pressed={selectedImage === imageUrl} aria-label={`Tampilkan foto ${index + 1}`} className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-[2px] border-2 border-black bg-white ${focusClass} ${selectedImage === imageUrl ? 'ring-4 ring-[#4150B1] ring-offset-2' : 'opacity-75 hover:opacity-100'}`}>
-                        <Image src={imageUrl} alt="" fill sizes="112px" className="object-cover" />
-                      </button>
-                    ))}
+              {/* Media Mode Tabs (Foto Galeri vs Video Showreel) */}
+              <div className="mb-4 flex items-center justify-between gap-3">
+                {item.video_url ? (
+                  <div
+                    role="tablist"
+                    aria-label="Pilihan tampilan media proyek"
+                    className="inline-flex rounded-[3px] border-2 border-black bg-white p-1 shadow-[2px_2px_0px_#000]"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeMediaTab === 'gallery'}
+                      onClick={() => setActiveMediaTab('gallery')}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-[2px] transition-colors ${
+                        activeMediaTab === 'gallery'
+                          ? 'bg-[#00C6AE] text-black border border-black font-black'
+                          : 'text-neutral-700 hover:text-black hover:bg-neutral-100'
+                      }`}
+                    >
+                      <ImageIcon className="size-3.5" />
+                      Foto Galeri ({allImages.length})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeMediaTab === 'video'}
+                      onClick={() => setActiveMediaTab('video')}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-[2px] transition-colors ${
+                        activeMediaTab === 'video'
+                          ? 'bg-[#FFBD12] text-black border border-black font-black'
+                          : 'text-neutral-700 hover:text-black hover:bg-neutral-100'
+                      }`}
+                    >
+                      <Play className="size-3.5 fill-current" />
+                      Video Showreel
+                    </button>
                   </div>
-                </div>
+                ) : (
+                  <span className="text-xs font-bold text-neutral-600">
+                    Foto Dokumentasi ({allImages.length} visual)
+                  </span>
+                )}
+              </div>
+
+              {/* Main Media Container */}
+              {activeMediaTab === 'video' && item.video_url ? (
+                <PortfolioVideoPlayer videoUrl={item.video_url} title={item.title} />
+              ) : (
+                <>
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] border-2 border-black bg-neutral-100 shadow-[4px_4px_0px_0px_#000]">
+                    <Image src={selectedImage || item.cover_image} alt={`Visual proyek ${item.title}`} fill sizes="(max-width: 1024px) 92vw, 65vw" className="object-cover" priority />
+                  </div>
+                  {allImages.length > 1 && (
+                    <div className="mt-4 border-2 border-black bg-[#F6BF75] p-3 shadow-[2px_2px_0px_#000]">
+                      <p className="mb-3 text-sm font-bold">Galeri / Pilih foto</p>
+                      <div className="flex gap-3 overflow-x-auto pb-2" aria-label="Pilih foto galeri">
+                        {allImages.map((imageUrl, index) => (
+                          <button key={`${imageUrl}-${index}`} type="button" onClick={() => setSelectedImage(imageUrl)} aria-pressed={selectedImage === imageUrl} aria-label={`Tampilkan foto ${index + 1}`} className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-[2px] border-2 border-black bg-white ${focusClass} ${selectedImage === imageUrl ? 'ring-4 ring-[#4150B1] ring-offset-2' : 'opacity-75 hover:opacity-100'}`}>
+                            <Image src={imageUrl} alt="" fill sizes="112px" className="object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
             <aside className="min-w-0 space-y-5 lg:col-span-4">
-              <div className="rounded-[4px] border-2 border-black bg-white p-6">
+              <div className="rounded-[4px] border-2 border-black bg-white p-6 shadow-[3px_3px_0px_#000]">
                 <p className="text-sm font-bold">01 / Ringkasan</p>
                 <h2 className="mt-2 border-b-2 border-black pb-3 text-2xl font-bold">Tentang proyek</h2>
                 <p className="mt-4 text-sm font-medium leading-7 text-neutral-800">{item.description}</p>
-                {item.has_ar && <div className="mt-5 border-2 border-black bg-[#F6BF75] p-4 text-sm font-semibold">Proyek ini mencantumkan integrasi Augmented Reality pada data portofolio.</div>}
-                {item.video_url && <a href={item.video_url} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-[#8766AC] px-4 py-3 text-sm font-bold text-white hover:bg-[#4150B1] ${focusClass}`}><Play aria-hidden="true" className="size-4 fill-current" /> Buka video proyek</a>}
+                {item.has_ar && <div className="mt-5 border-2 border-black bg-[#F6BF75] p-4 text-sm font-semibold shadow-[2px_2px_0px_#000]">Proyek ini mencantumkan integrasi Augmented Reality pada data portofolio.</div>}
+                {item.video_url && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveMediaTab('video');
+                      window.scrollTo({ top: 320, behavior: 'smooth' });
+                    }}
+                    className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-[#8766AC] px-4 py-3 text-sm font-bold text-white hover:bg-[#4150B1] shadow-[2px_2px_0px_#000] ${focusClass}`}
+                  >
+                    <Play aria-hidden="true" className="size-4 fill-current" />
+                    Putar video showreel
+                  </button>
+                )}
               </div>
+
+              {item.client_feedback && (
+                <div className="rounded-[4px] border-2 border-black bg-[#F8F6EF] p-6 shadow-[3px_3px_0px_#000]">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-bold">02 / Kesan Panitia</p>
+                    <Quote className="size-5 text-[#FD5392] rotate-180" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-2 border-b-2 border-black pb-3 text-2xl font-bold">Ulasan Klien</h2>
+                  <blockquote className="mt-4 text-sm font-medium italic leading-relaxed text-neutral-800">
+                    &ldquo;{item.client_feedback}&rdquo;
+                  </blockquote>
+                  <p className="mt-3 text-xs font-bold text-neutral-600">
+                    — Panitia Buku Tahunan {item.school_name}
+                  </p>
+                </div>
+              )}
+
               <div className="rounded-[4px] border-2 border-black bg-[#FD5392] p-6">
-                <p className="text-sm font-bold">02 / Kontak</p>
+                <p className="text-sm font-bold">{item.client_feedback ? '03 / Kontak' : '02 / Kontak'}</p>
                 <h2 className="mt-2 text-2xl font-bold">Bahas pendekatan serupa</h2>
                 <p className="mt-3 text-sm font-medium leading-6">Sampaikan kebutuhan, jadwal, dan medium yang ingin digunakan untuk proyek sekolahmu.</p>
                 <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-black px-4 py-3 text-sm font-bold text-white hover:bg-[#4150B1] ${focusClass}`}><MessageSquare aria-hidden="true" className="size-5" /> Tanya via WhatsApp</a>

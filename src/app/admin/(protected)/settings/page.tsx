@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { getSiteSettings, saveSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
 import { Save, Phone, Sparkles, Palette, ExternalLink } from 'lucide-react';
@@ -248,30 +247,30 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        {/* Hero Copy & Inovasi */}
-        <div className="border-2 border-black bg-white rounded-[4px] shadow-[4px_4px_0px_0px_#000] p-6 space-y-4">
-          <h3 className="text-base font-black text-black border-b-2 border-black pb-3 flex items-center gap-2">
-            <Sparkles className="size-4 text-[#FD5392]" />
-            Teks Hero Beranda
-          </h3>
-
-          <div className="space-y-1.5 text-xs font-bold text-black">
-            <label>Headline Utama</label>
-            <Input
-              value={settings.hero_headline}
-              onChange={(e) => setSettings({ ...settings, hero_headline: e.target.value })}
-              className="border-2 border-black bg-white text-xs font-medium text-black"
-            />
+        {/* Konten Hero & Beranda (Decoupled to CMS Homepage) */}
+        <div className="border-2 border-black bg-[#F8F6EF] rounded-[4px] shadow-[4px_4px_0px_0px_#000] p-6 space-y-3">
+          <div className="flex items-center justify-between border-b-2 border-black pb-3">
+            <h3 className="text-base font-black text-black flex items-center gap-2">
+              <Sparkles className="size-4 text-[#FD5392]" />
+              Teks & Konten Hero Beranda
+            </h3>
+            <span className="text-[10px] font-black uppercase tracking-wider bg-[#FFBD12] text-black px-2 py-0.5 border border-black rounded-[2px]">
+              Dikelola di CMS Beranda
+            </span>
           </div>
 
-          <div className="space-y-1.5 text-xs font-bold text-black">
-            <label>Sub-headline / Deskripsi Singkat</label>
-            <Textarea
-              rows={3}
-              value={settings.hero_subheadline}
-              onChange={(e) => setSettings({ ...settings, hero_subheadline: e.target.value })}
-              className="border-2 border-black bg-white text-xs font-medium text-black"
-            />
+          <p className="text-xs font-medium text-neutral-800 leading-relaxed">
+            Headline utama, sub-headline, badge, quote inspirasi, highlight teks, serta profil kru beranda dikelola secara terpusat melalui modul <strong>CMS Konten Beranda</strong> agar selalu sinkron dengan tampilan publik.
+          </p>
+
+          <div className="pt-2">
+            <Link
+              href="/admin/homepage"
+              className="inline-flex items-center gap-2 px-4 py-2 border-2 border-black bg-white hover:bg-neutral-100 text-black font-bold text-xs rounded-[3px] shadow-[2px_2px_0px_0px_#000] transition-transform active:translate-y-0.5"
+            >
+              <span>Buka Editor Konten Beranda</span>
+              <ExternalLink className="size-3.5" />
+            </Link>
           </div>
         </div>
 

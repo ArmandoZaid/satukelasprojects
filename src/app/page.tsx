@@ -1,17 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
+import { ImpactConceptShowcase } from '@/components/home/ImpactConceptShowcase';
 import {
   getHomepageContent,
   getPortfolio,
   getServices,
   getSiteSettings,
+  getTestimonials,
 } from '@/lib/data-service';
+import { calculateTestimonialStats } from '@/lib/testimonial-stats';
 import { INITIAL_HOMEPAGE_CONTENT } from '@/lib/data/mock-data';
 import type {
   CategoryType,
@@ -19,6 +22,7 @@ import type {
   PortfolioItem,
   ServiceItem,
   SiteSettings,
+  Testimonial,
 } from '@/types';
 import {
   ArrowRight,
@@ -29,6 +33,7 @@ import {
   RotateCcw,
   ScanLine,
   Smartphone,
+  Star,
 } from 'lucide-react';
 
 const categories: Array<{ id: 'all' | CategoryType; label: string }> = [
@@ -65,6 +70,7 @@ export default function HomePage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [homepage, setHomepage] = useState<HomePageContent>(INITIAL_HOMEPAGE_CONTENT);
   const [activeCategory, setActiveCategory] = useState<'all' | CategoryType>('all');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -73,15 +79,21 @@ export default function HomePage() {
   const [activeCrewIndex, setActiveCrewIndex] = useState<number>(0);
   const [activeTopicIndex, setActiveTopicIndex] = useState<number>(0);
 
+  const testimonialStats = useMemo(
+    () => calculateTestimonialStats(testimonials),
+    [testimonials]
+  );
+
   const loadData = async (showLoading = true) => {
     if (showLoading) setStatus('loading');
     try {
-      const [nextSettings, nextServices, nextPortfolio, nextHomepage] =
+      const [nextSettings, nextServices, nextPortfolio, nextHomepage, nextTestimonials] =
         await Promise.all([
           getSiteSettings(),
           getServices(),
           getPortfolio(),
           getHomepageContent(),
+          getTestimonials(),
         ]);
       setSettings(nextSettings);
       setServices(nextServices);
@@ -89,6 +101,7 @@ export default function HomePage() {
       if (nextHomepage) {
         setHomepage(nextHomepage);
       }
+      setTestimonials(nextTestimonials || []);
       setStatus('ready');
     } catch (error) {
       console.error('Gagal memuat data homepage', error);
@@ -386,6 +399,9 @@ export default function HomePage() {
             </div>
           </div>
         )}
+
+        {/* IMPACT & CREATIVE CONCEPT SHOWCASE */}
+        <ImpactConceptShowcase whatsappNumber={waNumber} />
 
         {status === 'error' && (
           <section
@@ -722,6 +738,105 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* TESTIMONIALS SECTION */}
+        {testimonials.length > 0 && (
+          <section className="border-b-2 border-black bg-[#F8F6EF] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+            <div className="mx-auto max-w-7xl">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-2 border-black pb-8">
+                <div>
+                  <div className="inline-block border-2 border-black bg-[#FFBD12] px-3 py-1 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000] mb-4">
+                    Ulasan Klien Nyata
+                  </div>
+                  <h2 className="text-[clamp(2rem,5vw,4rem)] font-black leading-[0.95] tracking-[-0.05em] text-black">
+                    Apa Kata Panitia & Sekolah
+                  </h2>
+                  <p className="mt-4 max-w-2xl text-base text-neutral-700 font-medium sm:text-lg">
+                    Pengalaman nyata panitia buku tahunan sekolah dan tim kesiswaan saat berkolaborasi bersama Satukelas Projects.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <div className="flex items-center gap-1.5 border-2 border-black bg-white px-3.5 py-2 shadow-[2px_2px_0px_0px_#000] rounded-[2px]">
+                    <Star className="size-4 fill-[#FFBD12] stroke-black stroke-[1.5]" aria-hidden="true" />
+                    <span className="text-sm font-black text-black">
+                      {testimonialStats.average} / 5.0 Rating Rata-rata
+                    </span>
+                  </div>
+                  <div className="border-2 border-black bg-[#FFBD12] px-3.5 py-2 shadow-[2px_2px_0px_0px_#000] rounded-[2px]">
+                    <span className="text-xs font-black text-black">
+                      {testimonialStats.count} Ulasan Terverifikasi
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {testimonials.slice(0, 6).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-col justify-between border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 border-b-2 border-black pb-4 mb-4">
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: 5 }).map((_, idx) => (
+                            <Star
+                              key={idx}
+                              className={`size-4 stroke-black stroke-[1.5] ${
+                                idx < item.rating
+                                  ? 'fill-[#FFC93E] text-[#FFC93E]'
+                                  : 'fill-neutral-200 text-neutral-300'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="border border-black bg-[#F8F6EF] px-2 py-0.5 text-[11px] font-black uppercase text-black">
+                          Angkatan {item.year}
+                        </span>
+                      </div>
+
+                      <div className="relative mb-6">
+                        <p className="text-sm sm:text-base font-medium leading-relaxed text-neutral-800 italic">
+                          “{item.quote}”
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3.5 border-t-2 border-black pt-4">
+                      <div className="relative size-12 shrink-0 overflow-hidden border-2 border-black bg-[#FD5392] shadow-[2px_2px_0px_0px_#000]">
+                        {item.avatar ? (
+                          <Image
+                            src={item.avatar}
+                            alt={item.author}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                            unoptimized
+                          />
+                        ) : (
+                          <div className="flex size-full items-center justify-center text-base font-black text-white">
+                            {item.author.charAt(0)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-sm font-black text-black">
+                          {item.author}
+                        </h3>
+                        <p className="truncate text-xs font-bold text-[#FD5392]">
+                          {item.role}
+                        </p>
+                        <p className="truncate text-xs font-medium text-neutral-600">
+                          {item.school}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* KONSULTASI SECTION */}
         <section className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">

@@ -80,40 +80,42 @@ export function MemberLoginForm({ next }: { next: string }) {
         </button>
       </form>
 
-      {/* Demo Credentials Card */}
-      <section
-        aria-label="Akun Simulasi Pengujian Demo"
-        className="rounded-[3px] border-2 border-black bg-[#FFF9F1] p-3 shadow-[2px_2px_0px_#000]"
-      >
-        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-neutral-800">
-          <Sparkles aria-hidden="true" className="size-3.5 text-[#FD5392]" />
-          <span>Akun Simulasi Demo (Uji Isolasi Sekolah)</span>
-        </div>
-        <p className="mt-0.5 text-[11px] font-medium text-neutral-600">
-          Pilih salah satu akun demo untuk menguji pembatasan buku per sekolah:
-        </p>
-        <div className="mt-2.5 grid gap-1.5 sm:grid-cols-1">
-          {DEMO_MEMBERS.map((demo) => (
-            <button
-              key={demo.id}
-              type="button"
-              onClick={() => fillDemo(demo.email, demo.password)}
-              className="flex min-h-11 items-center justify-between rounded-[3px] border-2 border-black bg-white px-2.5 py-1.5 text-left text-xs font-bold text-black shadow-[2px_2px_0px_#000] transition-colors hover:bg-[#F6BF75]"
-            >
-              <div className="flex items-center gap-2">
-                <School aria-hidden="true" className="size-3.5 shrink-0 text-[#4150B1]" />
-                <div>
-                  <div className="font-black text-xs text-black">{demo.schoolName}</div>
-                  <div className="text-[10px] font-medium text-neutral-600">{demo.email}</div>
+      {/* Demo Credentials Card (hanya ditampilkan pada environment development/test atau jika flag NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS aktif) */}
+      {(process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === 'true') && (
+        <section
+          aria-label="Akun Simulasi Pengujian Demo"
+          className="rounded-[3px] border-2 border-black bg-[#FFF9F1] p-3 shadow-[2px_2px_0px_#000]"
+        >
+          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-neutral-800">
+            <Sparkles aria-hidden="true" className="size-3.5 text-[#FD5392]" />
+            <span>Akun Simulasi Demo (Uji Isolasi Sekolah)</span>
+          </div>
+          <p className="mt-0.5 text-[11px] font-medium text-neutral-600">
+            Pilih salah satu akun demo untuk menguji pembatasan buku per sekolah:
+          </p>
+          <div className="mt-2.5 grid gap-1.5 sm:grid-cols-1">
+            {DEMO_MEMBERS.map((demo) => (
+              <button
+                key={demo.id}
+                type="button"
+                onClick={() => fillDemo(demo.email, demo.password)}
+                className="flex min-h-11 items-center justify-between rounded-[3px] border-2 border-black bg-white px-2.5 py-1.5 text-left text-xs font-bold text-black shadow-[2px_2px_0px_#000] transition-colors hover:bg-[#F6BF75]"
+              >
+                <div className="flex items-center gap-2">
+                  <School aria-hidden="true" className="size-3.5 shrink-0 text-[#4150B1]" />
+                  <div>
+                    <div className="font-black text-xs text-black">{demo.schoolName}</div>
+                    <div className="text-[10px] font-medium text-neutral-600">{demo.email}</div>
+                  </div>
                 </div>
-              </div>
-              <span className="shrink-0 rounded-[2px] border border-black bg-[#FD5392]/20 px-1.5 py-0.5 text-[10px] font-black text-neutral-900">
-                Pilih
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
+                <span className="shrink-0 rounded-[2px] border border-black bg-[#FD5392]/20 px-1.5 py-0.5 text-[10px] font-black text-neutral-900">
+                  Pilih
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

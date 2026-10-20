@@ -1,7 +1,7 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings' | 'homepage' | 'logos' | 'members' | 'yearbooks';
+type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings' | 'homepage' | 'logos' | 'members' | 'yearbooks' | 'testimonials' | 'schools';
 
 function getDataDirectory() {
   return process.env.SATUKELAS_LOCAL_DATA_DIR || join(process.cwd(), '.satukelas-data');
@@ -9,6 +9,31 @@ function getDataDirectory() {
 
 function getContentPath(name: LocalContentName) {
   return join(getDataDirectory(), `${name}.json`);
+}
+
+async function atomicRename(source: string, destination: string, retries = 5, delayMs = 25): Promise<void> {
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      await rename(source, destination);
+      return;
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if ((code === 'EPERM' || code === 'EBUSY' || code === 'EACCES') && attempt < retries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
+        continue;
+      }
+      if (attempt === retries - 1) {
+        try {
+          await copyFile(source, destination);
+          await unlink(source);
+          return;
+        } catch {
+          throw err;
+        }
+      }
+      throw err;
+    }
+  }
 }
 
 export async function readLocalContent<T>(name: LocalContentName, fallback: T): Promise<T> {
@@ -34,5 +59,5 @@ export async function writeLocalContent<T>(name: LocalContentName, content: T): 
   const temporaryPath = `${contentPath}.${process.pid}.${Date.now()}.tmp`;
   await mkdir(dirname(contentPath), { recursive: true });
   await writeFile(temporaryPath, `${JSON.stringify(content, null, 2)}\n`, 'utf8');
-  await rename(temporaryPath, contentPath);
+  await atomicRename(temporaryPath, contentPath);
 }

@@ -6,6 +6,10 @@ import { validateYearbookImages, validateYearbookPages } from './yearbook-valida
 import type { YearbookPage, DemoYearbook } from '@/features/yearbooks/yearbook-data';
 import { DEMO_YEARBOOKS } from '@/features/yearbooks/yearbook-data';
 import type { MemberRecord } from './member-management';
+import type { YearbookPdf } from './yearbook-pdf-shared';
+import { validateYearbookPdfDescriptor, deleteYearbookPdf } from './yearbook-pdf';
+
+export type { YearbookPdf } from './yearbook-pdf-shared';
 
 // ─── Types ───────────────────────────────────────────────
 
@@ -33,6 +37,7 @@ export interface YearbookRecord {
   featured: boolean;
   tags: string[];
   pages: YearbookPage[];
+  pdf?: YearbookPdf;
   isPublished: boolean;
   createdAt: string;
   updatedAt?: string;
@@ -56,6 +61,7 @@ export interface CreateYearbookInput {
   featured?: boolean;
   tags?: string[];
   pages?: YearbookPage[];
+  pdf?: YearbookPdf;
   isPublished?: boolean;
 }
 
@@ -76,6 +82,7 @@ export interface UpdateYearbookInput {
   featured?: boolean;
   tags?: string[];
   pages?: YearbookPage[];
+  pdf?: YearbookPdf;
   isPublished?: boolean;
 }
 
@@ -156,34 +163,47 @@ export async function getYearbooks(): Promise<YearbookRecord[]> {
             featured?: boolean | null;
             tags?: string[] | null;
             pages?: YearbookPage[] | null;
+            pdf?: YearbookPdf | null;
             is_published?: boolean | null;
             created_at: string;
             updated_at?: string | null;
           }
 
           const rows = data as unknown as SupabaseYearbookRow[];
-          return rows.map((row) => ({
-            id: row.id,
-            schoolId: row.school_id,
-            schoolName: row.schools?.name || getSchoolName(row.school_id),
-            slug: row.slug,
-            title: row.title,
-            cohort: row.cohort,
-            year: row.year,
-            edition: row.edition || '',
-            description: row.description || '',
-            coverImage: row.cover_image || undefined,
-            accent: row.accent || '#FD5392',
-            secondary: row.secondary || '#4150B1',
-            paper: row.paper || '#FFF9F1',
-            ink: row.ink || '#111111',
-            featured: row.featured ?? false,
-            tags: row.tags || [],
-            pages: Array.isArray(row.pages) ? row.pages : [],
-            isPublished: row.is_published ?? false,
-            createdAt: row.created_at,
-            updatedAt: row.updated_at || undefined,
-          }));
+          return rows.map((row) => {
+            const rawPages = Array.isArray(row.pages) ? row.pages : [];
+            const metaEntry = rawPages.find(
+              (p: unknown) => p && typeof p === 'object' && '__meta__' in p && Boolean((p as { __meta__: boolean; pdf?: YearbookPdf }).pdf)
+            ) as { pdf?: YearbookPdf } | undefined;
+            const cleanPages = rawPages.filter(
+              (p: unknown) => !(p && typeof p === 'object' && '__meta__' in p)
+            );
+            const pdfValue = row.pdf || metaEntry?.pdf || undefined;
+
+            return {
+              id: row.id,
+              schoolId: row.school_id,
+              schoolName: row.schools?.name || getSchoolName(row.school_id),
+              slug: row.slug,
+              title: row.title,
+              cohort: row.cohort,
+              year: row.year,
+              edition: row.edition || '',
+              description: row.description || '',
+              coverImage: row.cover_image || undefined,
+              accent: row.accent || '#FD5392',
+              secondary: row.secondary || '#4150B1',
+              paper: row.paper || '#FFF9F1',
+              ink: row.ink || '#111111',
+              featured: row.featured ?? false,
+              tags: row.tags || [],
+              pages: cleanPages,
+              pdf: pdfValue,
+              isPublished: row.is_published ?? false,
+              createdAt: row.created_at,
+              updatedAt: row.updated_at || undefined,
+            };
+          });
     }
   }
 
@@ -248,18 +268,20 @@ export async function createYearbook(input: CreateYearbookInput): Promise<Yearbo
     featured: input.featured ?? false,
     tags: input.tags || [],
     pages: input.pages || [],
+    pdf: input.pdf,
     isPublished: input.isPublished ?? false,
     createdAt: now,
     updatedAt: now,
   };
 
-  validateYearbookPages(newYearbook.pages, newYearbook.isPublished);
+  if (newYearbook.pdf !== undefined) validateYearbookPdfDescriptor(newYearbook.id, newYearbook.pdf);
+  validateYearbookPages(newYearbook.pages, newYearbook.isPublished && !(newYearbook.pdf && newYearbook.pages.length === 0));
   validateYearbookImages(newYearbook.id, newYearbook.pages, newYearbook.coverImage);
 
   if (isServerSupabaseConfigured()) {
     const supabase = createAdminServiceClient();
     if (!supabase) throw new Error('Penyimpanan buku tahunan belum dikonfigurasi dengan aman.');
-    const { data, error } = await supabase.from('yearbooks').insert({
+    const insertPayload: Record<string, unknown> = {
       id: newYearbook.id,
       school_id: newYearbook.schoolId,
       slug: newYearbook.slug,
@@ -276,9 +298,22 @@ export async function createYearbook(input: CreateYearbookInput): Promise<Yearbo
       featured: newYearbook.featured,
       tags: newYearbook.tags,
       pages: newYearbook.pages,
+      pdf: newYearbook.pdf || null,
       is_published: newYearbook.isPublished,
       created_at: newYearbook.createdAt,
-    }).select('id');
+    };
+    let { data, error } = await supabase.from('yearbooks').insert(insertPayload).select('id');
+    if (error && ((error as { code?: string }).code === 'PGRST204' || (error as { code?: string }).code === '42703')) {
+      const fallbackPages = [
+        ...newYearbook.pages.filter((p: unknown) => !(p && typeof p === 'object' && '__meta__' in p)),
+        ...(newYearbook.pdf ? [{ __meta__: true, pdf: newYearbook.pdf }] : []),
+      ];
+      const fallbackPayload: Record<string, unknown> = { ...insertPayload, pages: fallbackPages };
+      delete fallbackPayload.pdf;
+      const fallbackRes = await supabase.from('yearbooks').insert(fallbackPayload).select('id');
+      data = fallbackRes.data;
+      error = fallbackRes.error;
+    }
     if (!mutationAffectedExpectedRows(data, error, [newYearbook.id])) {
       throw new Error('Perubahan buku tahunan gagal disimpan.');
     }
@@ -339,38 +374,58 @@ export async function updateYearbook(
     featured: input.featured !== undefined ? input.featured : existing.featured,
     tags: input.tags !== undefined ? input.tags : existing.tags,
     pages: input.pages !== undefined ? input.pages : existing.pages,
+    pdf: input.pdf !== undefined ? input.pdf : existing.pdf,
     isPublished: input.isPublished !== undefined ? input.isPublished : existing.isPublished,
     updatedAt: new Date().toISOString(),
   };
 
-  validateYearbookPages(updatedRecord.pages, updatedRecord.isPublished);
+  if (updatedRecord.pdf !== undefined) validateYearbookPdfDescriptor(updatedRecord.id, updatedRecord.pdf);
+  validateYearbookPages(updatedRecord.pages, updatedRecord.isPublished && !(updatedRecord.pdf && updatedRecord.pages.length === 0));
   validateYearbookImages(updatedRecord.id, updatedRecord.pages, updatedRecord.coverImage);
 
   if (isServerSupabaseConfigured()) {
     const supabase = createAdminServiceClient();
     if (!supabase) throw new Error('Penyimpanan buku tahunan belum dikonfigurasi dengan aman.');
-    const { data, error } = await supabase
+    const updatePayload: Record<string, unknown> = {
+      school_id: updatedRecord.schoolId,
+      slug: updatedRecord.slug,
+      title: updatedRecord.title,
+      cohort: updatedRecord.cohort,
+      year: updatedRecord.year,
+      edition: updatedRecord.edition || null,
+      description: updatedRecord.description || null,
+      cover_image: updatedRecord.coverImage || null,
+      accent: updatedRecord.accent,
+      secondary: updatedRecord.secondary,
+      paper: updatedRecord.paper,
+      ink: updatedRecord.ink,
+      featured: updatedRecord.featured,
+      tags: updatedRecord.tags,
+      pages: updatedRecord.pages,
+      pdf: updatedRecord.pdf || null,
+      is_published: updatedRecord.isPublished,
+      updated_at: updatedRecord.updatedAt,
+    };
+    let { data, error } = await supabase
       .from('yearbooks')
-      .update({
-        school_id: updatedRecord.schoolId,
-        slug: updatedRecord.slug,
-        title: updatedRecord.title,
-        cohort: updatedRecord.cohort,
-        year: updatedRecord.year,
-        edition: updatedRecord.edition || null,
-        description: updatedRecord.description || null,
-        cover_image: updatedRecord.coverImage || null,
-        accent: updatedRecord.accent,
-        secondary: updatedRecord.secondary,
-        paper: updatedRecord.paper,
-        ink: updatedRecord.ink,
-        featured: updatedRecord.featured,
-        tags: updatedRecord.tags,
-        pages: updatedRecord.pages,
-        is_published: updatedRecord.isPublished,
-        updated_at: updatedRecord.updatedAt,
-      })
-      .eq('id', id).select('id');
+      .update(updatePayload)
+      .eq('id', id)
+      .select('id');
+    if (error && ((error as { code?: string }).code === 'PGRST204' || (error as { code?: string }).code === '42703')) {
+      const fallbackPages = [
+        ...updatedRecord.pages.filter((p: unknown) => !(p && typeof p === 'object' && '__meta__' in p)),
+        ...(updatedRecord.pdf ? [{ __meta__: true, pdf: updatedRecord.pdf }] : []),
+      ];
+      const fallbackPayload: Record<string, unknown> = { ...updatePayload, pages: fallbackPages };
+      delete fallbackPayload.pdf;
+      const fallbackRes = await supabase
+        .from('yearbooks')
+        .update(fallbackPayload)
+        .eq('id', id)
+        .select('id');
+      data = fallbackRes.data;
+      error = fallbackRes.error;
+    }
     if (!mutationAffectedExpectedRows(data, error, [updatedRecord.id])) {
       throw new Error('Perubahan buku tahunan gagal disimpan.');
     }
@@ -385,8 +440,8 @@ export async function updateYearbook(
 
 export async function deleteYearbook(id: string): Promise<boolean> {
   const yearbooks = await getYearbooks();
-  const exists = yearbooks.some((yb) => yb.id === id);
-  if (!exists) return false;
+  const existing = yearbooks.find((yb) => yb.id === id);
+  if (!existing) return false;
 
   if (isServerSupabaseConfigured()) {
     const supabase = createAdminServiceClient();
@@ -396,11 +451,18 @@ export async function deleteYearbook(id: string): Promise<boolean> {
     if (!mutationAffectedExpectedRows(data, error, [id])) {
       throw new Error('Buku tahunan gagal dihapus.');
     }
+    if (existing.pdf) {
+      try { await deleteYearbookPdf(id, existing.pdf); } catch { /* Ignore storage deletion failure after db deletion */ }
+    }
     return true;
   }
 
   const filtered = yearbooks.filter((yb) => yb.id !== id);
   await writeLocalContent('yearbooks', filtered);
+
+  if (existing.pdf) {
+    try { await deleteYearbookPdf(id, existing.pdf); } catch { /* Ignore file unlinking failure */ }
+  }
 
   // Cascade cleanup in local members store: remove id from assignedYearbookIds
   try {

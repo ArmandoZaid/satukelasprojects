@@ -213,6 +213,72 @@ export async function getMemberById(id: string): Promise<MemberRecord | null> {
   return members.find((m) => m.id === id) || null;
 }
 
+async function saveCloudMemberDirect(
+  supabase: ReturnType<typeof requireAdminServiceClient>,
+  member: MemberRecord,
+  create: boolean
+): Promise<void> {
+  // 1. Verify target school exists
+  const { data: school, error: schoolErr } = await supabase
+    .from('schools')
+    .select('id')
+    .eq('id', member.schoolId)
+    .maybeSingle();
+
+  if (schoolErr || !school) {
+    throw new MemberValidationError(`Sekolah dengan ID ${member.schoolId} tidak ditemukan.`);
+  }
+
+  // 2. Validate yearbook assignments if any
+  if (member.assignedYearbookIds.length > 0) {
+    const { data: validBooks, error: ybErr } = await supabase
+      .from('yearbooks')
+      .select('id')
+      .eq('school_id', member.schoolId)
+      .in('id', member.assignedYearbookIds);
+
+    if (ybErr || !validBooks || validBooks.length !== member.assignedYearbookIds.length) {
+      throw new MemberValidationError(
+        `Satu atau lebih yearbook ID tidak valid atau tidak dimiliki sekolah ${member.schoolId}.`
+      );
+    }
+  }
+
+  // 3. Upsert member row
+  const { error: memberErr } = await supabase.from('members').upsert({
+    id: member.id,
+    school_id: member.schoolId,
+    school_name: member.schoolName,
+    email: member.email,
+    password_hash: member.password_hash,
+    full_name: member.name,
+    role: member.role,
+    is_active: member.isActive,
+    created_at: member.createdAt,
+    updated_at: member.updatedAt,
+  });
+
+  if (memberErr) {
+    throw new Error(`Gagal menyimpan member: ${memberErr.message}`);
+  }
+
+  // 4. Update yearbook assignments
+  if (!create) {
+    await supabase.from('member_yearbook_assignments').delete().eq('member_id', member.id);
+  }
+
+  if (member.assignedYearbookIds.length > 0) {
+    const assignments = member.assignedYearbookIds.map((ybId) => ({
+      member_id: member.id,
+      yearbook_id: ybId,
+    }));
+    const { error: assignErr } = await supabase.from('member_yearbook_assignments').insert(assignments);
+    if (assignErr) {
+      throw new Error(`Gagal menyimpan hak akses buku: ${assignErr.message}`);
+    }
+  }
+}
+
 async function saveCloudMember(member: MemberRecord, create: boolean): Promise<void> {
   const supabase = requireAdminServiceClient();
   const { data, error } = await supabase.rpc('admin_save_member', {
@@ -234,6 +300,12 @@ async function saveCloudMember(member: MemberRecord, create: boolean): Promise<v
   if (error) {
     if (['P0001', '22023', '23503', '23514'].includes(error.code)) {
       throw new MemberValidationError('Data member atau hak akses buku tahunan tidak valid untuk sekolah yang dipilih.');
+    }
+    // If the database still has the unpatched admin_save_member function (aggregate FOR SHARE),
+    // fallback to direct mutation using the service-role client.
+    if (error.message?.includes('FOR SHARE')) {
+      await saveCloudMemberDirect(supabase, member, create);
+      return;
     }
     throw new Error(`Gagal menyimpan member: ${error.message}`);
   }

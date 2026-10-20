@@ -142,7 +142,7 @@ export async function PUT(
     );
   }
 
-  if (coverImage !== undefined && typeof coverImage !== 'string') {
+  if (coverImage !== undefined && coverImage !== null && typeof coverImage !== 'string') {
     return NextResponse.json(
       { error: 'Cover image tidak valid.' },
       { status: 400 },
@@ -212,7 +212,7 @@ export async function PUT(
     year: parsedYear,
     edition: typeof edition === 'string' ? edition.trim() : undefined,
     description: typeof description === 'string' ? description.trim() : undefined,
-    coverImage: typeof coverImage === 'string' ? coverImage.trim() : undefined,
+    coverImage: typeof coverImage === 'string' ? coverImage.trim() : (coverImage === null ? '' : undefined),
     accent: typeof accent === 'string' ? accent : undefined,
     secondary: typeof secondary === 'string' ? secondary : undefined,
     paper: typeof paper === 'string' ? paper : undefined,

@@ -133,6 +133,21 @@ CREATE TABLE IF NOT EXISTS public.homepage_content (
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+-- 7. Tabel Logos (Pustaka Logo Brand, Simbol, dan Aset Visual)
+CREATE TABLE IF NOT EXISTS public.logos (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  image_url TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'primary',
+  is_active BOOLEAN NOT NULL DEFAULT false,
+  alt_text TEXT NOT NULL DEFAULT 'Satukelas Projects',
+  notes TEXT,
+  width INTEGER,
+  height INTEGER,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
 -- Migrasi aman untuk project yang sudah memakai schema versi sebelumnya
 ALTER TABLE public.services
   ADD COLUMN IF NOT EXISTS seo_title TEXT,
@@ -156,7 +171,12 @@ ALTER TABLE public.settings
   ADD COLUMN IF NOT EXISTS seo_keywords TEXT,
   ADD COLUMN IF NOT EXISTS seo_canonical_url TEXT,
   ADD COLUMN IF NOT EXISTS seo_image TEXT,
-  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false;
+  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS logo_url TEXT,
+  ADD COLUMN IF NOT EXISTS logo_alt TEXT,
+  ADD COLUMN IF NOT EXISTS logo_height INTEGER DEFAULT 40,
+  ADD COLUMN IF NOT EXISTS logo_variant TEXT DEFAULT 'logo_only',
+  ADD COLUMN IF NOT EXISTS favicon_url TEXT;
 
 -- Row Level Security (RLS)
 ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
@@ -166,6 +186,7 @@ ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.homepage_content ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.logos ENABLE ROW LEVEL SECURITY;
 
 -- Policy: Publik bisa membaca konten
 DROP POLICY IF EXISTS "Public Read Services" ON public.services;
@@ -180,6 +201,8 @@ DROP POLICY IF EXISTS "Public Read Settings" ON public.settings;
 CREATE POLICY "Public Read Settings" ON public.settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Public Read Homepage" ON public.homepage_content;
 CREATE POLICY "Public Read Homepage" ON public.homepage_content FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Logos" ON public.logos;
+CREATE POLICY "Public Read Logos" ON public.logos FOR SELECT USING (true);
 
 -- Policy: Publik bisa mengirim form konsultasi (Leads)
 DROP POLICY IF EXISTS "Public Insert Leads" ON public.leads;
@@ -221,14 +244,33 @@ CREATE POLICY "Admin All Homepage" ON public.homepage_content FOR ALL TO authent
   USING ((auth.jwt()->>'role')::text = 'service_role' OR (auth.jwt()->'app_metadata'->>'role')::text = 'admin')
   WITH CHECK ((auth.jwt()->>'role')::text = 'service_role' OR (auth.jwt()->'app_metadata'->>'role')::text = 'admin');
 
--- 7. Tabel Schools (Sekolah Mitra Buku Tahunan)
+DROP POLICY IF EXISTS "Admin All Logos" ON public.logos;
+CREATE POLICY "Admin All Logos" ON public.logos FOR ALL TO authenticated
+  USING ((auth.jwt()->>'role')::text = 'service_role' OR (auth.jwt()->'app_metadata'->>'role')::text = 'admin')
+  WITH CHECK ((auth.jwt()->>'role')::text = 'service_role' OR (auth.jwt()->'app_metadata'->>'role')::text = 'admin');
+
+-- 8. Tabel Schools (Sekolah Mitra Buku Tahunan)
 CREATE TABLE IF NOT EXISTS public.schools (
   id TEXT PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL,
   city TEXT DEFAULT 'Surabaya',
-  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+  established_year INTEGER,
+  address TEXT,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Seed default schools agar relasi foreign key members & yearbooks terpenuhi pada instalasi database baru
+INSERT INTO public.schools (id, slug, name, city)
+VALUES
+  ('school-cakrawala', 'sekolah-demo-cakrawala', 'Sekolah Demo Cakrawala', 'Surabaya'),
+  ('school-arunika', 'sekolah-demo-arunika', 'Sekolah Demo Arunika', 'Surabaya'),
+  ('school-nawasena', 'sekolah-demo-nawasena', 'Sekolah Demo Nawasena', 'Surabaya')
+ON CONFLICT (id) DO UPDATE SET
+  slug = EXCLUDED.slug,
+  name = EXCLUDED.name,
+  city = EXCLUDED.city;
 
 -- 8. Tabel Members (Akun Anggota / Siswa Terdaftar Per Sekolah)
 CREATE TABLE IF NOT EXISTS public.members (
@@ -263,6 +305,7 @@ CREATE TABLE IF NOT EXISTS public.yearbooks (
   featured BOOLEAN DEFAULT false,
   tags TEXT[] DEFAULT '{}',
   pages JSONB NOT NULL DEFAULT '[]'::jsonb,
+  pdf JSONB,
   is_published BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
@@ -339,19 +382,22 @@ CREATE POLICY "Public Read Bucket" ON storage.objects FOR SELECT USING (bucket_i
 DROP POLICY IF EXISTS "Auth Upload Bucket" ON storage.objects;
 CREATE POLICY "Auth Upload Bucket" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'satukelas-media');
 
--- Storage bucket privat untuk Gambar Buku Tahunan (Service-role only proxy)
+ALTER TABLE public.yearbooks
+  ADD COLUMN IF NOT EXISTS pdf JSONB;
+
+-- Storage bucket privat untuk Dokumen PDF dan Media Buku Tahunan (Service-role only proxy)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'satukelas-yearbooks-private',
   'satukelas-yearbooks-private',
   false,
-  3145728,
-  ARRAY['image/jpeg', 'image/png', 'image/webp']
+  52428800,
+  ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 )
 ON CONFLICT (id) DO UPDATE SET
   public = false,
-  file_size_limit = 3145728,
-  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp'];
+  file_size_limit = 52428800,
+  allowed_mime_types = ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
 DROP POLICY IF EXISTS "Deny Public Read Private Yearbooks" ON storage.objects;
 CREATE POLICY "Deny Public Read Private Yearbooks"
@@ -466,12 +512,16 @@ BEGIN
     FROM unnest(p_yearbook_ids) AS yb_id
     WHERE trim(yb_id) <> '';
 
+    WITH locked_yearbooks AS (
+      SELECT id
+      FROM public.yearbooks
+      WHERE id = ANY(v_clean_yearbook_ids)
+        AND school_id = v_school_id
+      FOR SHARE
+    )
     SELECT count(*)
     INTO v_yearbook_count
-    FROM public.yearbooks
-    WHERE id = ANY(v_clean_yearbook_ids)
-      AND school_id = v_school_id
-    FOR SHARE;
+    FROM locked_yearbooks;
 
     IF v_yearbook_count <> array_length(v_clean_yearbook_ids, 1) THEN
       RAISE EXCEPTION 'Satu atau lebih yearbook ID tidak valid atau tidak dimiliki sekolah %', v_school_id;

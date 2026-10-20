@@ -3,120 +3,107 @@
 import { useState, useEffect, useId, useMemo } from 'react';
 import Link from 'next/link';
 import {
-  BookOpen,
-  Plus,
-  Search,
-  Filter,
-  Edit3,
+  ExternalLink,
   Trash2,
+  RefreshCw,
+  AlertTriangle,
+  Users,
   CheckCircle2,
   XCircle,
+  FileUp,
+  Plus,
+  Pencil,
+  Image as ImageIcon,
   X,
-  Layers,
-  School,
-  AlertTriangle,
-  Eye,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
-import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { DEFAULT_SCHOOLS } from '@/lib/schools';
+import type { School } from '@/lib/schools-shared';
+import { SchoolDialog } from '@/components/admin/SchoolDialog';
 import type { YearbookRecord } from '@/lib/yearbook-management';
-import type { YearbookPage } from '@/features/yearbooks/yearbook-data';
-import { YearbookPagesEditor, YearbookAssetUpload } from '@/components/admin/YearbookPagesEditor';
-import { YearbookCover } from '@/features/yearbooks/YearbookCover';
-
-const PRESET_ACCENTS = [
-  { name: 'Pink Neon', hex: '#FD5392' },
-  { name: 'Royal Indigo', hex: '#4150B1' },
-  { name: 'Warm Coral', hex: '#F86F64' },
-  { name: 'Mustard Gold', hex: '#F6BF75' },
-  { name: 'Mauve Lavender', hex: '#8766AC' },
-  { name: 'Dusty Rose', hex: '#D77185' },
-];
-
-const PRESET_SECONDARIES = [
-  { name: 'Royal Indigo', hex: '#4150B1' },
-  { name: 'Pink Neon', hex: '#FD5392' },
-  { name: 'Warm Coral', hex: '#F86F64' },
-  { name: 'Ink Black', hex: '#111111' },
-];
-
-const PRESET_PAPERS = [
-  { name: 'Krem Hangat', hex: '#FFF9F1' },
-  { name: 'Kanvas Kuning', hex: '#F8F6EF' },
-  { name: 'Putih Bersih', hex: '#FFFFFF' },
-];
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-}
+import { YearbookPdfUpload } from '@/components/admin/YearbookPdfUpload';
+import {
+  filterYearbooksBySchool,
+  isPdfYearbook,
+  toggleYearbookPublishStatus,
+  deleteYearbookRecord,
+  uploadYearbookCover,
+  deleteYearbookCover,
+  updateYearbookTitle,
+} from '@/components/admin/yearbook-pdf-state';
 
 export default function AdminYearbooksPage() {
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>('');
+  const [schools, setSchools] = useState<School[]>([]);
+  const [schoolsLoading, setSchoolsLoading] = useState(true);
+  const [schoolsError, setSchoolsError] = useState('');
+  const [schoolLoadVersion, setSchoolLoadVersion] = useState(0);
   const [yearbooks, setYearbooks] = useState<YearbookRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [schoolFilter, setSchoolFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string>('');
 
-  // Modal Form State
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingYearbook, setEditingYearbook] = useState<YearbookRecord | null>(null);
-  const [activeTab, setActiveTab] = useState<'info' | 'theme' | 'pages'>('info');
-
-  const [formData, setFormData] = useState({
-    title: '',
-    slug: '',
-    schoolId: DEFAULT_SCHOOLS[0].id,
-    schoolName: DEFAULT_SCHOOLS[0].name,
-    cohort: '',
-    year: new Date().getFullYear(),
-    edition: '',
-    description: '',
-    coverImage: '',
-    accent: '#FD5392',
-    secondary: '#4150B1',
-    paper: '#FFF9F1',
-    ink: '#111111',
-    tags: '',
-    isPublished: false,
-    pages: [] as YearbookPage[],
+  // School modal state
+  const [isSchoolModalOpen, setIsSchoolModalOpen] = useState(false);
+  const [editingSchool, setEditingSchool] = useState<School | null>(null);
+  const [schoolFormData, setSchoolFormData] = useState({
+    name: '',
+    city: 'Surabaya',
+    established_year: '',
+    address: '',
   });
+  const [schoolFormError, setSchoolFormError] = useState('');
+  const [isSubmittingSchool, setIsSubmittingSchool] = useState(false);
 
-  const [formError, setFormError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // School delete modal state
+  const [deleteSchoolTarget, setDeleteSchoolTarget] = useState<School | null>(null);
+  const [isDeletingSchool, setIsDeletingSchool] = useState(false);
+  const [deleteSchoolError, setDeleteSchoolError] = useState('');
 
-  // Delete Confirmation State
+  // Replacement target state
+  const [replacementTarget, setReplacementTarget] = useState<YearbookRecord | null>(null);
+
+  // Delete modal state
   const [deleteTarget, setDeleteTarget] = useState<YearbookRecord | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
-  const { success, error } = useAdminFeedback();
-  const searchInputId = useId();
-  const schoolFilterId = useId();
-  const statusFilterId = useId();
+  // Cover & Title modal state
+  const [coverTarget, setCoverTarget] = useState<YearbookRecord | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState<string>('');
+  const [isUpdatingCover, setIsUpdatingCover] = useState<boolean>(false);
+  const [coverModalError, setCoverModalError] = useState<string>('');
 
-  // Load Yearbooks
+  // Toggling status state
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+
+  const schoolSelectId = useId();
+  const { success, error: feedbackError } = useAdminFeedback();
+
+  // Books and schools load independently so one failure cannot hide the other.
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
+      setIsLoading(true);
+      setLoadError('');
       try {
         const res = await fetch('/api/admin/yearbooks');
-        if (!res.ok) throw new Error('Gagal memuat data buku tahunan.');
+
+        if (!res.ok) {
+          throw new Error('Gagal memuat data buku tahunan.');
+        }
         const data = (await res.json()) as YearbookRecord[];
         if (isMounted) {
           setYearbooks(data);
         }
+
       } catch (err) {
         if (isMounted) {
-          error({
-            title: 'Gagal Memuat Buku',
-            message: err instanceof Error ? err.message : 'Periksa koneksi lalu coba kembali.',
+          const message = err instanceof Error ? err.message : 'Periksa koneksi lalu coba kembali.';
+          setLoadError(message);
+          feedbackError({
+            title: 'Gagal Memuat Data',
+            message,
           });
         }
       } finally {
@@ -129,957 +116,969 @@ export default function AdminYearbooksPage() {
     return () => {
       isMounted = false;
     };
-  }, [error]);
+  }, [feedbackError]);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isFormOpen && !isSubmitting) {
-        setIsFormOpen(false);
+    let mounted = true;
+    async function loadSchools() {
+      try {
+        const res = await fetch('/api/admin/schools');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat sekolah.');
+        if (!Array.isArray(data)) throw new Error('Respons daftar sekolah tidak valid.');
+        if (mounted) setSchools(data);
+      } catch (err) {
+        if (mounted) {
+          setSchools([]);
+          setSchoolsError(err instanceof Error ? err.message : 'Gagal memuat sekolah.');
+        }
+      } finally {
+        if (mounted) setSchoolsLoading(false);
       }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFormOpen, isSubmitting]);
+    }
+    void loadSchools();
+    return () => { mounted = false; };
+  }, [schoolLoadVersion]);
 
-  // Filtered List
-  const filteredYearbooks = useMemo(() => {
-    return yearbooks.filter((yb) => {
-      const q = searchQuery.toLowerCase();
-      const matchesSearch =
-        yb.title.toLowerCase().includes(q) ||
-        yb.cohort.toLowerCase().includes(q) ||
-        yb.slug.toLowerCase().includes(q) ||
-        yb.schoolName.toLowerCase().includes(q);
+  const selectedSchool = useMemo(() => schools.find((s) => s.id === selectedSchoolId), [selectedSchoolId, schools]);
 
-      const matchesSchool = schoolFilter === 'all' || yb.schoolId === schoolFilter;
-      const matchesStatus =
-        statusFilter === 'all' ||
-        (statusFilter === 'published' && yb.isPublished) ||
-        (statusFilter === 'draft' && !yb.isPublished);
+  const schoolYearbooks = useMemo(() => {
+    return filterYearbooksBySchool(yearbooks, selectedSchoolId);
+  }, [yearbooks, selectedSchoolId]);
 
-      return matchesSearch && matchesSchool && matchesStatus;
-    });
-  }, [yearbooks, searchQuery, schoolFilter, statusFilter]);
-
-  // Metrics
-  const totalCount = yearbooks.length;
-  const publishedCount = yearbooks.filter((yb) => yb.isPublished).length;
-  const draftCount = totalCount - publishedCount;
-  const totalSchools = new Set(yearbooks.map((yb) => yb.schoolId)).size;
-
-  // Open Create Modal
-  const handleOpenCreate = () => {
-    setEditingYearbook(null);
-    setActiveTab('info');
-    setFormData({
-      title: '',
-      slug: '',
-      schoolId: DEFAULT_SCHOOLS[0].id,
-      schoolName: DEFAULT_SCHOOLS[0].name,
-      cohort: `Angkatan ${new Date().getFullYear()}`,
-      year: new Date().getFullYear(),
-      edition: 'Edisi Standar',
-      description: '',
-      coverImage: '',
-      accent: '#FD5392',
-      secondary: '#4150B1',
-      paper: '#FFF9F1',
-      ink: '#111111',
-      tags: 'Yearbook, Kenangan, SMA',
-      isPublished: false,
-      pages: [],
-    });
-    setFormError('');
-    setIsFormOpen(true);
+  const handleSchoolChange = (newSchoolId: string) => {
+    setSelectedSchoolId(newSchoolId);
+    setReplacementTarget(null);
+    setDeleteTarget(null);
   };
 
-  // Open Edit Modal
-  const handleOpenEdit = (yb: YearbookRecord) => {
-    setEditingYearbook(yb);
-    setActiveTab('info');
-    setFormData({
-      title: yb.title,
-      slug: yb.slug,
-      schoolId: yb.schoolId,
-      schoolName: yb.schoolName,
-      cohort: yb.cohort,
-      year: yb.year,
-      edition: yb.edition || '',
-      description: yb.description || '',
-      coverImage: yb.coverImage || '',
-      accent: yb.accent || '#FD5392',
-      secondary: yb.secondary || '#4150B1',
-      paper: yb.paper || '#FFF9F1',
-      ink: yb.ink || '#111111',
-      tags: Array.isArray(yb.tags) ? yb.tags.join(', ') : '',
-      isPublished: yb.isPublished,
-      pages: Array.isArray(yb.pages) ? [...yb.pages] : [],
+  const handleOpenAddSchool = () => {
+    setEditingSchool(null);
+    setSchoolFormData({
+      name: '',
+      city: 'Surabaya',
+      established_year: '',
+      address: '',
     });
-    setFormError('');
-    setIsFormOpen(true);
+    setSchoolFormError('');
+    setIsSchoolModalOpen(true);
   };
 
-  // Handle Form Submit
-  const handleSubmitForm = async (e: React.FormEvent) => {
+  const handleOpenEditSchool = () => {
+    if (!selectedSchool) return;
+    setEditingSchool(selectedSchool);
+    setSchoolFormData({
+      name: selectedSchool.name,
+      city: selectedSchool.city || 'Surabaya',
+      established_year: selectedSchool.established_year ? String(selectedSchool.established_year) : '',
+      address: selectedSchool.address || '',
+    });
+    setSchoolFormError('');
+    setIsSchoolModalOpen(true);
+  };
+
+  const handleSubmitSchool = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError('');
-
-    if (!formData.title.trim()) {
-      setFormError('Judul buku tahunan wajib diisi.');
+    if (!schoolFormData.name.trim() || !schoolFormData.city.trim()) {
+      setSchoolFormError('Nama sekolah dan kota wajib diisi.');
       return;
     }
-    if (!formData.cohort.trim()) {
-      setFormError('Angkatan / cohort wajib diisi.');
-      return;
-    }
-    if (!formData.year || isNaN(formData.year)) {
-      setFormError('Tahun terbit tidak valid.');
-      return;
-    }
+    const payload = {
+      name: schoolFormData.name.trim(),
+      city: schoolFormData.city.trim(),
+      established_year: schoolFormData.established_year ? Number(schoolFormData.established_year) : null,
+      address: schoolFormData.address.trim() || null,
+    };
+    setIsSubmittingSchool(true);
+    setSchoolFormError('');
 
-    const finalSlug = formData.slug.trim() ? slugify(formData.slug) : slugify(formData.title);
-    const parsedTags = formData.tags
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
-
-    setIsSubmitting(true);
     try {
-      if (editingYearbook) {
-        // PUT update
-        const res = await fetch(`/api/admin/yearbooks/${editingYearbook.id}`, {
+      if (editingSchool) {
+        const res = await fetch(`/api/admin/schools/${editingSchool.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            schoolId: formData.schoolId,
-            schoolName: formData.schoolName,
-            slug: finalSlug,
-            title: formData.title.trim(),
-            cohort: formData.cohort.trim(),
-            year: Number(formData.year),
-            edition: formData.edition.trim(),
-            description: formData.description.trim(),
-            coverImage: formData.coverImage.trim(),
-            accent: formData.accent,
-            secondary: formData.secondary,
-            paper: formData.paper,
-            ink: formData.ink,
-            tags: parsedTags,
-            pages: formData.pages,
-            isPublished: formData.isPublished,
-          }),
+          body: JSON.stringify(payload),
         });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal memperbarui buku tahunan.');
-
-        const updated = data as YearbookRecord;
-        setYearbooks((prev) =>
-          prev.map((yb) => (yb.id === editingYearbook.id ? updated : yb)),
-        );
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || 'Gagal memperbarui data sekolah.');
+        }
+        const updated = json.data as School;
+        setSchools((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
         success({
-          title: 'Buku Diperbarui',
-          message: `Buku tahunan "${updated.title}" berhasil disimpan.`,
+          title: 'Sekolah Diperbarui',
+          message: `Data "${updated.name}" berhasil diperbarui.`,
         });
-        setIsFormOpen(false);
       } else {
-        // POST create
-        const res = await fetch('/api/admin/yearbooks', {
+        const res = await fetch('/api/admin/schools', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            schoolId: formData.schoolId,
-            schoolName: formData.schoolName,
-            slug: finalSlug,
-            title: formData.title.trim(),
-            cohort: formData.cohort.trim(),
-            year: Number(formData.year),
-            edition: formData.edition.trim(),
-            description: formData.description.trim(),
-            coverImage: formData.coverImage.trim() || undefined,
-            accent: formData.accent,
-            secondary: formData.secondary,
-            paper: formData.paper,
-            ink: formData.ink,
-            tags: parsedTags,
-            pages: formData.pages,
-            isPublished: formData.isPublished,
-          }),
+          body: JSON.stringify(payload),
         });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal menambahkan buku tahunan.');
-
-        const created = data as YearbookRecord;
-        setYearbooks((prev) => [created, ...prev]);
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || 'Gagal menambahkan sekolah baru.');
+        }
+        const created = json as School;
+        setSchools((prev) => [...prev, created]);
+        handleSchoolChange(created.id);
         success({
-          title: 'Buku Ditambahkan',
-          message: `Buku tahunan "${created.title}" berhasil dibuat (Draf). Anda kini dapat mengunggah sampul dan foto halaman.`,
+          title: 'Sekolah Ditambahkan',
+          message: `Sekolah "${created.name}" berhasil didaftarkan dan dipilih.`,
         });
-        handleOpenEdit(created);
       }
+      setIsSchoolModalOpen(false);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Terjadi kesalahan sistem.');
+      setSchoolFormError(err instanceof Error ? err.message : 'Terjadi kesalahan pada server.');
     } finally {
-      setIsSubmitting(false);
+      setIsSubmittingSchool(false);
     }
   };
 
-  // Toggle Publish Status Directly
-  const handleTogglePublish = async (yb: YearbookRecord) => {
+  const handleConfirmDeleteSchool = async () => {
+    if (!deleteSchoolTarget) return;
+    setIsDeletingSchool(true);
+    setDeleteSchoolError('');
     try {
-      const nextStatus = !yb.isPublished;
-      const res = await fetch(`/api/admin/yearbooks/${yb.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isPublished: nextStatus }),
+      const res = await fetch(`/api/admin/schools/${deleteSchoolTarget.id}`, {
+        method: 'DELETE',
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal mengubah status terbit.');
+      const json = await res.json();
+      if (!res.ok || json.success !== true) {
+        throw new Error(json.error || 'Gagal menghapus sekolah.');
+      }
+      setSchools((prev) => prev.filter((s) => s.id !== deleteSchoolTarget.id));
+      if (selectedSchoolId === deleteSchoolTarget.id) {
+        handleSchoolChange('');
+      }
+      success({
+        title: 'Sekolah Dihapus',
+        message: `Sekolah "${deleteSchoolTarget.name}" berhasil dihapus.`,
+      });
+      setDeleteSchoolTarget(null);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Gagal menghapus sekolah.';
+      setDeleteSchoolError(message);
+      feedbackError({
+        title: 'Penghapusan Ditolak',
+        message,
+      });
+    } finally {
+      setIsDeletingSchool(false);
+    }
+  };
+
+  const handleUploadSuccess = (updatedBook: YearbookRecord) => {
+    setYearbooks((prev) => {
+      const exists = prev.some((b) => b.id === updatedBook.id);
+      if (exists) {
+        return prev.map((b) => (b.id === updatedBook.id ? updatedBook : b));
+      }
+      return [updatedBook, ...prev];
+    });
+    setReplacementTarget(null);
+  };
+
+  const handleTogglePublish = async (book: YearbookRecord) => {
+    setTogglingId(book.id);
+    const nextStatus = !book.isPublished;
+    try {
+      const updated = await toggleYearbookPublishStatus({
+        id: book.id,
+        nextStatus,
+      });
 
       setYearbooks((prev) =>
-        prev.map((item) => (item.id === yb.id ? { ...item, isPublished: nextStatus } : item)),
+        prev.map((item) => (item.id === book.id ? { ...item, isPublished: updated.isPublished } : item))
       );
+
       success({
         title: nextStatus ? 'Buku Diterbitkan' : 'Buku Dijadikan Draf',
         message: nextStatus
-          ? `Buku "${yb.title}" kini dapat diakses member terdaftar sekolah.`
-          : `Akses pembaca untuk "${yb.title}" seketika ditarik (revoked).`,
+          ? `Buku "${book.title}" kini aktif dan dapat dibaca oleh member sekolah.`
+          : `Akses pembaca untuk "${book.title}" berhasil dinonaktifkan (draf).`,
       });
     } catch (err) {
-      error({
+      const message = err instanceof Error ? err.message : 'Gagal mengubah status terbit.';
+      feedbackError({
         title: 'Gagal Mengubah Status',
-        message: err instanceof Error ? err.message : 'Periksa koneksi lalu coba kembali.',
+        message,
       });
+    } finally {
+      setTogglingId(null);
     }
   };
 
-  // Confirm Delete
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
     try {
-      const res = await fetch(`/api/admin/yearbooks/${deleteTarget.id}`, {
-        method: 'DELETE',
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal menghapus buku tahunan.');
+      await deleteYearbookRecord({ id: deleteTarget.id });
 
-      setYearbooks((prev) => prev.filter((yb) => yb.id !== deleteTarget.id));
+      setYearbooks((prev) => prev.filter((b) => b.id !== deleteTarget.id));
       success({
         title: 'Buku Dihapus',
-        message: `Buku "${deleteTarget.title}" dan seluruh assignment member terkait telah dicabut.`,
+        message: `Buku "${deleteTarget.title}" berhasil dihapus.`,
       });
+      if (replacementTarget?.id === deleteTarget.id) {
+        setReplacementTarget(null);
+      }
       setDeleteTarget(null);
     } catch (err) {
-      error({
+      const message = err instanceof Error ? err.message : 'Gagal menghapus buku tahunan.';
+      feedbackError({
         title: 'Gagal Menghapus Buku',
-        message: err instanceof Error ? err.message : 'Periksa koneksi lalu coba kembali.',
+        message,
       });
     } finally {
       setIsDeleting(false);
     }
   };
 
+  const handleOpenCoverModal = (book: YearbookRecord) => {
+    setCoverTarget(book);
+    setEditingTitle(book.title);
+    setCoverFile(null);
+    if (coverPreview) {
+      URL.revokeObjectURL(coverPreview);
+    }
+    setCoverPreview(null);
+    setCoverModalError('');
+  };
+
+  const handleCloseCoverModal = () => {
+    if (coverPreview) {
+      URL.revokeObjectURL(coverPreview);
+    }
+    setCoverTarget(null);
+    setCoverFile(null);
+    setCoverPreview(null);
+    setCoverModalError('');
+  };
+
+  const handleCoverFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCoverModalError('');
+    const files = e.target.files;
+    if (!files || files.length === 0) {
+      if (coverPreview) URL.revokeObjectURL(coverPreview);
+      setCoverFile(null);
+      setCoverPreview(null);
+      return;
+    }
+    const file = files[0];
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type.toLowerCase())) {
+      setCoverModalError('Format file sampul harus berupa JPG, PNG, atau WebP.');
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setCoverModalError('Ukuran file sampul melebihi batas 3 MB.');
+      return;
+    }
+    if (coverPreview) URL.revokeObjectURL(coverPreview);
+    setCoverFile(file);
+    setCoverPreview(URL.createObjectURL(file));
+  };
+
+  const handleSaveCoverAndTitle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!coverTarget) return;
+    setIsUpdatingCover(true);
+    setCoverModalError('');
+
+    try {
+      let currentBook = coverTarget;
+
+      // Update title if changed
+      const trimmedTitle = editingTitle.trim();
+      if (trimmedTitle && trimmedTitle !== coverTarget.title) {
+        currentBook = await updateYearbookTitle({
+          id: coverTarget.id,
+          title: trimmedTitle,
+        });
+      }
+
+      // Update cover image if new file selected
+      if (coverFile) {
+        currentBook = await uploadYearbookCover({
+          id: coverTarget.id,
+          file: coverFile,
+        });
+      }
+
+      setYearbooks((prev) =>
+        prev.map((b) => (b.id === currentBook.id ? currentBook : b))
+      );
+
+      success({
+        title: 'Buku Diperbarui',
+        message: `Kustomisasi buku "${currentBook.title}" berhasil disimpan.`,
+      });
+
+      handleCloseCoverModal();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal memperbarui buku.';
+      setCoverModalError(msg);
+      feedbackError({
+        title: 'Gagal Memperbarui',
+        message: msg,
+      });
+    } finally {
+      setIsUpdatingCover(false);
+    }
+  };
+
+  const handleDeleteCover = async () => {
+    if (!coverTarget) return;
+    setIsUpdatingCover(true);
+    setCoverModalError('');
+    try {
+      const updated = await deleteYearbookCover({ id: coverTarget.id });
+      setYearbooks((prev) =>
+        prev.map((b) => (b.id === updated.id ? { ...b, coverImage: undefined } : b))
+      );
+      setCoverTarget((prev) => (prev ? { ...prev, coverImage: undefined } : null));
+      success({
+        title: 'Sampul Dihapus',
+        message: `Sampul kustom untuk "${coverTarget.title}" berhasil dihapus (kembali ke default).`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal menghapus sampul.';
+      setCoverModalError(msg);
+      feedbackError({
+        title: 'Gagal Menghapus Sampul',
+        message: msg,
+      });
+    } finally {
+      setIsUpdatingCover(false);
+    }
+  };
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-6 text-black">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 border-b-2 border-black pb-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="inline-block border-2 border-black bg-[#FD5392] px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000]">
-            Buku Digital
-          </div>
-          <h1 className="mt-2 text-2xl font-black tracking-tight text-black sm:text-3xl">
-            Kelola Buku Tahunan Digital & Terbitan
-          </h1>
-          <p className="mt-1 text-sm font-semibold text-neutral-700">
-            Tambah, sunting metadata & tema, kelola halaman, dan atur status terbit buku tahunan digital mitra sekolah.
-          </p>
+      <header className="border-b-2 border-black pb-5">
+        <div className="inline-block border-2 border-black bg-[#FD5392] px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000]">
+          Buku Digital PDF
         </div>
-        <div>
-          <Button
-            onClick={handleOpenCreate}
-            className="flex items-center gap-2 border-2 border-black bg-[#FD5392] text-black shadow-[3px_3px_0px_#000] hover:bg-[#ff6fa4] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000]"
-          >
-            <Plus className="size-4 stroke-[3]" />
-            <span className="font-black">Tambah Buku Baru</span>
+        <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Buku tahunan PDF</h1>
+        <p className="mt-2 max-w-prose text-sm font-medium text-neutral-700">
+          Pilih sekolah mitra untuk mengunggah dokumen PDF buku tahunan siap baca, mengganti file PDF, serta mengelola status terbit buku.
+        </p>
+      </header>
+
+      {/* School Context Selector */}
+      <section className="min-w-0 rounded-[3px] border-2 border-black bg-white p-4 sm:p-5 shadow-[3px_3px_0px_#000]">
+        <label htmlFor={schoolSelectId} className="block text-sm font-black">
+          Sekolah
+        </label>
+        <p className="mt-1 text-xs font-medium text-neutral-600">
+          Pilih sekolah terlebih dahulu sebelum mengunggah atau mengelola buku tahunan.
+        </p>
+        <select
+          id={schoolSelectId}
+          value={selectedSchoolId}
+          onChange={(e) => handleSchoolChange(e.target.value)}
+          disabled={schoolsLoading || Boolean(schoolsError) || !schools.length}
+          className="mt-3 min-h-11 w-full min-w-0 max-w-xl rounded-[3px] border-2 border-black bg-white px-3 py-2 text-sm font-semibold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black"
+        >
+          <option value="">Pilih sekolah</option>
+          {schools.map((school) => (
+            <option key={school.id} value={school.id}>
+              {school.name}
+            </option>
+          ))}
+        </select>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button type="button" onClick={handleOpenAddSchool} className="min-h-11 border-2 border-black bg-[#FD5392] text-black shadow-[3px_3px_0px_#000]">
+            <Plus className="mr-2 size-4" aria-hidden="true" />Tambah sekolah
           </Button>
+          {selectedSchool && <>
+            <Button type="button" variant="outline" onClick={handleOpenEditSchool} className="min-h-11 border-2 border-black">
+              <Pencil className="mr-2 size-4" aria-hidden="true" />Edit sekolah
+            </Button>
+            <Button type="button" variant="outline" onClick={() => { setDeleteSchoolError(''); setDeleteSchoolTarget(selectedSchool); }} className="min-h-11 border-2 border-black bg-[#F86F64]">
+              <Trash2 className="mr-2 size-4" aria-hidden="true" />Hapus sekolah
+            </Button>
+          </>}
         </div>
-      </div>
+        {schoolsLoading && <p role="status" className="mt-3 text-sm font-semibold">Memuat daftar sekolah...</p>}
+        {schoolsError && <div className="mt-3 border-2 border-black bg-[#FFF9F1] p-3">
+          <p role="alert" className="text-sm font-bold">{schoolsError}</p>
+          <Button type="button" variant="outline" className="mt-2 min-h-11" onClick={() => { setSchoolsLoading(true); setSchoolsError(''); setSchoolLoadVersion((v) => v + 1); }}>Coba muat sekolah lagi</Button>
+        </div>}
+        {!schoolsLoading && !schoolsError && schools.length === 0 && <p role="status" className="mt-3 text-sm font-semibold">Belum ada sekolah. Tambahkan sekolah untuk mulai mengunggah PDF.</p>}
+        {selectedSchool && <div className="mt-4 border-t-2 border-black pt-3 text-sm">
+          <p className="font-black">{selectedSchool.name}</p>
+          <p>{selectedSchool.city}{selectedSchool.established_year ? ` • Berdiri ${selectedSchool.established_year}` : ''}</p>
+          {selectedSchool.address && <p className="mt-1 break-words text-neutral-600">{selectedSchool.address}</p>}
+          <p className="mt-2 text-xs text-neutral-600">Sekolah hanya dapat dihapus jika tidak memiliki buku digital atau member terkait.</p>
+        </div>}
+      </section>
 
-      {/* Illustrated Quick Guidance Card */}
-      <div className="overflow-hidden rounded-[4px] border-2 border-black bg-[#F8F6EF] shadow-[4px_4px_0px_0px_#000]">
-        <div className="grid sm:grid-cols-[1fr_14rem] items-center">
-          <div className="p-5 sm:p-6 space-y-2">
-            <span className="border border-black bg-[#FD5392] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
-              SOP Publikasi & Keamanan Buku
-            </span>
-            <h2 className="text-base sm:text-lg font-black text-black">
-              Kontrol Akses Terbit & Isolasi Sekolah
-            </h2>
-            <p className="text-xs font-medium text-neutral-700 leading-relaxed">
-              Buku yang berstatus <strong>Draf</strong> seketika tidak dapat diakses pembaca (HTTP 404). Hanya buku berstatus <strong>Terbit</strong> yang dapat dibaca oleh member aktif sekolah terkait yang memiliki penugasan resmi.
-            </p>
-          </div>
-          <div className="border-t-2 border-black sm:border-t-0 sm:border-l-2 sm:border-black bg-white p-4 flex flex-col items-center justify-center">
-            <div className="h-24 w-24">
-              <CharacterPerson variant="editor" className="h-full w-full object-contain translate-y-[2px]" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 mt-1">
-              Kurasi Tata Letak
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Metrics Summary */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-[3px] border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000]">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Total Buku</div>
-          <div className="mt-2 text-2xl font-black text-black sm:text-3xl">{totalCount}</div>
-          <div className="mt-1 text-[11px] font-bold text-neutral-500">Semua entitas terdaftar</div>
-        </div>
-        <div className="rounded-[3px] border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000]">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[#4150B1]">Terbit (Live)</div>
-          <div className="mt-2 text-2xl font-black text-[#4150B1] sm:text-3xl">{publishedCount}</div>
-          <div className="mt-1 text-[11px] font-bold text-neutral-500">Bisa dibaca member</div>
-        </div>
-        <div className="rounded-[3px] border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000]">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[#F86F64]">Draf</div>
-          <div className="mt-2 text-2xl font-black text-[#F86F64] sm:text-3xl">{draftCount}</div>
-          <div className="mt-1 text-[11px] font-bold text-neutral-500">Akses tertutup (404)</div>
-        </div>
-        <div className="rounded-[3px] border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000]">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[#8766AC]">Sekolah Tercover</div>
-          <div className="mt-2 text-2xl font-black text-[#8766AC] sm:text-3xl">{totalSchools}</div>
-          <div className="mt-1 text-[11px] font-bold text-neutral-500">Mitra aktif</div>
-        </div>
-      </div>
-
-      {/* Search & Filter Toolbar */}
-      <div className="rounded-[3px] border-2 border-black bg-[#FFF9F1] p-4 shadow-[3px_3px_0px_#000]">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
-            <Input
-              id={searchInputId}
-              type="text"
-              placeholder="Cari judul, angkatan, atau slug..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="border-2 border-black bg-white pl-9 text-xs font-semibold shadow-[2px_2px_0px_#000]"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <School className="size-4 shrink-0 text-neutral-700" />
-            <select
-              id={schoolFilterId}
-              value={schoolFilter}
-              onChange={(e) => setSchoolFilter(e.target.value)}
-              className="w-full rounded-[3px] border-2 border-black bg-white px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none"
-            >
-              <option value="all">Semua Sekolah</option>
-              {DEFAULT_SCHOOLS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Filter className="size-4 shrink-0 text-neutral-700" />
-            <select
-              id={statusFilterId}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'all' | 'published' | 'draft')}
-              className="w-full rounded-[3px] border-2 border-black bg-white px-3 py-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none"
-            >
-              <option value="all">Semua Status</option>
-              <option value="published">Hanya Terbit</option>
-              <option value="draft">Hanya Draf</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Table View */}
-      <div className="rounded-[3px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000]">
-        {isLoading ? (
-          <div className="p-12 text-center">
-            <div className="inline-block size-8 animate-spin rounded-full border-4 border-black border-t-transparent" />
-            <p className="mt-3 text-xs font-black uppercase tracking-wider text-neutral-600">
-              Memuat data buku tahunan...
-            </p>
-          </div>
-        ) : filteredYearbooks.length === 0 ? (
-          <div className="p-12 text-center">
-            <BookOpen className="mx-auto size-12 text-neutral-300" />
-            <h3 className="mt-3 text-base font-black text-black">Buku Tidak Ditemukan</h3>
-            <p className="mt-1 text-xs font-semibold text-neutral-600">
-              Tidak ada buku tahunan yang sesuai dengan filter atau kata kunci pencarian.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b-2 border-black bg-neutral-100 font-black uppercase tracking-wider text-black">
-                <tr>
-                  <th className="px-4 py-3">Sampul & Judul</th>
-                  <th className="px-4 py-3">Sekolah Mitra</th>
-                  <th className="px-4 py-3">Angkatan / Tahun</th>
-                  <th className="px-4 py-3">Lembar</th>
-                  <th className="px-4 py-3">Palet Tema</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y-2 divide-neutral-200">
-                {filteredYearbooks.map((yb) => (
-                  <tr key={yb.id} className="transition-colors hover:bg-[#FFFDF9]">
-                    {/* Sampul & Judul */}
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className="flex h-14 w-11 shrink-0 flex-col justify-between overflow-hidden rounded-[2px] border-2 border-black p-1 text-[8px] font-black shadow-[2px_2px_0px_#000]"
-                          style={{ backgroundColor: yb.accent, color: yb.ink }}
-                        >
-                          <span className="truncate">{yb.year}</span>
-                          <span className="line-clamp-2 leading-tight">{yb.title}</span>
-                        </div>
-                        <div>
-                          <div className="font-black text-black">{yb.title}</div>
-                          <div className="font-mono text-[11px] font-semibold text-neutral-500">
-                            /{yb.slug}
-                          </div>
-                          {yb.edition && (
-                            <span className="mt-0.5 inline-block rounded-[2px] bg-neutral-100 px-1.5 py-0.2 text-[10px] font-bold text-neutral-700">
-                              {yb.edition}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Sekolah Mitra */}
-                    <td className="px-4 py-3.5 font-bold text-neutral-800">
-                      <div className="flex items-center gap-1.5">
-                        <School className="size-3.5 text-neutral-500" />
-                        <span>{yb.schoolName}</span>
-                      </div>
-                    </td>
-
-                    {/* Angkatan / Tahun */}
-                    <td className="px-4 py-3.5">
-                      <div className="font-black text-black">{yb.cohort}</div>
-                      <div className="text-[11px] font-semibold text-neutral-600">Tahun {yb.year}</div>
-                    </td>
-
-                    {/* Lembar */}
-                    <td className="px-4 py-3.5 font-bold text-neutral-800">
-                      <div className="flex items-center gap-1">
-                        <Layers className="size-3.5 text-neutral-500" />
-                        <span>{yb.pages ? yb.pages.length : 0} lembar</span>
-                      </div>
-                    </td>
-
-                    {/* Palet Tema */}
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-1">
-                        <span
-                          className="size-4 rounded-full border border-black shadow-[1px_1px_0px_#000]"
-                          style={{ backgroundColor: yb.accent }}
-                          title={`Accent: ${yb.accent}`}
-                        />
-                        <span
-                          className="size-4 rounded-full border border-black shadow-[1px_1px_0px_#000]"
-                          style={{ backgroundColor: yb.secondary }}
-                          title={`Secondary: ${yb.secondary}`}
-                        />
-                        <span
-                          className="size-4 rounded-full border border-black shadow-[1px_1px_0px_#000]"
-                          style={{ backgroundColor: yb.paper }}
-                          title={`Paper: ${yb.paper}`}
-                        />
-                      </div>
-                    </td>
-
-                    {/* Status */}
-                    <td className="px-4 py-3.5">
-                      <button
-                        onClick={() => handleTogglePublish(yb)}
-                        className={`inline-flex items-center gap-1 rounded-[3px] border-2 border-black px-2 py-0.5 text-[11px] font-black uppercase tracking-wider shadow-[2px_2px_0px_#000] transition-colors ${
-                          yb.isPublished
-                            ? 'bg-[#00F0FF] text-black hover:bg-[#70f7ff]'
-                            : 'bg-neutral-200 text-neutral-700 hover:bg-neutral-300'
-                        }`}
-                      >
-                        {yb.isPublished ? (
-                          <>
-                            <CheckCircle2 className="size-3 text-black" />
-                            <span>Terbit</span>
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="size-3 text-neutral-600" />
-                            <span>Draf</span>
-                          </>
-                        )}
-                      </button>
-                    </td>
-
-                    {/* Aksi */}
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          href={`/yearbooks/${yb.slug}`}
-                          target="_blank"
-                          title="Buka Reader"
-                          className="flex size-7 items-center justify-center rounded-[3px] border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] hover:bg-[#FFBD12] active:translate-x-[1px] active:translate-y-[1px]"
-                        >
-                          <Eye className="size-3.5" />
-                        </Link>
-                        <button
-                          onClick={() => handleOpenEdit(yb)}
-                          title="Sunting Buku"
-                          className="flex size-7 items-center justify-center rounded-[3px] border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] hover:bg-[#4150B1] hover:text-white active:translate-x-[1px] active:translate-y-[1px]"
-                        >
-                          <Edit3 className="size-3.5" />
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(yb)}
-                          title="Hapus Buku"
-                          className="flex size-7 items-center justify-center rounded-[3px] border-2 border-black bg-white text-[#F86F64] shadow-[2px_2px_0px_#000] hover:bg-[#F86F64] hover:text-white active:translate-x-[1px] active:translate-y-[1px]"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Modal Form: Create / Edit Buku */}
-      {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="yearbook-modal-title">
-          <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[4px] border-2 border-black bg-[#F8F6EF] p-6 shadow-[8px_8px_0px_0px_#000]">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b-2 border-black pb-4">
-              <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-[3px] border-2 border-black bg-[#FD5392] text-black shadow-[2px_2px_0px_#000]">
-                  <BookOpen className="size-4" />
-                </span>
-                <div>
-                  <h2 id="yearbook-modal-title" className="text-lg font-black text-black">
-                    {editingYearbook ? 'Sunting Buku Tahunan' : 'Tambah Buku Tahunan Baru'}
-                  </h2>
-                  <p className="text-xs font-semibold text-neutral-600">
-                    Konfigurasi metadata, tema sampul, dan lembar halaman digital.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsFormOpen(false)}
-                aria-label="Tutup formulir"
-                className="flex size-8 items-center justify-center rounded-[3px] border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] hover:bg-[#F86F64] hover:text-white"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            {/* Form Error Banner */}
-            {formError && (
-              <div className="mt-4 flex items-center gap-2 rounded-[3px] border-2 border-black bg-[#F86F64] p-3 text-xs font-bold text-white shadow-[2px_2px_0px_#000]">
-                <AlertTriangle className="size-4 shrink-0" />
-                <span>{formError}</span>
-              </div>
-            )}
-
-            {/* Tabs Navigation */}
-            <div className="mt-4 flex gap-2 border-b-2 border-black pb-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('info')}
-                className={`rounded-[3px] border-2 border-black px-3 py-1.5 text-xs font-black uppercase transition-colors shadow-[2px_2px_0px_#000] ${
-                  activeTab === 'info' ? 'bg-[#FD5392] text-black' : 'bg-white text-neutral-700 hover:bg-neutral-100'
-                }`}
-              >
-                1. Informasi Buku
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('theme')}
-                className={`rounded-[3px] border-2 border-black px-3 py-1.5 text-xs font-black uppercase transition-colors shadow-[2px_2px_0px_#000] ${
-                  activeTab === 'theme' ? 'bg-[#FD5392] text-black' : 'bg-white text-neutral-700 hover:bg-neutral-100'
-                }`}
-              >
-                2. Tema & Sampul
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('pages')}
-                className={`rounded-[3px] border-2 border-black px-3 py-1.5 text-xs font-black uppercase transition-colors shadow-[2px_2px_0px_#000] ${
-                  activeTab === 'pages' ? 'bg-[#FD5392] text-black' : 'bg-white text-neutral-700 hover:bg-neutral-100'
-                }`}
-              >
-                3. Halaman ({formData.pages.length})
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitForm} className="mt-5 space-y-5">
-              {/* TAB 1: INFORMASI BUKU */}
-              {activeTab === 'info' && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-black text-black">Sekolah Mitra *</label>
-                      <select
-                        value={formData.schoolId}
-                        onChange={(e) => {
-                          const s = DEFAULT_SCHOOLS.find((item) => item.id === e.target.value);
-                          setFormData((prev) => ({
-                            ...prev,
-                            schoolId: e.target.value,
-                            schoolName: s ? s.name : prev.schoolName,
-                          }));
-                        }}
-                        className="mt-1 w-full rounded-[3px] border-2 border-black bg-white p-2 text-xs font-bold shadow-[2px_2px_0px_#000] focus:outline-none"
-                      >
-                        {DEFAULT_SCHOOLS.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-black text-black">Tahun Terbit *</label>
-                      <Input
-                        type="number"
-                        value={formData.year}
-                        onChange={(e) =>
-                          setFormData((prev) => ({ ...prev, year: parseInt(e.target.value, 10) }))
-                        }
-                        className="mt-1 border-2 border-black bg-white text-xs font-bold shadow-[2px_2px_0px_#000]"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-black text-black">Judul Buku Tahunan *</label>
-                      <Input
-                        type="text"
-                        placeholder="Contoh: Arunika 2026: Terbit di Timur"
-                        value={formData.title}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setFormData((prev) => ({
-                            ...prev,
-                            title: val,
-                            slug: prev.slug === slugify(prev.title) || !prev.slug ? slugify(val) : prev.slug,
-                          }));
-                        }}
-                        className="mt-1 border-2 border-black bg-white text-xs font-bold shadow-[2px_2px_0px_#000]"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-black text-black">Slug URL *</label>
-                      <Input
-                        type="text"
-                        placeholder="arunika-2026"
-                        value={formData.slug}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, slug: slugify(e.target.value) }))}
-                        className="mt-1 font-mono text-xs font-bold border-2 border-black bg-white shadow-[2px_2px_0px_#000]"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-black text-black">Angkatan / Cohort *</label>
-                      <Input
-                        type="text"
-                        placeholder="Contoh: Angkatan 2026"
-                        value={formData.cohort}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, cohort: e.target.value }))}
-                        className="mt-1 border-2 border-black bg-white text-xs font-bold shadow-[2px_2px_0px_#000]"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-black text-black">Edisi (Opsional)</label>
-                      <Input
-                        type="text"
-                        placeholder="Contoh: Edisi Khusus Eksplorasi"
-                        value={formData.edition}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, edition: e.target.value }))}
-                        className="mt-1 border-2 border-black bg-white text-xs font-bold shadow-[2px_2px_0px_#000]"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-black text-black">Deskripsi Pengantar</label>
-                    <textarea
-                      rows={3}
-                      placeholder="Tuliskan rangkuman atau pesan pengantar buku tahunan ini..."
-                      value={formData.description}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                      className="mt-1 w-full rounded-[3px] border-2 border-black bg-white p-2.5 text-xs font-medium shadow-[2px_2px_0px_#000] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-black text-black">Kategori / Tag (Pisahkan dengan koma)</label>
-                    <Input
-                      type="text"
-                      placeholder="Yearbook, Kenangan, SMA, Rekam Visual"
-                      value={formData.tags}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, tags: e.target.value }))}
-                      className="mt-1 border-2 border-black bg-white text-xs font-medium shadow-[2px_2px_0px_#000]"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-3 rounded-[3px] border-2 border-black bg-white p-3 shadow-[2px_2px_0px_#000]">
-                    <input
-                      type="checkbox"
-                      id="isPublishedCheck"
-                      checked={formData.isPublished}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, isPublished: e.target.checked }))}
-                      className="size-4 rounded-[2px] border-2 border-black text-[#FD5392] focus:ring-0"
-                    />
-                    <label htmlFor="isPublishedCheck" className="text-xs font-black text-black cursor-pointer">
-                      Terbitkan buku digital (dapat langsung dibuka oleh member yang terdaftar dan memiliki akses)
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 2: TEMA & SAMPUL */}
-              {activeTab === 'theme' && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    {/* Color Presets */}
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-xs font-black text-black">Warna Utama (Accent)</label>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {PRESET_ACCENTS.map((p) => (
-                            <button
-                              key={p.hex}
-                              type="button"
-                              onClick={() => setFormData((prev) => ({ ...prev, accent: p.hex }))}
-                              className={`flex items-center gap-1.5 rounded-[3px] border-2 border-black px-2 py-1 text-[11px] font-bold shadow-[2px_2px_0px_#000] ${
-                                formData.accent === p.hex ? 'ring-2 ring-black font-black' : 'opacity-90'
-                              }`}
-                              style={{ backgroundColor: p.hex, color: p.hex === '#F6BF75' ? '#000' : '#FFF' }}
-                            >
-                              <span>{p.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-black text-black">Warna Sekunder</label>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {PRESET_SECONDARIES.map((p) => (
-                            <button
-                              key={p.hex}
-                              type="button"
-                              onClick={() => setFormData((prev) => ({ ...prev, secondary: p.hex }))}
-                              className={`flex items-center gap-1.5 rounded-[3px] border-2 border-black px-2 py-1 text-[11px] font-bold shadow-[2px_2px_0px_#000] ${
-                                formData.secondary === p.hex ? 'ring-2 ring-black font-black' : 'opacity-90'
-                              }`}
-                              style={{ backgroundColor: p.hex, color: '#FFF' }}
-                            >
-                              <span>{p.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-black text-black">Warna Kertas Halaman</label>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {PRESET_PAPERS.map((p) => (
-                            <button
-                              key={p.hex}
-                              type="button"
-                              onClick={() => setFormData((prev) => ({ ...prev, paper: p.hex }))}
-                              className={`flex items-center gap-1.5 rounded-[3px] border-2 border-black px-2 py-1 text-[11px] font-bold text-black shadow-[2px_2px_0px_#000] ${
-                                formData.paper === p.hex ? 'ring-2 ring-black font-black' : 'opacity-90'
-                              }`}
-                              style={{ backgroundColor: p.hex }}
-                            >
-                              <span>{p.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-3">
-                        <label className="block text-xs font-black text-black">Foto Sampul Utama (Cover)</label>
-                        {editingYearbook ? (
-                          <div className="space-y-2">
-                            <YearbookAssetUpload
-                              yearbookId={editingYearbook.id}
-                              label="Unggah Foto Sampul"
-                              onUploaded={(url) => setFormData((prev) => ({ ...prev, coverImage: url }))}
-                            />
-                            {formData.coverImage ? (
-                              <div className="flex items-center gap-3">
-                                <span className="text-xs font-semibold text-neutral-700 truncate max-w-xs">
-                                  {formData.coverImage}
-                                </span>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  onClick={() => setFormData((prev) => ({ ...prev, coverImage: '' }))}
-                                  className="border-2 border-black bg-white text-xs font-bold text-[#F86F64] hover:bg-[#F86F64] hover:text-white"
-                                >
-                                  Hapus Sampul
-                                </Button>
-                              </div>
-                            ) : null}
-                          </div>
-                        ) : (
-                          <div className="rounded-[3px] border-2 border-black bg-white p-3 text-xs font-semibold text-neutral-700">
-                            Simpan draf buku terlebih dahulu untuk mengunggah foto sampul pribadi.
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Live Preview Sampul */}
-                    <div>
-                      <label className="block text-xs font-black text-black mb-2">Pratinjau Sampul Depan</label>
-                      <div className="aspect-[3/4] w-full max-w-[15rem] overflow-hidden rounded-[3px] shadow-[4px_4px_0px_#000]">
-                        <YearbookCover
-                          yearbook={{
-                            ...formData,
-                            id: editingYearbook?.id || 'preview',
-                            slug: formData.slug || 'preview',
-                            coverImage: formData.coverImage,
-                            featured: false,
-                            tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
-                          }}
-                          compact
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 3: HALAMAN BUKU */}
-              {activeTab === 'pages' && (
-                <div className="space-y-5">
-                  <YearbookPagesEditor
-                    yearbookId={editingYearbook?.id}
-                    pages={formData.pages}
-                    yearbook={{
-                      id: editingYearbook?.id || 'draft',
-                      slug: formData.slug || 'draft',
-                      title: formData.title,
-                      schoolId: formData.schoolId,
-                      schoolName: formData.schoolName,
-                      cohort: formData.cohort,
-                      year: formData.year,
-                      edition: formData.edition,
-                      description: formData.description,
-                      coverImage: formData.coverImage,
-                      accent: formData.accent,
-                      secondary: formData.secondary,
-                      paper: formData.paper,
-                      ink: formData.ink,
-                      featured: false,
-                      tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
-                      pages: formData.pages,
-                    }}
-                    onChange={(pages) => setFormData((prev) => ({ ...prev, pages }))}
-                  />
-                </div>
-              )}
-
-              {/* Form Action Buttons */}
-              <div className="flex items-center justify-end gap-3 border-t-2 border-black pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsFormOpen(false)}
-                  className="border-2 border-black bg-white text-xs font-black text-black hover:bg-neutral-100"
-                >
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="border-2 border-black bg-[#FD5392] text-xs font-black text-black shadow-[3px_3px_0px_#000] hover:bg-[#ff6fa4] active:translate-x-[1px] active:translate-y-[1px]"
-                >
-                  {isSubmitting ? 'Menyimpan...' : editingYearbook ? 'Simpan Perubahan' : 'Buat Buku Tahunan'}
-                </Button>
-              </div>
-            </form>
-          </div>
+      {/* No School Selected Empty State */}
+      {!selectedSchoolId && (
+        <div
+          role="status"
+          className="rounded-[3px] border-2 border-dashed border-black bg-[#FFF9F1] p-6 text-center text-sm font-semibold text-neutral-800"
+        >
+          <p className="font-bold">Pilih sekolah untuk mengunggah dan mengelola PDF buku tahunan.</p>
+          <p className="mt-1 text-xs font-medium text-neutral-600">
+            Daftar buku tahunan dan form pengunggahan akan ditampilkan setelah sekolah dipilih.
+          </p>
         </div>
       )}
 
-      {/* Modal Konfirmasi Hapus Buku */}
+      {/* School Selected View */}
+      {selectedSchoolId && selectedSchool && (
+        <div className="space-y-6">
+          {/* Member Assignment Reminder */}
+          <div className="rounded-[3px] border-2 border-black bg-[#FFF9F1] p-4 shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-[3px] border-2 border-black bg-[#FD5392] text-black shadow-[2px_2px_0px_#000]">
+                <Users className="size-5" />
+              </span>
+              <div>
+                <h2 className="text-sm font-black text-black">Akses Pembaca &amp; Penugasan Member</h2>
+                <p className="text-xs font-medium text-neutral-700">
+                  Setelah PDF diunggah, tetapkan akses pembaca untuk siswa/alumni sekolah ini melalui menu anggota.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/admin/members"
+              className="inline-flex min-h-11 items-center justify-center rounded-[3px] border-2 border-black bg-white px-4 py-2 text-xs font-black text-black shadow-[2px_2px_0px_#000] hover:bg-[#F8F6EF] shrink-0"
+            >
+              Kelola Member &rarr;
+            </Link>
+          </div>
+
+          {/* PDF Upload Component */}
+          <section aria-labelledby="upload-section-heading">
+            <h2 id="upload-section-heading" className="sr-only">
+              Unggah Dokumen PDF Buku Tahunan
+            </h2>
+            <YearbookPdfUpload
+              key={replacementTarget?.id || selectedSchool.id}
+              schoolId={selectedSchool.id}
+              schoolName={selectedSchool.name}
+              replacementTarget={replacementTarget}
+              onCancelReplacement={() => setReplacementTarget(null)}
+              onUploadSuccess={handleUploadSuccess}
+            />
+          </section>
+
+          {/* School Yearbook List Table */}
+          <section aria-labelledby="yearbooks-list-heading" className="min-w-0 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b-2 border-black pb-3">
+              <div>
+                <h2 id="yearbooks-list-heading" className="text-lg font-black tracking-tight text-black">
+                  Daftar Buku Tahunan ({selectedSchool.name})
+                </h2>
+                <p className="text-xs font-medium text-neutral-600">
+                  Buku tahunan format PDF dapat langsung dibuka tautan resminya atau diganti dokumen terbarunya.
+                </p>
+              </div>
+              <span className="text-xs font-black text-neutral-700">
+                Total: {schoolYearbooks.length} buku
+              </span>
+            </div>
+
+            {isLoading && (
+              <div
+                role="status"
+                className="rounded-[3px] border-2 border-black bg-white p-6 text-center text-sm font-bold text-neutral-700"
+              >
+                <RefreshCw className="mx-auto mb-2 size-5 animate-spin text-[#FD5392]" />
+                Memuat data buku tahunan...
+              </div>
+            )}
+
+            {!isLoading && loadError && (
+              <div
+                role="alert"
+                className="rounded-[3px] border-2 border-black bg-[#F86F64] p-4 text-xs font-black text-black"
+              >
+                Gagal memuat data: {loadError}
+              </div>
+            )}
+
+            {!isLoading && !loadError && schoolYearbooks.length === 0 && (
+              <div
+                role="status"
+                className="rounded-[3px] border-2 border-dashed border-black bg-white p-8 text-center text-sm font-bold text-neutral-700"
+              >
+                Belum ada buku tahunan untuk sekolah ini. Unggah dokumen PDF pertama menggunakan formulir di atas.
+              </div>
+            )}
+
+            {!isLoading && schoolYearbooks.length > 0 && (
+              <div className="min-w-0 overflow-hidden rounded-[3px] border-2 border-black bg-white shadow-[3px_3px_0px_#000]">
+                <div className="overflow-x-auto min-w-0">
+                  <table className="w-full text-left text-xs text-black border-collapse">
+                    <thead className="border-b-2 border-black bg-[#FFF9F1] font-black uppercase tracking-wider text-black">
+                      <tr>
+                        <th scope="col" className="p-3 sm:p-4 w-16">Sampul</th>
+                        <th scope="col" className="p-3 sm:p-4">Judul &amp; Angkatan</th>
+                        <th scope="col" className="p-3 sm:p-4">Format Dokumen</th>
+                        <th scope="col" className="p-3 sm:p-4">Status</th>
+                        <th scope="col" className="p-3 sm:p-4 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y-2 divide-neutral-200 font-semibold">
+                      {schoolYearbooks.map((book) => {
+                        const isPdf = isPdfYearbook(book);
+                        return (
+                          <tr key={book.id} className="hover:bg-neutral-50 transition-colors">
+                            <td className="p-3 sm:p-4 align-top">
+                              {book.coverImage ? (
+                                <div className="relative size-12 sm:size-14 rounded-[2px] border-2 border-black overflow-hidden shadow-[2px_2px_0px_#000] shrink-0 bg-neutral-100">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={book.coverImage}
+                                    alt={`Sampul ${book.title}`}
+                                    className="size-full object-cover"
+                                  />
+                                </div>
+                              ) : (
+                                <div className="flex flex-col items-center justify-center size-12 sm:size-14 rounded-[2px] border-2 border-black bg-[#FFF9F1] shadow-[2px_2px_0px_#000] shrink-0 p-1 text-center">
+                                  <ImageIcon className="size-4 text-neutral-400 mb-0.5" />
+                                  <span className="text-[8px] font-black uppercase tracking-tight text-neutral-600 leading-none">Default</span>
+                                </div>
+                              )}
+                            </td>
+
+                            <td className="p-3 sm:p-4 align-top">
+                              <p className="font-black text-black text-sm">{book.title}</p>
+                              <p className="text-neutral-600 mt-0.5">{book.cohort || `Tahun ${book.year}`}</p>
+                              {book.coverImage && (
+                                <span className="inline-block mt-1 border border-black bg-[#8766AC] px-1.5 py-0.2 text-[9px] font-black uppercase text-white">
+                                  Sampul Kustom
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="p-3 sm:p-4 align-top">
+                              {isPdf && book.pdf ? (
+                                <div className="space-y-1">
+                                  <span className="inline-block border border-black bg-[#00C6AE] px-2 py-0.5 text-[10px] font-black text-black">
+                                    PDF
+                                  </span>
+                                  <p className="text-[11px] font-bold text-neutral-800 break-all">
+                                    {book.pdf.originalName || book.pdf.filename}
+                                  </p>
+                                  <p className="text-[10px] text-neutral-500 font-medium">
+                                    {book.pdf.pageCount > 0 ? `${book.pdf.pageCount} hal.` : '-'}
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="space-y-1">
+                                  <span className="inline-block border border-black bg-[#F6BF75] px-2 py-0.5 text-[10px] font-black text-black">
+                                    Legacy
+                                  </span>
+                                  <p className="text-[11px] text-neutral-500">
+                                    {book.pages?.length ? `${book.pages.length} halaman foto` : 'Buku lama'}
+                                  </p>
+                                </div>
+                              )}
+                            </td>
+
+                            <td className="p-3 sm:p-4 align-top">
+                              <div className="space-y-2">
+                                <span
+                                  className={`inline-flex items-center gap-1 border border-black px-2 py-0.5 text-[10px] font-black ${
+                                    book.isPublished ? 'bg-[#00C6AE] text-black' : 'bg-neutral-200 text-neutral-700'
+                                  }`}
+                                >
+                                  {book.isPublished ? (
+                                    <>
+                                      <CheckCircle2 className="size-3" />
+                                      Terbit
+                                    </>
+                                  ) : (
+                                    <>
+                                      <XCircle className="size-3" />
+                                      Draf
+                                    </>
+                                  )}
+                                </span>
+                                <div>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleTogglePublish(book)}
+                                    disabled={togglingId === book.id}
+                                    className="h-8 min-h-8 px-2 text-[11px] font-black border border-black"
+                                  >
+                                    {togglingId === book.id
+                                      ? 'Memproses...'
+                                      : book.isPublished
+                                      ? 'Jadikan Draf'
+                                      : 'Terbitkan'}
+                                  </Button>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="p-3 sm:p-4 align-top text-right">
+                              <div className="flex flex-wrap items-center justify-end gap-2">
+                                {isPdf && book.pdf?.url && (
+                                  <a
+                                    href={book.pdf.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-11 items-center justify-center rounded-[3px] border-2 border-black bg-white px-3 py-1.5 text-xs font-black text-black shadow-[2px_2px_0px_#000] hover:bg-[#F8F6EF]"
+                                    title="Buka dokumen PDF di tab baru"
+                                  >
+                                    <ExternalLink className="mr-1 size-3.5" />
+                                    <span>Buka PDF</span>
+                                  </a>
+                                )}
+
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleOpenCoverModal(book)}
+                                  className="min-h-11 border-2 border-black bg-white px-3 text-xs font-black text-black shadow-[2px_2px_0px_#000] hover:bg-[#FFF9F1]"
+                                  title="Kelola sampul dan ubah nama buku"
+                                >
+                                  <ImageIcon className="mr-1 size-3.5 text-[#FD5392]" />
+                                  <span>Sampul &amp; Judul</span>
+                                </Button>
+
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setReplacementTarget(book)}
+                                  className="min-h-11 border-2 border-black bg-white px-3 text-xs font-black text-black shadow-[2px_2px_0px_#000] hover:bg-[#FFF9F1]"
+                                  title="Ganti file PDF untuk buku ini"
+                                >
+                                  <FileUp className="mr-1 size-3.5" />
+                                  <span>Ganti PDF</span>
+                                </Button>
+
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => setDeleteTarget(book)}
+                                  className="min-h-11 border-2 border-black bg-[#F86F64] px-3 text-xs font-black text-black shadow-[2px_2px_0px_#000] hover:bg-[#e0564b]"
+                                  title="Hapus buku tahunan"
+                                >
+                                  <Trash2 className="size-3.5" />
+                                  <span className="sr-only sm:not-sr-only sm:ml-1">Hapus</span>
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {isSchoolModalOpen && <SchoolDialog title={editingSchool ? 'Edit sekolah' : 'Tambah sekolah'} busy={isSubmittingSchool} onClose={() => setIsSchoolModalOpen(false)}>
+        <form onSubmit={handleSubmitSchool} className="space-y-4">
+          <div>
+            <label htmlFor="school-name" className="block text-sm font-black">Nama sekolah</label>
+            <input id="school-name" required minLength={2} maxLength={100} value={schoolFormData.name} disabled={isSubmittingSchool}
+              onChange={(e) => setSchoolFormData((v) => ({ ...v, name: e.target.value }))}
+              className="mt-1 min-h-11 w-full border-2 border-black bg-[#F8F6EF] px-3 text-sm focus-visible:outline-4" />
+          </div>
+          <div>
+            <label htmlFor="school-city" className="block text-sm font-black">Kota</label>
+            <input id="school-city" required maxLength={100} value={schoolFormData.city} disabled={isSubmittingSchool}
+              onChange={(e) => setSchoolFormData((v) => ({ ...v, city: e.target.value }))}
+              className="mt-1 min-h-11 w-full border-2 border-black bg-[#F8F6EF] px-3 text-sm focus-visible:outline-4" />
+          </div>
+          <div>
+            <label htmlFor="school-year" className="block text-sm font-black">Tahun berdiri (opsional)</label>
+            <input id="school-year" type="number" min={1800} max={2100} step={1} value={schoolFormData.established_year} disabled={isSubmittingSchool}
+              onChange={(e) => setSchoolFormData((v) => ({ ...v, established_year: e.target.value }))}
+              className="mt-1 min-h-11 w-full border-2 border-black bg-[#F8F6EF] px-3 text-sm focus-visible:outline-4" />
+          </div>
+          <div>
+            <label htmlFor="school-address" className="block text-sm font-black">Alamat (opsional)</label>
+            <textarea id="school-address" maxLength={500} rows={3} value={schoolFormData.address} disabled={isSubmittingSchool}
+              onChange={(e) => setSchoolFormData((v) => ({ ...v, address: e.target.value }))}
+              className="mt-1 w-full border-2 border-black bg-[#F8F6EF] p-3 text-sm focus-visible:outline-4" />
+          </div>
+          {schoolFormError && <p role="alert" className="border-2 border-black bg-[#FFF9F1] p-3 text-sm font-bold">{schoolFormError}</p>}
+          <div className="flex flex-wrap justify-end gap-3 border-t-2 border-black pt-4">
+            <Button type="button" variant="outline" disabled={isSubmittingSchool} onClick={() => setIsSchoolModalOpen(false)} className="min-h-11">Batal</Button>
+            <Button type="submit" disabled={isSubmittingSchool} className="min-h-11 border-2 border-black bg-[#FD5392] text-black">{isSubmittingSchool ? 'Menyimpan...' : editingSchool ? 'Simpan perubahan' : 'Simpan sekolah'}</Button>
+          </div>
+        </form>
+      </SchoolDialog>}
+
+      {deleteSchoolTarget && <SchoolDialog title="Hapus sekolah?" busy={isDeletingSchool} onClose={() => setDeleteSchoolTarget(null)}>
+        <p className="break-words text-sm">Hapus <strong>{deleteSchoolTarget.name}</strong> dari daftar sekolah? Tindakan ini tidak dapat dibatalkan.</p>
+        <p className="mt-3 border-2 border-black bg-[#FFF9F1] p-3 text-sm">Penghapusan ditolak jika masih ada buku digital atau member terkait. Tidak ada buku atau akun yang ikut dihapus.</p>
+        {deleteSchoolError && <p role="alert" className="mt-3 text-sm font-bold">{deleteSchoolError}</p>}
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <Button type="button" variant="outline" disabled={isDeletingSchool} onClick={() => setDeleteSchoolTarget(null)} className="min-h-11">Batal</Button>
+          <Button type="button" disabled={isDeletingSchool} onClick={handleConfirmDeleteSchool} className="min-h-11 border-2 border-black bg-[#F86F64] text-black">{isDeletingSchool ? 'Menghapus...' : 'Ya, hapus sekolah'}</Button>
+        </div>
+      </SchoolDialog>}
+
+      {/* Inline Delete Confirmation Dialog (No window.confirm) */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-[4px] border-2 border-black bg-white p-6 shadow-[8px_8px_0px_0px_#000]">
-            <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-[3px] border-2 border-black bg-[#F86F64] text-white shadow-[2px_2px_0px_#000]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        >
+          <div className="w-full max-w-md rounded-[3px] border-2 border-black bg-white p-5 sm:p-6 shadow-[5px_5px_0px_#000]">
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[3px] border-2 border-black bg-[#F86F64] text-black shadow-[2px_2px_0px_#000]">
                 <AlertTriangle className="size-5" />
               </span>
               <div>
-                <h3 className="text-base font-black text-black">Hapus Buku Tahunan?</h3>
-                <p className="text-xs font-semibold text-neutral-600">Tindakan ini tidak dapat dibatalkan.</p>
+                <h3 id="delete-dialog-title" className="text-base font-black text-black">
+                  Hapus Buku Tahunan?
+                </h3>
+                <p className="mt-1 text-xs font-medium text-neutral-600">
+                  Tindakan ini permanen dan tidak dapat dibatalkan.
+                </p>
               </div>
             </div>
 
             <div className="mt-4 rounded-[3px] border-2 border-black bg-[#FFF9F1] p-3 text-xs">
               <p className="font-bold text-black">
-                Buku: <span className="font-black text-[#FD5392]">{deleteTarget.title}</span> ({deleteTarget.cohort})
+                Buku: <span className="font-black text-[#FD5392]">{deleteTarget.title}</span>
               </p>
-              <p className="mt-1 font-semibold text-neutral-700">Sekolah: {deleteTarget.schoolName}</p>
-              <div className="mt-3 border-t border-neutral-300 pt-2 text-[11px] font-bold text-[#F86F64]">
-                ⚠️ PENTING: Menghapus buku ini akan otomatis mencabut hak akses buku dari semua akun member sekolah terkait secara instan (real-time revocation).
+              <p className="mt-1 font-semibold text-neutral-700">
+                Sekolah: {deleteTarget.schoolName}
+              </p>
+              <div className="mt-2 border-t border-neutral-300 pt-2 text-[11px] font-bold text-[#F86F64]">
+                Perhatian: Menghapus buku ini akan mencabut akses bagi semua member sekolah terkait.
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
               <Button
+                type="button"
                 variant="outline"
                 onClick={() => setDeleteTarget(null)}
                 disabled={isDeleting}
-                className="border-2 border-black bg-white text-xs font-black text-black hover:bg-neutral-100"
+                className="min-h-11 w-full sm:w-auto border-2 border-black text-xs font-black"
               >
                 Batal
               </Button>
               <Button
+                type="button"
+                variant="destructive"
                 onClick={handleConfirmDelete}
                 disabled={isDeleting}
-                className="border-2 border-black bg-[#F86F64] text-xs font-black text-white shadow-[3px_3px_0px_#000] hover:bg-[#e0564b]"
+                className="min-h-11 w-full sm:w-auto border-2 border-black bg-[#F86F64] text-xs font-black text-black shadow-[2px_2px_0px_#000] hover:bg-[#e0564b]"
               >
                 {isDeleting ? 'Menghapus...' : 'Ya, Hapus Permanen'}
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cover & Title Management Modal */}
+      {coverTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cover-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto"
+        >
+          <div className="w-full max-w-lg rounded-[3px] border-2 border-black bg-white p-5 sm:p-6 shadow-[5px_5px_0px_#000] my-8">
+            <div className="flex items-start justify-between gap-3 border-b-2 border-black pb-4">
+              <div>
+                <span className="inline-block border border-black bg-[#FD5392] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
+                  Kustomisasi Buku
+                </span>
+                <h3 id="cover-dialog-title" className="mt-1 text-lg font-black text-black">
+                  Kelola Sampul &amp; Nama Buku
+                </h3>
+                <p className="text-xs font-semibold text-neutral-600">
+                  Sekolah: {coverTarget.schoolName}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleCloseCoverModal}
+                disabled={isUpdatingCover}
+                className="size-8 p-0 text-black border-2 border-black hover:bg-neutral-100"
+              >
+                <X className="size-4" />
+                <span className="sr-only">Tutup</span>
+              </Button>
+            </div>
+
+            <form onSubmit={handleSaveCoverAndTitle} className="mt-4 space-y-4">
+              {/* Edit Judul / Nama Buku */}
+              <div>
+                <label htmlFor="modal-book-title" className="block text-xs font-black text-black uppercase tracking-wider">
+                  Nama Buku / Judul Buku Tahunan
+                </label>
+                <input
+                  id="modal-book-title"
+                  type="text"
+                  required
+                  value={editingTitle}
+                  onChange={(e) => setEditingTitle(e.target.value)}
+                  disabled={isUpdatingCover}
+                  maxLength={300}
+                  className="mt-1 block w-full rounded-[3px] border-2 border-black bg-[#FFF9F1] px-3 py-2 text-xs font-bold text-black focus-visible:outline-4 focus-visible:outline-black disabled:opacity-50"
+                />
+              </div>
+
+              {/* Sampul Saat Ini */}
+              <div className="rounded-[3px] border-2 border-black bg-[#FFF9F1] p-3 text-xs">
+                <p className="font-black text-black mb-2 uppercase tracking-wider text-[10px]">Sampul Saat Ini:</p>
+                <div className="flex items-center gap-3">
+                  {coverTarget.coverImage ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverTarget.coverImage}
+                        alt="Sampul Buku"
+                        className="size-20 rounded-[2px] border-2 border-black object-cover shadow-[2px_2px_0px_#000] shrink-0 bg-white"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <span className="inline-block border border-black bg-[#00C6AE] px-2 py-0.5 text-[10px] font-black text-black">
+                          Sampul Kustom Aktif
+                        </span>
+                        <p className="text-[11px] font-bold text-neutral-700">
+                          Buku memiliki gambar sampul custom yang tersimpan.
+                        </p>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={handleDeleteCover}
+                          disabled={isUpdatingCover}
+                          className="mt-1 h-8 border-2 border-black bg-[#F86F64] text-[10px] font-black text-black hover:bg-[#e0564b]"
+                        >
+                          <Trash2 className="size-3.5 mr-1" />
+                          Hapus Sampul (Kembali ke Default)
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-3">
+                      <div className="flex flex-col items-center justify-center size-20 rounded-[2px] border-2 border-black bg-white shadow-[2px_2px_0px_#000] shrink-0 p-1 text-center">
+                        <ImageIcon className="size-6 text-neutral-400 mb-1" />
+                        <span className="text-[9px] font-black uppercase text-neutral-600 leading-tight">Default Template</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="inline-block border border-black bg-[#F6BF75] px-2 py-0.5 text-[10px] font-black text-black">
+                          Template Neo-Brutalism
+                        </span>
+                        <p className="mt-1 text-[11px] font-medium text-neutral-600">
+                          Belum ada sampul kustom. Tampilan menggunakan template default otomatis.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Unggah / Ganti Sampul Baru */}
+              <div>
+                <label htmlFor="modal-cover-file" className="block text-xs font-black text-black uppercase tracking-wider">
+                  {coverTarget.coverImage ? 'Unggah File untuk Mengganti Sampul' : 'Unggah Sampul Kustom Baru'}
+                </label>
+                <p className="mt-0.5 text-xs font-medium text-neutral-600">
+                  Format gambar JPG, PNG, atau WebP (maks 3 MB).
+                </p>
+                <input
+                  id="modal-cover-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleCoverFileChange}
+                  disabled={isUpdatingCover}
+                  className="mt-2 block w-full text-xs font-semibold file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-[3px] file:border-2 file:border-black file:bg-[#FFF9F1] file:px-3 file:py-1.5 file:text-xs file:font-black file:text-black hover:file:bg-[#F8F6EF] focus-visible:outline-4 focus-visible:outline-black disabled:opacity-50"
+                />
+              </div>
+
+              {/* Preview Sampul Baru Terpilih */}
+              {coverPreview && coverFile && (
+                <div className="flex items-center justify-between rounded-[3px] border-2 border-black bg-[#FFF9F1] p-3 text-xs">
+                  <div className="flex items-center gap-3 min-w-0 pr-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverPreview}
+                      alt="Preview Sampul Baru"
+                      className="size-16 rounded-[2px] border-2 border-black object-cover shrink-0 shadow-[2px_2px_0px_#000]"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-black text-black truncate">{coverFile.name}</p>
+                      <span className="inline-block mt-1 border border-black bg-[#FD5392] px-1.5 py-0.2 text-[9px] font-black text-black">
+                        Siap Diunggah
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      if (coverPreview) URL.revokeObjectURL(coverPreview);
+                      setCoverFile(null);
+                      setCoverPreview(null);
+                    }}
+                    disabled={isUpdatingCover}
+                    className="h-8 px-2 text-xs font-bold text-neutral-600 hover:text-black"
+                  >
+                    Batal
+                  </Button>
+                </div>
+              )}
+
+              {coverModalError && (
+                <div
+                  role="alert"
+                  className="rounded-[3px] border-2 border-black bg-[#F86F64] p-3 text-xs font-black text-black flex items-start gap-2 shadow-[2px_2px_0px_#000]"
+                >
+                  <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                  <span className="break-words">{coverModalError}</span>
+                </div>
+              )}
+
+              <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 border-t-2 border-black pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleCloseCoverModal}
+                  disabled={isUpdatingCover}
+                  className="min-h-11 w-full sm:w-auto border-2 border-black text-xs font-black"
+                >
+                  Tutup
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isUpdatingCover || (!coverFile && editingTitle.trim() === coverTarget.title)}
+                  className="min-h-11 w-full sm:w-auto border-2 border-black bg-[#FD5392] px-5 text-xs font-black text-black shadow-[3px_3px_0px_#000] hover:bg-[#ff6fa4] disabled:opacity-50"
+                >
+                  {isUpdatingCover ? (
+                    <span className="flex items-center gap-2">
+                      <RefreshCw className="size-4 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </span>
+                  ) : (
+                    <span>Simpan Perubahan</span>
+                  )}
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}

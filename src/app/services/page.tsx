@@ -7,7 +7,6 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getServices, getSiteSettings } from '@/lib/data-service';
-import { formatCurrency } from '@/lib/utils';
 import { ServiceItem, SiteSettings } from '@/types';
 import { ArrowRight, Check, MessageSquare, RefreshCw } from 'lucide-react';
 
@@ -24,12 +23,12 @@ export default function ServicesPage() {
   const workflowSteps = [
     {
       step: '01',
-      title: 'Diskusi Konsep & Estimasi',
+      title: 'Diskusi Konsep & Kebutuhan',
       badge: 'Tahap Perencanaan',
       badgeColor: 'bg-[#FFBD12]',
       variant: 'thoughtful' as const,
-      bubble: 'Tentukan tema visual angkatan, jumlah murid, dan simulasi biaya per siswa secara transparan.',
-      points: ['Simulasi harga per peserta', 'Eksplorasi tema & moodboard', 'Penentuan fitur cetak + AR'],
+      bubble: 'Tentukan tema visual angkatan, jumlah murid, dan ruang lingkup fasilitas produksi secara terarah.',
+      points: ['Eksplorasi kebutuhan peserta', 'Eksplorasi tema & moodboard', 'Penentuan spesifikasi cetak & digital'],
     },
     {
       step: '02',
@@ -94,7 +93,7 @@ export default function ServicesPage() {
               <div>
                 <span className="inline-block border border-black bg-[#FFBD12] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-black">Paket / Produksi / Diskusi</span>
                 <p className="mt-3 text-sm sm:text-base font-semibold leading-relaxed">
-                  Pilih layanan sesuai kebutuhan angkatan sekolah atau acara. Rincian dan harga tetap mengikuti data paket yang tersedia.
+                  Pilih layanan sesuai kebutuhan angkatan sekolah atau acara. Setiap paket dikurasi sesuai konsep, fasilitas, dan skala angkatan sekolah.
                 </p>
               </div>
               <div className="mt-4 overflow-hidden border-t-2 border-black pt-3">
@@ -110,7 +109,7 @@ export default function ServicesPage() {
         </section>
 
         <section aria-live="polite" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          {status === 'loading' && <div role="status" className="flex min-h-52 items-center justify-center border-2 border-black bg-[#F6BF75] p-8 text-center"><div><RefreshCw aria-hidden="true" className="mx-auto h-8 w-8 animate-spin motion-reduce:animate-none" /><p className="mt-5 text-lg font-bold">Memuat daftar layanan dan harga...</p></div></div>}
+          {status === 'loading' && <div role="status" className="flex min-h-52 items-center justify-center border-2 border-black bg-[#F6BF75] p-8 text-center"><div><RefreshCw aria-hidden="true" className="mx-auto h-8 w-8 animate-spin motion-reduce:animate-none" /><p className="mt-5 text-lg font-bold">Memuat daftar layanan...</p></div></div>}
           {status === 'error' && <div role="alert" className="border-2 border-black bg-[#F86F64] p-6 sm:p-8"><p className="text-sm font-bold">Data tidak tersambung</p><h2 className="mt-3 text-2xl font-black">Daftar layanan gagal dimuat.</h2><p className="mt-3 font-medium">Periksa koneksi, lalu coba kembali. Tidak ada data paket yang ditampilkan sebagian.</p><button type="button" onClick={() => { setStatus('loading'); void loadData(); }} className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-2 text-sm font-bold transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><RefreshCw aria-hidden="true" className="h-4 w-4" /> Muat ulang layanan</button></div>}
           {status === 'ready' && services.length === 0 && <div role="status" className="border-2 border-black bg-[#8766AC] p-6 text-white sm:p-8"><p className="text-sm font-bold">Daftar layanan</p><h2 className="mt-3 text-2xl font-black">Belum ada layanan yang ditampilkan.</h2><p className="mt-3 font-medium">Hubungi tim untuk membicarakan kebutuhan proyek sekolah Anda.</p><a href={customWaUrl} target="_blank" rel="noopener noreferrer" className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-2 text-sm font-bold text-black transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanya via WhatsApp</a></div>}
 
@@ -129,7 +128,7 @@ export default function ServicesPage() {
                       <h2 className="mt-5 text-2xl font-black leading-tight">{service.title}</h2>
                       <p className="mt-4 font-medium leading-relaxed">{service.description}</p>
                       <ul className="mt-6 divide-y-2 divide-black border-y-2 border-black">{service.features.map((feature) => <li key={feature} className="flex items-start gap-2 py-3 text-sm font-semibold"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#8766AC]" strokeWidth={3} /><span>{feature}</span></li>)}</ul>
-                      <div className="mt-6 border-2 border-black bg-[#F6BF75] p-4"><span className="block text-xs font-bold">Estimasi mulai dari</span>{service.starting_price ? <span className="mt-1 block text-2xl font-black">{formatCurrency(service.starting_price)}{service.slug === 'buku-tahunan-sekolah-ar' && <span className="text-sm font-bold"> / siswa</span>}</span> : <span className="mt-1 block font-bold">Harga menyesuaikan skala proyek</span>}</div>
+                      <div className="mt-6 border-2 border-black bg-[#F8F6EF] p-4"><span className="block text-xs font-bold uppercase tracking-wider text-neutral-600">Skema Kerja Sama</span><span className="mt-1 block text-base font-black text-black">Bespoke & Sesuai Kebutuhan</span></div>
                       <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-1 2xl:grid-cols-2">
                         <Link href={`/services/${service.slug}`} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-4 py-2 text-sm font-bold transition-colors hover:bg-[#F6BF75] ${focusStyle}`}>Rincian paket <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
                         <a href={waInquiry} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#4150B1] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanya paket</a>
@@ -197,6 +196,7 @@ export default function ServicesPage() {
           </div>
         </section>
 
+        {/* Custom Inquiry Callout */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
           <div className="grid border-2 border-black lg:grid-cols-[minmax(0,1.2fr)_22rem]">
             <div className="bg-black p-6 sm:p-9 text-white">

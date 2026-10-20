@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { DEFAULT_SCHOOLS } from '@/lib/schools';
+import Link from 'next/link';
 
 interface MemberData {
   id: string;
@@ -42,8 +42,6 @@ interface YearbookSummary {
   accent?: string;
 }
 
-const AVAILABLE_SCHOOLS = DEFAULT_SCHOOLS.map((s) => ({ id: s.id, name: s.name }));
-
 export default function AdminMembersPage() {
   const [members, setMembers] = useState<MemberData[]>([]);
   const [yearbooks, setYearbooks] = useState<YearbookSummary[]>([]);
@@ -51,6 +49,10 @@ export default function AdminMembersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [schoolFilter, setSchoolFilter] = useState('all');
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([]);
+  const [schoolsLoading, setSchoolsLoading] = useState(true);
+  const [schoolsError, setSchoolsError] = useState('');
+  const [schoolsVersion, setSchoolsVersion] = useState(0);
 
   // Modal form state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -58,8 +60,8 @@ export default function AdminMembersPage() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    schoolId: AVAILABLE_SCHOOLS[0].id,
-    schoolName: AVAILABLE_SCHOOLS[0].name,
+    schoolId: '',
+    schoolName: '',
     role: 'student' as 'student' | 'committee' | 'school_admin',
     password: '',
     assignedYearbookIds: [] as string[],
@@ -102,6 +104,7 @@ export default function AdminMembersPage() {
             setYearbooksLoadError(true);
           }
         }
+
       } catch (err) {
         if (isMounted) {
           setYearbooksLoadError(true);
@@ -122,6 +125,23 @@ export default function AdminMembersPage() {
     };
   }, [error]);
 
+  useEffect(() => {
+    let mounted = true;
+    async function loadSchools() {
+      try {
+        const res = await fetch('/api/admin/schools');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat daftar sekolah.');
+        if (!Array.isArray(data)) throw new Error('Respons daftar sekolah tidak valid.');
+        if (mounted) setSchools(data);
+      } catch (err) {
+        if (mounted) { setSchools([]); setSchoolsError(err instanceof Error ? err.message : 'Gagal memuat daftar sekolah.'); }
+      } finally { if (mounted) setSchoolsLoading(false); }
+    }
+    void loadSchools();
+    return () => { mounted = false; };
+  }, [schoolsVersion]);
+
   // Filtered members list
   const filteredMembers = useMemo(() => {
     return members.filter((m) => {
@@ -140,12 +160,13 @@ export default function AdminMembersPage() {
 
   // Open modal for new member
   const handleOpenCreate = () => {
+    if (schoolsLoading || schoolsError || !schools.length) return;
     setEditingMember(null);
     setFormData({
       name: '',
       email: '',
-      schoolId: AVAILABLE_SCHOOLS[0].id,
-      schoolName: AVAILABLE_SCHOOLS[0].name,
+      schoolId: schools[0]?.id || '',
+      schoolName: schools[0]?.name || '',
       role: 'student',
       password: '',
       assignedYearbookIds: [],
@@ -178,6 +199,11 @@ export default function AdminMembersPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
+
+    if (schoolsLoading || schoolsError || !schools.some((s) => s.id === formData.schoolId)) {
+      setFormError('Pilih sekolah yang terdaftar. Muat ulang katalog sekolah jika diperlukan.');
+      return;
+    }
 
     if (yearbooksLoadError) {
       setFormError('Katalog buku tahunan gagal dimuat dari server. Muat ulang halaman sebelum menyimpan.');
@@ -323,7 +349,7 @@ export default function AdminMembersPage() {
   // Metrics summary
   const totalMembers = members.length;
   const activeMembers = members.filter((m) => m.isActive).length;
-  const totalSchools = new Set(members.map((m) => m.schoolId)).size;
+  const totalSchools = schools.length;
   const totalAssignments = members.reduce(
     (acc, m) => acc + (m.assignedYearbookIds?.length || 0),
     0,
@@ -347,6 +373,7 @@ export default function AdminMembersPage() {
         <div>
           <Button
             onClick={handleOpenCreate}
+            disabled={schoolsLoading || Boolean(schoolsError) || !schools.length}
             className="flex min-h-11 items-center gap-2 rounded-[3px] border-2 border-black bg-[#FFE500] px-4 py-2 font-black text-black shadow-[3px_3px_0px_#000] hover:bg-[#ffe826] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000]"
           >
             <UserPlus className="size-4" aria-hidden="true" />
@@ -426,12 +453,22 @@ export default function AdminMembersPage() {
             className="min-h-11 rounded-[3px] border-2 border-black bg-[#F8F6EF] px-3 text-xs font-bold text-black focus:border-[#FD5392] focus:outline-none"
           >
             <option value="all">Semua Sekolah</option>
-            {AVAILABLE_SCHOOLS.map((s) => (
+            {schools.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
         </div>
       </div>
+
+      {schoolsLoading && <p role="status" className="text-sm font-semibold">Memuat daftar sekolah...</p>}
+      {schoolsError && <div className="border-2 border-black bg-[#FFF9F1] p-4">
+        <p role="alert" className="text-sm font-bold">{schoolsError}</p>
+        <Button type="button" variant="outline" className="mt-2 min-h-11" onClick={() => { setSchoolsLoading(true); setSchoolsError(''); setSchoolsVersion((v) => v + 1); }}>Coba muat sekolah lagi</Button>
+      </div>}
+      {!schoolsLoading && !schoolsError && !schools.length && <div className="border-2 border-black bg-[#FFF9F1] p-4">
+        <p role="status" className="text-sm font-semibold">Belum ada sekolah. Tambahkan melalui halaman Buku Digital terlebih dahulu.</p>
+        <Link href="/admin/yearbooks" className="mt-2 inline-flex min-h-11 items-center font-black underline">Kelola sekolah</Link>
+      </div>}
 
       {/* Members Table */}
       <div className="overflow-hidden rounded-[3px] border-2 border-black bg-white shadow-[4px_4px_0px_#000]">
@@ -630,7 +667,7 @@ export default function AdminMembersPage() {
                   <select
                     value={formData.schoolId}
                     onChange={(e) => {
-                      const selected = AVAILABLE_SCHOOLS.find((s) => s.id === e.target.value);
+                      const selected = schools.find((s) => s.id === e.target.value);
                       if (selected) {
                         setFormData((prev) => ({
                           ...prev,
@@ -642,7 +679,7 @@ export default function AdminMembersPage() {
                     }}
                     className="w-full min-h-11 rounded-[3px] border-2 border-black bg-[#F8F6EF] px-3 text-xs font-bold text-black focus:border-[#FD5392] focus:outline-none"
                   >
-                    {AVAILABLE_SCHOOLS.map((s) => (
+                    {schools.map((s) => (
                       <option key={s.id} value={s.id}>{s.name}</option>
                     ))}
                   </select>

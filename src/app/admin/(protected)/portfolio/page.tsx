@@ -24,6 +24,7 @@ import {
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
 import { AdminImageInput } from '@/components/admin/AdminImageInput';
+import { AdminGalleryUploader } from '@/components/admin/AdminGalleryUploader';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminPortfolioPage() {
@@ -45,6 +46,7 @@ export default function AdminPortfolioPage() {
     year: new Date().getFullYear(),
     description: '',
     cover_image: '',
+    gallery_images: [] as string[],
     video_url: '',
     has_ar: true,
     featured: false,
@@ -75,6 +77,7 @@ export default function AdminPortfolioPage() {
       year: new Date().getFullYear(),
       description: '',
       cover_image: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop',
+      gallery_images: ['https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop'],
       video_url: '',
       has_ar: true,
       featured: false,
@@ -99,6 +102,9 @@ export default function AdminPortfolioPage() {
       year: item.year,
       description: item.description,
       cover_image: item.cover_image,
+      gallery_images: item.gallery_images && item.gallery_images.length > 0 
+        ? [...item.gallery_images] 
+        : [item.cover_image],
       video_url: item.video_url || '',
       has_ar: item.has_ar,
       featured: item.featured,
@@ -129,15 +135,20 @@ export default function AdminPortfolioPage() {
 
     try {
       const isEditing = Boolean(editingItem);
+      const galleryImages = formData.gallery_images && formData.gallery_images.length > 0
+        ? formData.gallery_images
+        : [formData.cover_image];
+
       const saved = editingItem
         ? await updatePortfolioItem(editingItem.id, {
             ...formData,
             slug: generatedSlug,
+            gallery_images: galleryImages,
           })
         : Boolean(await addPortfolioItem({
             ...formData,
             slug: generatedSlug,
-            gallery_images: [formData.cover_image],
+            gallery_images: galleryImages,
           }));
       if (!saved) throw new Error('Portofolio gagal disimpan.');
 
@@ -441,6 +452,13 @@ export default function AdminPortfolioPage() {
                 aspectRatio="video"
               />
 
+              <AdminGalleryUploader
+                label="Galeri Foto Karya & Dokumentasi"
+                images={formData.gallery_images}
+                onChange={(imgs) => setFormData({ ...formData, gallery_images: imgs })}
+                helpText="Unggah atau masukkan URL foto-foto isi buku, layout, dan behind the scenes (maks 3 MB per foto)."
+              />
+
               <div className="space-y-1.5">
                 <label className="font-bold text-black">Deskripsi Konsep Karya</label>
                 <Textarea
@@ -448,6 +466,20 @@ export default function AdminPortfolioPage() {
                   placeholder="Ceritakan tema, keunikan layout, atau sesi photoshoot..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="border-2 border-black bg-white text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="font-bold text-black flex items-center justify-between">
+                  <span>Kesan & Ulasan Panitia Sekolah (Opsional)</span>
+                  <span className="text-[10px] text-neutral-500 font-normal">Ditampilkan sebagai ulasan klien di detail portofolio</span>
+                </label>
+                <Textarea
+                  rows={2}
+                  placeholder="contoh: 'Hasil cetak buku tebal dan warna sangat tajam. Fitur AR-nya bikin siswa dan ortu terpukau!' — Ketua Panitia"
+                  value={formData.client_feedback}
+                  onChange={(e) => setFormData({ ...formData, client_feedback: e.target.value })}
                   className="border-2 border-black bg-white text-xs"
                 />
               </div>

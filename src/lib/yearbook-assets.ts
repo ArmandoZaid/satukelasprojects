@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import sharp from 'sharp';
@@ -131,5 +131,20 @@ export async function readYearbookAsset(bookId: string, filename: string): Promi
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
+  }
+}
+
+export async function deleteYearbookAsset(bookId: string, filename: string): Promise<boolean> {
+  if (!isSafeYearbookAssetBookId(bookId) || !isSafeYearbookAssetFilename(filename)) return false;
+  try {
+    if (isServerSupabaseConfigured()) {
+      const bucket = await privateBucket();
+      await bucket.remove([`${bookId}/${filename}`]);
+      return true;
+    }
+    await unlink(join(assetDirectory(bookId), filename)).catch(() => {});
+    return true;
+  } catch {
+    return false;
   }
 }

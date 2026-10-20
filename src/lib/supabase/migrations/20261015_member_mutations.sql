@@ -105,12 +105,16 @@ BEGIN
     WHERE trim(yb_id) <> '';
 
     -- Lock candidate yearbooks with FOR SHARE and ensure all exist and match school_id
+    WITH locked_yearbooks AS (
+      SELECT id
+      FROM public.yearbooks
+      WHERE id = ANY(v_clean_yearbook_ids)
+        AND school_id = v_school_id
+      FOR SHARE
+    )
     SELECT count(*)
     INTO v_yearbook_count
-    FROM public.yearbooks
-    WHERE id = ANY(v_clean_yearbook_ids)
-      AND school_id = v_school_id
-    FOR SHARE;
+    FROM locked_yearbooks;
 
     IF v_yearbook_count <> array_length(v_clean_yearbook_ids, 1) THEN
       RAISE EXCEPTION 'Satu atau lebih yearbook ID tidak valid atau tidak dimiliki sekolah %', v_school_id;

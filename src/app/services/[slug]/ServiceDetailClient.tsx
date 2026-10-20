@@ -8,7 +8,6 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getServiceBySlug, getSiteSettings } from '@/lib/data-service';
-import { formatCurrency } from '@/lib/utils';
 import { ServiceItem, SiteSettings } from '@/types';
 import { ArrowLeft, Check, MessageSquare, RefreshCw } from 'lucide-react';
 
@@ -165,8 +164,13 @@ export default function ServiceDetailClient() {
             </div>
             <div className="border-t-2 border-black lg:col-span-5 lg:border-l-2 lg:border-t-0"><Image src={service.image_url} alt={service.title} width={900} height={675} sizes="(min-width: 1024px) 42vw, 100vw" className="aspect-[4/3] h-full w-full object-cover" /></div>
             <div className="grid border-t-2 border-black md:grid-cols-2 lg:col-span-12 lg:grid-cols-[1fr_22rem]">
-              <div className="bg-[#F6BF75] p-5 sm:p-6"><span className="block text-xs font-bold">Estimasi mulai dari</span><span className="mt-1 block text-2xl font-black sm:text-3xl">{service.starting_price ? formatCurrency(service.starting_price) : 'Menyesuaikan proyek'}{service.starting_price && service.slug === 'buku-tahunan-sekolah-ar' && <span className="text-sm font-bold"> / siswa</span>}</span></div>
-              <div className="border-t-2 border-black p-5 sm:p-6 md:border-l-2 md:border-t-0"><a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#4150B1] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Tanya paket ini</a></div>
+              <div className="bg-[#F8F6EF] p-5 sm:p-6">
+                <span className="block text-xs font-bold uppercase tracking-wider text-neutral-600">Konsultasi Paket</span>
+                <span className="mt-1 block text-lg font-black sm:text-xl text-black">Spesifikasi & Fasilitas Disesuaikan Kebutuhan Angkatan</span>
+              </div>
+              <div className="border-t-2 border-black p-5 sm:p-6 md:border-l-2 md:border-t-0">
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#4150B1] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Tanya paket ini</a>
+              </div>
             </div>
           </div>
         </section>

@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    '/api/pdfjs/**': [
+      './node_modules/pdfjs-dist/build/pdf.worker.min.mjs',
+      './node_modules/pdfjs-dist/cmaps/*.bcmap',
+      './node_modules/pdfjs-dist/standard_fonts/*.{pfb,ttf}',
+      './node_modules/pdfjs-dist/wasm/*.{wasm,js}',
+    ],
+  },
   images: {
     remotePatterns: [
       {

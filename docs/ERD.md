@@ -118,6 +118,11 @@ erDiagram
         string hero_headline
         text hero_subheadline
         boolean ar_feature_active
+        string logo_url
+        string logo_alt
+        integer logo_height
+        string logo_variant
+        string favicon_url
         string seo_title
         string seo_description
         string seo_keywords
@@ -133,6 +138,20 @@ erDiagram
         timestamp updated_at
     }
 
+    LOGOS {
+        string id PK
+        string name
+        string image_url
+        string type
+        boolean is_active
+        string alt_text
+        text notes
+        integer width
+        integer height
+        timestamp created_at
+        timestamp updated_at
+    }
+
     SCHOOLS ||--o{ MEMBERS : "enrolls"
     SCHOOLS ||--o{ YEARBOOKS : "publishes"
     MEMBERS ||--o{ MEMBER_YEARBOOK_ASSIGNMENTS : "has_access"
@@ -143,7 +162,10 @@ erDiagram
         string slug UK
         string name
         string city
+        integer established_year
+        text address
         timestamp created_at
+        timestamp updated_at
     }
 
     MEMBERS {
@@ -173,6 +195,7 @@ erDiagram
         string ink
         boolean featured
         text_arr tags
+        jsonb pdf
         jsonb pages
         boolean is_published
         timestamp created_at
@@ -270,6 +293,11 @@ Menyimpan data narahubung resmi dan teks presentasi dinamis. Menggunakan satu ba
 | `hero_headline` | `TEXT` | Yes | NULL | Teks judul utama pada halaman beranda |
 | `hero_subheadline`| `TEXT` | Yes | NULL | Teks pengantar pada halaman beranda |
 | `ar_feature_active`| `BOOLEAN`| Yes | `true` | Status penonjolan promo Yearbook AR |
+| `logo_url` | `TEXT` | Yes | NULL | URL file gambar logo aktif |
+| `logo_alt` | `TEXT` | Yes | `'Satukelas Projects'` | Teks alternatif aksesibilitas logo |
+| `logo_height` | `INTEGER` | Yes | `40` | Tinggi logo dalam pixel |
+| `logo_variant` | `TEXT` | Yes | `'logo_only'` | Variasi tampilan logo (`logo_only`, `logo_with_text`) |
+| `favicon_url` | `TEXT` | Yes | NULL | URL favicon kustom |
 | `updated_at` | `TIMESTAMPTZ`| No | `now()` | Waktu pembaruan terakhir |
 
 ---
@@ -299,18 +327,58 @@ Menyimpan artikel editorial dengan status publikasi dan metadata SEO individual.
 
 Field `seo_title`, `seo_description`, `seo_keywords`, `seo_canonical_url`, `seo_image`, dan `seo_no_index` juga tersedia pada `settings`, `services`, dan `portfolio`. Metadata global memakai `settings`, sedangkan route detail memakai record terkait.
 
-### 2.6. Entitas Buku Tahunan Privat Berbasis Sekolah
+---
+
+### 2.6. Tabel `logos` (Pustaka Identitas Visual & Logo Brand)
+
+Menyimpan pustaka logo, simbol, dan aset branding dengan status keaktifan (`is_active`).
+
+| Kolom | Tipe Data | Nullable | Default | Deskripsi |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | - | Primary Key unik (contoh: `logo-primary-dark`) |
+| `name` | `TEXT` | No | - | Nama label logo (contoh: *Logo Utama Gelap*) |
+| `image_url` | `TEXT` | No | - | URL aset media logo (storage path atau remote) |
+| `type` | `TEXT` | No | `'primary'` | Kategori: `'primary'`, `'secondary'`, `'monogram'`, `'favicon'` |
+| `is_active` | `BOOLEAN` | No | `false` | Menandakan logo aktif pada header/footer |
+| `alt_text` | `TEXT` | No | `'Satukelas Projects'` | Teks alternatif aksesibilitas |
+| `notes` | `TEXT` | Yes | NULL | Catatan penggunaan internal |
+| `width` | `INTEGER` | Yes | NULL | Dimensi lebar gambar asli |
+| `height` | `INTEGER` | Yes | NULL | Dimensi tinggi gambar asli |
+| `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu ditambahkan |
+| `updated_at` | `TIMESTAMPTZ` | No | `now()` | Waktu terakhir diperbarui |
+
+---
+
+### 2.7. Entitas Buku Tahunan Privat Berbasis Sekolah
 
 #### Tabel `schools` (Daftar Sekolah Mitra)
-Menyimpan identitas resmi sekolah yang bekerja sama dengan Satukelas Projects.
+Sumber kanonis identitas sekolah untuk CRUD admin di `/admin/yearbooks` serta pilihan/filter sekolah pada upload PDF dan `/admin/members`. Tidak ada registrasi sekolah/member mandiri publik.
 
 | Nama Kolom | Tipe Data | Nullable | Default | Keterangan |
 |---|---|---|---|---|
-| `id` | `TEXT` | No | - | Primary Key (contoh: `sch-cakrawala`) |
-| `slug` | `TEXT` | No | - | Slug unik sekolah (contoh: `sekolah-demo-cakrawala`) |
-| `name` | `TEXT` | No | - | Nama resmi sekolah (contoh: *SMA Cakrawala Surabaya*) |
-| `city` | `TEXT` | Yes | `'Surabaya'` | Kota/lokasi sekolah |
+| `id` | `TEXT` | No | Dikelola server | Primary Key unik; tetap saat nama/kota diubah agar relasi tidak berpindah |
+| `slug` | `TEXT` | No | Dikelola server | Slug unik sekolah; bukan input wajib admin |
+| `name` | `TEXT` | No | - | Nama resmi sekolah, wajib tidak kosong setelah trim |
+| `city` | `TEXT` | No | - | Kota/lokasi sekolah, wajib tidak kosong setelah trim; tanpa default Surabaya diam-diam |
+| `established_year` | `INTEGER` | Yes | NULL | Tahun berdiri opsional, bilangan bulat valid bila diisi; bukan tahun/angkatan buku |
+| `address` | `TEXT` | Yes | NULL | Alamat sekolah opsional |
 | `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu data dibuat |
+| `updated_at` | `TIMESTAMPTZ` | Yes | NULL | Waktu perubahan terakhir; dapat belum tersedia pada data legacy |
+
+**Validasi mutasi:** Client dan server mewajibkan `name`/`city`; nilai kosong/whitespace ditolak. Tahun berdiri dan alamat dapat dikosongkan kembali saat edit (NULL/tidak ada nilai), bukan mempertahankan nilai lama diam-diam. Semua operasi memerlukan admin terotorisasi; keberhasilan dilaporkan setelah persistensi berhasil.
+
+#### Integritas Relasi & Penghapusan Sekolah
+- `members.school_id` dan `yearbooks.school_id` wajib menunjuk sekolah tersimpan yang ada; ID tak dikenal/terhapus ditolak saat simpan member atau upload PDF. Nama sekolah bebas dari client maupun konstanta seed bukan sumber identitas kanonis.
+- Setelah konfirmasi admin, server memeriksa ulang seluruh referensi buku dan member, termasuk buku draft dan member nonaktif. Jika ada salah satunya, penghapusan sekolah ditolak dengan alasan yang jelas; semua record dan assignment tetap utuh. Kegagalan memeriksa dependensi juga harus menolak hapus.
+- Aturan relasi sekolah adalah **RESTRICT/NO ACTION**, bukan cascade ke buku/member. Constraint/transaksi cloud harus melindungi dari referensi bersamaan; pemeriksaan UI saja tidak cukup. Cascade pada `member_yearbook_assignments` tetap berlaku hanya saat member atau buku memang dihapus melalui alurnya sendiri.
+- Sekolah tanpa dependensi dapat dihapus setelah konfirmasi. Lookup berdasarkan ID yang sudah dihapus harus menghasilkan tidak ditemukan, bukan mengambil kembali entri `DEFAULT_SCHOOLS`.
+
+#### Persistensi Sekolah, Seed Lokal & Cloud Fail-Closed
+- Mode lokal menyimpan daftar di `<SATUKELAS_LOCAL_DATA_DIR atau .satukelas-data>/schools.json`. Default hanya untuk inisialisasi store lokal yang belum pernah dibuat. File tersimpan `[]` adalah daftar kosong yang sah; jangan seed ulang/merge default pada pembacaan, lookup, refresh, atau restart sehingga sekolah terhapus muncul kembali.
+- File lokal rusak atau gagal dibaca/ditulis adalah error, bukan alasan membuat seed baru. Tidak ada sumber sekolah dari browser localStorage.
+- Mode cloud hanya memakai tabel Supabase `schools`, termasuk field opsional tahun berdiri/alamat. Hasil `[]` bukan error dan tidak memicu default. Konfigurasi cloud parsial, client/kredensial tidak tersedia, atau kegagalan baca/tulis/hapus/pemeriksaan relasi harus fail-closed tanpa fallback disk/seed, tanpa penggabungan sumber, dan tanpa respons sukses semu. Lokal hanya berlaku bila cloud tidak dikonfigurasi.
+- Daftar di kedua layar admin diperbarui dari sumber yang sama setelah mutasi/reload. Loading/error bukan daftar kosong: operasi yang membutuhkan sekolah valid diblokir sampai pemuatan berhasil, bukan memakai pilihan demo atau menghapus assignment lama.
+- Ini adalah kontrak skema/perilaku yang wajib dipenuhi; penerapan/perbaikan constraint dan migrasi cloud dilakukan terpisah, bukan klaim bahwa SQL sudah dieksekusi oleh perubahan dokumentasi ini.
 
 #### Tabel `members` (Akun Siswa/Anggota Terdaftar)
 Menyimpan data anggota terdaftar yang memiliki izin mengakses buku tahunan digital. **Tidak ada registrasi mandiri publik**; akun dibuat dan di-assign secara eksplisit oleh admin studio.
@@ -327,27 +395,28 @@ Menyimpan data anggota terdaftar yang memiliki izin mengakses buku tahunan digit
 | `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu anggota didaftarkan |
 | `updated_at` | `TIMESTAMPTZ` | No | `now()` | Waktu terakhir data diperbarui |
 
-#### Tabel `yearbooks` (Metadata dan Halaman Buku Digital)
-Menyimpan publikasi buku tahunan digital yang terisolasi per sekolah.
+#### Tabel `yearbooks` (Metadata Otomatis dan PDF Buku Digital)
+Menyimpan publikasi buku tahunan digital yang terisolasi per sekolah. Alur admin baru hanya memilih sekolah dan mengunggah PDF; kolom metadata tetap tersedia untuk kompatibilitas data, bukan field input admin. Descriptor `pdf` adalah sumber halaman buku baru; `pages` dipertahankan untuk pembacaan buku legacy.
 
 | Nama Kolom | Tipe Data | Nullable | Default | Keterangan |
 |---|---|---|---|---|
 | `id` | `TEXT` | No | - | Primary Key (contoh: `yb-cakrawala-2026`) |
 | `school_id` | `TEXT` | No | - | Foreign Key mengarah ke `schools(id)` |
-| `slug` | `TEXT` | No | - | Slug unik buku (contoh: `ruang-bertumbuh-2026`) |
-| `title` | `TEXT` | No | - | Judul buku tahunan |
-| `cohort` | `TEXT` | No | - | Angkatan (contoh: *Angkatan 2026*) |
-| `year` | `INTEGER` | No | - | Tahun kelulusan |
-| `edition` | `TEXT` | Yes | NULL | Edisi/versi buku |
-| `description` | `TEXT` | Yes | NULL | Deskripsi tema editorial buku |
+| `slug` | `TEXT` | No | - | Slug unik dibuat otomatis; tetap sama saat PDF diganti |
+| `title` | `TEXT` | No | - | Judul otomatis dari nama file PDF, bukan input admin |
+| `cohort` | `TEXT` | No | - | Metadata angkatan otomatis/legacy; bukan input admin |
+| `year` | `INTEGER` | No | - | Tahun 2000–2100 dari nama file PDF, atau tahun berjalan bila tidak ditemukan |
+| `edition` | `TEXT` | Yes | NULL | Metadata edisi otomatis/legacy; bukan input admin |
+| `description` | `TEXT` | Yes | NULL | Metadata deskripsi otomatis/legacy; bukan input admin |
 | `accent` | `TEXT` | Yes | `'#FD5392'` | Kode warna aksen primer buku |
 | `secondary` | `TEXT` | Yes | `'#4150B1'` | Kode warna sekunder buku |
 | `paper` | `TEXT` | Yes | `'#FFF9F1'` | Warna latar lembar baca |
 | `ink` | `TEXT` | Yes | `'#111111'` | Warna teks lembar baca |
 | `featured` | `BOOLEAN` | Yes | `false` | Penanda sorotan di katalog sekolah |
 | `tags` | `TEXT[]` | Yes | `'{}'` | Label karakteristik/fitur buku |
-| `pages` | `JSONB` | No | `'[]'` | Struktur halaman (nomor, kind, layout, judul, teks, slot foto) |
-| `is_published` | `BOOLEAN` | No | `false` | Status terbit buku |
+| `pdf` | `JSONB` | Yes | NULL | Descriptor privat `{url, filename, originalName, pageCount, size}`; opsional pada `YearbookRecord`, terisi untuk alur PDF-only |
+| `pages` | `JSONB` | No | `'[]'` | Struktur halaman legacy; buku PDF tidak menyimpan hasil konversi halaman di sini |
+| `is_published` | `BOOLEAN` | No | `false` | Default kolom tetap draft; handler upload PDF baru menetapkan `true`, tanpa membuat assignment |
 | `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu buku dibuat |
 
 #### Tabel `member_yearbook_assignments` (Relasi Assignment Buku per Member)
@@ -361,18 +430,31 @@ Tabel junction many-to-many yang menghubungkan akun member ke buku tahunan yang 
 
 **Constraint:** PRIMARY KEY (`member_id`, `yearbook_id`). Satu member tidak dapat di-assign ke buku yang sama dua kali.
 
-#### Aset Privat dan Struktur Halaman
-- `yearbooks.cover_image` menyimpan path opsional ke `/api/yearbooks/{id}/assets/{uuid}.{jpg|png|webp}`, bukan URL publik/signed URL.
-- `pages` memuat `number` berurutan mulai 0, `kind`, `layout`, `kicker`, `title`, opsional `body`, `quote`, `items`, `accent`, dan `photos: [{src, alt, caption?}]`. Maksimal 300 halaman dan 12 foto per halaman. Semua referensi foto harus ke aset buku yang sama.
-- Bucket `satukelas-yearbooks-private` bersifat private; akses Storage hanya melalui service role server. Tidak ada policy anon/authenticated yang mengizinkan bucket ini; bucket publik `satukelas-media` terpisah.
-- Mode lokal menyimpan aset di `<SATUKELAS_LOCAL_DATA_DIR atau .satukelas-data>/private-yearbook-assets/{bookId}/`, di luar `public`. Konfigurasi cloud parsial atau Storage error tidak boleh fallback ke disk.
-- Upload dan penyimpanan metadata merupakan dua operasi. Menghapus slot/halaman/buku mencabut akses, tetapi tidak menghapus blob lebih dahulu; orphan privat dipertahankan sampai proses retensi/cleanup terpisah disetujui. Tidak ada garbage collection otomatis pada tahap ini.
+#### Descriptor PDF dan Kontrak Upload
+- `YearbookRecord.pdf` opsional; kolom Supabase `yearbooks.pdf` berupa JSONB nullable. Isinya `url` (path proxy same-origin `/api/yearbooks/{id}/pdf/{filename}`), `filename` (nama file penyimpanan), `originalName` (nama file upload), `pageCount` (jumlah halaman hasil parsing), dan `size` (ukuran byte). `url` bukan URL eksternal, publik, atau signed URL.
+- `POST /api/admin/yearbooks/pdf` menerima multipart `{schoolId, file, yearbookId?}` khusus admin terdaftar/terotorisasi. `schoolId` harus ada dalam data sekolah kanonis; identitas sekolah tidak diambil dari nama bebas client. Tidak ada input metadata, cover, atau editor halaman pada UI admin.
+- Validasi server: maksimal 50 MiB dan 1.000 halaman, signature PDF, parsing `pdf-lib`, dan jumlah halaman sebenarnya. Non-PDF, PDF terenkripsi, korup/tidak dapat diparse, kosong, atau melewati batas ditolak sebelum record buku diubah.
+- Buku baru mendapat ID/slug otomatis, judul dari nama file, tahun valid 2000–2100 pada nama file atau tahun berjalan, dan metadata lain secara otomatis. Handler membuat buku terbit (`is_published = true`) tetapi tidak membuat relasi `member_yearbook_assignments` atau menambah `assignedYearbookIds` member.
+- Penggantian dengan `yearbookId` hanya untuk buku dari sekolah yang sama. ID, slug, relasi assignment, dan status publikasi dipertahankan; descriptor PDF serta metadata otomatis diperbarui dari file baru. File lama tidak lagi cocok dengan descriptor aktif dan tidak dapat diakses melalui proxy.
+
+#### Penyimpanan Privat dan Proxy PDF
+- Mode lokal menyimpan PDF di `<SATUKELAS_LOCAL_DATA_DIR atau .satukelas-data>/private-yearbooks/{bookId}/`, di luar `public` dan terpisah dari aset gambar legacy.
+- Mode cloud memakai bucket private `satukelas-yearbooks-private`; akses Storage hanya melalui service role server. Tidak ada policy anon/authenticated yang mengizinkan akses langsung; bucket publik `satukelas-media` terpisah. Konfigurasi cloud parsial atau Storage error tidak boleh fallback ke disk.
+- `GET /api/yearbooks/[id]/pdf/[filename]` memeriksa descriptor aktif dan nama file yang persis cocok pada setiap request. Admin terotorisasi dapat preview termasuk draft; member harus aktif, satu sekolah, memiliki assignment eksplisit, dan bukunya terbit.
+- URL salah, descriptor tidak cocok, file lama setelah penggantian, buku tidak dikenal, dan akses tanpa izin menghasilkan 404 seragam. Respons memakai `Cache-Control: private, no-store` dan `Vary: Cookie`; browser tidak menerima URL Storage langsung.
+- Penggantian/penghapusan record mencabut akses ke blob yang tidak lagi direferensikan; penghapusan fisik blob dan kebijakan retensi/cleanup adalah urusan terpisah, bukan jaminan dari cascade assignment.
+
+#### Kompatibilitas Halaman dan Aset Legacy
+- Buku lama tanpa `pdf` tetap dapat dibaca dari `pages[]`; UI admin tidak lagi menawarkan editor metadata, tema, cover, atau halaman. Kolom warna/edisi/tags lama bukan kebutuhan input pada alur PDF-only.
+- `pages` legacy memuat `number` berurutan mulai 0, `kind`, `layout`, `kicker`, `title`, opsional `body`, `quote`, `items`, `accent`, dan `photos: [{src, alt, caption?}]`. Batas legacy 300 halaman/12 foto per halaman tidak berlaku pada PDF yang dibatasi 1.000 halaman. Referensi foto harus ke aset buku yang sama.
+- `cover_image` dan foto legacy memakai proxy `/api/yearbooks/{id}/assets/{filename}` serta direktori lokal `private-yearbook-assets/{bookId}/`, bukan URL publik/signed URL. Dukungan baca ini tidak mengaktifkan kembali upload gambar/editor pada UI admin.
 
 #### Semantik Revokasi Akses Instan (Real-time Revocation)
 1. **Penghapusan Member:** Menghapus baris pada `members` mengeksekusi `CASCADE` ke `member_yearbook_assignments`. Sesi cookie member segera ditolak pada request berikutnya.
-2. **Penarikan Publikasi (`is_published = false`):** Segera memblokir akses baca di katalog dan reader tanpa menunggu sesi berakhir. Query reader merespons dengan HTTP 404 seragam.
-3. **Pencabutan Assignment:** Menghapus relasi pada `member_yearbook_assignments` langsung mengeluarkan buku terkait dari katalog dan reader milik member tersebut.
-4. **Penghapusan Buku:** Menghapus baris pada `yearbooks` mengeksekusi `CASCADE` ke `member_yearbook_assignments` dan menghapus data halaman secara permanen.
+2. **Penarikan Publikasi (`is_published = false`):** Memblokir akses member pada katalog, reader, dan request proxy PDF berikutnya tanpa menunggu sesi berakhir; akses langsung ditolak dengan HTTP 404 seragam.
+3. **Pencabutan Assignment:** Menghapus relasi pada `member_yearbook_assignments` langsung mengeluarkan buku dari katalog member dan menolak request reader/PDF berikutnya.
+4. **Penghapusan Buku:** Menghapus baris pada `yearbooks` mengeksekusi `CASCADE` ke `member_yearbook_assignments`, menghapus metadata/descriptor/halaman, dan menolak akses ke blob pada request berikutnya. Cascade ini bukan jaminan penghapusan fisik blob Storage/disk.
+5. **Penonaktifan Member:** `members.is_active = false` menolak akses katalog, reader, dan proxy PDF pada request berikutnya. Byte yang sudah dimuat ke browser tidak dapat ditarik kembali oleh revokasi server.
 
 #### Prosedur Transaksi Atomik (`public.admin_save_member`)
 Untuk mencegah orphaned assignment atau inkonsistensi saat admin membuat atau mengedit member, sistem menggunakan stored procedure PostgreSQL `public.admin_save_member(p_member jsonb, p_yearbook_ids text[], p_create boolean)`:
@@ -394,7 +476,9 @@ Supabase PostgreSQL melindungi data dengan aturan kebijakan berikut:
 | `leads` | `INSERT` (Create Only) | `INSERT` (Create Only) | `ALL` (CRUD) | Publik bisa mengirim form penawaran; nomor WA klien tidak boleh dibaca publik. |
 | `testimonials` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan ulasan positif kepada pengunjung. |
 | `settings` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan kontak WA ke pengunjung; admin mengubah tujuan nomor. |
+| `homepage_content` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan konfigurasi urutan section dan headline beranda publik. |
+| `logos` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan pustaka logo brand publik; admin mengunggah dan memilih logo aktif. |
 | `schools` | `DENY` (Tidak ada akses) | `SELECT` hanya sekolah miliknya (`id = member.school_id`) | `ALL` (CRUD) | Anonim dilarang melihat daftar sekolah; member hanya melihat data sekolahnya sendiri. |
 | `members` | `DENY` (Tidak ada akses) | `SELECT` hanya profil miliknya (`id = auth.uid()`) | `ALL` (CRUD) | Informasi anggota tertutup rapat dari anonim dan anggota sekolah lain. |
-| `yearbooks` | `DENY` (Tidak ada akses) | `SELECT` jika `is_published = true AND school_id = member.school_id AND id IN (SELECT yearbook_id FROM member_yearbook_assignments WHERE member_id = auth.uid())` | `ALL` (CRUD) | Buku digital terisolasi per sekolah dan per assignment. Member hanya dapat membaca buku yang di-assign kepadanya. |
+| `yearbooks` | `DENY` (Tidak ada akses) | `SELECT` jika `member.is_active = true AND is_published = true AND school_id = member.school_id AND id IN (SELECT yearbook_id FROM member_yearbook_assignments WHERE member_id = auth.uid())` | `ALL` (CRUD) | Buku digital terisolasi per sekolah dan per assignment. Izin metadata tidak memberi akses Storage langsung; proxy PDF memeriksa ulang syarat yang sama. |
 | `member_yearbook_assignments` | `DENY` (Tidak ada akses) | `SELECT` hanya assignment miliknya (`member_id = auth.uid()`) | `ALL` (CRUD) | Member hanya melihat buku yang di-assign; admin mengelola seluruh assignment. |

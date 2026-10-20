@@ -55,7 +55,7 @@ function setLocal<T>(key: string, data: T) {
   }
 }
 
-async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos', fallback: T): Promise<T> {
+async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos' | 'testimonials', fallback: T): Promise<T> {
   if (typeof window === 'undefined') return fallback;
   try {
     const response = await fetch(`/api/admin/content/${resource}`, { cache: 'no-store' });
@@ -66,7 +66,7 @@ async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'serv
   }
 }
 
-async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos', data: T): Promise<boolean> {
+async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos' | 'testimonials', data: T): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   try {
     const response = await fetch(`/api/admin/content/${resource}`, {
@@ -201,6 +201,43 @@ export async function saveServices(services: ServiceItem[]): Promise<boolean> {
     }
   }
   return saveLocalAdminContent('services', services);
+}
+
+export async function addServiceItem(item: Omit<ServiceItem, 'id'>): Promise<ServiceItem> {
+  const current = await getServices();
+  const newItem: ServiceItem = {
+    ...item,
+    id: `service-${Date.now()}`,
+  };
+  const updated = [...current, newItem];
+  const saved = await saveServices(updated);
+  if (!saved) throw new Error('Layanan gagal disimpan.');
+  return newItem;
+}
+
+export async function updateServiceItem(id: string, updates: Partial<ServiceItem>): Promise<boolean> {
+  const current = await getServices();
+  const index = current.findIndex(s => s.id === id);
+  if (index === -1) return false;
+
+  current[index] = { ...current[index], ...updates };
+  return saveServices(current);
+}
+
+export async function deleteServiceItem(id: string): Promise<boolean> {
+  const current = await getServices();
+  const filtered = current.filter(s => s.id !== id);
+  setLocal(STORAGE_KEYS.SERVICES, filtered);
+
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data, error } = await supabase.from('services').delete().eq('id', id).select('id');
+      return mutationAffectedExpectedRows(data, error, [id]);
+    }
+  }
+
+  return saveLocalAdminContent('services', filtered);
 }
 
 // -------------------------------------------------------------
@@ -349,7 +386,59 @@ export async function getTestimonials(): Promise<Testimonial[]> {
       if (data && data.length > 0) return data as Testimonial[];
     }
   }
-  return getLocal<Testimonial[]>(STORAGE_KEYS.TESTIMONIALS, INITIAL_TESTIMONIALS);
+  const browserFallback = getLocal<Testimonial[]>(STORAGE_KEYS.TESTIMONIALS, INITIAL_TESTIMONIALS);
+  return getLocalAdminContent<Testimonial[]>('testimonials', browserFallback);
+}
+
+export async function saveTestimonials(items: Testimonial[]): Promise<boolean> {
+  setLocal(STORAGE_KEYS.TESTIMONIALS, items);
+
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data, error } = await supabase.from('testimonials').upsert(items).select('id');
+      return mutationAffectedExpectedRows(data, error, items.map((item) => item.id));
+    }
+  }
+
+  return saveLocalAdminContent('testimonials', items);
+}
+
+export async function addTestimonial(item: Omit<Testimonial, 'id'>): Promise<Testimonial> {
+  const current = await getTestimonials();
+  const newItem: Testimonial = {
+    ...item,
+    id: `test-${Date.now()}`,
+  };
+  const updated = [newItem, ...current];
+  const saved = await saveTestimonials(updated);
+  if (!saved) throw new Error('Testimoni gagal disimpan.');
+  return newItem;
+}
+
+export async function updateTestimonial(id: string, updates: Partial<Testimonial>): Promise<boolean> {
+  const current = await getTestimonials();
+  const index = current.findIndex(t => t.id === id);
+  if (index === -1) return false;
+
+  current[index] = { ...current[index], ...updates };
+  return saveTestimonials(current);
+}
+
+export async function deleteTestimonial(id: string): Promise<boolean> {
+  const current = await getTestimonials();
+  const filtered = current.filter(t => t.id !== id);
+  setLocal(STORAGE_KEYS.TESTIMONIALS, filtered);
+
+  if (isSupabaseConfigured()) {
+    const supabase = createClient();
+    if (supabase) {
+      const { data, error } = await supabase.from('testimonials').delete().eq('id', id).select('id');
+      return mutationAffectedExpectedRows(data, error, [id]);
+    }
+  }
+
+  return saveLocalAdminContent('testimonials', filtered);
 }
 
 // -------------------------------------------------------------

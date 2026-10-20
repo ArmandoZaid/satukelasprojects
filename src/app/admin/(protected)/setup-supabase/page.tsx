@@ -267,8 +267,22 @@ CREATE TABLE IF NOT EXISTS public.schools (
   slug TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL,
   city TEXT DEFAULT 'Surabaya',
-  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+  established_year INTEGER,
+  address TEXT,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Seed default schools agar relasi foreign key members & yearbooks terpenuhi pada instalasi database baru
+INSERT INTO public.schools (id, slug, name, city)
+VALUES
+  ('school-cakrawala', 'sekolah-demo-cakrawala', 'Sekolah Demo Cakrawala', 'Surabaya'),
+  ('school-arunika', 'sekolah-demo-arunika', 'Sekolah Demo Arunika', 'Surabaya'),
+  ('school-nawasena', 'sekolah-demo-nawasena', 'Sekolah Demo Nawasena', 'Surabaya')
+ON CONFLICT (id) DO UPDATE SET
+  slug = EXCLUDED.slug,
+  name = EXCLUDED.name,
+  city = EXCLUDED.city;
 
 -- 8. Tabel Members (Akun Anggota / Siswa Terdaftar Per Sekolah)
 CREATE TABLE IF NOT EXISTS public.members (
@@ -303,6 +317,7 @@ CREATE TABLE IF NOT EXISTS public.yearbooks (
   featured BOOLEAN DEFAULT false,
   tags TEXT[] DEFAULT '{}',
   pages JSONB NOT NULL DEFAULT '[]'::jsonb,
+  pdf JSONB,
   is_published BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
@@ -379,19 +394,22 @@ CREATE POLICY "Public Read Bucket" ON storage.objects FOR SELECT USING (bucket_i
 DROP POLICY IF EXISTS "Auth Upload Bucket" ON storage.objects;
 CREATE POLICY "Auth Upload Bucket" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'satukelas-media');
 
--- Storage bucket privat untuk Gambar Buku Tahunan (Service-role only proxy)
+ALTER TABLE public.yearbooks
+  ADD COLUMN IF NOT EXISTS pdf JSONB;
+
+-- Storage bucket privat untuk Dokumen PDF dan Media Buku Tahunan (Service-role only proxy)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'satukelas-yearbooks-private',
   'satukelas-yearbooks-private',
   false,
-  3145728,
-  ARRAY['image/jpeg', 'image/png', 'image/webp']
+  52428800,
+  ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 )
 ON CONFLICT (id) DO UPDATE SET
   public = false,
-  file_size_limit = 3145728,
-  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp'];
+  file_size_limit = 52428800,
+  allowed_mime_types = ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
 DROP POLICY IF EXISTS "Deny Public Read Private Yearbooks" ON storage.objects;
 CREATE POLICY "Deny Public Read Private Yearbooks"
@@ -506,12 +524,16 @@ BEGIN
     FROM unnest(p_yearbook_ids) AS yb_id
     WHERE trim(yb_id) <> '';
 
+    WITH locked_yearbooks AS (
+      SELECT id
+      FROM public.yearbooks
+      WHERE id = ANY(v_clean_yearbook_ids)
+        AND school_id = v_school_id
+      FOR SHARE
+    )
     SELECT count(*)
     INTO v_yearbook_count
-    FROM public.yearbooks
-    WHERE id = ANY(v_clean_yearbook_ids)
-      AND school_id = v_school_id
-    FOR SHARE;
+    FROM locked_yearbooks;
 
     IF v_yearbook_count <> array_length(v_clean_yearbook_ids, 1) THEN
       RAISE EXCEPTION 'Satu atau lebih yearbook ID tidak valid atau tidak dimiliki sekolah %', v_school_id;
@@ -587,7 +609,7 @@ GRANT EXECUTE ON FUNCTION public.admin_save_member(jsonb, text[], boolean) TO se
 
 export default function SetupSupabasePage() {
   const [copied, setCopied] = useState(false);
-  const [supabaseConnected] = useState(() => (typeof window !== 'undefined' ? isSupabaseConfigured() : false));
+  const supabaseConnected = isSupabaseConfigured();
 
   const handleCopy = () => {
     navigator.clipboard.writeText(SQL_SCHEMA);
