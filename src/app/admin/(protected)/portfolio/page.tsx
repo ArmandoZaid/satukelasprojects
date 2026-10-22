@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,9 +9,13 @@ import {
   getPortfolio, 
   addPortfolioItem, 
   updatePortfolioItem, 
-  deletePortfolioItem 
+  deletePortfolioItem,
+  getPortfolioCategories,
+  addPortfolioCategory,
+  deletePortfolioCategory,
 } from '@/lib/data-service';
-import { PortfolioItem, CategoryType } from '@/types';
+import { PortfolioItem, CategoryType, PortfolioCategory } from '@/types';
+import { INITIAL_PORTFOLIO_CATEGORIES } from '@/lib/data/mock-data';
 import {
   Plus,
   Search,
@@ -20,6 +24,7 @@ import {
   Edit3,
   Eye,
   X,
+  Tags,
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
@@ -29,13 +34,22 @@ import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminPortfolioPage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
+  const [categories, setCategories] = useState<PortfolioCategory[]>(INITIAL_PORTFOLIO_CATEGORIES);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const { success, error } = useAdminFeedback();
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
+
+  // Category Manager State
+  const [newCategoryLabel, setNewCategoryLabel] = useState('');
+  const [newCategorySlug, setNewCategorySlug] = useState('');
+  const [isAddingInlineCategory, setIsAddingInlineCategory] = useState(false);
+  const [inlineCategoryLabel, setInlineCategoryLabel] = useState('');
+  const [isSubmittingCategory, setIsSubmittingCategory] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -63,9 +77,93 @@ export default function AdminPortfolioPage() {
     getPortfolio().then(setItems);
   };
 
+  const loadCategories = async () => {
+    try {
+      const cats = await getPortfolioCategories();
+      setCategories(cats);
+    } catch (err) {
+      console.error('Failed to load portfolio categories', err);
+    }
+  };
+
   useEffect(() => {
     loadItems();
+    loadCategories();
   }, []);
+
+  const categoryMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const cat of categories) {
+      map.set(cat.id, cat.label);
+    }
+    return map;
+  }, [categories]);
+
+  const handleAddCategory = async (label: string, slug?: string) => {
+    const trimmed = label.trim();
+    if (!trimmed) {
+      error({
+        title: 'Nama kategori wajib diisi',
+        message: 'Silakan masukkan nama kategori yang valid.',
+      });
+      return null;
+    }
+
+    setIsSubmittingCategory(true);
+    try {
+      const created = await addPortfolioCategory({
+        label: trimmed,
+        id: slug?.trim() || undefined,
+      });
+      await loadCategories();
+      success({
+        title: 'Kategori ditambahkan',
+        message: `Kategori "${created.label}" berhasil ditambahkan.`,
+      });
+      return created;
+    } catch (err: unknown) {
+      error({
+        title: 'Gagal menambah kategori',
+        message: (err as Error)?.message || 'Terjadi kesalahan sistem.',
+      });
+      return null;
+    } finally {
+      setIsSubmittingCategory(false);
+    }
+  };
+
+  const handleDeleteCategory = async (cat: PortfolioCategory) => {
+    if (cat.is_default) {
+      error({
+        title: 'Kategori bawaan',
+        message: 'Kategori default sistem tidak dapat dihapus.',
+      });
+      return;
+    }
+
+    const count = items.filter((i) => i.category === cat.id).length;
+    const confirmMsg = count > 0
+      ? `Ada ${count} portofolio yang menggunakan kategori "${cat.label}". Yakin ingin menghapus kategori ini?`
+      : `Hapus kategori "${cat.label}"?`;
+
+    if (!confirm(confirmMsg)) return;
+
+    try {
+      const deleted = await deletePortfolioCategory(cat.id);
+      if (!deleted) throw new Error('Kategori gagal dihapus.');
+      if (categoryFilter === cat.id) setCategoryFilter('all');
+      await loadCategories();
+      success({
+        title: 'Kategori dihapus',
+        message: `Kategori "${cat.label}" sudah dihapus dari daftar.`,
+      });
+    } catch (err: unknown) {
+      error({
+        title: 'Gagal menghapus kategori',
+        message: (err as Error)?.message || 'Terjadi kesalahan sistem.',
+      });
+    }
+  };
 
   const openAddModal = () => {
     setEditingItem(null);
@@ -209,13 +307,24 @@ export default function AdminPortfolioPage() {
           </p>
         </div>
 
-        <Button
-          onClick={openAddModal}
-          className="h-10 gap-2 border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-xs font-black text-black shadow-[2px_2px_0px_0px_#000]"
-        >
-          <Plus className="size-4" />
-          Tambah Portofolio Baru
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            onClick={() => setIsCategoryModalOpen(true)}
+            className="h-10 gap-2 border-2 border-black bg-[#FFBD12] hover:bg-amber-300 text-xs font-black text-black shadow-[2px_2px_0px_0px_#000]"
+          >
+            <Tags className="size-4" />
+            Kelola Kategori
+          </Button>
+
+          <Button
+            onClick={openAddModal}
+            className="h-10 gap-2 border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-xs font-black text-black shadow-[2px_2px_0px_0px_#000]"
+          >
+            <Plus className="size-4" />
+            Tambah Portofolio Baru
+          </Button>
+        </div>
       </div>
 
       {/* Illustrated Photo Curator Card */}
@@ -246,17 +355,27 @@ export default function AdminPortfolioPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-[4px] bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000]">
         <div className="flex flex-wrap gap-2">
-          {['all', 'yearbook', 'video-profile', 'after-movie', 'wisuda', 'branding'].map((cat) => (
+          <button
+            onClick={() => setCategoryFilter('all')}
+            className={`px-3 py-1.5 rounded-[3px] text-xs font-bold capitalize border-2 border-black transition-all ${
+              categoryFilter === 'all'
+                ? 'bg-[#FD5392] text-black shadow-[2px_2px_0px_0px_#000] -translate-y-0.5'
+                : 'bg-white text-neutral-800 hover:bg-[#F8F6EF]'
+            }`}
+          >
+            Semua
+          </button>
+          {categories.map((cat) => (
             <button
-              key={cat}
-              onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1.5 rounded-[3px] text-xs font-bold capitalize border-2 border-black transition-all ${
-                categoryFilter === cat
+              key={cat.id}
+              onClick={() => setCategoryFilter(cat.id)}
+              className={`px-3 py-1.5 rounded-[3px] text-xs font-bold border-2 border-black transition-all ${
+                categoryFilter === cat.id
                   ? 'bg-[#FD5392] text-black shadow-[2px_2px_0px_0px_#000] -translate-y-0.5'
                   : 'bg-white text-neutral-800 hover:bg-[#F8F6EF]'
               }`}
             >
-              {cat === 'all' ? 'Semua' : cat.replace('-', ' ')}
+              {cat.label}
             </button>
           ))}
         </div>
@@ -319,7 +438,7 @@ export default function AdminPortfolioPage() {
                     </td>
                     <td className="p-4">
                       <span className="border border-black bg-white px-2 py-0.5 text-[10px] font-bold uppercase">
-                        {item.category.replace('-', ' ')}
+                        {categoryMap.get(item.category) || item.category.replace('-', ' ')}
                       </span>
                     </td>
                     <td className="p-4">
@@ -404,18 +523,86 @@ export default function AdminPortfolioPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-black">Kategori *</label>
-                  <select
-                    className="flex h-11 w-full rounded-[3px] border-2 border-black bg-white px-3 py-2 text-xs font-bold text-black focus:outline-none"
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value as CategoryType })}
-                  >
-                    <option value="yearbook">Buku Tahunan (Yearbook)</option>
-                    <option value="video-profile">Video Profile Sekolah</option>
-                    <option value="after-movie">After Movie & Pensi</option>
-                    <option value="wisuda">Dokumentasi Wisuda</option>
-                    <option value="branding">School Branding & Merch</option>
-                  </select>
+                  <div className="flex items-center justify-between">
+                    <label className="font-bold text-black">Kategori *</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAddingInlineCategory(!isAddingInlineCategory);
+                        setInlineCategoryLabel('');
+                      }}
+                      className="text-[11px] font-black text-[#FD5392] hover:underline flex items-center gap-1"
+                    >
+                      <Plus className="size-3" />
+                      {isAddingInlineCategory ? 'Pilih Dari List' : '+ Kategori Baru'}
+                    </button>
+                  </div>
+
+                  {isAddingInlineCategory ? (
+                    <div className="p-3 bg-[#F8F6EF] border-2 border-black rounded-[3px] space-y-2">
+                      <div className="text-[11px] font-black text-black flex items-center justify-between">
+                        <span>Tambah Kategori Baru Cepat:</span>
+                        <span className="text-[10px] text-neutral-500 font-normal">Enter untuk simpan</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="contoh: Pentas Seni / Studio"
+                          value={inlineCategoryLabel}
+                          onChange={(e) => setInlineCategoryLabel(e.target.value)}
+                          className="border-2 border-black bg-white text-xs h-9"
+                          autoFocus
+                          onKeyDown={async (e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (!inlineCategoryLabel.trim()) return;
+                              const created = await handleAddCategory(inlineCategoryLabel);
+                              if (created) {
+                                setFormData({ ...formData, category: created.id });
+                                setInlineCategoryLabel('');
+                                setIsAddingInlineCategory(false);
+                              }
+                            }
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={isSubmittingCategory || !inlineCategoryLabel.trim()}
+                          onClick={async () => {
+                            if (!inlineCategoryLabel.trim()) return;
+                            const created = await handleAddCategory(inlineCategoryLabel);
+                            if (created) {
+                              setFormData({ ...formData, category: created.id });
+                              setInlineCategoryLabel('');
+                              setIsAddingInlineCategory(false);
+                            }
+                          }}
+                          className="border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-black font-black text-xs shrink-0 shadow-[2px_2px_0px_0px_#000]"
+                        >
+                          {isSubmittingCategory ? '...' : 'Pilih'}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <select
+                      className="flex h-11 w-full rounded-[3px] border-2 border-black bg-white px-3 py-2 text-xs font-bold text-black focus:outline-none"
+                      value={formData.category}
+                      onChange={(e) => {
+                        if (e.target.value === '__add_new__') {
+                          setIsAddingInlineCategory(true);
+                        } else {
+                          setFormData({ ...formData, category: e.target.value as CategoryType });
+                        }
+                      }}
+                    >
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label} {cat.is_default ? '' : '(Kustom)'}
+                        </option>
+                      ))}
+                      <option value="__add_new__">+ Tambah Kategori Baru...</option>
+                    </select>
+                  )}
                 </div>
               </div>
 
@@ -523,6 +710,147 @@ export default function AdminPortfolioPage() {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Dedicated Category Manager Modal */}
+      {isCategoryModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border-2 border-black rounded-[4px] shadow-[6px_6px_0px_0px_#000] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
+            <div className="flex items-center justify-between border-b-2 border-black pb-4">
+              <div>
+                <div className="inline-block border border-black bg-[#FFBD12] px-2 py-0.5 text-[10px] font-black uppercase text-black">
+                  Konfigurasi Dinamis
+                </div>
+                <h3 className="text-xl font-black text-black mt-1">
+                  Kelola Kategori Portofolio
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setIsCategoryModalOpen(false);
+                  setNewCategoryLabel('');
+                  setNewCategorySlug('');
+                }}
+                className="text-black hover:bg-neutral-100 p-1 border-2 border-black rounded-[3px]"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            {/* Form Tambah Kategori */}
+            <div className="p-4 bg-[#F8F6EF] border-2 border-black rounded-[4px] space-y-3">
+              <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                + Tambah Kategori Baru
+              </h4>
+              <div className="space-y-2">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-black">Nama Kategori *</label>
+                  <Input
+                    placeholder="contoh: Pameran Seni, Festival Budaya..."
+                    value={newCategoryLabel}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewCategoryLabel(val);
+                      if (!newCategorySlug || newCategorySlug === newCategoryLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) {
+                        setNewCategorySlug(val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+                      }
+                    }}
+                    className="border-2 border-black bg-white text-xs h-9"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-black">Kode / Slug Kategori (Otomatis)</label>
+                  <Input
+                    placeholder="contoh: pameran-seni"
+                    value={newCategorySlug}
+                    onChange={(e) => setNewCategorySlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                    className="border-2 border-black bg-white text-xs font-mono h-9"
+                  />
+                </div>
+
+                <Button
+                  type="button"
+                  disabled={isSubmittingCategory || !newCategoryLabel.trim()}
+                  onClick={async () => {
+                    if (!newCategoryLabel.trim()) return;
+                    const res = await handleAddCategory(newCategoryLabel, newCategorySlug);
+                    if (res) {
+                      setNewCategoryLabel('');
+                      setNewCategorySlug('');
+                    }
+                  }}
+                  className="w-full h-9 border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-black font-black text-xs shadow-[2px_2px_0px_0px_#000] mt-1"
+                >
+                  {isSubmittingCategory ? 'Menyimpan...' : 'Simpan Kategori Baru'}
+                </Button>
+              </div>
+            </div>
+
+            {/* List Kategori Terdaftar */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                  Daftar Kategori Aktif ({categories.length})
+                </h4>
+                <span className="text-[10px] text-neutral-500 font-medium">
+                  Kategori bawaan dilindungi
+                </span>
+              </div>
+
+              <div className="divide-y-2 divide-black border-2 border-black rounded-[4px] bg-white overflow-hidden max-h-64 overflow-y-auto">
+                {categories.map((cat) => {
+                  const count = items.filter((i) => i.category === cat.id).length;
+                  return (
+                    <div key={cat.id} className="p-3 flex items-center justify-between hover:bg-[#F8F6EF]/50 transition-colors">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-extrabold text-xs text-black">{cat.label}</span>
+                          {cat.is_default ? (
+                            <span className="border border-black bg-[#FFBD12] text-black px-1.5 py-0.2 text-[9px] font-bold">
+                              Bawaan
+                            </span>
+                          ) : (
+                            <span className="border border-black bg-[#00C6AE] text-black px-1.5 py-0.2 text-[9px] font-bold">
+                              Kustom
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-neutral-500 font-mono mt-0.5">
+                          slug: {cat.id} &bull; {count} portofolio
+                        </div>
+                      </div>
+
+                      {!cat.is_default && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCategory(cat)}
+                          className="p-1 rounded-[3px] border border-black bg-[#F86F64] hover:bg-red-400 text-black transition-colors"
+                          title="Hapus Kategori Kustom"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t-2 border-black">
+              <Button
+                type="button"
+                onClick={() => {
+                  setIsCategoryModalOpen(false);
+                  setNewCategoryLabel('');
+                  setNewCategorySlug('');
+                }}
+                className="border-2 border-black bg-white hover:bg-neutral-100 text-black font-bold text-xs"
+              >
+                Selesai
+              </Button>
+            </div>
           </div>
         </div>
       )}

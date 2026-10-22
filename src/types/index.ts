@@ -1,4 +1,12 @@
-export type CategoryType = 'yearbook' | 'video-profile' | 'after-movie' | 'wisuda' | 'branding';
+export type StandardCategoryType = 'yearbook' | 'video-profile' | 'after-movie' | 'wisuda' | 'branding';
+export type CategoryType = StandardCategoryType | (string & {});
+
+export interface PortfolioCategory {
+  id: string;
+  label: string;
+  description?: string;
+  is_default?: boolean;
+}
 
 export interface SeoFields {
   seo_title?: string;

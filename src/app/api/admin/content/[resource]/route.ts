@@ -9,12 +9,14 @@ import {
   INITIAL_SETTINGS,
   INITIAL_LOGOS,
   INITIAL_TESTIMONIALS,
+  INITIAL_PORTFOLIO_CATEGORIES,
 } from '@/lib/data/mock-data';
 import { isServerSupabaseConfigured } from '@/lib/supabase/server';
 
 const fallbacks = {
   articles: INITIAL_ARTICLES,
   portfolio: INITIAL_PORTFOLIO,
+  portfolio_categories: INITIAL_PORTFOLIO_CATEGORIES,
   services: INITIAL_SERVICES,
   settings: INITIAL_SETTINGS,
   homepage: INITIAL_HOMEPAGE_CONTENT,

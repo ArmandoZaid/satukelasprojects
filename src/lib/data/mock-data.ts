@@ -1,4 +1,12 @@
-import { Article, PortfolioItem, ServiceItem, Lead, Testimonial, SiteSettings, HomePageContent, LogoAsset } from '@/types';
+import { Article, PortfolioItem, PortfolioCategory, ServiceItem, Lead, Testimonial, SiteSettings, HomePageContent, LogoAsset } from '@/types';
+
+export const INITIAL_PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
+  { id: 'yearbook', label: 'Buku Tahunan', is_default: true },
+  { id: 'video-profile', label: 'Video Profile', is_default: true },
+  { id: 'after-movie', label: 'After Movie', is_default: true },
+  { id: 'wisuda', label: 'Wisuda', is_default: true },
+  { id: 'branding', label: 'Branding', is_default: true },
+];
 
 export const INITIAL_HOMEPAGE_CONTENT: HomePageContent = {
   hero_badge: 'Produksi visual untuk kebutuhan sekolah',

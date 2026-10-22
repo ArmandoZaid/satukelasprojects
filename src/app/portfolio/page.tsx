@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { ArrowRight, Play, RefreshCw, Search } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
-import { getPortfolio } from '@/lib/data-service';
-import type { CategoryType, PortfolioItem } from '@/types';
+import { getPortfolio, getPortfolioCategories } from '@/lib/data-service';
+import type { CategoryType, PortfolioItem, PortfolioCategory } from '@/types';
 
-const categories: Array<{ id: 'all' | CategoryType; label: string }> = [
+const defaultCategories: Array<{ id: 'all' | CategoryType; label: string }> = [
   { id: 'all', label: 'Semua' },
   { id: 'yearbook', label: 'Buku Tahunan' },
   { id: 'video-profile', label: 'Video Profile' },
@@ -18,26 +18,38 @@ const categories: Array<{ id: 'all' | CategoryType; label: string }> = [
   { id: 'branding', label: 'Branding' },
 ];
 
-const labels: Record<CategoryType, string> = {
-  yearbook: 'Buku Tahunan',
-  'video-profile': 'Video Profile',
-  'after-movie': 'After Movie',
-  wisuda: 'Wisuda',
-  branding: 'Branding',
-};
-
 const focusClass = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#4150B1]';
 
 export default function PortfolioPage() {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
+  const [categories, setCategories] = useState<Array<{ id: 'all' | CategoryType; label: string }>>(defaultCategories);
   const [activeCategory, setActiveCategory] = useState<'all' | CategoryType>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
+  const categoryLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    categories.forEach((cat) => {
+      if (cat.id !== 'all') {
+        map.set(cat.id, cat.label);
+      }
+    });
+    return map;
+  }, [categories]);
+
   const loadPortfolio = useCallback(async () => {
     try {
-      const data = await getPortfolio();
+      const [data, loadedCats] = await Promise.all([
+        getPortfolio(),
+        getPortfolioCategories().catch(() => [] as PortfolioCategory[]),
+      ]);
       setPortfolio(data);
+      if (loadedCats && loadedCats.length > 0) {
+        setCategories([
+          { id: 'all', label: 'Semua' },
+          ...loadedCats.map((c) => ({ id: c.id as CategoryType, label: c.label })),
+        ]);
+      }
       setStatus('ready');
     } catch (error) {
       console.error('Gagal memuat portofolio', error);
@@ -114,7 +126,7 @@ export default function PortfolioPage() {
                   <div className="relative aspect-[4/3] border-b-2 border-black bg-neutral-100">
                     <Image src={item.cover_image} alt={`Visual proyek ${item.title}`} fill sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 30vw" className="object-cover" />
                     <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-2">
-                      <span className="rounded-[2px] border-2 border-black bg-white px-2.5 py-1 text-xs font-bold">{item.has_ar ? 'Fitur AR' : labels[item.category]}</span>
+                      <span className="rounded-[2px] border-2 border-black bg-white px-2.5 py-1 text-xs font-bold">{item.has_ar ? 'Fitur AR' : (categoryLabelMap.get(item.category) || item.category.replace('-', ' '))}</span>
                       <span className="rounded-[2px] border-2 border-black bg-[#F6BF75] px-2.5 py-1 text-xs font-bold">{item.year}</span>
                     </div>
                     {item.video_url && <span className="absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-[3px] border-2 border-black bg-[#FD5392]" aria-label="Proyek memiliki video"><Play aria-hidden="true" className="size-5 fill-current" /></span>}
