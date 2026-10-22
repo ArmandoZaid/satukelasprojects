@@ -78,6 +78,7 @@ async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'serv
 
 async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', data: T): Promise<boolean> {
   if (typeof window === 'undefined') {
+    if ((resource === 'portfolio' || resource === 'portfolio_categories') && isSupabaseConfigured()) return false;
     try {
       const { writeLocalContent } = await import('./local-content-store');
       await writeLocalContent(resource, data);
@@ -264,10 +265,10 @@ export async function deleteServiceItem(id: string): Promise<boolean> {
 export async function getPortfolio(): Promise<PortfolioItem[]> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
-    if (supabase) {
-      const { data } = await supabase.from('portfolio').select('*').order('year', { ascending: false });
-      if (data && data.length > 0) return data as PortfolioItem[];
-    }
+    if (!supabase) throw new Error('Portofolio gagal dibaca.');
+    const { data, error } = await supabase.from('portfolio').select('*').order('year', { ascending: false });
+    if (error || !data) throw new Error('Portofolio gagal dibaca.');
+    return data as PortfolioItem[];
   }
   const browserFallback = getLocal<PortfolioItem[]>(STORAGE_KEYS.PORTFOLIO, INITIAL_PORTFOLIO);
   return getLocalAdminContent<PortfolioItem[]>('portfolio', browserFallback);
@@ -279,22 +280,9 @@ export async function getPortfolioBySlug(slug: string): Promise<PortfolioItem | 
 }
 
 export async function savePortfolio(items: PortfolioItem[]): Promise<boolean> {
-  setLocal(STORAGE_KEYS.PORTFOLIO, items);
-  const localSaved = await saveLocalAdminContent('portfolio', items);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.from('portfolio').upsert(items).select('id');
-        const remoteSaved = mutationAffectedExpectedRows(data, error, items.map((item) => item.id));
-        return remoteSaved || localSaved;
-      } catch (err) {
-        console.error('Failed to save portfolio to Supabase:', err);
-      }
-    }
-  }
-  return localSaved;
+  const saved = await saveLocalAdminContent('portfolio', items);
+  if (saved) setLocal(STORAGE_KEYS.PORTFOLIO, items);
+  return saved;
 }
 
 export async function addPortfolioItem(item: Omit<PortfolioItem, 'id' | 'created_at'>): Promise<PortfolioItem> {
@@ -320,24 +308,19 @@ export async function updatePortfolioItem(id: string, updates: Partial<Portfolio
 }
 
 export async function deletePortfolioItem(id: string): Promise<boolean> {
-  const current = await getPortfolio();
-  const filtered = current.filter(p => p.id !== id);
-  setLocal(STORAGE_KEYS.PORTFOLIO, filtered);
-  const localSaved = await saveLocalAdminContent('portfolio', filtered);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.from('portfolio').delete().eq('id', id).select('id');
-        const remoteSaved = mutationAffectedExpectedRows(data, error, [id]);
-        return remoteSaved || localSaved;
-      } catch (err) {
-        console.error('Failed to delete portfolio from Supabase:', err);
-      }
-    }
+  try {
+    const response = await fetch('/api/admin/content/portfolio', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (!response.ok) return false;
+    const cached = getLocal<PortfolioItem[]>(STORAGE_KEYS.PORTFOLIO, []);
+    setLocal(STORAGE_KEYS.PORTFOLIO, cached.filter((item) => item.id !== id));
+    return true;
+  } catch {
+    return false;
   }
-  return localSaved;
 }
 
 // -------------------------------------------------------------
@@ -348,19 +331,15 @@ export async function getPortfolioCategories(): Promise<PortfolioCategory[]> {
 
   if (isSupabaseConfigured()) {
     const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
-        if (data?.content && typeof data.content === 'object' && Array.isArray((data.content as Record<string, unknown>).portfolio_categories)) {
-          categories = (data.content as Record<string, unknown>).portfolio_categories as PortfolioCategory[];
-        }
-      } catch (err) {
-        console.warn('Failed to load portfolio categories from Supabase homepage_content:', err);
-      }
+    if (!supabase) throw new Error('Kategori portofolio gagal dibaca.');
+    const { data, error } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
+    if (error) throw new Error('Kategori portofolio gagal dibaca.');
+    if (data?.content && typeof data.content === 'object' && Array.isArray((data.content as Record<string, unknown>).portfolio_categories)) {
+      categories = (data.content as Record<string, unknown>).portfolio_categories as PortfolioCategory[];
     }
   }
 
-  if (!categories || categories.length === 0) {
+  if (!isSupabaseConfigured() && categories.length === 0) {
     const browserFallback = getLocal<PortfolioCategory[]>(STORAGE_KEYS.PORTFOLIO_CATEGORIES, INITIAL_PORTFOLIO_CATEGORIES);
     categories = await getLocalAdminContent<PortfolioCategory[]>('portfolio_categories', browserFallback);
   }
@@ -401,35 +380,9 @@ export async function getPortfolioCategories(): Promise<PortfolioCategory[]> {
 }
 
 export async function savePortfolioCategories(categories: PortfolioCategory[]): Promise<boolean> {
-  setLocal(STORAGE_KEYS.PORTFOLIO_CATEGORIES, categories);
-
-  const localSaved = await saveLocalAdminContent('portfolio_categories', categories);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      try {
-        const { data: existing } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
-        const baseContent = (existing?.content && typeof existing.content === 'object')
-          ? existing.content as Record<string, unknown>
-          : { ...INITIAL_HOMEPAGE_CONTENT };
-        const updatedContent = {
-          ...baseContent,
-          portfolio_categories: categories,
-        };
-        const { data, error } = await supabase
-          .from('homepage_content')
-          .upsert({ id: 'default', content: updatedContent, updated_at: new Date().toISOString() })
-          .select('id');
-        const remoteSaved = mutationAffectedExpectedRows(data, error, ['default']);
-        return remoteSaved || localSaved;
-      } catch (err) {
-        console.error('Failed to save portfolio categories to Supabase:', err);
-      }
-    }
-  }
-
-  return localSaved;
+  const saved = await saveLocalAdminContent('portfolio_categories', categories);
+  if (saved) setLocal(STORAGE_KEYS.PORTFOLIO_CATEGORIES, categories);
+  return saved;
 }
 
 export async function addPortfolioCategory(input: { id?: string; label: string; description?: string }): Promise<PortfolioCategory> {
@@ -446,7 +399,8 @@ export async function addPortfolioCategory(input: { id?: string; label: string; 
       label: rawLabel,
       description: input.description ?? current[existingIndex].description,
     };
-    await savePortfolioCategories(current);
+    const saved = await savePortfolioCategories(current);
+    if (!saved) throw new Error('Kategori portofolio gagal disimpan.');
     return current[existingIndex];
   }
 

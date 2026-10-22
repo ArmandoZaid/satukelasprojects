@@ -101,29 +101,6 @@ export function ImpactConceptShowcase({
       aria-label="Pencapaian dan Skala Produksi Satukelas Projects"
       className={`border-b-2 border-black bg-[#F8F6EF] text-black ${className}`}
     >
-      {/* SECTION HEADER */}
-      <div className="border-b-2 border-black bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 border-2 border-black bg-[#FFBD12] px-3 py-1 text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000]">
-                <Compass aria-hidden="true" className="size-4" />
-                Skala Operasional &amp; Eksplorasi Kreatif
-              </div>
-              <h2 className="mt-4 text-3xl font-black tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-                Jangkauan Nyata, Kreasi Tanpa Batas.
-              </h2>
-              <p className="mt-3 max-w-2xl text-base font-semibold leading-relaxed text-neutral-700 sm:text-lg">
-                Dipercaya puluhan angkatan sekolah di berbagai kota dengan ratusan konsep visual foto &amp; video tematik berstandar editorial.
-              </p>
-            </div>
-            <div className="hidden lg:block">
-              <CharacterPerson variant="presenting" className="h-28 w-auto object-contain" />
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* PART 1: 4 IMPACT METRIC CARDS (INTERACTIVE COUNTERS) */}
       <div className="border-b-2 border-black bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -251,10 +228,49 @@ export function ImpactConceptShowcase({
         </div>
       </div>
 
+      {/* Introduction bridges the operational metrics and the creative catalogue. */}
+      <div aria-labelledby="impact-introduction-title" className="border-b-2 border-black bg-white">
+        <div className="mx-auto grid max-w-7xl md:grid-cols-[1.15fr_1fr]">
+          <div className="flex flex-col justify-between gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+            <h2
+              id="impact-introduction-title"
+              className="max-w-[11ch] text-4xl font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-6xl"
+            >
+              Jangkauan Nyata, Kreasi Tanpa Batas.
+            </h2>
+            <div className="flex items-center gap-3 border-t-2 border-black pt-5">
+              <Compass aria-hidden="true" className="size-6 shrink-0" />
+              <p className="text-sm font-bold leading-relaxed">
+                <span className="block">Skala Operasional</span>
+                <span className="block">&amp; Eksplorasi Kreatif</span>
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col justify-between gap-6 border-t-2 border-black bg-[#FD5392] px-4 pt-8 md:border-t-0 md:border-l-2 sm:px-6 sm:pt-10 lg:px-8 lg:pt-12">
+            <p className="max-w-sm text-base font-semibold leading-relaxed sm:text-lg">
+              Dipercaya puluhan angkatan sekolah di berbagai kota dengan ratusan konsep visual foto &amp; video tematik berstandar editorial.
+            </p>
+            <div className="flex items-end justify-between gap-3">
+              <a
+                href="#home-concept-explorer"
+                className={`mb-8 inline-flex min-h-12 max-w-52 items-center gap-3 border-2 border-black bg-white px-4 py-3 text-sm font-black shadow-[4px_4px_0px_0px_#000] transition-colors hover:bg-[#F6BF75] sm:mb-10 ${focusStyle}`}
+              >
+                Jelajahi konsep angkatan
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 rotate-90" />
+              </a>
+              <div aria-hidden="true" className="w-24 shrink-0 sm:w-40 md:w-24 lg:w-44">
+                <CharacterPerson variant="presenting" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* PART 2: INTERACTIVE CONCEPT EXPLORER (FOTO & VIDEO KONSEP) */}
       <div
+        id="home-concept-explorer"
         aria-label="Eksplorasi Foto dan Video Konsep Kreatif"
-        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
       >
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b-2 border-black pb-6">
           <div>

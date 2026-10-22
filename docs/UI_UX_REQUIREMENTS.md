@@ -649,7 +649,15 @@ Purpose: provide full CRUD control over school partner entities directly within 
     - Jangkauan Kota: 14+ Kota di Jawa Timur & Indonesia (Surabaya, Malang, Sidoarjo, Gresik, Mojokerto, dsb.).
     - Total Yearbook: 140+ Edisi Buku Tahunan Cetak & Flipbook Digital AR.
     - Sesi Konsep: 350+ Sesi Konsep & Visual Kreatif.
+  - **Introduction layout (between metrics and concept explorer):**
+    - Preserve the title “Jangkauan Nyata, Kreasi Tanpa Batas.” and existing operational/creative copy.
+    - Use an asymmetric two-column composition from `md`: white headline field on the left, pink `#FD5392` description/illustration field on the right, divided by a 2px black rule.
+    - Stack headline then description on small screens; the approved `presenting` Open Peeps character remains visible at all widths.
+    - Display the operational/creative descriptor below the heading, separated by a black rule instead of an eyebrow badge.
+    - Provide “Jelajahi konsep angkatan” as a keyboard-accessible anchor to `#home-concept-explorer`, with a minimum 48px target and sticky-header scroll offset.
+    - Keep metric interactions, concept filters, gallery, and WhatsApp behavior unchanged.
   - **Interactive Concept Moodboard Explorer (Foto & Video Konsep):**
+
     - Filterable theme tabs (e.g. "Editorial & Studio", "Cinematic Outdoor", "Retro 90s & Nostalgia", "Pop Color & Creative", "Aftermovie & Teaser").
     - Active concept highlight: High-resolution concept photography gallery with interactive thumbnail selector and embedded video trailer/concept player.
     - Concept palette & visual notes: Color swatches, concept philosophy, and direct WhatsApp inquiry for that specific creative concept.

@@ -3,6 +3,28 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ImpactConceptShowcase } from './ImpactConceptShowcase';
 
 describe('ImpactConceptShowcase Component', () => {
+  it('renders metrics before the introduction and keeps the concept explorer last', () => {
+    const markup = renderToStaticMarkup(<ImpactConceptShowcase />);
+    const metricsIndex = markup.indexOf('Pilih Metrik untuk Melihat Detail Capaian:');
+    const introductionIndex = markup.indexOf('Jangkauan Nyata, Kreasi Tanpa Batas.');
+    const explorerIndex = markup.indexOf('Foto &amp; Video Konsep Interaktif');
+
+    expect(metricsIndex).toBeGreaterThanOrEqual(0);
+    expect(introductionIndex).toBeGreaterThan(metricsIndex);
+    expect(explorerIndex).toBeGreaterThan(introductionIndex);
+  });
+
+  it('connects the redesigned introduction to the concept explorer and retains its approved character', () => {
+    const markup = renderToStaticMarkup(<ImpactConceptShowcase />);
+
+    expect(markup).toContain('aria-labelledby="impact-introduction-title"');
+    expect(markup).toContain('id="impact-introduction-title"');
+    expect(markup).toContain('href="#home-concept-explorer"');
+    expect(markup).toContain('id="home-concept-explorer"');
+    expect(markup).toContain('Jelajahi konsep angkatan');
+    expect(markup).toContain('/images/characters/04-presenting.svg');
+  });
+
   it('renders all four operational metrics with counts and labels', () => {
     const markup = renderToStaticMarkup(
       <ImpactConceptShowcase whatsappNumber="6281234567890" />

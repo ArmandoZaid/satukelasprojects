@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import {
   getPortfolioCategories,
   addPortfolioCategory,
@@ -8,9 +10,17 @@ import {
 import { INITIAL_PORTFOLIO_CATEGORIES } from './data/mock-data';
 
 describe('Portfolio Categories Data Service', () => {
+  let directory: string;
   beforeEach(async () => {
-    // Reset to initial categories before each test
-    await savePortfolioCategories(INITIAL_PORTFOLIO_CATEGORIES);
+    directory = await mkdtemp(join(process.env.TMPDIR || process.cwd(), 'satukelas-categories-'));
+    vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', directory);
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', '');
+    expect(await savePortfolioCategories(INITIAL_PORTFOLIO_CATEGORIES)).toBe(true);
+  });
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    await rm(directory, { recursive: true, force: true });
   });
 
   it('loads default portfolio categories initially', async () => {
