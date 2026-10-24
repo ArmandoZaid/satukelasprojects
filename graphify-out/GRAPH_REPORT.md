@@ -1,7 +1,7 @@
 # Graph Report - satukelasprojects  (2026-10-24)
 
 ## Corpus Check
-- 228 files · ~208,185 words
+- 228 files · ~211,806 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .ico 1, .css 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `10b9e530`
+- Built from commit: `4c5aa9fa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -375,11 +375,11 @@ Nodes (12): clampPageIndex(), getAdjacentPageIndex(), getPageLabel(), getPrefetc
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `package.json`, `react`, `schools.ts`, `next`, `catalog/[resource]/route.ts`, `YearbookPagesEditor.tsx`, `yearbook-pdf.ts`, `pdf/route.ts`, `data-service.ts`, `yearbook-management.ts`, `ConceptsManager.test.tsx`, `getServerArticles`, `AdminFeedback.tsx`, `services/[slug]/page.tsx`, `yearbook-assets.ts`, `content/[resource]/route.ts`, `FlipbookAdapter.tsx`, `parsePartners`, `yearbook-data.ts`, `isServerSupabaseConfigured`, `seo.ts`, `member-management.ts`, `[...asset]/route.ts`, `getAdminIdentity`, `server-content.ts`, `lib/auth.ts`, `impact-concept-data.ts`, `testimonials/page.tsx`, `video-embed.ts`, `catalog/[resource]/route.test.ts`, `YearbookReader.tsx`?**
-  _High betweenness centrality (0.167) - this node is a cross-community bridge._
+  _High betweenness centrality (0.170) - this node is a cross-community bridge._
 - **Why does `next` connect `next` to `package.json`, `(protected)/page.tsx`, `react`, `schools.ts`, `catalog/[resource]/route.ts`, `yearbook-pdf.ts`, `pdf/route.ts`, `app/yearbooks/page.tsx`, `data-service.ts`, `yearbook-management.ts`, `getServerArticles`, `AdminFeedback.tsx`, `services/[slug]/page.tsx`, `yearbook-assets.ts`, `content/[resource]/route.ts`, `parsePartners`, `isServerSupabaseConfigured`, `seo.ts`, `branding/page.tsx`, `member-management.ts`, `[...asset]/route.ts`, `getAdminIdentity`, `lib/auth.ts`, `impact-concept-data.ts`, `testimonials/page.tsx`, `admin/layout.tsx`, `catalog/[resource]/route.test.ts`?**
-  _High betweenness centrality (0.164) - this node is a cross-community bridge._
+  _High betweenness centrality (0.168) - this node is a cross-community bridge._
 - **Why does `11. Route-specific public requirements` connect `11. Route-specific public requirements` to `UI/UX Requirements and Design System`, `SchoolDialog`?**
-  _High betweenness centrality (0.113) - this node is a cross-community bridge._
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `getAdminIdentity()` (e.g. with `Kontrak CMS Mitra dan Konsep` and `members/route.test.ts`) actually correct?**
   _`getAdminIdentity()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 5 inferred relationships involving `isServerSupabaseConfigured()` (e.g. with `auth-session.test.ts` and `mockSupabaseUser()`) actually correct?**
