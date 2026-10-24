@@ -25,6 +25,14 @@ The public scope includes:
 
 The Admin CMS at `/admin/*` adheres to the Contra Wireframe and Neo-Brutalist design language. The school, member, and digital-yearbook admin screens use white `#FFFFFF` surfaces, black `#000000` text and 2px borders, primary pink `#FD5392`, and hard black offset shadows. These admin requirements take precedence over the flat public-component defaults below. Contextual Open Peeps guidance remains optional as detailed in docs/CHARACTER_GUIDELINES.md.
 
+## CMS Mitra & Katalog Konsep
+- Menu sidebar terpisah `/admin/partners` dan `/admin/concepts`; Homepage menyediakan tautan ke keduanya, bukan salinan editor yang bisa stale.
+- Pertahankan font existing, putih `#FFFFFF`, hitam `#000000`, pink aksi utama `#FD5392`, cream `#F8F6EF`, orange status `#F6BF75`; border 2px, hard shadow 4px sesuai admin Neo-Brutalist.
+- Struktur: judul + tombol tambah, pencarian/filter, daftar item dengan aksi edit/hapus, form berlabel, dan konfirmasi penghapusan. Fokus keyboard terlihat; tombol minimal 44px, layout satu kolom di mobile dan tanpa overflow.
+- State: loading, empty + ajakan tambah, kegagalan + coba lagi, saving disabled, sukses setelah respons persistence. Kesalahan tidak menghapus input atau item sebelumnya.
+- Publik membaca katalog konsep tersimpan, bukan konstanta. Mendukung daftar kosong, kategori kosong, galeri, palet warna, video opsional, wardrobe, lokasi dan WhatsApp sesuai konsep terpilih.
+- Data dummy harus ditandai di nama/badge/keterangan/caption. Aset ilustrasi mockup tidak dianggap bukti proyek nyata; tidak menambahkan logo sekolah nyata sebagai endorsement.
+
 ## 2. Design philosophy
 
 ### 2.1 Core idea
@@ -662,6 +670,18 @@ Purpose: provide full CRUD control over school partner entities directly within 
     - Active concept highlight: High-resolution concept photography gallery with interactive thumbnail selector and embedded video trailer/concept player.
     - Concept palette & visual notes: Color swatches, concept philosophy, and direct WhatsApp inquiry for that specific creative concept.
   - Styled with high-contrast Neo-Brutalist aesthetic (`border-2 border-black`, `shadow-[4px_4px_0px_0px_#000]`, accent colors `#FFBD12`, `#FD5392`, `#00C6AE`, `#8766AC`, `#F8F6EF`) and Open Peeps character integration (`CharacterPerson`).
+
+### 11.18a Curated partner list (`/`, `/about`, `/admin/homepage`)
+
+- Use one shared section and one authoritative curated list for both public pages: `homepage_content.content.partners` (row `default`); local development stores it in `.satukelas-data/homepage.json`.
+- Homepage placement: after portfolio and before testimonials. About placement: after the crew introduction and before project consultation.
+- Separate partners from internal Branding logos and schools/member/yearbook records. Never derive public endorsements from demo or operational data.
+- Display confirmed names, optional short descriptions, optional uncropped logos (`object-contain`), and optional HTTP(S) website links. External links use `noopener noreferrer`; names remain visible when logos fail.
+- Use the existing white/black foundation, pink `#FD5392` title panel, 2px black dividers, sharp corners, and 4px hard card shadows. Grid: one column on mobile, two from `sm`, four from `lg`. Long names wrap; keyboard focus is visible.
+- Public GET `/api/partners` returns only the five partner fields, with `no-store`; loading, empty, and retryable error are explicit. Empty copy: “Daftar mitra belum dipublikasikan.” No fabricated logos or partner names.
+- Admin Homepage provides add/edit/remove/reorder; name is required, description/logo/website optional. Save through the authenticated homepage content API only after confirmation; failed saves do not overwrite browser cache.
+- Validate duplicate IDs, maximum 100 rows, bounded text, and safe URLs before any write. Homepage saves preserve the independently managed portfolio category catalog and unknown existing content keys.
+- No SQL table or RLS change is required: this is an additive JSON property. Missing properties in existing content normalize to an empty list. Do not change hosting environment or copy test records to Supabase for local verification.
 
 ### 11.18 Enhanced flipbook reader controls (`/yearbooks/[slug]`)
 

@@ -1,5 +1,6 @@
 import { HomePageContent } from '@/types';
 import { INITIAL_HOMEPAGE_CONTENT } from './data/mock-data';
+import { parsePartners } from './partners';
 
 export function parseHomepageContent(input: unknown): HomePageContent {
   if (!input || typeof input !== 'object') {
@@ -11,6 +12,7 @@ export function parseHomepageContent(input: unknown): HomePageContent {
   return {
     ...INITIAL_HOMEPAGE_CONTENT,
     ...raw,
+    partners: parsePartners(raw.partners),
     hero_crew_profiles: Array.isArray(raw.hero_crew_profiles) && raw.hero_crew_profiles.length > 0
       ? raw.hero_crew_profiles
       : INITIAL_HOMEPAGE_CONTENT.hero_crew_profiles,

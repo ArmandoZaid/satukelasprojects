@@ -5,8 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { PublicPartnersSection } from '@/components/public/PublicPartnersSection';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { ImpactConceptShowcase } from '@/components/home/ImpactConceptShowcase';
+import { PublicImpactConceptShowcase } from '@/components/home/PublicImpactConceptShowcase';
 import {
   getHomepageContent,
   getPortfolio,
@@ -401,7 +402,7 @@ export default function HomePage() {
         )}
 
         {/* IMPACT & CREATIVE CONCEPT SHOWCASE */}
-        <ImpactConceptShowcase whatsappNumber={waNumber} />
+        <PublicImpactConceptShowcase whatsappNumber={waNumber} />
 
         {status === 'error' && (
           <section
@@ -738,6 +739,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <PublicPartnersSection />
 
         {/* TESTIMONIALS SECTION */}
         {testimonials.length > 0 && (

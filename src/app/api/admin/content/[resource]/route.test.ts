@@ -119,6 +119,32 @@ describe('admin portfolio content API', () => {
     expect(mocks.writeLocal).not.toHaveBeenCalled();
   });
 
+  it('merges homepage edits while preserving the independent category catalog and unknown keys', async () => {
+    const existing = { hero_title: 'Old', partners: [{ id: 'old', name: 'Old partner' }], portfolio_categories: categories, extension: 'Keep' };
+    const upsert = vi.fn().mockReturnValue({ select: vi.fn().mockResolvedValue({ data: [{ id: 'default' }], error: null }) });
+    mocks.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle: vi.fn().mockResolvedValue({ data: { content: existing }, error: null }) }) }), upsert,
+    });
+    const response = await PUT(request('homepage', 'PUT', { hero_title: 'New', partners: [], portfolio_categories: [] }), context('homepage'));
+    expect(response.status).toBe(200);
+    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ content: { ...existing, hero_title: 'New', partners: [] } }));
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+  });
+
+  it.each([null, 'invalid', [{ id: 'a', name: '' }], [{ id: 'a', name: 'Mitra', website_url: 'javascript:alert(1)' }]])('rejects invalid partner lists without partial writes: %j', async (partners) => {
+    mocks.configured.mockReturnValue(false);
+    const response = await PUT(request('homepage', 'PUT', { partners }), context('homepage'));
+    expect(response.status).toBe(400);
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+  });
+
+  it('authenticates homepage mutations before reading any storage', async () => {
+    mocks.identity.mockResolvedValue(null);
+    expect((await PUT(request('homepage', 'PUT', { partners: [] }), context('homepage'))).status).toBe(401);
+    expect(mocks.client).not.toHaveBeenCalled();
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+  });
+
   it('retains the cloud conflict for unrelated CMS resources', async () => {
     const response = await PUT(request('articles', 'PUT', []), context('articles'));
     expect(response.status).toBe(409);

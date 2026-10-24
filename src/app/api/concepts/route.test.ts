@@ -1,0 +1,78 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GET } from './route';
+import { CONCEPT_ITEMS } from '@/components/home/impact-concept-data';
+
+const mocks = vi.hoisted(() => ({ local: vi.fn(), configured: vi.fn(), client: vi.fn() }));
+vi.mock('@/lib/local-content-store', () => ({ readLocalContent: mocks.local }));
+vi.mock('@/lib/supabase/server', () => ({ isServerSupabaseConfigured: mocks.configured, createServerSupabaseClient: mocks.client }));
+
+describe('public concepts projection', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.configured.mockReturnValue(false);
+  });
+
+  it('reads local concepts and falls back to default CONCEPT_ITEMS if empty', async () => {
+    mocks.local.mockResolvedValue({});
+    const response = await GET();
+    expect(response.status).toBe(200);
+    const data = await response.json();
+    expect(data).toEqual(CONCEPT_ITEMS);
+    expect(response.headers.get('Cache-Control')).toContain('no-store');
+  });
+
+  it('reads customized local concepts when present', async () => {
+    const custom = [{
+      id: 'custom-1',
+      title: 'Dummy Konsep Kustom',
+      category: 'editorial' as const,
+      categoryLabel: 'High-School Editorial',
+      tagline: 'Tagline kustom',
+      description: 'Deskripsi kustom',
+      location: 'Outdoor & Studio',
+      wardrobeGuide: 'Casual & Formal',
+      badgeText: 'Populer',
+      photos: [{ url: 'https://images.unsplash.com/photo-test', caption: 'Kustom' }],
+      colorPalette: [{ hex: '#FD5392', name: 'Pink' }]
+    }];
+    mocks.local.mockResolvedValue({ concepts: custom });
+    const response = await GET();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(custom);
+  });
+
+  it('reads cloud concepts and returns parsed concepts', async () => {
+    mocks.configured.mockReturnValue(true);
+    const custom = [{
+      id: 'cloud-1',
+      title: 'Cloud Konsep',
+      category: 'retro' as const,
+      categoryLabel: 'Retro Analog',
+      tagline: 'Tagline',
+      description: 'Deskripsi',
+      location: 'Set Retro',
+      wardrobeGuide: 'Retro 90s',
+      badgeText: '',
+      photos: [{ url: 'https://images.unsplash.com/photo-cloud', caption: 'Cloud' }],
+      colorPalette: [{ hex: '#FFBD12', name: 'Kuning' }]
+    }];
+    const select = vi.fn().mockReturnValue({
+      eq: vi.fn().mockReturnValue({
+        maybeSingle: vi.fn().mockResolvedValue({ data: { content: { concepts: custom } }, error: null })
+      })
+    });
+    mocks.client.mockResolvedValue({ from: vi.fn().mockReturnValue({ select }) });
+    const response = await GET();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(custom);
+    expect(mocks.local).not.toHaveBeenCalled();
+  });
+
+  it('returns 503 on cloud failure', async () => {
+    mocks.configured.mockReturnValue(true);
+    mocks.client.mockRejectedValue(new Error('offline'));
+    const response = await GET();
+    expect(response.status).toBe(503);
+    expect(mocks.local).not.toHaveBeenCalled();
+  });
+});

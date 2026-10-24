@@ -21,12 +21,12 @@ import { PortfolioVideoPlayer } from '@/components/portfolio/PortfolioVideoPlaye
 import {
   IMPACT_METRICS,
   CONCEPT_CATEGORIES,
-  CONCEPT_ITEMS,
   MetricInfo,
   ConceptItem,
 } from './impact-concept-data';
 
-interface ImpactConceptShowcaseProps {
+export interface ImpactConceptShowcaseProps {
+  concepts?: ConceptItem[];
   whatsappNumber?: string;
   className?: string;
 }
@@ -45,55 +45,48 @@ const METRIC_ICONS: Record<string, React.ReactNode> = {
 export function ImpactConceptShowcase({
   whatsappNumber = FALLBACK_WHATSAPP,
   className = '',
+  concepts = [],
 }: ImpactConceptShowcaseProps) {
   // Metric Interactive State
   const [selectedMetricKey, setSelectedMetricKey] = useState<string>('schools');
 
   // Concept Interactive State
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [activeConceptId, setActiveConceptId] = useState<string>(CONCEPT_ITEMS[0].id);
-  const [activePhotoIndex, setActivePhotoIndex] = useState<number>(0);
-  const [mediaView, setMediaView] = useState<'photo' | 'video'>('photo');
+  const [activeConceptId, setActiveConceptId] = useState<string>('');
+  const [selectionRevision, setSelectionRevision] = useState(0);
 
   // Filtered concepts based on category
   const filteredConcepts = useMemo(() => {
-    if (activeCategory === 'all') return CONCEPT_ITEMS;
-    return CONCEPT_ITEMS.filter((item) => item.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'all') return concepts;
+    return concepts.filter((item) => item.category === activeCategory);
+  }, [activeCategory, concepts]);
 
   // Active concept object
-  const activeConcept: ConceptItem = useMemo(() => {
+  const activeConcept = useMemo(() => {
     const found = filteredConcepts.find((c) => c.id === activeConceptId);
     if (found) return found;
-    return filteredConcepts[0] || CONCEPT_ITEMS[0];
+    return filteredConcepts[0];
   }, [filteredConcepts, activeConceptId]);
-
-  // Safe active photo
-  const currentPhoto = activeConcept.photos[activePhotoIndex] || activeConcept.photos[0];
 
   // Active metric info
   const activeMetric: MetricInfo = IMPACT_METRICS[selectedMetricKey] || IMPACT_METRICS.schools;
 
   // Consultation WhatsApp Link for Active Concept
   const waConceptUrl = useMemo(() => {
+    if (!activeConcept) return '';
     const text = `Halo Satukelas Projects, saya tertarik dengan konsep "${activeConcept.title}" (${activeConcept.categoryLabel}) untuk buku tahunan sekolah kami. Boleh diskusi teknis dan jadwal pemotretannya?`;
     return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
   }, [activeConcept, whatsappNumber]);
 
   const handleCategoryChange = (catId: string) => {
     setActiveCategory(catId);
-    const matched = catId === 'all' ? CONCEPT_ITEMS : CONCEPT_ITEMS.filter((c) => c.category === catId);
-    if (matched.length > 0) {
-      setActiveConceptId(matched[0].id);
-      setActivePhotoIndex(0);
-      setMediaView('photo');
-    }
+    setActiveConceptId('');
+    setSelectionRevision((revision) => revision + 1);
   };
 
   const handleConceptSelect = (conceptId: string) => {
     setActiveConceptId(conceptId);
-    setActivePhotoIndex(0);
-    setMediaView('photo');
+    setSelectionRevision((revision) => revision + 1);
   };
 
   return (
@@ -318,7 +311,7 @@ export function ImpactConceptShowcase({
               type="button"
               onClick={() => handleConceptSelect(item.id)}
               className={`border-2 border-black px-3 py-1.5 text-xs sm:text-sm font-bold transition-all ${
-                activeConcept.id === item.id
+                activeConcept?.id === item.id
                   ? 'bg-[#FFBD12] text-black shadow-[2px_2px_0px_0px_#000] -translate-y-0.5'
                   : 'bg-white text-neutral-800 hover:bg-[#F8F6EF]'
               } ${focusStyle}`}
@@ -328,7 +321,29 @@ export function ImpactConceptShowcase({
           ))}
         </div>
 
-        {/* Active Concept Showcase Container */}
+        {activeConcept ? (
+          <ConceptDetails
+            key={JSON.stringify([activeConcept, selectionRevision])}
+            activeConcept={activeConcept}
+            waConceptUrl={waConceptUrl}
+          />
+        ) : (
+          <p role="status" className="mt-6 border-2 border-black bg-white p-6 font-bold">
+            {concepts.length === 0 ? 'Belum ada konsep tersedia.' : 'Belum ada konsep di kategori ini. Pilih kategori lain.'}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ConceptDetails({ activeConcept, waConceptUrl }: { activeConcept: ConceptItem; waConceptUrl: string }) {
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [mediaView, setMediaView] = useState<'photo' | 'video'>('photo');
+  const currentPhoto = activeConcept.photos[activePhotoIndex] || activeConcept.photos[0];
+
+  return (
+
         <div className="mt-6 grid border-2 border-black bg-white shadow-[6px_6px_0px_0px_#000] lg:grid-cols-[1.1fr_0.9fr]">
           {/* Left Column: Visual Media Display (Photo Gallery / Video Player) */}
           <div className="flex flex-col border-b-2 border-black lg:border-b-0 lg:border-r-2">
@@ -375,7 +390,7 @@ export function ImpactConceptShowcase({
             {/* Main Stage */}
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-black flex items-center justify-center">
               {mediaView === 'photo' ? (
-                <>
+                currentPhoto ? <>
                   <Image
                     src={currentPhoto.url}
                     alt={currentPhoto.caption}
@@ -392,6 +407,7 @@ export function ImpactConceptShowcase({
                     </p>
                   </div>
                 </>
+                : <p className="text-sm font-bold text-white">Foto belum tersedia</p>
               ) : (
                 <div className="h-full w-full bg-black p-2 flex items-center justify-center">
                   {activeConcept.videoUrl ? (
@@ -416,6 +432,8 @@ export function ImpactConceptShowcase({
                   <button
                     key={pIdx}
                     type="button"
+                    aria-label={`Lihat foto ${pIdx + 1}: ${photo.caption}`}
+                    aria-pressed={activePhotoIndex === pIdx && mediaView === 'photo'}
                     onClick={() => {
                       setActivePhotoIndex(pIdx);
                       setMediaView('photo');
@@ -526,7 +544,6 @@ export function ImpactConceptShowcase({
             </div>
           </div>
         </div>
-      </div>
-    </section>
   );
 }
+

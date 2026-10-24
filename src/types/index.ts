@@ -144,7 +144,16 @@ export interface CtaTopicItem {
   waMessage: string;
 }
 
+export interface PartnerItem {
+  id: string;
+  name: string;
+  description: string;
+  logo_url: string;
+  website_url: string;
+}
+
 export interface HomePageContent extends SeoFields {
+  partners: PartnerItem[];
   id?: string;
   hero_badge: string;
   hero_title: string;

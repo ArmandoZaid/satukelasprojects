@@ -9,6 +9,7 @@ export const INITIAL_PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
 ];
 
 export const INITIAL_HOMEPAGE_CONTENT: HomePageContent = {
+  partners: [],
   hero_badge: 'Produksi visual untuk kebutuhan sekolah',
   hero_title: 'Kenangan sekolah disusun jadi',
   hero_title_highlight: 'cerita.',

@@ -23,6 +23,7 @@ import {
   INITIAL_LOGOS,
 } from './data/mock-data';
 import { parseHomepageContent } from './homepage-content';
+import { validPartnerInput } from './partners';
 import { createClient, isSupabaseConfigured } from './supabase/client';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 
@@ -78,7 +79,7 @@ async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'serv
 
 async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', data: T): Promise<boolean> {
   if (typeof window === 'undefined') {
-    if ((resource === 'portfolio' || resource === 'portfolio_categories') && isSupabaseConfigured()) return false;
+    if ((resource === 'portfolio' || resource === 'portfolio_categories' || resource === 'homepage') && isSupabaseConfigured()) return false;
     try {
       const { writeLocalContent } = await import('./local-content-store');
       await writeLocalContent(resource, data);
@@ -579,21 +580,11 @@ export async function getHomepageContent(): Promise<HomePageContent> {
 }
 
 export async function saveHomepageContent(content: HomePageContent): Promise<boolean> {
+  if (!validPartnerInput(content.partners ?? [])) return false;
   const parsed = parseHomepageContent(content);
-  setLocal(STORAGE_KEYS.HOMEPAGE, parsed);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('homepage_content')
-        .upsert({ id: 'default', content: parsed, updated_at: new Date().toISOString() })
-        .select('id');
-      return mutationAffectedExpectedRows(data, error, ['default']);
-    }
-  }
-
-  return saveLocalAdminContent('homepage', parsed);
+  const saved = await saveLocalAdminContent('homepage', parsed);
+  if (saved) setLocal(STORAGE_KEYS.HOMEPAGE, parsed);
+  return saved;
 }
 
 // -------------------------------------------------------------

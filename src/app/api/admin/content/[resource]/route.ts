@@ -13,6 +13,7 @@ import {
 } from '@/lib/data/mock-data';
 import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
+import { parsePartners, validPartnerInput } from '@/lib/partners';
 
 const fallbacks = {
   articles: INITIAL_ARTICLES,
@@ -63,7 +64,7 @@ async function authorize(resource: string): Promise<
     return { error: NextResponse.json({ error: 'Sesi admin tidak valid.' }, { status: 401 }) };
   }
   const cloud = isServerSupabaseConfigured();
-  if (cloud && resource !== 'portfolio_categories' && resource !== 'portfolio') {
+  if (cloud && resource !== 'portfolio_categories' && resource !== 'portfolio' && resource !== 'homepage') {
     return { error: NextResponse.json({ error: 'Penyimpanan lokal nonaktif saat Supabase terhubung.' }, { status: 409 }) };
   }
   return { resource, cloud };
@@ -88,7 +89,9 @@ export async function GET(
       }
       const { data, error } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
       if (error) return NextResponse.json({ error: 'Konten gagal dibaca.' }, { status: 502 });
-      return NextResponse.json(data?.content?.portfolio_categories ?? INITIAL_PORTFOLIO_CATEGORIES);
+      return NextResponse.json(authorization.resource === 'homepage'
+        ? data?.content ?? INITIAL_HOMEPAGE_CONTENT
+        : data?.content?.portfolio_categories ?? INITIAL_PORTFOLIO_CATEGORIES);
     } catch {
       return NextResponse.json({ error: 'Konten gagal dibaca.' }, { status: 502 });
     }
@@ -126,12 +129,22 @@ export async function PUT(
     return NextResponse.json({ error: 'Format daftar konten tidak valid.' }, { status: 400 });
   }
 
+  if (authorization.resource === 'homepage' && isRecord(data)) {
+    if ('partners' in data && !validPartnerInput(data.partners)) {
+      return NextResponse.json({ error: 'Daftar mitra tidak valid. Periksa nama dan URL mitra.' }, { status: 400 });
+    }
+    // The category catalog has a separate editor; ignore stale copies in this form.
+    const { portfolio_categories: categories, ...homepage } = data;
+    void categories;
+    data = 'partners' in homepage ? { ...homepage, partners: parsePartners(homepage.partners) } : homepage;
+  }
+
   if (authorization.cloud) {
     try {
       const supabase = createAdminServiceClient();
       if (!supabase) return NextResponse.json({ error: 'Penyimpanan cloud tidak tersedia.' }, { status: 503 });
       if (authorization.resource === 'portfolio') {
-        const result = await supabase.from('portfolio').upsert(data).select('id');
+        const result = await supabase.from('portfolio').upsert(data as Record<string, unknown>[]).select('id');
         const ids = (data as { id: string }[]).map(({ id }) => id);
         if (!mutationAffectedExpectedRows(result.data, result.error, ids)) {
           return NextResponse.json({ error: 'Konten gagal disimpan.' }, { status: 502 });
@@ -141,8 +154,11 @@ export async function PUT(
       const { data: existing, error } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
       if (error) return NextResponse.json({ error: 'Konten gagal dibaca.' }, { status: 502 });
       const content = existing?.content ?? INITIAL_HOMEPAGE_CONTENT;
+      const updated = authorization.resource === 'homepage'
+        ? { ...content, ...(data as Record<string, unknown>) }
+        : { ...content, portfolio_categories: data };
       const result = await supabase.from('homepage_content').upsert({
-        id: 'default', content: { ...content, portfolio_categories: data }, updated_at: new Date().toISOString(),
+        id: 'default', content: updated, updated_at: new Date().toISOString(),
       }).select('id');
       if (!mutationAffectedExpectedRows(result.data, result.error, ['default'])) {
         return NextResponse.json({ error: 'Konten gagal disimpan.' }, { status: 502 });
@@ -153,6 +169,10 @@ export async function PUT(
     }
   }
 
+  if (authorization.resource === 'homepage') {
+    const existing = await readLocalContent('homepage', INITIAL_HOMEPAGE_CONTENT);
+    data = { ...existing, ...(data as Record<string, unknown>) };
+  }
   await writeLocalContent(authorization.resource, data);
   return NextResponse.json({ ok: true });
 }

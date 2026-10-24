@@ -87,8 +87,20 @@ export default function AdminPortfolioPage() {
   };
 
   useEffect(() => {
-    loadItems();
-    loadCategories();
+    let active = true;
+    void getPortfolio().then((data) => {
+      if (active) setItems(data);
+    });
+    void getPortfolioCategories()
+      .then((cats) => {
+        if (active) setCategories(cats);
+      })
+      .catch((err) => {
+        console.error('Failed to load portfolio categories', err);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const categoryMap = useMemo(() => {

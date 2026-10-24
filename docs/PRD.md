@@ -51,6 +51,14 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 
 ## 4. Ruang Lingkup Produk (Product Scope)
 
+### CMS Mitra dan Katalog Konsep
+- `/admin/partners`: CRUD per mitra (nama, keterangan, logo, website) dengan pencarian dan konfirmasi hapus; sumber bersama homepage dan `/about`.
+- `/admin/concepts`: CRUD konsep untuk bagian **Foto & Video Konsep Interaktif** dengan filter tema; kelola judul, tagline, deskripsi, galeri beserta caption, palet warna, video opsional, wardrobe, lokasi, dan badge.
+- CRUD menggunakan API server terautentikasi per item, bukan browser cache sebagai sumber kebenaran. Respons gagal tidak boleh dilaporkan sebagai simpan berhasil.
+- Menyimpan form Homepage tidak boleh menimpa daftar mitra, konsep, atau kategori portofolio yang dikelola di menu terpisah.
+- Data contoh hanya disimpan di localhost, berlabel **Dummy**, tidak menyatakan endorsement atau karya produksi nyata, dan tidak disalin ke hosting/produksi. Daftar kosong tetap kosong, tanpa fallback ke katalog statis setelah penghapusan.
+
+
 ### 4.1. Dalam Cakupan (In-Scope)
 - **Website Publik Multi-Halaman:**
   - Halaman Beranda (`/`) dengan Hero Section, Spotlight Fitur AR, Grid Layanan, Showcase Portofolio, Alur Kerja, Logo Sekolah, dan Testimoni.
@@ -103,7 +111,7 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 | **FR-12** | Dynamic SEO | Admin dapat mengatur metadata global serta metadata per artikel, portofolio, dan layanan. | P0 (Must Have) |
 | **FR-13** | Public - Artikel | Menampilkan daftar artikel terbit dan halaman detail berdasarkan slug. | P0 (Must Have) |
 | **FR-14** | Admin - Media Uploader | Mengunggah gambar maksimal 3 MB per file sebagai alternatif berdampingan dengan input URL untuk field gambar CMS publik. Buku tahunan privat memakai upload PDF khusus pada FR-20, bukan uploader gambar publik. | P0 (Must Have) |
-| **FR-15** | Admin - Homepage CMS | Mengelola teks headline, subheadline, CTA, gambar hero/AR, urutan, dan visibilitas section beranda secara dinamis. | P0 (Must Have) |
+| **FR-15** | Admin - Homepage CMS | Mengelola teks headline, subheadline, CTA, gambar hero/AR, urutan, dan visibilitas section beranda secara dinamis. Mengelola daftar mitra terkurasi (nama, keterangan, logo, situs opsional, tambah/hapus/urut) yang tampil konsisten di homepage dan `/about`; daftar kosong tidak diisi dari sekolah demo atau Branding. Penyimpanan melalui API admin terautentikasi mempertahankan katalog kategori portofolio. | P0 (Must Have) |
 | **FR-16** | Metadata Output | Route publik menghasilkan title, description, canonical, robots, Open Graph, dan Twitter Card dari data tersimpan. | P0 (Must Have) |
 | **FR-17** | Member - Private Digital Yearbook | Katalog dan reader PDF privat untuk member aktif, hanya buku terbit dari sekolah yang sama dan di-assign secara eksplisit. Pengguna anonim wajib login; akses buku atau berkas tanpa izin ditolak dengan 404 seragam. | P0 (Must Have) |
 | **FR-18** | Admin - CRUD Akun Member | Membuat, menampilkan daftar, memperbarui, dan menghapus akun member. Admin menentukan sekolah, email, nama, peran, dan status aktif. Penghapusan akun mencabut seluruh assignment dan menolak login berikutnya secara instan. | P0 (Must Have) |

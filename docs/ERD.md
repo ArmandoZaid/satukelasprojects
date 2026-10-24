@@ -3,6 +3,13 @@
 
 ---
 
+## Kontrak CMS Mitra dan Konsep
+- Storage: `homepage_content.content.partners` dan `homepage_content.content.concepts`, row `default`. Localhost memakai `.satukelas-data/homepage.json`; tidak memerlukan tabel baru.
+- `partners`: array terurut `id`, `name` (wajib, maks. 160), `description` (maks. 240), `logo_url`, `website_url`. ID unik; maksimal 100 item.
+- `concepts`: array terurut `id`, `title` (160), `category` (`editorial|outdoor|retro|creative`), `categoryLabel`, `tagline` (240), `description` (4000), `photos` (1–20 `{url,caption}`), `colorPalette` (1–8 `{hex,name}`), `videoUrl?`, `videoLabel?`, `wardrobeGuide` (1000), `location` (300), `badgeText` (80). Judul, tagline, deskripsi, foto, warna, wardrobe, dan lokasi wajib. ID unik; maksimal 100 item.
+- `/api/admin/catalog/[resource]`: GET daftar; POST buat, PUT perbarui ID existing, DELETE `{id}`. Semua memerlukan `getAdminIdentity`; malformed JSON/validasi 400, missing 404, duplikat/konflik 409. Unknown fields tidak disimpan. URL hanya HTTP(S) atau aset `/images/`, `/uploads/`; warna wajib HEX.
+- Public `/api/partners` dan `/api/concepts` hanya mengirim proyeksi field konten aman, `no-store`. Cloud gagal tidak boleh diam-diam menulis JSON lokal. Mutasi array mempertahankan field homepage dan katalog lain.
+
 ## 1. Diagram Relasi Entitas (Mermaid ERD)
 
 ```mermaid
@@ -463,6 +470,12 @@ Untuk mencegah orphaned assignment atau inkonsistensi saat admin membuat atau me
 - Diberi hak eksekusi eksklusif ke role `service_role`.
 
 ---
+
+### Daftar mitra publik terkurasi (JSON konten Homepage)
+
+Tidak menambah tabel atau policy RLS. `homepage_content` baris `id = 'default'` menyimpan properti `content.partners` berupa array berurutan dengan kontrak `{ id: string, name: string, description: string, logo_url: string, website_url: string }`. ID unik dan nama wajib; tiga field lain boleh kosong. Maksimal 100 mitra, nama 160 karakter, keterangan 240 karakter; URL HTTP(S), logo juga menerima path aset lokal `/uploads/` atau `/images/`. Tidak ada foreign key ke `schools` atau `logos`: kemitraan publik harus dikurasi tersendiri. Konten legacy tanpa properti ini dibaca sebagai `[]`.
+
+Lokal menggunakan `.satukelas-data/homepage.json`. `GET /api/partners` hanya memproyeksikan lima field mitra dan memakai `Cache-Control: no-store`. `PUT /api/admin/content/homepage` memvalidasi seluruh daftar sebelum menulis, memerlukan identitas admin, mempertahankan unknown content keys dan `portfolio_categories` existing, dan tidak fallback ke disk jika cloud gagal. Katalog kategori tetap dikelola endpoint terpisah.
 
 ## 3. Matriks Keamanan Baris (Row Level Security - RLS)
 

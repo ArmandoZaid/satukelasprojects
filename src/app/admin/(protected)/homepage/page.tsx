@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { AdminImageInput } from '@/components/admin/AdminImageInput';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { PartnersEditor } from '@/components/admin/PartnersEditor';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 import { getHomepageContent, saveHomepageContent } from '@/lib/data-service';
 import { INITIAL_HOMEPAGE_CONTENT } from '@/lib/data/mock-data';
@@ -612,6 +613,11 @@ export default function AdminHomepagePage() {
             </div>
           </div>
         </div>
+
+        <PartnersEditor
+          value={content.partners}
+          onChange={(partners) => setContent({ ...content, partners })}
+        />
 
         {/* Section 7: SEO & Sharing Media */}
         <SeoFieldsEditor

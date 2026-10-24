@@ -1,8 +1,24 @@
-import { describe, it, expect } from 'vitest';
+// @vitest-environment happy-dom
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { CONCEPT_ITEMS } from './impact-concept-data';
+
+vi.mock('next/image', () => ({ default: ({ src, alt }: { src: string; alt: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={src} alt={alt} />
+) }));
+
+afterEach(cleanup);
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ImpactConceptShowcase } from './ImpactConceptShowcase';
 
 describe('ImpactConceptShowcase Component', () => {
+  it('defaults to an honest empty catalog without restoring static concepts', () => {
+    const markup = renderToStaticMarkup(<ImpactConceptShowcase />);
+    expect(markup).toContain('Belum ada konsep tersedia.');
+    expect(markup).not.toContain('The High-School Editorial');
+    expect(markup).not.toContain('https://wa.me/');
+  });
   it('renders metrics before the introduction and keeps the concept explorer last', () => {
     const markup = renderToStaticMarkup(<ImpactConceptShowcase />);
     const metricsIndex = markup.indexOf('Pilih Metrik untuk Melihat Detail Capaian:');
@@ -27,7 +43,7 @@ describe('ImpactConceptShowcase Component', () => {
 
   it('renders all four operational metrics with counts and labels', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
     );
 
     // 1. Sekolah
@@ -49,7 +65,7 @@ describe('ImpactConceptShowcase Component', () => {
 
   it('renders concept theme categories and active concept details', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
     );
 
     // Categories
@@ -67,7 +83,7 @@ describe('ImpactConceptShowcase Component', () => {
 
   it('renders WhatsApp inquiry button prefilled with active concept name', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
     );
 
     expect(markup).toContain('https://wa.me/6281234567890?text=');
@@ -76,10 +92,38 @@ describe('ImpactConceptShowcase Component', () => {
 
   it('includes accessible region labels and interactive buttons', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
     );
 
     expect(markup).toContain('aria-label="Pencapaian dan Skala Produksi Satukelas Projects"');
     expect(markup).toContain('aria-label="Eksplorasi Foto dan Video Konsep Kreatif"');
+  });
+
+  it('renders honest empty state when a filtered category has no concepts', () => {
+    // Pass only editorial concepts
+    const editorialOnly = CONCEPT_ITEMS.filter((item) => item.category === 'editorial');
+    render(<ImpactConceptShowcase concepts={editorialOnly} />);
+
+    // Switch to Cinematic Outdoor
+    fireEvent.click(screen.getByRole('tab', { name: 'Cinematic Outdoor' }));
+    expect(screen.getByText('Belum ada konsep di kategori ini. Pilih kategori lain.')).toBeTruthy();
+
+    // Switch back to Editorial Studio
+    fireEvent.click(screen.getByRole('tab', { name: 'Editorial Studio' }));
+    expect(screen.getByRole('heading', { name: editorialOnly[0].title })).toBeTruthy();
+  });
+
+  it('switches active concept and allows changing media and photo preview', () => {
+    render(<ImpactConceptShowcase concepts={CONCEPT_ITEMS} />);
+
+    // Check first concept is active
+    expect(screen.getByRole('heading', { name: CONCEPT_ITEMS[0].title })).toBeTruthy();
+
+    // Click second concept in explorer list
+    const secondConceptBtn = screen.getByRole('button', { name: new RegExp(CONCEPT_ITEMS[1].title) });
+    fireEvent.click(secondConceptBtn);
+
+    // Now second concept is active
+    expect(screen.getByRole('heading', { name: CONCEPT_ITEMS[1].title })).toBeTruthy();
   });
 });

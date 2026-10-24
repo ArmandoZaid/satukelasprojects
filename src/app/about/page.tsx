@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { PublicPartnersSection } from '@/components/public/PublicPartnersSection';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { getSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
@@ -193,6 +194,8 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
+
+        <PublicPartnersSection />
 
         <section className="mx-auto mt-6 max-w-7xl px-4 sm:mt-10 sm:px-6 lg:px-8">
           <div className="grid border-2 border-black lg:grid-cols-[minmax(0,1.2fr)_22rem]">

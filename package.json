@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "marketing:dev": "npm --prefix apps/marketing run dev",
+    "marketing:build": "npm --prefix apps/marketing run build",
+    "marketing:start": "npm --prefix apps/marketing run start",
+    "marketing:test": "npm --prefix apps/marketing run test"
   },
   "dependencies": {
     "@gullabs/react-flipbook": "^3.2.2",
