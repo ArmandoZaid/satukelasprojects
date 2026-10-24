@@ -20,13 +20,15 @@ import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { PortfolioVideoPlayer } from '@/components/portfolio/PortfolioVideoPlayer';
 import {
   IMPACT_METRICS,
-  CONCEPT_CATEGORIES,
+  DEFAULT_CONCEPT_CATEGORIES,
+  type ConceptCategory,
   MetricInfo,
   ConceptItem,
 } from './impact-concept-data';
 
 export interface ImpactConceptShowcaseProps {
   concepts?: ConceptItem[];
+  categories?: ConceptCategory[];
   whatsappNumber?: string;
   className?: string;
 }
@@ -46,6 +48,7 @@ export function ImpactConceptShowcase({
   whatsappNumber = FALLBACK_WHATSAPP,
   className = '',
   concepts = [],
+  categories = DEFAULT_CONCEPT_CATEGORIES,
 }: ImpactConceptShowcaseProps) {
   // Metric Interactive State
   const [selectedMetricKey, setSelectedMetricKey] = useState<string>('schools');
@@ -281,7 +284,7 @@ export function ImpactConceptShowcase({
 
           {/* Category Tabs */}
           <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Kategori Tema Konsep">
-            {CONCEPT_CATEGORIES.map((cat) => (
+            {[{ id: 'all', label: 'Semua Tema' }, ...categories].map((cat) => (
               <button
                 key={cat.id}
                 type="button"

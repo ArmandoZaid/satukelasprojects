@@ -2,22 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, X, AlertCircle } from 'lucide-react';
-import { CONCEPT_CATEGORIES, type ConceptItem } from '@/components/home/impact-concept-data';
+import { type ConceptCategory, type ConceptItem } from '@/components/home/impact-concept-data';
 import { AdminImageInput } from './AdminImageInput';
+import { ConceptCategoryManager, conceptCategoryEndpoint } from './ConceptCategoryManager';
 
 const endpoint = '/api/admin/catalog/concepts';
 const fieldClass = 'w-full border-2 border-black bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2';
 const buttonBase = 'inline-flex items-center justify-center gap-1.5 border-2 border-black px-4 py-2 text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed';
 
-const CATEGORY_LABEL_MAP: Record<ConceptItem['category'], string> = {
-  editorial: 'Editorial Studio',
-  outdoor: 'Cinematic Outdoor',
-  retro: 'Retro & Vintage',
-  creative: 'Creative Pop',
-};
 
-async function loadCatalog(): Promise<ConceptItem[]> {
-  const response = await fetch(endpoint, { cache: 'no-store' });
+
+async function loadCatalog<T>(url = endpoint): Promise<T[]> {
+  const response = await fetch(url, { cache: 'no-store' });
   const data: unknown = await response.json();
   if (!response.ok) throw new Error((data as { error?: string }).error || 'Gagal memuat katalog konsep.');
   if (!Array.isArray(data)) throw new Error('Respons katalog tidak valid.');
@@ -55,6 +51,8 @@ const emptyForm: FormValues = {
 
 export function ConceptsManager() {
   const [items, setItems] = useState<ConceptItem[] | null>(null);
+  const [categories, setCategories] = useState<ConceptCategory[]>([]);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
@@ -70,9 +68,10 @@ export function ConceptsManager() {
     let active = true;
     async function load() {
       try {
-        const data = await loadCatalog();
+        const [data, categoryData] = await Promise.all([loadCatalog<ConceptItem>(), loadCatalog<ConceptCategory>(conceptCategoryEndpoint)]);
         if (active) {
           setItems(data);
+          setCategories(categoryData);
           setLoadError('');
         }
       } catch (error) {
@@ -84,7 +83,7 @@ export function ConceptsManager() {
   }, [attempt]);
 
   const reloadCatalog = async () => {
-    const data = await loadCatalog();
+    const data = await loadCatalog<ConceptItem>();
     setItems(data);
   };
 
@@ -139,15 +138,24 @@ export function ConceptsManager() {
           <h1 className="text-2xl font-black">Katalog konsep</h1>
           <p className="mt-1 text-sm text-neutral-600">Kelola tema, foto, palet warna, dan panduan pemotretan.</p>
         </div>
+        <div className="flex flex-wrap gap-3">
+        <button type="button" aria-expanded={categoriesOpen} aria-controls="concept-category-manager" disabled={items === null || Boolean(loadError)} onClick={() => setCategoriesOpen(!categoriesOpen)} className={`${buttonBase} min-h-11 bg-white focus-visible:outline-2 focus-visible:outline-offset-2`}>Kelola kategori</button>
         <button
           type="button"
           onClick={handleOpenAdd}
+          disabled={items === null || Boolean(loadError) || categories.length === 0}
           className={`${buttonBase} bg-[#FFBD12] text-black shadow-[3px_3px_0_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#000]`}
         >
           <Plus className="size-4" />
           <span>Tambah konsep</span>
         </button>
+        </div>
       </header>
+
+      {categoriesOpen && items && <ConceptCategoryManager categories={categories} concepts={items} onChange={(next) => {
+        setCategories(next);
+        if (category !== 'all' && !next.some((entry) => entry.id === category)) setCategory('all');
+      }} />}
 
       <div className="grid gap-4 sm:grid-cols-[1fr_16rem]">
         <label className="space-y-2 text-sm font-bold">Cari konsep
@@ -161,7 +169,8 @@ export function ConceptsManager() {
         </label>
         <label className="space-y-2 text-sm font-bold">Filter kategori
           <select value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
-            {CONCEPT_CATEGORIES.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+            <option value="all">Semua Tema</option>
+            {categories.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
           </select>
         </label>
       </div>
@@ -186,7 +195,7 @@ export function ConceptsManager() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="border border-black bg-[#FFBD12] px-2 py-0.5 text-xs font-black uppercase tracking-wider">
-                    {item.categoryLabel}
+                    {categories.find((entry) => entry.id === item.category)?.label || item.categoryLabel}
                   </span>
                   {item.badgeText && (
                     <span className="border border-black bg-[#F8F6EF] px-2 py-0.5 text-xs font-bold text-neutral-800">
@@ -240,6 +249,7 @@ export function ConceptsManager() {
         <ConceptFormModal
           key={editingItem?.id || 'new'}
           editingItem={editingItem}
+          categories={categories}
           onClose={handleCloseForm}
           onSuccess={async () => {
             handleCloseForm();
@@ -293,11 +303,12 @@ export function ConceptsManager() {
 
 interface ConceptFormModalProps {
   editingItem: ConceptItem | null;
+  categories: ConceptCategory[];
   onClose: () => void;
   onSuccess: () => Promise<void>;
 }
 
-function ConceptFormModal({ editingItem, onClose, onSuccess }: ConceptFormModalProps) {
+function ConceptFormModal({ editingItem, categories, onClose, onSuccess }: ConceptFormModalProps) {
   const [formData, setFormData] = useState<FormValues>(() => {
     if (editingItem) {
       return {
@@ -315,7 +326,7 @@ function ConceptFormModal({ editingItem, onClose, onSuccess }: ConceptFormModalP
         photos: editingItem.photos.length > 0 ? [...editingItem.photos] : [{ url: '', caption: '' }],
       };
     }
-    return { ...emptyForm };
+    return { ...emptyForm, category: categories[0]?.id || '' };
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -349,6 +360,11 @@ function ConceptFormModal({ editingItem, onClose, onSuccess }: ConceptFormModalP
       }
     }
 
+    if (!categories.some((entry) => entry.id === formData.category)) {
+      setFormError('Pilih kategori tersimpan yang tersedia.');
+      return;
+    }
+
     setSubmitting(true);
     setFormError(null);
 
@@ -359,7 +375,7 @@ function ConceptFormModal({ editingItem, onClose, onSuccess }: ConceptFormModalP
       id,
       title: formData.title.trim(),
       category: formData.category,
-      categoryLabel: CATEGORY_LABEL_MAP[formData.category],
+      categoryLabel: categories.find((entry) => entry.id === formData.category)!.label,
       tagline: formData.tagline.trim(),
       description: formData.description.trim(),
       location: formData.location.trim(),
@@ -483,10 +499,8 @@ function ConceptFormModal({ editingItem, onClose, onSuccess }: ConceptFormModalP
                 onChange={(e) => setFormData({ ...formData, category: e.target.value as ConceptItem['category'] })}
                 className={fieldClass}
               >
-                <option value="editorial">Editorial Studio</option>
-                <option value="outdoor">Cinematic Outdoor</option>
-                <option value="retro">Retro & Vintage</option>
-                <option value="creative">Creative Pop</option>
+                {!categories.some((entry) => entry.id === formData.category) && <option value="">Pilih kategori</option>}
+                {categories.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
               </select>
             </label>
           </div>

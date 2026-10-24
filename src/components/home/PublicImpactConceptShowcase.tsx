@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { ImpactConceptShowcase, type ImpactConceptShowcaseProps } from './ImpactConceptShowcase';
-import type { ConceptItem } from './impact-concept-data';
+import type { ConceptCategory, ConceptItem } from './impact-concept-data';
 
-export function PublicImpactConceptShowcase(props: Omit<ImpactConceptShowcaseProps, 'concepts'>) {
+export function PublicImpactConceptShowcase(props: Omit<ImpactConceptShowcaseProps, 'concepts' | 'categories'>) {
   const [concepts, setConcepts] = useState<ConceptItem[] | null>(null);
 
+  const [categories, setCategories] = useState<ConceptCategory[]>([]);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -14,11 +15,11 @@ export function PublicImpactConceptShowcase(props: Omit<ImpactConceptShowcasePro
     let active = true;
     async function load() {
       try {
-        const response = await fetch('/api/concepts', { cache: 'no-store' });
+        const response = await fetch('/api/concepts?include=categories', { cache: 'no-store' });
         if (!response.ok) throw new Error('Gagal memuat katalog konsep');
-        const data: unknown = await response.json();
-        if (!Array.isArray(data)) throw new Error('Respons katalog tidak valid');
-        if (active) setConcepts(data);
+        const data = await response.json();
+        if (!data || !Array.isArray(data.concepts) || !Array.isArray(data.categories)) throw new Error('Respons katalog tidak valid');
+        if (active) { setConcepts(data.concepts); setCategories(data.categories); }
       } catch {
         if (active) setError(true);
       }
@@ -34,5 +35,5 @@ export function PublicImpactConceptShowcase(props: Omit<ImpactConceptShowcasePro
     </div>
   );
   if (concepts === null) return <p role="status" className="border-b-2 border-black bg-white p-6 font-bold">Memuat katalog konsep...</p>;
-  return <ImpactConceptShowcase {...props} concepts={concepts} />;
+  return <ImpactConceptShowcase {...props} concepts={concepts} categories={categories} />;
 }

@@ -477,6 +477,14 @@ Tidak menambah tabel atau policy RLS. `homepage_content` baris `id = 'default'` 
 
 Lokal menggunakan `.satukelas-data/homepage.json`. `GET /api/partners` hanya memproyeksikan lima field mitra dan memakai `Cache-Control: no-store`. `PUT /api/admin/content/homepage` memvalidasi seluruh daftar sebelum menulis, memerlukan identitas admin, mempertahankan unknown content keys dan `portfolio_categories` existing, dan tidak fallback ke disk jika cloud gagal. Katalog kategori tetap dikelola endpoint terpisah.
 
+### 2. Kategori Katalog Konsep (JSON konten Homepage)
+
+`homepage_content` baris `id = 'default'` menyimpan `content.concept_categories`: array `{ id, label, description?, is_default }`. Lokal memakai properti identik di `.satukelas-data/homepage.json`. Tidak perlu tabel atau migrasi SQL baru. ID unik (1–80, slug lowercase, bukan `all`), label 1–80, deskripsi opsional maksimal 500 karakter. Status bawaan ditentukan oleh empat ID kanonis, bukan flag klien.
+
+`content.concepts[].category` merujuk ID kategori (relasi logis dalam JSON, bukan FK SQL). Label kategori diproyeksikan dari katalog terbaru; rename kategori juga memperbarui `categoryLabel` konsep terkait pada dokumen yang sama. Hapus kategori ditolak jika bawaan atau direferensikan konsep. Key konten lainnya tetap dipertahankan.
+
+CRUD admin memakai `/api/admin/catalog/concept_categories` (GET/POST/PUT/DELETE) dengan identitas admin. Cloud memakai service-role hanya di server dan memeriksa hasil mutasi; gagal baca/tulis menjadi HTTP 503, tanpa fallback disk. Publik `/api/concepts` tetap mengembalikan array untuk kompatibilitas; `?include=categories` memberi `{ concepts, categories }`. Kedua respons `no-store`. Daftar konsep tersimpan `[]` tetap kosong; default hanya untuk properti konsep yang belum tersedia.
+
 ## 3. Matriks Keamanan Baris (Row Level Security - RLS)
 
 Supabase PostgreSQL melindungi data dengan aturan kebijakan berikut:

@@ -141,6 +141,7 @@ export default function ServiceDetailClient() {
     );
   }
 
+  const tips = ['yearbook-berteknologi-ar', 'buku-tahunan-sekolah-ar'].includes(service.slug) ? tipsBTS : tipsGeneral;
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     `Halo Satukelas Projects, saya tertarik tanya detail paket ${service.title}.`
@@ -198,7 +199,7 @@ export default function ServiceDetailClient() {
               <h2 className="mt-3 text-3xl font-black sm:text-4xl">Pertanyaan Sering Ditanyakan seputar Layanan Ini</h2>
               <p className="mt-2 text-sm sm:text-base font-medium text-neutral-700">Pilih topik di bawah untuk melihat penjelasan tim kreatif kami.</p>
               <div className="mt-6 flex flex-wrap gap-2">
-                {(service.slug === 'buku-tahunan-sekolah-ar' ? tipsBTS : tipsGeneral).map((tip, idx) => (
+                {tips.map((tip, idx) => (
                   <button
                     key={tip.q}
                     type="button"
@@ -221,7 +222,7 @@ export default function ServiceDetailClient() {
                   Jawaban Tim Kreatif:
                 </div>
                 <div className="relative border-2 border-black bg-white p-4 sm:p-5 text-sm sm:text-base font-bold leading-relaxed shadow-[4px_4px_0px_0px_#000]">
-                  <p>&ldquo;{(service.slug === 'buku-tahunan-sekolah-ar' ? tipsBTS : tipsGeneral)[selectedTip].a}&rdquo;</p>
+                  <p>&ldquo;{tips[selectedTip].a}&rdquo;</p>
                   <div className="absolute -bottom-2.5 left-8 size-4 rotate-45 border-b-2 border-r-2 border-black bg-white" />
                 </div>
                 <p className="text-xs font-bold text-neutral-600">
@@ -231,7 +232,7 @@ export default function ServiceDetailClient() {
               <div className="flex justify-center border-t-2 border-black lg:border-l-2 lg:border-t-0 bg-white p-4">
                 <div className="h-60 w-52 sm:h-72 sm:w-60 flex items-end justify-center">
                   <CharacterPerson
-                    variant={(service.slug === 'buku-tahunan-sekolah-ar' ? tipsBTS : tipsGeneral)[selectedTip].char}
+                    variant={tips[selectedTip].char}
                     className="h-full w-full object-contain translate-y-[2px]"
                   />
                 </div>

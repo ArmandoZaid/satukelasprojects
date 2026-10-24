@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { readLocalContent } from '@/lib/local-content-store';
 import { createServerSupabaseClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
-import { parseConcepts } from '@/lib/concepts';
+import { parseConcepts, parseConceptCategories } from '@/lib/concepts';
 import { CONCEPT_ITEMS } from '@/components/home/impact-concept-data';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     let content: unknown;
     if (isServerSupabaseConfigured()) {
@@ -28,13 +28,14 @@ export async function GET() {
         ? content.concepts
         : undefined;
 
-    if (!rawConcepts || (Array.isArray(rawConcepts) && rawConcepts.length === 0)) {
-      return NextResponse.json(CONCEPT_ITEMS, {
-        headers: { 'Cache-Control': 'no-store' }
-      });
-    }
-
-    return NextResponse.json(parseConcepts(rawConcepts), {
+    const rawCategories = content && typeof content === 'object' && 'concept_categories' in content ? content.concept_categories : undefined;
+    const categories = parseConceptCategories(rawCategories);
+    const concepts = (rawConcepts === undefined ? CONCEPT_ITEMS : parseConcepts(rawConcepts)).map((concept) => ({
+      ...concept,
+      categoryLabel: rawCategories === undefined ? concept.categoryLabel : categories.find((category) => category.id === concept.category)?.label || concept.categoryLabel,
+    }));
+    const includeCategories = request && new URL(request.url).searchParams.get('include') === 'categories';
+    return NextResponse.json(includeCategories ? { concepts, categories } : concepts, {
       headers: { 'Cache-Control': 'no-store' }
     });
   } catch {

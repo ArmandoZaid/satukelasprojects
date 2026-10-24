@@ -8,6 +8,13 @@ export interface PortfolioCategory {
   is_default?: boolean;
 }
 
+export interface ConceptCategory {
+  id: string;
+  label: string;
+  description?: string;
+  is_default?: boolean;
+}
+
 export interface SeoFields {
   seo_title?: string;
   seo_description?: string;

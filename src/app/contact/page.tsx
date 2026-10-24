@@ -48,7 +48,11 @@ export default function ContactPage() {
       const [siteSettings, serviceData] = await Promise.all([getSiteSettings(), getServices()]);
       setSettings(siteSettings);
       setServices(serviceData);
-      if (serviceData.length > 0) setFormData((current) => ({ ...current, service_interest: current.service_interest || serviceData[0].slug }));
+      if (serviceData.length > 0) setFormData((current) => ({
+        ...current,
+        service_interest: serviceData.some(({ slug }) => slug === current.service_interest)
+          ? current.service_interest : serviceData[0].slug,
+      }));
       setDataStatus('ready');
     } catch (error) {
       console.error('Gagal memuat informasi kontak', error);

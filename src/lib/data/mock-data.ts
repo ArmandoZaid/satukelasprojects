@@ -191,32 +191,35 @@ export const INITIAL_SETTINGS: SiteSettings = {
 export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-1',
-    slug: 'buku-tahunan-sekolah-ar',
-    title: 'Buku Tahunan Sekolah (BTS) + AR',
+    slug: 'yearbook-berteknologi-ar',
+    title: 'Yearbook Berteknologi AR',
     tagline: 'Bukan Sekadar Foto, Ini Kenangan yang Hidup',
     description: 'Konsep buku tahunan sekolah premium dengan cetakan hardcover anti-gores, layout editorial modern, dan fitur eksklusif Augmented Reality (AR) di mana foto siswa dapat bergerak dan bersuara saat di-scan kamera smartphone.',
     icon_name: 'BookOpen',
-    badge: 'Paling Populer & Inovatif',
+    badge: 'Layanan Utama & Paling Populer',
     image_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop',
     starting_price: 250000,
     featured: true,
     features: [
       'Fitur Augmented Reality (AR Scan Foto & Video Kenangan)',
-      'Konsep & Moodboard Kustom Sesuai Karakter Angkatan',
-      'Sesi Photoshoot Unlimited di Berbagai Lokasi Pilihan',
+      'Konsep & Moodboard Kustom Sesuai Karakter Angkatan (Retro, Editorial, Streetwear, dll.)',
+      'Sesi Photoshoot Studio & Outdoor Terarah',
       'Hardcover Mewah, Jahit Benang Kuat, & Laminasi Doff/Glossy',
       'Desain Editorial Majalah Kreatif (Bukan Template Pasaran)',
       'Free Merchandise Box, Packaging Eksklusif & Link Flipbook Digital'
-    ]
+    ],
+    seo_title: 'Yearbook Berteknologi AR | Satukelas Projects',
+    seo_description: 'Buku tahunan sekolah berteknologi Augmented Reality (AR) modern dan interaktif di Surabaya.',
+    seo_keywords: 'yearbook ar, buku tahunan ar, buku tahunan sekolah surabaya, bts ar'
   },
   {
     id: 'srv-2',
     slug: 'video-profile-sekolah',
-    title: 'Video Profile Institusi & PPDB',
+    title: 'Video Profile Sekolah',
     tagline: 'Representasi Visual Bergengsi untuk Akreditasi & PPDB',
     description: 'Produksi video profil sekolah dengan standar sinematik industri: kamera cinema 4K, aerial drone cinematic, naskah narasi terarah, audio scoring profesional, dan voice-over berpengalaman untuk mengangkat citra sekolah di mata calon wali murid.',
     icon_name: 'Video',
-    badge: 'Rekomendasi Sekolah & Yayasan',
+    badge: 'Rekomendasi Akreditasi',
     image_url: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=1200&auto=format&fit=crop',
     starting_price: 7500000,
     featured: true,
@@ -226,57 +229,120 @@ export const INITIAL_SERVICES: ServiceItem[] = [
       'Wawancara Eksklusif Pimpinan Sekolah & Prestasi Siswa',
       'Color Grading Sinematik & Sound Design Imersif',
       'Output Video Versi Panjang (Full YouTube) & Teaser Vertikal (Reels/TikTok)'
-    ]
+    ],
+    seo_title: 'Video Profile Sekolah Sinematik 4K | Satukelas Projects',
+    seo_description: 'Jasa produksi video profil sekolah dan institusi dengan kamera cinema 4K dan drone cinematic.',
+    seo_keywords: 'video profile sekolah, profil sekolah surabaya, video akreditasi sekolah'
   },
   {
     id: 'srv-3',
-    slug: 'after-movie-event-sekolah',
-    title: 'Event After Movie & Pensi',
-    tagline: 'Euforia Pensi, Study Tour, & Prom Night yang Tak Terlupakan',
-    description: 'Dokumentasi dinamis dan penuh energi untuk event pentas seni (Pensi), prom night kelulusan, camping, hingga study tour. Menangkap tawa, musik, panggung megah, dan kebersamaan menjadi satu video berkesan.',
+    slug: 'after-movie-event-wisuda',
+    title: 'After Movie (Event, Wisuda & Angkatan)',
+    tagline: 'Euforia Pensi, Wisuda, Study Tour, & Reuni yang Tak Terlupakan',
+    description: 'Dokumentasi dinamis dan penuh energi untuk event pentas seni (Pensi), wisuda, prom night kelulusan, camping, hingga reuni angkatan. Menangkap euforia, emosi haru, panggung megah, dan kebersamaan menjadi satu video sinematik berkesan.',
     icon_name: 'Film',
+    badge: 'Dokumentasi Sinematik',
     image_url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200&auto=format&fit=crop',
     starting_price: 4500000,
     featured: true,
     features: [
+      'Dokumentasi Dinamis Pensi, Wisuda, Study Tour & Reuni Angkatan',
       'Multi-Kamera Lapangan High-Speed Slow Motion',
       'Audio Recording Langsung dari Soundboard Mixer Panggung',
-      'Editing Cepat & Trendy Cocok untuk Sosial Media',
-      'Full Coverage Behind-the-Scene & Reaksi Penonton'
-    ]
+      'Editing Cepat & Trendy Siap Tayang di Sosial Media',
+      'Full Coverage Behind-the-Scenes & Reaksi Penonton'
+    ],
+    seo_title: 'After Movie Event & Wisuda Sekolah | Satukelas Projects',
+    seo_description: 'Jasa pembuatan video after movie pentas seni, kelulusan, dan dokumentasi event sekolah.',
+    seo_keywords: 'after movie sekolah, video pensi sekolah, after movie wisuda'
   },
   {
     id: 'srv-4',
-    slug: 'wisuda-livestreaming',
-    title: 'Dokumentasi Wisuda & Live Streaming',
+    slug: 'dokumentasi-livestreaming-wisuda',
+    title: 'Dokumentasi & Livestreaming Wisuda',
     tagline: 'Momen Kelulusan Khidmat dengan Siaran Multi-Kamera Full HD',
-    description: 'Layanan lengkap wisuda dan pelepasan siswa: siaran langsung YouTube Multi-Cam Full HD tanpa jeda, sistem audio jernih, photo booth studio mini di venue, serta paket foto ijazah dan pengalungan gordon instan.',
+    description: 'Layanan lengkap wisuda dan pelepasan siswa: siaran langsung YouTube Multi-Cam Full HD tanpa jeda, sistem audio jernih, photo booth studio mini di venue, serta liputan foto prosesi pengalungan samir dan ijazah.',
     icon_name: 'Radio',
+    badge: 'Broadcast Quality',
     image_url: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1200&auto=format&fit=crop',
     starting_price: 5500000,
     featured: false,
     features: [
-      'Multi-Kamera Switcher (3-4 Kamera Broadcast)',
-      'Grafis Nama Siswa & Logo Sekolah Live on Screen',
-      'Back-up Internet Dedicated Khusus Streaming',
-      'Foto Booth Cetak Kilat untuk Orang Tua & Wisudawan'
-    ]
+      'Siaran Langsung Multi-Kamera (3-4 Kamera Broadcast) Full HD',
+      'Integrasi Overlay Grafis Nama Wisudawan & Logo Sekolah Live',
+      'Dedicated Internet Backup Khusus Penyiaran Streaming',
+      'Liputan Foto Prosesi Wisuda & Foto Studio Keluarga',
+      'Master Recording Resolusi Penuh Pasca Acara'
+    ],
+    seo_title: 'Dokumentasi & Live Streaming Wisuda Sekolah | Satukelas Projects',
+    seo_description: 'Jasa live streaming multi-kamera dan dokumentasi foto prosesi wisuda sekolah profesional.',
+    seo_keywords: 'live streaming wisuda, dokumentasi wisuda sekolah, broadcast wisuda'
   },
   {
     id: 'srv-5',
-    slug: 'school-branding-merchandise',
-    title: 'School Branding & Merch',
-    tagline: 'Membangun Identitas Visual Sekolah yang Modern',
-    description: 'Pembuatan identitas visual angkatan dan sekolah: jaket varsity angkatan, hoodie, lanyard eksklusif, buku agenda sekolah, tote bag kanvas, hingga suvenir wisuda berkelas.',
+    slug: 'branding-sekolah-ppdb',
+    title: 'Branding Sekolah (Sosmed Konten & PPDB)',
+    tagline: 'Membangun Identitas Visual & Strategi Kampanye PPDB Terarah',
+    description: 'Pengelolaan visual branding terpadu untuk sekolah: strategi dan produksi konten media sosial berkesinambungan, kampanye kreatif penerimaan peserta didik baru (PPDB), serta desain grafis brosur digital dan identitas sekolah.',
     icon_name: 'Sparkles',
-    image_url: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 85000,
+    badge: 'Pertumbuhan Sekolah',
+    image_url: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=1200&auto=format&fit=crop',
+    starting_price: 3500000,
     featured: false,
     features: [
-      'Bahan Premium & Sablon/Bordir Komputer Presisi',
-      'Konsultasi Desain Grafis & Logo Angkatan Gratis',
-      'Packaging Custom dengan Branding Sekolah'
-    ]
+      'Strategi Konten Media Sosial Sekolah Terjadwal',
+      'Produksi Video Kampanye Promosi PPDB Berdaya Tarik Tinggi',
+      'Desain Grafis Feed, Reels & Brosur Informasi Digital',
+      'Penguatan Citra Positif dan Daya Pikat Sekolah di Mata Wali Murid',
+      'Laporan Analitik Pertumbuhan Engagement Akun Sekolah'
+    ],
+    seo_title: 'Branding Sekolah & Konten PPDB | Satukelas Projects',
+    seo_description: 'Jasa branding sekolah, pembuatan konten medsos edukasi, dan materi promosi PPDB profesional.',
+    seo_keywords: 'branding sekolah, konten ppdb, manajemen medsos sekolah'
+  },
+  {
+    id: 'srv-6',
+    slug: 'pengadaan-kebutuhan-sekolah',
+    title: 'Pengadaan Kebutuhan Sekolah',
+    tagline: 'Mitra Resmi Pengadaan Sarana Pendidikan & Perlengkapan Sekolah Lengkap',
+    description: 'Solusi terpadu pengadaan sarana dan prasarana penunjang kegiatan belajar mengajar: buku teks pelajaran & perpustakaan, seragam siswa beserta atribut lengkap, perangkat teknologi elektronik kelas, peralatan lab IPA, hingga perlengkapan olahraga sekolah.',
+    icon_name: 'Package',
+    badge: 'Mitra Resmi Pengadaan',
+    image_url: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=1200&auto=format&fit=crop',
+    starting_price: 500000,
+    featured: false,
+    features: [
+      'Buku Pelajaran Kurikulum Nasional & Pengadaan Buku Perpustakaan',
+      'Perlengkapan Seragam Sekolah (Topi, Dasi, Sabuk, Kaos Kaki, Almamater)',
+      'Perangkat Elektronik Sekolah (Proyektor, Komputer Lab, Sound System)',
+      'Alat Laboratorium IPA dan Media Peraga Pembelajaran',
+      'Peralatan Olahraga Lengkap Sesuai Standar Sekolah'
+    ],
+    seo_title: 'Pengadaan Kebutuhan & Perlengkapan Sekolah | Satukelas Projects',
+    seo_description: 'Penyedia pengadaan sarana dan perlengkapan sekolah: buku, seragam, lab IPA, dan elektronik.',
+    seo_keywords: 'pengadaan sekolah, seragam sekolah surabaya, alat lab sekolah, buku perpustakaan'
+  },
+  {
+    id: 'srv-7',
+    slug: 'fotobooth-event-sekolah',
+    title: 'Fotobooth Event Sekolah',
+    tagline: 'Spot Foto Seru & Cetak Instan untuk Semarakkan Acara Sekolah',
+    description: 'Layanan photo booth interaktif dengan lighting studio profesional, properti seru kustom tema acara, cetak foto kilat resolusi tinggi, serta sistem kode QR instan untuk mengunduh soft file foto ke smartphone pengunjung.',
+    icon_name: 'Camera',
+    badge: 'Interaktif & Instan',
+    image_url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1200&auto=format&fit=crop',
+    starting_price: 2500000,
+    featured: false,
+    features: [
+      'Studio Photo Booth Interaktif untuk Pensi, Pameran & Wisuda',
+      'Template Frame Cetak Custom Berlogo dan Bertema Acara',
+      'Cetak Foto Kilat Tanpa Batas / Kuota Sesuai Paket',
+      'Akses QR Code Instan untuk Download Softfile Digital Langsung',
+      'Koleksi Properti Fun & Tim Operator Berpengalaman'
+    ],
+    seo_title: 'Jasa Photo Booth Event & Wisuda Sekolah | Satukelas Projects',
+    seo_description: 'Sewa photobooth instan untuk acara sekolah, wisuda, pensi dengan frame custom dan QR code digital.',
+    seo_keywords: 'photobooth sekolah, photobooth wisuda, sewa photobooth surabaya'
   }
 ];
 

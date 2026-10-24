@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { GET, PUT } from './route';
 import * as route from './route';
+import * as catalog from '../../catalog/[resource]/route';
+import { CONCEPT_ITEMS } from '@/components/home/impact-concept-data';
 import { INITIAL_HOMEPAGE_CONTENT, INITIAL_PORTFOLIO } from '@/lib/data/mock-data';
 
 const mocks = vi.hoisted(() => ({
@@ -129,6 +131,47 @@ describe('admin portfolio content API', () => {
     expect(response.status).toBe(200);
     expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ content: { ...existing, hero_title: 'New', partners: [] } }));
     expect(mocks.writeLocal).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])('preserves category CRUD and rewritten concept labels after a stale homepage save (cloud=%s)', async (cloud) => {
+    mocks.configured.mockReturnValue(cloud);
+    let stored: Record<string, unknown> = {
+      hero_title: 'Old', portfolio_categories: categories,
+      concept_categories: [{ id: 'custom', label: 'Before', is_default: false }],
+      concepts: [{ ...CONCEPT_ITEMS[0], category: 'custom', categoryLabel: 'Before' }],
+      extension: { enabled: true },
+    };
+    const stale = structuredClone(stored);
+    mocks.readLocal.mockImplementation(async () => structuredClone(stored));
+    mocks.writeLocal.mockImplementation(async (_resource, value) => { stored = structuredClone(value); });
+    mocks.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({
+        maybeSingle: vi.fn().mockImplementation(async () => ({ data: { content: structuredClone(stored) }, error: null })),
+      }) }),
+      upsert: vi.fn().mockImplementation(({ content }) => {
+        stored = structuredClone(content);
+        return { select: vi.fn().mockResolvedValue({ data: [{ id: 'default' }], error: null }) };
+      }),
+    });
+    const mutate = async (method: 'POST' | 'PUT' | 'DELETE', data: unknown) => {
+      const response = await catalog[method](request('concept_categories', method, data), context('concept_categories'));
+      expect(response.status).toBe(method === 'POST' ? 201 : 200);
+    };
+    await mutate('PUT', { id: 'custom', label: 'After' });
+    await mutate('POST', { id: 'new-category', label: 'New category' });
+    await mutate('POST', { id: 'removed', label: 'Remove me' });
+    await mutate('DELETE', { id: 'removed' });
+    const authoritative = structuredClone(stored);
+    const response = await PUT(request('homepage', 'PUT', { ...stale, hero_title: 'New', portfolio_categories: [] }), context('homepage'));
+    expect(response.status).toBe(200);
+    expect(stored).toEqual({ ...authoritative, hero_title: 'New' });
+    expect(stored.concept_categories).toEqual([
+      { id: 'custom', label: 'After', is_default: false },
+      { id: 'new-category', label: 'New category', is_default: false },
+    ]);
+    expect(stored.concepts).toEqual([{ ...CONCEPT_ITEMS[0], category: 'custom', categoryLabel: 'After' }]);
+    if (cloud) expect(mocks.writeLocal).not.toHaveBeenCalled();
+    else expect(mocks.client).not.toHaveBeenCalled();
   });
 
   it.each([null, 'invalid', [{ id: 'a', name: '' }], [{ id: 'a', name: 'Mitra', website_url: 'javascript:alert(1)' }]])('rejects invalid partner lists without partial writes: %j', async (partners) => {

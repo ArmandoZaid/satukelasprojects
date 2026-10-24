@@ -133,9 +133,11 @@ export async function PUT(
     if ('partners' in data && !validPartnerInput(data.partners)) {
       return NextResponse.json({ error: 'Daftar mitra tidak valid. Periksa nama dan URL mitra.' }, { status: 400 });
     }
-    // The category catalog has a separate editor; ignore stale copies in this form.
-    const { portfolio_categories: categories, ...homepage } = data;
-    void categories;
+    // Separate catalog editors own these fields, including labels rewritten by category renames.
+    const { portfolio_categories, concept_categories, concepts, ...homepage } = data;
+    void portfolio_categories;
+    void concept_categories;
+    void concepts;
     data = 'partners' in homepage ? { ...homepage, partners: parsePartners(homepage.partners) } : homepage;
   }
 

@@ -7,6 +7,14 @@ vi.mock('@/lib/local-content-store', () => ({ readLocalContent: mocks.local }));
 vi.mock('@/lib/supabase/server', () => ({ isServerSupabaseConfigured: mocks.configured, createServerSupabaseClient: mocks.client }));
 
 describe('public concepts projection', () => {
+  it('includes saved category labels and custom filters when explicitly requested', async () => {
+    const categories = [{ id: 'streetwear', label: 'Streetwear Baru', is_default: false }];
+    mocks.local.mockResolvedValue({ concept_categories: categories, concepts: [{ ...CONCEPT_ITEMS[0], category: 'streetwear', categoryLabel: 'Label lama' }] });
+    const response = await GET(new Request('http://localhost/api/concepts?include=categories'));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ categories, concepts: [{ ...CONCEPT_ITEMS[0], category: 'streetwear', categoryLabel: 'Streetwear Baru' }] });
+    expect(response.headers.get('Cache-Control')).toContain('no-store');
+  });
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.configured.mockReturnValue(false);
@@ -14,7 +22,7 @@ describe('public concepts projection', () => {
 
   it('reads local concepts and falls back to default CONCEPT_ITEMS if empty', async () => {
     mocks.local.mockResolvedValue({});
-    const response = await GET();
+    const response = await GET(new Request('http://localhost/api/concepts'));
     expect(response.status).toBe(200);
     const data = await response.json();
     expect(data).toEqual(CONCEPT_ITEMS);
@@ -36,7 +44,7 @@ describe('public concepts projection', () => {
       colorPalette: [{ hex: '#FD5392', name: 'Pink' }]
     }];
     mocks.local.mockResolvedValue({ concepts: custom });
-    const response = await GET();
+    const response = await GET(new Request('http://localhost/api/concepts'));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(custom);
   });
@@ -62,7 +70,7 @@ describe('public concepts projection', () => {
       })
     });
     mocks.client.mockResolvedValue({ from: vi.fn().mockReturnValue({ select }) });
-    const response = await GET();
+    const response = await GET(new Request('http://localhost/api/concepts'));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(custom);
     expect(mocks.local).not.toHaveBeenCalled();
@@ -71,7 +79,7 @@ describe('public concepts projection', () => {
   it('returns 503 on cloud failure', async () => {
     mocks.configured.mockReturnValue(true);
     mocks.client.mockRejectedValue(new Error('offline'));
-    const response = await GET();
+    const response = await GET(new Request('http://localhost/api/concepts'));
     expect(response.status).toBe(503);
     expect(mocks.local).not.toHaveBeenCalled();
   });

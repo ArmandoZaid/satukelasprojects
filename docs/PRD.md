@@ -161,6 +161,14 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 
 ---
 
+### 5.6 Kategori Katalog Konsep Dinamis
+
+- Admin mengelola kategori di `/admin/concepts` melalui **Kelola kategori**: tambah, lihat daftar beserta jumlah konsep, edit nama/deskripsi, dan hapus dengan konfirmasi.
+- ID kategori unik dan tetap setelah dibuat; 1–80 karakter huruf kecil, angka, `_`, atau `-`, tidak boleh `all`. Nama wajib maksimal 80 karakter; deskripsi opsional maksimal 500 karakter.
+- Kategori bawaan `editorial`, `outdoor`, `retro`, `creative` dapat diedit tetapi tidak dihapus. Kategori kustom yang masih digunakan konsep tidak dapat dihapus; pindahkan konsep dahulu. Server memeriksa ulang relasi dan otorisasi setiap mutasi.
+- Dropdown tambah/edit konsep, filter admin, label kartu, dan filter beranda memakai kategori tersimpan. Pengubahan nama memperbarui label konsep terkait dalam satu penulisan dokumen; kategori konsep yang tidak terdaftar ditolak saat simpan.
+- Penyimpanan lokal hanya untuk localhost; mode cloud memakai Supabase tanpa fallback tulis lokal saat gagal. Konfigurasi hosting tidak diubah oleh fitur ini. Error mempertahankan input dan tidak menampilkan sukses semu.
+
 ## 6. Kebutuhan Non-Fungsional (Non-Functional Requirements)
 
 - **Performance:** Skor Google Lighthouse > 90 untuk performa dan SEO.

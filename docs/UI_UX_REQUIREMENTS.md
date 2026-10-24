@@ -695,6 +695,15 @@ Purpose: provide full CRUD control over school partner entities directly within 
 
 
 
+### 11.19 Dynamic concept categories (`/admin/concepts`)
+
+- **Kelola kategori** expands an inline management section; retain the existing black/white, 2px borders, hard shadows, primary pink design. Two-column form/list on desktop stacks on mobile without horizontal overflow.
+- Form has labeled ID, name and optional description fields with limits 80/80/500. ID is readonly in edit mode. List shows ID, concept count, default badge, description, Edit and Hapus.
+- Disable deletion of defaults and categories in use; show a visible reason. Unused custom deletion requires explicit confirmation and offers cancellation. Never delete related concepts automatically.
+- Save/delete provide busy, success, and error announcements. Retain input on failure, disable duplicate submissions, and leave the list unchanged until the server confirms success. A failed initial load provides retry and blocks dependent actions.
+- Admin dropdown/filter and public category tabs use the authoritative category catalog, including custom names. Rename updates visible concept labels. Deleting the currently filtered unused category resets the admin filter to Semua Tema.
+- Keep all controls keyboard-accessible with visible focus, descriptive accessible names and at least 44px control height in the category manager. The management form is separate from the concept modal.
+
 ## 12. Content integrity and performance
 
 - Use real CMS data or explicitly labeled placeholders.

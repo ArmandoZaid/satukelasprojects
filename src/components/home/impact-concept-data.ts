@@ -10,10 +10,20 @@ export interface MetricInfo {
   subtitle: string;
 }
 
+export type StandardConceptCategory = 'editorial' | 'outdoor' | 'retro' | 'creative';
+export type ConceptCategoryType = StandardConceptCategory | (string & {});
+
+export interface ConceptCategory {
+  id: string;
+  label: string;
+  description?: string;
+  is_default?: boolean;
+}
+
 export interface ConceptItem {
   id: string;
   title: string;
-  category: 'editorial' | 'outdoor' | 'retro' | 'creative';
+  category: ConceptCategoryType;
   categoryLabel: string;
   tagline: string;
   description: string;
@@ -105,12 +115,16 @@ export const IMPACT_METRICS: Record<string, MetricInfo> = {
   },
 };
 
+export const DEFAULT_CONCEPT_CATEGORIES: ConceptCategory[] = [
+  { id: 'editorial', label: 'Editorial Studio', description: 'Konsep foto studio formal, clean, dan terstruktur.', is_default: true },
+  { id: 'outdoor', label: 'Cinematic Outdoor', description: 'Konsep outdoor alam terbuka, golden hour, dan sinematik.', is_default: true },
+  { id: 'retro', label: 'Retro & Vintage', description: 'Konsep nostalgia era 80s/90s dengan nuansa hangat analog.', is_default: true },
+  { id: 'creative', label: 'Creative Pop', description: 'Konsep eksperimental dengan warna kontras dan komposisi berani.', is_default: true },
+];
+
 export const CONCEPT_CATEGORIES = [
   { id: 'all', label: 'Semua Tema' },
-  { id: 'editorial', label: 'Editorial Studio' },
-  { id: 'outdoor', label: 'Cinematic Outdoor' },
-  { id: 'retro', label: 'Retro & Vintage' },
-  { id: 'creative', label: 'Creative Pop' },
+  ...DEFAULT_CONCEPT_CATEGORIES,
 ];
 
 export const CONCEPT_ITEMS: ConceptItem[] = [

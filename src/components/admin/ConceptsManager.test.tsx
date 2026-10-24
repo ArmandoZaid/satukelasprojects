@@ -1,21 +1,108 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { CONCEPT_ITEMS } from '../home/impact-concept-data';
+import { CONCEPT_ITEMS, DEFAULT_CONCEPT_CATEGORIES } from '../home/impact-concept-data';
 import { ConceptsManager } from './ConceptsManager';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status });
+const stubCatalog = (fetcher: ReturnType<typeof vi.fn>) => vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+  url.endsWith('/concept_categories') ? Promise.resolve(json(DEFAULT_CONCEPT_CATEGORIES)) : fetcher(url, init));
 
 describe('ConceptsManager', () => {
+  it('creates a category and makes it available in the concept form and filter', async () => {
+    let categories = [...DEFAULT_CONCEPT_CATEGORIES];
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      if (!url.endsWith('/concept_categories')) return json([CONCEPT_ITEMS[0]]);
+      if (init?.method === 'POST') {
+        const item = { ...JSON.parse(init.body as string), is_default: false };
+        categories = [...categories, item];
+        return json({ ok: true, item });
+      }
+      return json(categories);
+    });
+    vi.stubGlobal('fetch', fetcher);
+    render(<ConceptsManager />);
+    await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
+    fireEvent.click(screen.getByRole('button', { name: 'Kelola kategori' }));
+    fireEvent.change(screen.getByLabelText('ID kategori'), { target: { value: 'streetwear' } });
+    fireEvent.change(screen.getByLabelText('Nama kategori'), { target: { value: 'Streetwear Vibe' } });
+    fireEvent.change(screen.getByLabelText('Deskripsi kategori'), { target: { value: 'Gaya kasual' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan kategori' }));
+    await screen.findByText('Kategori berhasil ditambahkan.');
+    expect(screen.getByLabelText('Filter kategori').querySelector('option[value="streetwear"]')?.textContent).toBe('Streetwear Vibe');
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah konsep' }));
+    expect(screen.getByLabelText('Kategori').querySelector('option[value="streetwear"]')?.textContent).toBe('Streetwear Vibe');
+    expect(fetcher).toHaveBeenCalledWith('/api/admin/catalog/concept_categories', expect.objectContaining({ method: 'POST' }));
+  });
+
+  it('edits category labels on cards and protects defaults and categories in use', async () => {
+    const categories = [...DEFAULT_CONCEPT_CATEGORIES, { id: 'custom', label: 'Custom', is_default: false }];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (!url.endsWith('/concept_categories')) return json([{ ...CONCEPT_ITEMS[0], category: 'custom', categoryLabel: 'Custom' }]);
+      if (init?.method === 'PUT') return json({ ok: true, item: { ...JSON.parse(init.body as string), is_default: false } });
+      return json(categories);
+    }));
+    render(<ConceptsManager />);
+    await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
+    fireEvent.click(screen.getByRole('button', { name: 'Kelola kategori' }));
+    expect(screen.getByRole('button', { name: 'Hapus kategori Editorial Studio' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Hapus kategori Custom' }).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit kategori Custom' }));
+    expect(screen.getByLabelText('ID kategori').hasAttribute('readonly')).toBe(true);
+    fireEvent.change(screen.getByLabelText('Nama kategori'), { target: { value: 'Nama baru' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan kategori' }));
+    await screen.findByText('Kategori berhasil diperbarui.');
+    expect(screen.getAllByText('Nama baru').length).toBeGreaterThan(1);
+    expect(screen.getByLabelText('Filter kategori').querySelector('option[value="custom"]')?.textContent).toBe('Nama baru');
+  });
+
+  it('deletes an unused category only after confirmation and resets its active filter', async () => {
+    const categories = [...DEFAULT_CONCEPT_CATEGORIES, { id: 'unused', label: 'Unused', is_default: false }];
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      if (!url.endsWith('/concept_categories')) return json([CONCEPT_ITEMS[0]]);
+      return init?.method === 'DELETE' ? json({ ok: true }) : json(categories);
+    });
+    vi.stubGlobal('fetch', fetcher);
+    render(<ConceptsManager />);
+    await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
+    fireEvent.change(screen.getByLabelText('Filter kategori'), { target: { value: 'unused' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Kelola kategori' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus kategori Unused' }));
+    expect(fetcher.mock.calls.filter(([, init]) => init?.method === 'DELETE')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Batal hapus kategori' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus kategori Unused' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, hapus kategori' }));
+    await screen.findByText('Kategori berhasil dihapus.');
+    expect((screen.getByLabelText('Filter kategori') as HTMLSelectElement).value).toBe('all');
+    expect(screen.queryByRole('button', { name: 'Hapus kategori Unused' })).toBeNull();
+  });
+
+  it('keeps category input and list unchanged after save failure', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (!url.endsWith('/concept_categories')) return json([]);
+      return init?.method === 'POST' ? json({ error: 'ID sudah digunakan.' }, 400) : json(DEFAULT_CONCEPT_CATEGORIES);
+    }));
+    render(<ConceptsManager />);
+    await screen.findByText('Belum ada konsep. Tambahkan konsep pertama.');
+    fireEvent.click(screen.getByRole('button', { name: 'Kelola kategori' }));
+    fireEvent.change(screen.getByLabelText('ID kategori'), { target: { value: 'editorial' } });
+    fireEvent.change(screen.getByLabelText('Nama kategori'), { target: { value: 'Duplikat' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan kategori' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('ID sudah digunakan.');
+    expect((screen.getByLabelText('Nama kategori') as HTMLInputElement).value).toBe('Duplikat');
+    expect(screen.getByText('Daftar kategori (4)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Simpan kategori' }).hasAttribute('disabled')).toBe(false);
+  });
+
   it.each(['network', 'http', 'invalid'])('offers retry without fixture fallback on %s load failure', async (failure) => {
     const fetcher = vi.fn();
     if (failure === 'network') fetcher.mockRejectedValueOnce(new Error('offline'));
     if (failure === 'http') fetcher.mockResolvedValueOnce(json({ error: 'Tidak dapat membaca katalog' }, 500));
     if (failure === 'invalid') fetcher.mockResolvedValueOnce(json({ items: [] }));
     fetcher.mockResolvedValueOnce(json([]));
-    vi.stubGlobal('fetch', fetcher);
+    stubCatalog(fetcher);
     render(<ConceptsManager />);
     await screen.findByRole('alert');
     expect(screen.queryByRole('heading', { name: CONCEPT_ITEMS[0].title })).toBeNull();
@@ -25,7 +112,7 @@ describe('ConceptsManager', () => {
   });
   it('loads authoritative concepts and filters by title and category', async () => {
     const fetcher = vi.fn().mockResolvedValue(json(CONCEPT_ITEMS));
-    vi.stubGlobal('fetch', fetcher);
+    stubCatalog(fetcher);
     render(<ConceptsManager />);
     expect(screen.getByRole('status').textContent).toContain('Memuat');
     await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
@@ -48,7 +135,7 @@ describe('ConceptsManager', () => {
       }
       return json(currentCatalog);
     });
-    vi.stubGlobal('fetch', fetcher);
+    stubCatalog(fetcher);
 
     render(<ConceptsManager />);
     await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
@@ -100,7 +187,7 @@ describe('ConceptsManager', () => {
       }
       return json(currentCatalog);
     });
-    vi.stubGlobal('fetch', fetcher);
+    stubCatalog(fetcher);
 
     render(<ConceptsManager />);
     await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
@@ -133,7 +220,7 @@ describe('ConceptsManager', () => {
       }
       return json(currentCatalog);
     });
-    vi.stubGlobal('fetch', fetcher);
+    stubCatalog(fetcher);
 
     render(<ConceptsManager />);
     await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
@@ -169,7 +256,7 @@ describe('ConceptsManager', () => {
       }
       return json([CONCEPT_ITEMS[0]]);
     });
-    vi.stubGlobal('fetch', fetcher);
+    stubCatalog(fetcher);
 
     render(<ConceptsManager />);
     await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
@@ -183,7 +270,7 @@ describe('ConceptsManager', () => {
 
   it('validates required fields and dynamic palette/photo additions', async () => {
     const fetcher = vi.fn().mockResolvedValue(json([CONCEPT_ITEMS[0]]));
-    vi.stubGlobal('fetch', fetcher);
+    stubCatalog(fetcher);
 
     render(<ConceptsManager />);
     await screen.findByRole('heading', { name: CONCEPT_ITEMS[0].title });
