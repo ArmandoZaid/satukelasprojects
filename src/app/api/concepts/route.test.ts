@@ -20,7 +20,7 @@ describe('public concepts projection', () => {
     mocks.configured.mockReturnValue(false);
   });
 
-  it('reads local concepts and falls back to default CONCEPT_ITEMS if empty', async () => {
+  it('uses default CONCEPT_ITEMS when the local concepts key is absent', async () => {
     mocks.local.mockResolvedValue({});
     const response = await GET(new Request('http://localhost/api/concepts'));
     expect(response.status).toBe(200);
@@ -73,6 +73,40 @@ describe('public concepts projection', () => {
     const response = await GET(new Request('http://localhost/api/concepts'));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(custom);
+    expect(mocks.local).not.toHaveBeenCalled();
+  });
+
+  it('keeps an explicitly empty local concept catalog empty', async () => {
+    mocks.local.mockResolvedValue({ concepts: [] });
+    const response = await GET(new Request('http://localhost/api/concepts'));
+    expect(await response.json()).toEqual([]);
+  });
+
+  it('keeps an explicitly empty cloud catalog empty with saved categories', async () => {
+    mocks.configured.mockReturnValue(true);
+    const categories = [{ id: 'retro', label: 'Retro', is_default: true }];
+    mocks.client.mockResolvedValue({ from: () => ({ select: () => ({ eq: () => ({
+      maybeSingle: async () => ({ data: { content: { concepts: [], concept_categories: categories } }, error: null }),
+    }) }) }) });
+    const response = await GET(new Request('http://localhost/api/concepts?include=categories'));
+    expect(await response.json()).toEqual({ concepts: [], categories });
+    expect(mocks.local).not.toHaveBeenCalled();
+  });
+
+  it.each(['missing-client', 'query-error', 'partial-config'])('returns a generic uncached error without local fallback: %s', async (failure) => {
+    mocks.configured.mockImplementation(() => {
+      if (failure === 'partial-config') throw new Error('Private configuration details');
+      return true;
+    });
+    mocks.client.mockResolvedValue(failure === 'missing-client' ? null : {
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({
+        data: null, error: { message: 'Private database details' },
+      }) }) }) }),
+    });
+    const response = await GET(new Request('http://localhost/api/concepts'));
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.json()).toEqual({ error: 'Daftar konsep interaktif belum dapat dimuat.' });
     expect(mocks.local).not.toHaveBeenCalled();
   });
 

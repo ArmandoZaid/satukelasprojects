@@ -704,6 +704,13 @@ Purpose: provide full CRUD control over school partner entities directly within 
 - Admin dropdown/filter and public category tabs use the authoritative category catalog, including custom names. Rename updates visible concept labels. Deleting the currently filtered unused category resets the admin filter to Semua Tema.
 - Keep all controls keyboard-accessible with visible focus, descriptive accessible names and at least 44px control height in the category manager. The management form is separate from the concept modal.
 
+## 11.10. Public content API consumption
+
+- Layanan, konsep, dan testimoni dapat dibaca tanpa login di `/api/services`, `/api/concepts`, `/api/testimonials`; spesifikasi [PUBLIC_CONTENT_API.md](PUBLIC_CONTENT_API.md). Perubahan API ini tidak meredesain halaman atau mengganti data loader existing.
+- Konsumen baru membedakan loading, sukses berisi data, sukses kosong, dan error `503` dengan retry. Jangan mengganti error cloud dengan demo.
+- Filter konsep memakai `?include=categories` dan label CMS, termasuk kategori kustom. Harga tidak diekspos; CTA layanan tetap konsultasi.
+- Testimoni dummy localhost bukan ulasan terverifikasi atau dasar klaim publik baru. Tangani field opsional/`null` tanpa broken image/label kosong. Request memakai `cache: no-store`, respons `Cache-Control: no-store`.
+
 ## 12. Content integrity and performance
 
 - Use real CMS data or explicitly labeled placeholders.

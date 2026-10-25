@@ -11,6 +11,13 @@
 - `/api/admin/catalog/[resource]`: GET daftar; POST buat, PUT perbarui ID existing, DELETE `{id}`. Semua memerlukan `getAdminIdentity`; malformed JSON/validasi 400, missing 404, duplikat/konflik 409. Unknown fields tidak disimpan. URL hanya HTTP(S) atau aset `/images/`, `/uploads/`; warna wajib HEX.
 - Public `/api/partners` dan `/api/concepts` hanya mengirim proyeksi field konten aman, `no-store`. Cloud gagal tidak boleh diam-diam menulis JSON lokal. Mutasi array mempertahankan field homepage dan katalog lain.
 
+## Kontrak Baca API Publik Layanan dan Testimoni
+
+- `GET /api/services` membaca tabel `services` atau `.satukelas-data/services.json`; `GET /api/testimonials` membaca tabel `testimonials` atau `.satukelas-data/testimonials.json`. Tidak membuat tabel/duplikasi sumber baru.
+- Proyeksi field publik tanpa harga/email/catatan internal/timestamp database. Sukses array `200`/`no-store`; gagal `503` generik tanpa fallback lokal saat cloud gagal.
+- `/api/concepts` mempertahankan array existing; `?include=categories` menghasilkan `{ concepts, categories }`. Key konsep belum ada memakai seed existing; key eksplisit `[]` tetap kosong.
+- Field, urutan, contoh, inisialisasi, dan batasan testimoni demo: [PUBLIC_CONTENT_API.md](PUBLIC_CONTENT_API.md). Tidak ada migrasi skema.
+
 ## 1. Diagram Relasi Entitas (Mermaid ERD)
 
 ```mermaid
