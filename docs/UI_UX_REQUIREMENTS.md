@@ -704,12 +704,31 @@ Purpose: provide full CRUD control over school partner entities directly within 
 - Admin dropdown/filter and public category tabs use the authoritative category catalog, including custom names. Rename updates visible concept labels. Deleting the currently filtered unused category resets the admin filter to Semua Tema.
 - Keep all controls keyboard-accessible with visible focus, descriptive accessible names and at least 44px control height in the category manager. The management form is separate from the concept modal.
 
-## 11.10. Public content API consumption
+## 11.20. Public content API consumption
 
 - Layanan, konsep, dan testimoni dapat dibaca tanpa login di `/api/services`, `/api/concepts`, `/api/testimonials`; spesifikasi [PUBLIC_CONTENT_API.md](PUBLIC_CONTENT_API.md). Perubahan API ini tidak meredesain halaman atau mengganti data loader existing.
 - Konsumen baru membedakan loading, sukses berisi data, sukses kosong, dan error `503` dengan retry. Jangan mengganti error cloud dengan demo.
 - Filter konsep memakai `?include=categories` dan label CMS, termasuk kategori kustom. Harga tidak diekspos; CTA layanan tetap konsultasi.
 - Testimoni dummy localhost bukan ulasan terverifikasi atau dasar klaim publik baru. Tangani field opsional/`null` tanpa broken image/label kosong. Request memakai `cache: no-store`, respons `Cache-Control: no-store`.
+
+## 11.21. WebAR Interactive Demo (`/ar-demo`)
+
+- **Tujuan Antarmuka:** Menyediakan halaman pengalaman langsung fitur WebAR tanpa instalasi aplikasi native untuk panitia buku tahunan sekolah dan calon klien.
+- **Arsitektur Dual-Mode:**
+  - **Live Camera Scanner Mode:** Viewfinder interaktif beralaskan canvas Three.js dan tracking MindAR, dilengkapi reticle sudut pemindaian neo-brutalist, indikator status target (Mencari Target vs Target Terlacak), toggle kamera belakang/depan, dan tombol dialog pratinjau kartu target.
+  - **3D Interactive Simulator Mode:** Fallback interaktif Three.js bagi pengguna desktop atau tanpa kamera fisik, menghadirkan model 3D buku tahunan dengan interaksi orbit mouse/touch, simulasi tombol trigger pemindaian, dan animasi pemutaran video overlay kenangan di atas halaman buku.
+- **Modal Pratinjau Kartu Target (`TargetPreviewModal`):** Dialog modal yang menyajikan kartu foto marker `/ar/card.png` dengan instruksi pemindaian di layar kedua atau cetak fisik, tombol unduh berkas gambar, dan tombol buka tab baru.
+- **Desain & Interaksi Contra Satukelas:**
+  - Tepi dan batas komponen wajib menggunakan border hitam tegas 2px (`border-2 border-black`).
+  - Efek bayangan neo-brutalist keras tanpa blur (`shadow-[4px_4px_0px_0px_#000000]` atau `shadow-[3px_3px_0px_0px_#000000]`).
+  - Kode warna aksen: Pink `#FD5392` untuk scanner kamera dan CTA, Indigo `#4150B1` untuk simulator 3D dan badge teknologi WebAR, Kuning `#F6BF75` untuk kartu instruksi tahapan.
+- **Kebijakan Audio & Media iOS Safari:**
+  - Video dimulai dalam status `muted` dengan `playsinline` agar mematuhi kebijakan autoplay WebKit.
+  - Tombol overlay interaktif "Tap to Unmute" muncul otomatis saat marker terdeteksi untuk mengizinkan pengguna menyalakan suara video secara eksplisit.
+- **Pembersihan Siklus Hidup (Lifecycle Cleanup):**
+  - Menghentikan track kamera WebRTC (`stream.getTracks().forEach(t => t.stop())`) saat unmount atau berpindah tab mode.
+  - Melepaskan objek Three.js (mesh, geometry, material, texture) serta canvas WebGL saat navigasi keluar guna mencegah memory leak.
+- **Aksesibilitas (WCAG 2.2 AA):** Seluruh tombol kontrol memiliki label teks atau `aria-label` yang deskriptif, rasio kontras teks memenuhi standar, dan status pemindaian diumumkan secara jelas.
 
 ## 12. Content integrity and performance
 

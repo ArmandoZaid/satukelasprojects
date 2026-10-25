@@ -1,8 +1,8 @@
 {
   "eslint.config.mjs": {
-    "mtime": 1792822794.5494783,
-    "seen": 1792827815.4340737,
-    "ast_hash": "f15fae8a85619406eeb160c97f47d29a",
+    "mtime": 1792954097.5055323,
+    "seen": 1792955278.4515333,
+    "ast_hash": "e0e4bac97828bcc40326900d1e8ed689",
     "semantic_hash": ""
   },
   "next.config.ts": {
@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1792843525.4303102,
-    "seen": 1792843566.3537848,
-    "ast_hash": "9a2f31804c2c7ee5c906dc0e2a720578",
+    "mtime": 1792953317.9740527,
+    "seen": 1792955278.4515393,
+    "ast_hash": "b87fcb4250ea39532d459416cffedd9e",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1792822794.5789125,
-    "seen": 1792827815.43423,
-    "ast_hash": "9d674a9a2e27db96b71fbca118eefbea",
+    "mtime": 1792953918.8618808,
+    "seen": 1792955278.4517114,
+    "ast_hash": "eed109751fec46e8660bca51025ab234",
     "semantic_hash": ""
   },
   "src/app/portfolio/[slug]/page.tsx": {
@@ -198,15 +198,15 @@
     "semantic_hash": ""
   },
   "docs/PRD.md": {
-    "mtime": 1792950756.5699673,
-    "seen": 1792951030.481177,
-    "ast_hash": "e808c97b60f78d08c548e4278f18f09c",
+    "mtime": 1792955161.7075737,
+    "seen": 1792955278.452073,
+    "ast_hash": "d210b8bbaa26aa807e3ff21b518520da",
     "semantic_hash": ""
   },
   "docs/UI_UX_REQUIREMENTS.md": {
-    "mtime": 1792950397.0818703,
-    "seen": 1792950640.418501,
-    "ast_hash": "cc7dce959275f07069e1655345950783",
+    "mtime": 1792955258.911844,
+    "seen": 1792955278.4520795,
+    "ast_hash": "26160c01dc26fd55c84f8e3dda882081",
     "semantic_hash": ""
   },
   "public/file.svg": {
@@ -1509,6 +1509,96 @@
     "mtime": 1792950683.1818993,
     "seen": 1792951030.481179,
     "ast_hash": "e7372f96bb6889eee714c2cd399c708b",
+    "semantic_hash": ""
+  },
+  "src/app/ar-demo/page.tsx": {
+    "mtime": 1792953851.1854336,
+    "seen": 1792955278.4516976,
+    "ast_hash": "a8d5d93dc09e5ede0ec3623f24409e94",
+    "semantic_hash": ""
+  },
+  "src/components/ar/ArDemoClient.test.tsx": {
+    "mtime": 1792955100.732638,
+    "seen": 1792955278.4518085,
+    "ast_hash": "2466a5b60a8f4ac2ab521f593c3b5a44",
+    "semantic_hash": ""
+  },
+  "src/components/ar/ArDemoClient.tsx": {
+    "mtime": 1792954387.292619,
+    "seen": 1792955278.4518108,
+    "ast_hash": "48c91ee24c80affe2f9324266a4fbe53",
+    "semantic_hash": ""
+  },
+  "src/components/ar/ArScannerView.tsx": {
+    "mtime": 1792954353.2117043,
+    "seen": 1792955278.4518125,
+    "ast_hash": "cbef1b9bb1fc0249df08db0d652b9615",
+    "semantic_hash": ""
+  },
+  "src/components/ar/ArSimulatorView.tsx": {
+    "mtime": 1792953802.9906073,
+    "seen": 1792955278.4518144,
+    "ast_hash": "89b9f6c6fabea2948398d49cb07d8cb3",
+    "semantic_hash": ""
+  },
+  "src/components/ar/TargetPreviewModal.test.tsx": {
+    "mtime": 1792954540.4123447,
+    "seen": 1792955278.451816,
+    "ast_hash": "c0ddefa2e673955d322e5246048745a9",
+    "semantic_hash": ""
+  },
+  "src/components/ar/TargetPreviewModal.tsx": {
+    "mtime": 1792953723.980944,
+    "seen": 1792955278.4518178,
+    "ast_hash": "d75788b887fa315fbbb243fbdcf5e12d",
+    "semantic_hash": ""
+  },
+  "src/lib/mindar/controller-mGt1s8dJ.js": {
+    "mtime": 1792954935.149055,
+    "seen": 1792955278.4519634,
+    "ast_hash": "70ff8b1747b34cc3da5a1bcb0e647e84",
+    "semantic_hash": ""
+  },
+  "src/lib/mindar/index.test.ts": {
+    "mtime": 1792954564.3088138,
+    "seen": 1792955278.451965,
+    "ast_hash": "03355470a22cffb5cb75cde588d2eb60",
+    "semantic_hash": ""
+  },
+  "src/lib/mindar/index.ts": {
+    "mtime": 1792953704.7084627,
+    "seen": 1792955278.451967,
+    "ast_hash": "877c48f79f708bc61ac2d40db7e3b0c5",
+    "semantic_hash": ""
+  },
+  "src/lib/mindar/mindar-image-three.prod.js": {
+    "mtime": 1792954870.012329,
+    "seen": 1792955278.4519687,
+    "ast_hash": "498d7dd502b8b0e270b475f45cfa44cf",
+    "semantic_hash": ""
+  },
+  "src/lib/mindar/ui-fBadYuor.js": {
+    "mtime": 1792953389.1438017,
+    "seen": 1792955278.4519703,
+    "ast_hash": "c9d8ff2ddc6bae688fe0d162a3a73bef",
+    "semantic_hash": ""
+  },
+  "docs/AR_DEMO_SPECIFICATION.md": {
+    "mtime": 1792953605.3575451,
+    "seen": 1792955278.4520664,
+    "ast_hash": "32ed9afa20ccaa3557f58fe11065ff6a",
+    "semantic_hash": ""
+  },
+  "public/ar/card.png": {
+    "mtime": 1792953546.0725958,
+    "seen": 1792955278.4520814,
+    "ast_hash": "10b1bd5e7d8a55adc5df43eb9336eaac",
+    "semantic_hash": ""
+  },
+  "public/ar/sample-video.mp4": {
+    "mtime": 1792953562.6352613,
+    "seen": 1792955278.4521232,
+    "ast_hash": "dee300b7001419836a41202c6d8bd156",
     "semantic_hash": ""
   }
 }

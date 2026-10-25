@@ -130,6 +130,7 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 | **FR-28** | Admin - CRUD Sekolah Dinamis | Kelola sekolah di `/admin/yearbooks` dengan nama/kota wajib, tahun berdiri/alamat opsional, tambah/edit, dan hapus berkonfirmasi yang ditolak bila ada buku/member terkait. Pilihan sekolah di upload PDF dan `/admin/members` memakai data tersimpan yang sama, dengan loading/empty/error eksplisit, seed lokal hanya saat inisialisasi, dan cloud fail-closed. | P0 (Must Have) |
 | **FR-29** | Admin - CRUD Katalog Konsep & Kategori | Pengelolaan mandiri katalog konsep (`/admin/concepts`) dan kategori dinamis (`/admin/concepts` modal kelola kategori). Mendukung penambahan, pengeditan, penghapusan item tema konsep pemotretan, penataan urutan galeri foto, pemilihan palet warna HEX, panduan wardrobe, dan sinkronisasi real-time ke Supabase cloud (`homepage_content.content.concepts`). | P0 (Must Have) |
 | **FR-30** | Public - API Konten CMS | GET tanpa login `/api/services`, `/api/testimonials`, dan kontrak existing `/api/concepts` (opsi `?include=categories`), dari sumber CMS existing tanpa tabel baru. Hanya field publik tanpa harga/field internal; `no-store`, daftar kosong tetap kosong, error cloud `503` tanpa fallback lokal. Inisialisasi seed konsep existing tetap kompatibel. Kontrak, contoh, dan batasan demo: [PUBLIC_CONTENT_API.md](PUBLIC_CONTENT_API.md). Tidak mencakup Marketing CRM atau buku tahunan privat. | P1 (High) |
+| **FR-31** | Public - WebAR Interactive Demo | Halaman mandiri `/ar-demo` menyajikan WebAR live camera scanner dan 3D interactive simulator Three.js + MindAR tanpa instalasi aplikasi native untuk mendemonstrasikan foto buku tahunan yang hidup memutar video kenangan saat dipindai. Menghubungkan CTA Beranda ("Coba Demo WebAR Sekarang"), mematuhi kebijakan autoplay audio iOS Safari, disposal WebGL context secara ketat, dan style Contra Satukelas. Spesifikasi lengkap: [AR_DEMO_SPECIFICATION.md](AR_DEMO_SPECIFICATION.md). | P1 (High) |
 
 ### 5.1 Spesifikasi Buku Tahunan Digital Privat Berbasis Sekolah
 
@@ -173,6 +174,17 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 - Kategori bawaan `editorial`, `outdoor`, `retro`, `creative` dapat diedit tetapi tidak dihapus. Kategori kustom yang masih digunakan konsep tidak dapat dihapus; pindahkan konsep dahulu. Server memeriksa ulang relasi dan otorisasi setiap mutasi.
 - Dropdown tambah/edit konsep, filter admin, label kartu, dan filter beranda memakai kategori tersimpan. Pengubahan nama memperbarui label konsep terkait dalam satu penulisan dokumen; kategori konsep yang tidak terdaftar ditolak saat simpan.
 - Penyimpanan lokal hanya untuk localhost; mode cloud memakai Supabase tanpa fallback tulis lokal saat gagal. Konfigurasi hosting tidak diubah oleh fitur ini. Error mempertahankan input dan tidak menampilkan sukses semu.
+
+### 5.7 Spesifikasi WebAR Interactive Demo (FR-31)
+
+- **Akses Publik & Routing:** Dapat diakses publik di rute `/ar-demo` dan terhubung langsung dari tombol CTA Section Augmented Reality pada Beranda (`/`).
+- **Arsitektur Dual-Mode (Kamera Asli vs Simulator 3D):**
+  - **Live Camera Scanner Mode:** Memanfaatkan WebRTC `getUserMedia`, MindAR Three.js (`mindar-image-three`), dan WASM feature detector untuk mendeteksi marker fisik `/ar/card.mind` dan merender overlay video `/ar/sample-video.mp4` di atas foto cetak.
+  - **3D Interactive Simulator Mode:** Simulasi 3D buku tahunan interaktif Three.js di peramban tanpa memerlukan izin kamera perangkat fisik (cocok untuk desktop, perangkat tanpa kamera, atau testing cepat). Dilengkapi interaksi mouse/touch orbit dan tombol uji pemicu scan.
+- **Pemenuhan Kebijakan iOS Safari Audio Autoplay:** Video target dimuat dengan atribut `playsinline`, `loop`, dan diawali kondisi `muted`. Sediakan tombol interaktif "Tap to Unmute" saat target marker terdeteksi untuk membuka kunci Web Audio context secara legal tanpa terblokir sistem operasi.
+- **Pembersihan Lifecycle & Memory Safety:** Saat komponen unmount atau saat berganti mode, hentikan seluruh track media stream kamera (`track.stop()`), batalkan `requestAnimationFrame`, lepaskan Three.js geometry/material/texture (`dispose()`), dan bersihkan canvas WebGL untuk mencegah memory leak dan freeze GPU.
+- **Isolasi Bundle & SSR Safety:** Modul AR dimuat secara dinamis via `next/dynamic` dengan `{ ssr: false }`. Vendor bundle MindAR diisolasi di `src/lib/mindar/` dan terbebas dari dependensi statis Node.js (`fs`, `node-fetch`) agar kompatibel dengan Turbopack compiler.
+- **Desain & Kontras:** Mengikuti bahasa visual Contra Satukelas dengan border tebal 2px solid hitam, aksen pink `#FD5392`, biru indigo `#4150B1`, dan bayangan brutalist tegas `shadow-[4px_4px_0px_0px_#000000]`. Panduan marker disediakan dalam modal dialog (`TargetPreviewModal`) yang memungkinkan pengguna melihat, mengunduh file PNG marker, atau membukanya di tab baru.
 
 ## 6. Kebutuhan Non-Fungsional (Non-Functional Requirements)
 

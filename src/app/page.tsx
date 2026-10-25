@@ -34,6 +34,7 @@ import {
   RotateCcw,
   ScanLine,
   Smartphone,
+  Sparkles,
   Star,
 } from 'lucide-react';
 
@@ -513,17 +514,26 @@ export default function HomePage() {
                     </p>
                   </div>
                 </div>
-                <a
-                  href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                    'Halo Satukelas Projects, saya ingin melihat alur demo AR.'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${controlClass} mt-8 bg-[#FD5392]`}
-                >
-                  <Camera aria-hidden="true" className="size-5" />{' '}
-                  {homepage.ar_cta_label || 'Tanyakan demo AR'}
-                </a>
+                <div className="mt-8 flex flex-wrap gap-4">
+                  <Link
+                    href="/ar-demo"
+                    className={`${controlClass} bg-[#FD5392] text-white`}
+                  >
+                    <Sparkles aria-hidden="true" className="size-5" />{' '}
+                    Coba Demo WebAR Sekarang
+                  </Link>
+                  <a
+                    href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                      'Halo Satukelas Projects, saya ingin melihat alur demo AR.'
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${controlClass} bg-white`}
+                  >
+                    <Camera aria-hidden="true" className="size-5" />{' '}
+                    {homepage.ar_cta_label || 'Tanyakan demo AR'}
+                  </a>
+                </div>
               </div>
             </div>
           </section>
