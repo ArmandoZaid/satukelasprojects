@@ -41,3 +41,9 @@ Test otomatis memverifikasi auth, payload, kegagalan cloud, konfirmasi ID, peles
 - `homepage_content` sebelumnya kosong. Row `default` diinisialisasi dengan 5 kategori bawaan yang sama dengan sumber lokal; POST menghasilkan HTTP 201 dan GET independen mengonfirmasi kelima kategori.
 - Seluruh row asli pada 11 tabel lain dibandingkan sebagai multiset object lengkap sebelum/sesudah inisialisasi dan tetap identik. Data sisa pengujian lokal tidak dipindahkan.
 - Backup dan bukti audit privat berada di direktori laporan profil operator, di luar Git. Laporan akhir operator mencatat path dan hasil deployment aktual; dokumen ini bukan bukti bahwa setiap rilis berikutnya telah berhasil.
+
+## Audit Sinkronisasi Katalog Konsep (Oktober 2026)
+- Sinkronisasi data 22 katalog konsep pemotretan angkatan (Canva Slide 3) ke tabel Supabase `homepage_content` baris `id = 'default'`.
+- Menyimpan properti `content.concepts` (22 item) dan `content.concept_categories` (4 kategori kanonis) secara aman via PATCH dengan `Prefer: return=representation`.
+- Properti `content.portfolio_categories` tetap dipertahankan utuh (5 kategori portofolio terverifikasi).
+- Pengujian query REST publik menggunakan `NEXT_PUBLIC_SUPABASE_ANON_KEY` mengonfirmasi 22 item konsep dapat dibaca secara instan (HTTP 200) tanpa memerlukan bypass autentikasi.

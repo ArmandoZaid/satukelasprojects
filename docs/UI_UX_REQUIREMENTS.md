@@ -665,10 +665,10 @@ Purpose: provide full CRUD control over school partner entities directly within 
     - Provide “Jelajahi konsep angkatan” as a keyboard-accessible anchor to `#home-concept-explorer`, with a minimum 48px target and sticky-header scroll offset.
     - Keep metric interactions, concept filters, gallery, and WhatsApp behavior unchanged.
   - **Interactive Concept Moodboard Explorer (Foto & Video Konsep):**
-
-    - Filterable theme tabs (e.g. "Editorial & Studio", "Cinematic Outdoor", "Retro 90s & Nostalgia", "Pop Color & Creative", "Aftermovie & Teaser").
-    - Active concept highlight: High-resolution concept photography gallery with interactive thumbnail selector and embedded video trailer/concept player.
-    - Concept palette & visual notes: Color swatches, concept philosophy, and direct WhatsApp inquiry for that specific creative concept.
+    - Filterable theme tabs driven by canonical and dynamic categories (`Editorial Studio`, `Cinematic Outdoor`, `Retro & Vintage`, `Creative Pop`).
+    - Standardized catalog of 22 curated photoshoot concepts (Canva Slide 3 angkatan themes), each featuring:
+      - Left column / Details pane: Concept title, category badge, tagline, narrative philosophy, interactive color palette swatches (with HEX code label and click-to-copy tooltip), wardrobe guidance tags, location/props recommendation, and direct WhatsApp consultation inquiry button pre-filled with concept details.
+      - Right column / Media pane: High-resolution curated photoshoot photo gallery with interactive thumbnail selector, image preview modal, and optional video trailer/concept player.
   - Styled with high-contrast Neo-Brutalist aesthetic (`border-2 border-black`, `shadow-[4px_4px_0px_0px_#000]`, accent colors `#FFBD12`, `#FD5392`, `#00C6AE`, `#8766AC`, `#F8F6EF`) and Open Peeps character integration (`CharacterPerson`).
 
 ### 11.18a Curated partner list (`/`, `/about`, `/admin/homepage`)

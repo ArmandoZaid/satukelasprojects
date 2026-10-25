@@ -4,9 +4,10 @@
 ---
 
 ## Kontrak CMS Mitra dan Konsep
-- Storage: `homepage_content.content.partners` dan `homepage_content.content.concepts`, row `default`. Localhost memakai `.satukelas-data/homepage.json`; tidak memerlukan tabel baru.
+- Storage: `homepage_content.content.partners`, `homepage_content.content.concepts`, dan `homepage_content.content.concept_categories`, row `default`. Localhost memakai `.satukelas-data/homepage.json`; tidak memerlukan tabel fisik baru. Seluruh 22 tema konsep pemotretan dari Canva Slide 3 telah tersinkronkan penuh ke database Supabase dan local storage.
 - `partners`: array terurut `id`, `name` (wajib, maks. 160), `description` (maks. 240), `logo_url`, `website_url`. ID unik; maksimal 100 item.
-- `concepts`: array terurut `id`, `title` (160), `category` (`editorial|outdoor|retro|creative`), `categoryLabel`, `tagline` (240), `description` (4000), `photos` (1–20 `{url,caption}`), `colorPalette` (1–8 `{hex,name}`), `videoUrl?`, `videoLabel?`, `wardrobeGuide` (1000), `location` (300), `badgeText` (80). Judul, tagline, deskripsi, foto, warna, wardrobe, dan lokasi wajib. ID unik; maksimal 100 item.
+- `concepts`: array terurut 22 item mencakup `id`, `title` (160), `category` (`editorial|outdoor|retro|creative`), `categoryLabel`, `tagline` (240), `description` (4000), `photos` (1–20 `{url,caption}`), `colorPalette` (1–8 `{hex,name}`), `videoUrl?`, `videoLabel?`, `wardrobeGuide` / `wardrobe` (1000), `location` / `props` (300), `badgeText` (80). Judul, tagline, deskripsi, foto, warna, wardrobe, dan lokasi wajib. ID unik; maksimal 100 item.
+- `concept_categories`: array terurut 4 kategori kanonis (`editorial`, `outdoor`, `retro`, `creative`) dengan atribut `{ id, label, description?, is_default }`.
 - `/api/admin/catalog/[resource]`: GET daftar; POST buat, PUT perbarui ID existing, DELETE `{id}`. Semua memerlukan `getAdminIdentity`; malformed JSON/validasi 400, missing 404, duplikat/konflik 409. Unknown fields tidak disimpan. URL hanya HTTP(S) atau aset `/images/`, `/uploads/`; warna wajib HEX.
 - Public `/api/partners` dan `/api/concepts` hanya mengirim proyeksi field konten aman, `no-store`. Cloud gagal tidak boleh diam-diam menulis JSON lokal. Mutasi array mempertahankan field homepage dan katalog lain.
 
@@ -485,7 +486,26 @@ Lokal menggunakan `.satukelas-data/homepage.json`. `GET /api/partners` hanya mem
 
 CRUD admin memakai `/api/admin/catalog/concept_categories` (GET/POST/PUT/DELETE) dengan identitas admin. Cloud memakai service-role hanya di server dan memeriksa hasil mutasi; gagal baca/tulis menjadi HTTP 503, tanpa fallback disk. Publik `/api/concepts` tetap mengembalikan array untuk kompatibilitas; `?include=categories` memberi `{ concepts, categories }`. Kedua respons `no-store`. Daftar konsep tersimpan `[]` tetap kosong; default hanya untuk properti konsep yang belum tersedia.
 
-## 3. Matriks Keamanan Baris (Row Level Security - RLS)
+### 3. Katalog Konsep Pemotretan Terkurasi (JSON konten Homepage)
+
+Menyimpan 22 tema konsep pemotretan angkatan yang diekstrak dari inspirasi kurasi tema sekolah (Canva Slide 3), tersimpan di `homepage_content.content.concepts` (Supabase Cloud PostgreSQL) dan `.satukelas-data/homepage.json` (Local Storage Runtime).
+
+Struktur Entitas Konsep:
+- `id` (string, PK logis): Kebab-case unik, contoh: `concept-enola-vintage`, `concept-the-mob-noir`, `concept-y2k-cyber-millennium`.
+- `title` (string, max 160): Judul representatif tema pemotretan.
+- `category` (string, FK logis): Merujuk ke salah satu ID di `concept_categories` (`editorial`, `outdoor`, `retro`, `creative`).
+- `categoryLabel` (string): Label ramah pengguna (contoh: *Editorial Studio*, *Cinematic Outdoor*, *Retro & Vintage*, *Creative Pop*).
+- `tagline` (string, max 240): Tagline puitis atau pengantar tema.
+- `description` (text, max 4000): Narasi filosofi visual, mood, dan atmosfer foto.
+- `badgeText` (string, max 80): Penanda keunggulan (*Favorit Angkatan, Warisan Budaya, Quiet Luxury, Trendi Kekinian, dsb.*).
+- `colorPalette` (array objek `{ hex: string, name: string }`, 1–8 item): Palet warna moodboard dengan kode HEX terstandarisasi.
+- `photos` (array objek `{ url: string, caption: string }`, 1–20 item): Koleksi foto referensi beresolusi tinggi beserta takarir deskriptif.
+- `videoUrl` (string, opsional): Tautan URL video teaser referensi YouTube/Vimeo.
+- `videoLabel` (string, opsional): Label tombol aksi video.
+- `wardrobeGuide` / `wardrobe` (text, max 1000): Panduan busana, jenis kain, alas kaki, dan aksesoris siswa maupun pengajar.
+- `location` / `props` (text, max 300): Rekomendasi lokasi foto (indoor studio, kebun, skatepark, dsb.) dan properti penunjang.
+
+## 4. Matriks Keamanan Baris (Row Level Security - RLS)
 
 Supabase PostgreSQL melindungi data dengan aturan kebijakan berikut:
 

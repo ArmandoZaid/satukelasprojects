@@ -111,11 +111,15 @@ Karakter dapat digunakan sebagai aksen penjelas identitas manusiawi pada bagian:
 - **Contact (`/contact`):** Sebagai ilustrasi pendamping formulir penawaran harga untuk menyambut calon klien.
 - **Admin CMS (`/admin/*`):** Sebagai pemandu operasional tim internal (kartu ringkasan status di Dashboard, SOP follow-up di Leads, standar kurasi visual di Portofolio, transparansi spesifikasi di Layanan, panduan hotline di Settings, dan integrasi database di Setup Supabase).
 
-### 5.2. Halaman yang DILARANG Menggunakan Karakter (Strict Photo-Led Area)
+### 5.2. Halaman dan Bagian yang DILARANG Menggunakan Karakter (Strict Photo-Led Area)
 - **Portfolio Index (`/portfolio`) dan Portfolio Detail (`/portfolio/[slug]`):**
   - Halaman portofolio wajib **100% dipimpin oleh dokumentasi nyata (foto dan video asli)** karya Satukelas Projects.
   - Dilarang keras menggantikan foto buku tahunan fisik, dokumentasi wisuda, cuplikan video profil, atau demo scan AR nyata dengan ilustrasi karakter kartun.
   - Bukti fisik hasil karya sekolah harus selalu menjadi sorotan utama.
+- **Katalog Konsep Pemotretan (`#home-concept-explorer` & Galeri Moodboard):**
+  - Seluruh 22 katalog konsep pemotretan wajib **100% menampilkan foto fotografi editorial dan outdoor nyata**.
+  - Dilarang keras mengganti foto model angkatan, foto wardrobe, referensi pose, atau thumbnail konsep dengan gambar ilustrasi karakter.
+  - Ilustrasi karakter Open Peeps hanya diizinkan di modul pengantar eksternal (misal: persona *Presenting* pada banner pengantar skala sebelum masuk ke penjelajah konsep), bukan di dalam kartu atau galeri konsep itu sendiri.
 
 ---
 
