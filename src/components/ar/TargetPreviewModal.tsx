@@ -7,9 +7,18 @@ import { X, Download, ExternalLink, HelpCircle, Sparkles } from 'lucide-react';
 interface TargetPreviewModalProps {
   isOpen: boolean;
   onClose: () => void;
+  imageUrl?: string;
+  title?: string;
+  subtitle?: string;
 }
 
-export function TargetPreviewModal({ isOpen, onClose }: TargetPreviewModalProps) {
+export function TargetPreviewModal({
+  isOpen,
+  onClose,
+  imageUrl = '/ar/card.png',
+  title = 'KARTU TARGET FOTO AR',
+  subtitle = 'TARGET #01: SATUKELAS MEMORIES',
+}: TargetPreviewModalProps) {
   if (!isOpen) return null;
 
   return (
@@ -26,9 +35,16 @@ export function TargetPreviewModal({ isOpen, onClose }: TargetPreviewModalProps)
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-none bg-[#FD5392] border-2 border-black text-white font-bold text-sm shadow-[2px_2px_0px_0px_#000000]">
               <Sparkles className="w-4 h-4" />
             </span>
-            <h2 id="target-modal-title" className="text-xl font-black font-space tracking-tight">
-              KARTU TARGET FOTO AR
-            </h2>
+            <div>
+              {title !== 'KARTU TARGET FOTO AR' && (
+                <span className="font-mono text-[10px] font-bold text-neutral-600 uppercase tracking-wider block">
+                  KARTU TARGET FOTO AR
+                </span>
+              )}
+              <h2 id="target-modal-title" className="text-lg font-black font-space tracking-tight">
+                {title}
+              </h2>
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -52,7 +68,7 @@ export function TargetPreviewModal({ isOpen, onClose }: TargetPreviewModalProps)
               style={{ position: 'relative', height: '240px' }}
             >
               <Image
-                src="/ar/card.png"
+                src={imageUrl}
                 alt="Target Marker Satukelas AR Yearbook"
                 fill
                 sizes="(max-width: 768px) 100vw, 500px"
@@ -61,7 +77,7 @@ export function TargetPreviewModal({ isOpen, onClose }: TargetPreviewModalProps)
               />
             </div>
             <div className="mt-2 flex items-center justify-between text-xs font-mono font-bold text-neutral-600">
-              <span>TARGET #01: SATUKELAS MEMORIES</span>
+              <span>{subtitle}</span>
               <span className="text-[#4150B1]">STATUS: AKTIF</span>
             </div>
           </div>
@@ -84,7 +100,7 @@ export function TargetPreviewModal({ isOpen, onClose }: TargetPreviewModalProps)
           {/* Actions */}
           <div className="flex flex-wrap gap-3 pt-2">
             <a
-              href="/ar/card.png"
+              href={imageUrl}
               download="satukelas-ar-target-card.png"
               className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#F6BF75] hover:bg-[#e5b066] text-black font-bold text-sm border-2 border-black shadow-[3px_3px_0px_0px_#000000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#000000] transition-all"
             >
@@ -92,7 +108,7 @@ export function TargetPreviewModal({ isOpen, onClose }: TargetPreviewModalProps)
               Unduh Gambar Kartu
             </a>
             <a
-              href="/ar/card.png"
+              href={imageUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-neutral-100 text-black font-bold text-sm border-2 border-black shadow-[3px_3px_0px_0px_#000000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#000000] transition-all"

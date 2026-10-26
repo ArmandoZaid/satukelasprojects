@@ -1,4 +1,4 @@
-import { Article, PortfolioItem, PortfolioCategory, ServiceItem, Lead, Testimonial, SiteSettings, HomePageContent, LogoAsset } from '@/types';
+import { Article, PortfolioItem, PortfolioCategory, ServiceItem, Lead, Testimonial, SiteSettings, HomePageContent, LogoAsset, ArTracker, ArObject3D } from '@/types';
 
 export const INITIAL_PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   { id: 'yearbook', label: 'Buku Tahunan', is_default: true },
@@ -1269,3 +1269,94 @@ export const INITIAL_LEADS: Lead[] = [
     created_at: '2026-03-25 09:15'
   }
 ];
+
+export const INITIAL_AR_TRACKERS: ArTracker[] = [
+  {
+    id: 'tracker-card-default',
+    name: 'Kartu Foto Sampul BTS 2025 (Default Marker)',
+    school_name: 'SMA Negeri 1 Surabaya',
+    description: 'Target marker utama untuk pelacakan kartu foto buku tahunan digital dengan fitur MindAR.',
+    target_index: 0,
+    image_url: '/ar/card.png',
+    mind_file_url: '/ar/card.mind',
+    aspect_ratio: 1.6,
+    is_active: true,
+    created_at: '2026-04-01T00:00:00.000Z',
+    updated_at: '2026-04-01T00:00:00.000Z',
+  },
+  {
+    id: 'tracker-page-angkatan',
+    name: 'Halaman Kenangan Kelas XII IPA 1',
+    school_name: 'SMA Katolik St. Louis 1 Surabaya',
+    description: 'Target marker halaman buku tahunan cetak untuk proyeksi video pesan wali kelas & siswa.',
+    target_index: 1,
+    image_url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=800&auto=format&fit=crop',
+    mind_file_url: '/ar/card.mind',
+    aspect_ratio: 1.4,
+    is_active: true,
+    created_at: '2026-04-05T00:00:00.000Z',
+    updated_at: '2026-04-05T00:00:00.000Z',
+  },
+];
+
+export const INITIAL_AR_OBJECTS: ArObject3D[] = [
+  {
+    id: 'ar-obj-video-default',
+    tracker_id: 'tracker-card-default',
+    name: 'Video Aftermovie & Pesan Angkatan',
+    type: 'video',
+    asset_url: '/ar/sample-video.mp4',
+    thumbnail_url: '/ar/card.png',
+    scale: [1, 0.625, 1],
+    position: [0, 0, 0.05],
+    rotation: [0, 0, 0],
+    auto_rotate: false,
+    rotation_speed: 0,
+    has_audio: true,
+    audio_url: '',
+    loop: true,
+    is_active: true,
+    description: 'Video pemutaran otomatis di atas kartu foto ketika kamera mendeteksi marker.',
+    created_at: '2026-04-01T00:00:00.000Z',
+    updated_at: '2026-04-01T00:00:00.000Z',
+  },
+  {
+    id: 'ar-obj-model-graduation',
+    tracker_id: 'tracker-card-default',
+    name: 'Toga Wisuda 3D Emas (Mascot)',
+    type: '3d_model',
+    asset_url: '/ar/models/graduation-badge.glb',
+    thumbnail_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=300&auto=format&fit=crop',
+    scale: [1, 1, 1],
+    position: [0, 0.25, 0.15],
+    rotation: [0, 0, 0],
+    auto_rotate: true,
+    rotation_speed: 1.5,
+    has_audio: false,
+    loop: true,
+    is_active: false,
+    description: 'Elemen 3D bertema kelulusan dengan efek rotasi otomatis di atas buku tahunan.',
+    created_at: '2026-04-02T00:00:00.000Z',
+    updated_at: '2026-04-02T00:00:00.000Z',
+  },
+  {
+    id: 'ar-obj-holo-diamond',
+    tracker_id: 'tracker-page-angkatan',
+    name: 'Hologram Prisma Satukelas (Wireframe)',
+    type: 'interactive_mesh',
+    asset_url: 'diamond-holo',
+    thumbnail_url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=300&auto=format&fit=crop',
+    scale: [0.8, 0.8, 0.8],
+    position: [0, 0, 0.2],
+    rotation: [15, 30, 0],
+    auto_rotate: true,
+    rotation_speed: 2.0,
+    has_audio: false,
+    loop: true,
+    is_active: true,
+    description: 'Mesh 3D geometris wireframe dengan efek animasi melayang dinamis.',
+    created_at: '2026-04-05T00:00:00.000Z',
+    updated_at: '2026-04-05T00:00:00.000Z',
+  },
+];
+

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import type { ArTargetWithPayload } from '@/types';
 import {
   Camera,
   Layers,
@@ -14,6 +15,12 @@ import {
 } from 'lucide-react';
 import { TargetPreviewModal } from './TargetPreviewModal';
 import { checkBrowserArCapabilities } from '@/lib/mindar';
+import { INITIAL_AR_TRACKERS, INITIAL_AR_OBJECTS } from '@/lib/data/mock-data';
+
+const DEFAULT_INITIAL_TARGETS: ArTargetWithPayload[] = INITIAL_AR_TRACKERS.map((t) => ({
+  ...t,
+  objects: INITIAL_AR_OBJECTS.filter((o) => o.tracker_id === t.id),
+}));
 
 // Dynamic import of 3D and AR scanner views with SSR disabled
 const ArScannerView = dynamic(
@@ -53,6 +60,39 @@ export function ArDemoClient() {
     return 'scanner';
   });
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [targets, setTargets] = useState<ArTargetWithPayload[]>(DEFAULT_INITIAL_TARGETS);
+  const [selectedTargetId, setSelectedTargetId] = useState<string>(DEFAULT_INITIAL_TARGETS[0]?.id || '');
+
+  useEffect(() => {
+    let isCancelled = false;
+    async function loadActiveTargets() {
+      try {
+        const res = await fetch('/api/ar-targets');
+        if (!res.ok) return;
+        const data = await res.json();
+        const incoming = (data.trackers || data.targets) as ArTargetWithPayload[] | undefined;
+        if (!isCancelled && Array.isArray(incoming)) {
+          setTargets(incoming);
+          if (incoming.length > 0) {
+            setSelectedTargetId((current) => {
+              const exists = incoming.some((t: ArTargetWithPayload) => t.id === current);
+              return exists ? current : incoming[0].id;
+            });
+          } else {
+            setSelectedTargetId('');
+          }
+        }
+      } catch {
+        // Fallback gracefully to default targets
+      }
+    }
+    loadActiveTargets();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  const activeTarget = targets.find((t) => t.id === selectedTargetId) || targets[0];
 
   return (
     <div className="min-h-screen bg-[#F8F6EF] text-black">
@@ -136,17 +176,55 @@ export function ArDemoClient() {
           </div>
         </section>
 
+        {/* Dynamic Targets Selector when multiple exist */}
+        {targets.length > 1 && (
+          <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_0px_#000000] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 bg-[#4150B1] border border-black" />
+              <span className="font-mono text-xs font-black uppercase text-neutral-800">
+                PILIH TARGET MARKER BUKU TAHUNAN:
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {targets.map((t) => {
+                const isSelected = (activeTarget?.id === t.id);
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setSelectedTargetId(t.id)}
+                    className={`px-3 py-1.5 text-xs font-bold border-2 border-black transition-all ${
+                      isSelected
+                        ? 'bg-[#FD5392] text-white shadow-[2px_2px_0px_0px_#000000]'
+                        : 'bg-[#F8F6EF] text-neutral-800 hover:bg-neutral-200'
+                    }`}
+                  >
+                    #{t.target_index}: {t.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* AR Viewport Section */}
         <section aria-label="AR Viewport Area" className="shadow-[6px_6px_0px_0px_#000000]">
-          {activeMode === 'scanner' ? (
+          {targets.length === 0 ? (
+            <div className="flex flex-col items-center justify-center p-12 bg-white border-2 border-black text-center space-y-3">
+              <span className="w-3 h-3 bg-[#FD5392] border border-black inline-block" />
+              <p className="font-bold text-neutral-800">Belum ada target AR aktif.</p>
+              <p className="text-xs text-neutral-500 font-mono">Silakan aktifkan target marker melalui Admin Panel.</p>
+            </div>
+          ) : activeMode === 'scanner' ? (
             <ArScannerView
               onSwitchToSimulator={() => setActiveMode('simulator')}
               onOpenTargetModal={() => setIsModalOpen(true)}
+              target={activeTarget}
             />
           ) : (
             <ArSimulatorView
               onSwitchToScanner={() => setActiveMode('scanner')}
               onOpenTargetModal={() => setIsModalOpen(true)}
+              target={activeTarget}
             />
           )}
         </section>
@@ -223,6 +301,9 @@ export function ArDemoClient() {
       <TargetPreviewModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        imageUrl={activeTarget?.image_url}
+        title={activeTarget?.name}
+        subtitle={activeTarget ? `TARGET #${activeTarget.target_index}: ${activeTarget.school_name || 'SATUKELAS MEMORIES'}` : undefined}
       />
     </div>
   );

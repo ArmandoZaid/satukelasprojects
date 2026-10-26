@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
+import { createArPayloads, type ArPayloads } from '@/lib/ar-payloads';
+import type { ArTargetWithPayload, ArObject3D } from '@/types';
 import {
   Play,
   Pause,
@@ -17,16 +19,17 @@ import {
 interface ArSimulatorViewProps {
   onSwitchToScanner: () => void;
   onOpenTargetModal: () => void;
+  target?: ArTargetWithPayload;
 }
 
-export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal }: ArSimulatorViewProps) {
+export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal, target }: ArSimulatorViewProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const bookGroupRef = useRef<THREE.Group | null>(null);
-  const videoPlaneRef = useRef<THREE.Mesh | null>(null);
   const frameBorderRef = useRef<THREE.LineSegments | null>(null);
+  const payloadsRef = useRef<ArPayloads | null>(null);
 
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [isOverlayActive, setIsOverlayActive] = useState<boolean>(false);
@@ -82,12 +85,14 @@ export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal }: ArSimu
 
     // Load Target Image Texture
     const textureLoader = new THREE.TextureLoader();
-    const cardTexture = textureLoader.load('/ar/card.png');
+    const cardTextureUrl = target?.image_url || '/ar/card.png';
+    const cardTexture = textureLoader.load(cardTextureUrl);
     cardTexture.colorSpace = THREE.SRGBColorSpace;
 
-    // Book Dimensions: 1.6 x 1.0 x 0.04 (Ratio matches 16:10 card target)
-    const bookWidth = 1.6;
+    // Book Dimensions derived dynamically from target aspect ratio
+    const aspect = target?.aspect_ratio && target.aspect_ratio > 0 ? target.aspect_ratio : 1.6;
     const bookHeight = 1.0;
+    const bookWidth = bookHeight * aspect;
     const bookDepth = 0.05;
 
     // Materials for 6 faces: Right, Left, Top, Bottom, Front (Photo), Back
@@ -120,36 +125,42 @@ export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal }: ArSimu
     const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
     bookGroup.add(edgeLines);
 
-    // Video Element & Video Texture for AR overlay
-    const video = document.createElement('video');
-    video.src = '/ar/sample-video.mp4';
-    video.crossOrigin = 'anonymous';
-    video.loop = true;
-    video.muted = true;
-    video.playsInline = true;
-    video.setAttribute('playsinline', '');
-    video.setAttribute('webkit-playsinline', '');
-    videoRef.current = video;
+    // Create AR Object Payloads (video, 3d model, interactive mesh)
+    const objectsToRender: ArObject3D[] = (target?.objects && target.objects.length > 0)
+      ? target.objects
+      : [
+          {
+            id: 'fallback-video',
+            tracker_id: target?.id || 'default',
+            name: 'Video Kenangan',
+            type: 'video',
+            asset_url: '/ar/sample-video.mp4',
+            scale: [bookWidth * 0.98, bookHeight * 0.98, 1],
+            position: [0, 0, 0],
+            rotation: [0, 0, 0],
+            auto_rotate: false,
+            loop: true,
+            has_audio: true,
+            is_active: true,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+        ];
 
-    const videoTexture = new THREE.VideoTexture(video);
-    videoTexture.colorSpace = THREE.SRGBColorSpace;
-
-    // Video plane sits slightly above front cover
-    const videoGeo = new THREE.PlaneGeometry(bookWidth * 0.98, bookHeight * 0.98);
-    const videoMat = new THREE.MeshBasicMaterial({
-      map: videoTexture,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0,
+    const payloads = createArPayloads(objectsToRender, {
+      onError: (msg) => console.warn('Simulator payload warning:', msg),
     });
-    const videoPlane = new THREE.Mesh(videoGeo, videoMat);
-    videoPlane.position.z = bookDepth / 2 + 0.03;
-    videoPlane.visible = false;
-    videoPlaneRef.current = videoPlane;
-    bookGroup.add(videoPlane);
+    payloadsRef.current = payloads;
+    payloads.group.position.z = bookDepth / 2 + 0.03;
+    payloads.group.visible = false;
+    bookGroup.add(payloads.group);
+
+    if (payloads.videos.length > 0) {
+      videoRef.current = payloads.videos[0];
+    }
 
     // 3D Neon pink frame around overlay
-    const frameBorderGeo = new THREE.EdgesGeometry(videoGeo);
+    const frameBorderGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(bookWidth * 0.98, bookHeight * 0.98));
     const frameBorderMat = new THREE.LineBasicMaterial({
       color: 0xfd5392,
       linewidth: 3,
@@ -174,9 +185,15 @@ export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal }: ArSimu
     window.addEventListener('resize', handleResize);
 
     // Animation Loop
+    const clock = new THREE.Clock();
     let animId: number;
     const animate = () => {
       animId = requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+      if (payloadsRef.current) {
+        payloadsRef.current.update(delta);
+      }
 
       // Smooth damping toward target rotation
       if (bookGroupRef.current) {
@@ -193,16 +210,24 @@ export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal }: ArSimu
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
+      if (payloadsRef.current) {
+        payloadsRef.current.dispose();
+        payloadsRef.current = null;
+      }
       if (videoRef.current) {
         videoRef.current.pause();
         videoRef.current.src = '';
       }
       renderer.dispose();
       bookGeo.dispose();
-      videoGeo.dispose();
       frameBorderGeo.dispose();
     };
-  }, []);
+  }, [
+    target?.id,
+    target?.image_url,
+    target?.aspect_ratio,
+    target?.objects,
+  ]);
 
   // Pointer drag to orbit 3D model
   const onPointerDown = (e: React.PointerEvent) => {
@@ -236,17 +261,16 @@ export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal }: ArSimu
     // Animate book to face camera nicely
     targetRotation.current = { x: 0.0, y: 0.0 };
 
-    // After brief simulated scanning effect (700ms), reveal video overlay
+    // After brief simulated scanning effect (800ms), reveal AR overlay
     setTimeout(() => {
-      if (videoPlaneRef.current && frameBorderRef.current && videoRef.current) {
-        videoPlaneRef.current.visible = true;
+      if (frameBorderRef.current && payloadsRef.current) {
         frameBorderRef.current.visible = true;
-        (videoPlaneRef.current.material as THREE.MeshBasicMaterial).opacity = 1;
         (frameBorderRef.current.material as THREE.LineBasicMaterial).opacity = 1;
 
-        videoRef.current.play().then(() => {
+        payloadsRef.current.group.visible = true;
+        payloadsRef.current.play().then(() => {
           setIsPlaying(true);
-        }).catch((e) => console.warn('Simulator video play:', e));
+        }).catch((e) => console.warn('Simulator payload play:', e));
 
         setIsOverlayActive(true);
       }
@@ -256,33 +280,36 @@ export function ArSimulatorView({ onSwitchToScanner, onOpenTargetModal }: ArSimu
 
   // Toggle Video Play/Pause
   const togglePlay = () => {
-    if (!videoRef.current) return;
+    if (!payloadsRef.current) return;
     if (isPlaying) {
-      videoRef.current.pause();
+      payloadsRef.current.pause();
       setIsPlaying(false);
     } else {
-      videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      payloadsRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
     }
   };
 
   // Toggle Audio
   const toggleAudio = () => {
-    if (!videoRef.current) return;
     const nextMuted = !isMuted;
-    videoRef.current.muted = nextMuted;
+    if (payloadsRef.current) {
+      payloadsRef.current.setMuted(nextMuted);
+    }
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
+    }
     setIsMuted(nextMuted);
   };
 
   // Reset Scene
   const handleReset = () => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
+    if (payloadsRef.current) {
+      payloadsRef.current.reset();
+      payloadsRef.current.group.visible = false;
     }
-    if (videoPlaneRef.current && frameBorderRef.current) {
-      videoPlaneRef.current.visible = false;
+    if (frameBorderRef.current) {
       frameBorderRef.current.visible = false;
-      (videoPlaneRef.current.material as THREE.MeshBasicMaterial).opacity = 0;
+      (frameBorderRef.current.material as THREE.LineBasicMaterial).opacity = 0;
     }
     targetRotation.current = { x: 0.15, y: -0.2 };
     setIsOverlayActive(false);

@@ -210,3 +210,49 @@ export interface HomePageContent extends SeoFields {
   updated_at?: string;
 }
 
+// ============================================================================
+// AUGMENTED REALITY (WEBAR & 3D OVERLAYS)
+// ============================================================================
+
+export interface ArTracker {
+  id: string;
+  name: string;
+  school_name?: string;
+  description?: string;
+  target_index: number;
+  image_url: string;
+  mind_file_url: string;
+  aspect_ratio?: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
+export type ArObjectType = 'video' | '3d_model' | 'interactive_mesh';
+
+export interface ArObject3D {
+  id: string;
+  tracker_id: string;
+  name: string;
+  type: ArObjectType;
+  asset_url: string;
+  thumbnail_url?: string;
+  scale: [number, number, number];
+  position: [number, number, number];
+  rotation: [number, number, number];
+  auto_rotate?: boolean;
+  rotation_speed?: number;
+  has_audio?: boolean;
+  audio_url?: string;
+  loop?: boolean;
+  is_active: boolean;
+  description?: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface ArTargetWithPayload extends ArTracker {
+  objects: ArObject3D[];
+}
+
+

@@ -3,7 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { loadMindARThree } from '@/lib/mindar';
+import { createArPayloads, type ArPayloads } from '@/lib/ar-payloads';
 import styles from './ArScannerView.module.css';
+import type { ArTargetWithPayload, ArObject3D } from '@/types';
 import {
   Volume2,
   VolumeX,
@@ -18,6 +20,7 @@ import {
 interface ArScannerViewProps {
   onSwitchToSimulator: () => void;
   onOpenTargetModal: () => void;
+  target?: ArTargetWithPayload;
 }
 
 type ScanStatus = 'initializing' | 'scanning' | 'target_found' | 'target_lost' | 'error';
@@ -38,11 +41,12 @@ interface MindARInstance {
   stop: () => void;
 }
 
-export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScannerViewProps) {
+export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal, target }: ArScannerViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const mindarRef = useRef<MindARInstance | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const payloadsRef = useRef<ArPayloads | null>(null);
 
   const [status, setStatus] = useState<ScanStatus>('initializing');
   const [errorMessage, setErrorMessage] = useState<string>('');
@@ -64,11 +68,36 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
         // Clear any prior children in container
         containerRef.current.innerHTML = '';
 
+        const mindFileUrl = target?.mind_file_url || '/ar/card.mind';
+        const targetIndex = target?.target_index ?? 0;
+        const aspect = target?.aspect_ratio && target.aspect_ratio > 0 ? target.aspect_ratio : 1.6;
+
+        const objectsToRender: ArObject3D[] = (target?.objects && target.objects.length > 0)
+          ? target.objects
+          : [
+              {
+                id: 'fallback-video',
+                tracker_id: target?.id || 'default',
+                name: 'Video Kenangan',
+                type: 'video',
+                asset_url: '/ar/sample-video.mp4',
+                scale: [1, 1 / aspect, 1],
+                position: [0, 0, 0],
+                rotation: [0, 0, 0],
+                auto_rotate: false,
+                loop: true,
+                has_audio: true,
+                is_active: true,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              },
+            ];
+
         const mindarThree = new (MindARThreeClass as unknown as {
           new (opts: Record<string, unknown>): MindARInstance;
         })({
           container: containerRef.current,
-          imageTargetSrc: '/ar/card.mind',
+          imageTargetSrc: mindFileUrl,
           uiLoading: 'no',
           uiScanning: 'no',
           uiError: 'no',
@@ -86,35 +115,26 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
         // Ensure proper color encoding
         renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-        // Create video element for target overlay
-        const video = document.createElement('video');
-        video.src = '/ar/sample-video.mp4';
-        video.crossOrigin = 'anonymous';
-        video.loop = true;
-        video.muted = true;
-        video.playsInline = true;
-        video.setAttribute('playsinline', '');
-        video.setAttribute('webkit-playsinline', '');
-        videoRef.current = video;
+        // Group anchored to image target index
+        const anchor = mindarThree.addAnchor(targetIndex);
 
-        const videoTexture = new THREE.VideoTexture(video);
-        videoTexture.minFilter = THREE.LinearFilter;
-        videoTexture.magFilter = THREE.LinearFilter;
-        videoTexture.colorSpace = THREE.SRGBColorSpace;
-
-        // Group anchored to image target 0 (1:1.6 width-to-height ratio for business/yearbook card)
-        const anchor = mindarThree.addAnchor(0);
-
-        // Main video plane (width: 1.0, height: 0.625 for 16:10 aspect ratio)
-        const planeGeo = new THREE.PlaneGeometry(1.0, 0.625);
-        const planeMat = new THREE.MeshBasicMaterial({
-          map: videoTexture,
-          side: THREE.DoubleSide,
+        // Instantiate all active 3D, video, and mesh payloads
+        const payloads = createArPayloads(objectsToRender, {
+          onError: (msg) => {
+            console.warn('AR payload warning:', msg);
+          },
         });
-        const videoPlane = new THREE.Mesh(planeGeo, planeMat);
-        anchor.group.add(videoPlane);
+        payloadsRef.current = payloads;
+        anchor.group.add(payloads.group);
 
-        // Neo-brutalist 3D Frame around the video plane
+        if (payloads.videos.length > 0) {
+          videoRef.current = payloads.videos[0];
+        }
+
+        // Neo-brutalist 3D Frame around the primary marker
+        const planeW = 1.0;
+        const planeH = planeW / aspect;
+        const planeGeo = new THREE.PlaneGeometry(planeW, planeH);
         const borderGeo = new THREE.EdgesGeometry(planeGeo);
         const borderMat = new THREE.LineBasicMaterial({
           color: 0xfd5392,
@@ -127,11 +147,13 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
         // Corner accent dots
         const cornerGeo = new THREE.BoxGeometry(0.04, 0.04, 0.01);
         const cornerMat = new THREE.MeshBasicMaterial({ color: 0x4150b1 });
+        const halfW = planeW / 2;
+        const halfH = planeH / 2;
         const corners = [
-          [-0.5, -0.3125],
-          [0.5, -0.3125],
-          [-0.5, 0.3125],
-          [0.5, 0.3125],
+          [-halfW, -halfH],
+          [halfW, -halfH],
+          [-halfW, halfH],
+          [halfW, halfH],
         ];
         corners.forEach(([x, y]) => {
           const c = new THREE.Mesh(cornerGeo, cornerMat);
@@ -139,23 +161,26 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
           anchor.group.add(c);
         });
 
-        // Ambient lighting for standard scene elements
-        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+        // Ambient and directional lighting for 3D elements
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
         scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(2, 3, 4);
+        scene.add(dirLight);
 
         // Setup Target Handlers
         anchor.onTargetFound = () => {
           setStatus('target_found');
-          video.play().then(() => {
+          payloads.play().then(() => {
             setIsVideoPlaying(true);
           }).catch((err) => {
-            console.warn('Video autoplay constrained:', err);
+            console.warn('Video/media autoplay constrained:', err);
           });
         };
 
         anchor.onTargetLost = () => {
           setStatus('target_lost');
-          video.pause();
+          payloads.pause();
           setIsVideoPlaying(false);
         };
 
@@ -165,8 +190,11 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
           setStatus('scanning');
         }
 
+        const clock = new THREE.Clock();
         // Continuous render loop managed by Three.js
         renderer.setAnimationLoop(() => {
+          const delta = clock.getDelta();
+          payloads.update(delta);
           renderer.render(scene, camera);
         });
       } catch (err: unknown) {
@@ -188,6 +216,10 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
 
     return () => {
       isCancelled = true;
+      if (payloadsRef.current) {
+        payloadsRef.current.dispose();
+        payloadsRef.current = null;
+      }
       if (videoRef.current) {
         videoRef.current.pause();
         videoRef.current.src = '';
@@ -209,7 +241,14 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
         rendererRef.current.dispose();
       }
     };
-  }, [retryKey]);
+  }, [
+    retryKey,
+    target?.id,
+    target?.mind_file_url,
+    target?.aspect_ratio,
+    target?.target_index,
+    target?.objects,
+  ]);
 
   // Handle retry
   const handleRetry = () => {
@@ -220,13 +259,17 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
 
   // Audio Toggle
   const toggleAudio = () => {
-    if (!videoRef.current) return;
     const nextMuted = !isMuted;
-    videoRef.current.muted = nextMuted;
-    setIsMuted(nextMuted);
-    if (!nextMuted && videoRef.current.paused) {
-      videoRef.current.play().catch(() => {});
+    if (payloadsRef.current) {
+      payloadsRef.current.setMuted(nextMuted);
     }
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
+      if (!nextMuted && videoRef.current.paused) {
+        videoRef.current.play().catch(() => {});
+      }
+    }
+    setIsMuted(nextMuted);
   };
 
   return (

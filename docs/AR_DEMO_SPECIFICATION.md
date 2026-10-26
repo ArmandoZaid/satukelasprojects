@@ -138,3 +138,33 @@ Aplikasi AR pada browser mobile sensitif terhadap kebocoran memori (*WebGL Conte
 - [x] Verifikasi E2E Playwright multi-viewport (1440x900, 390x844, 844x390) menggunakan video capture sintetis Y4M.
 - [x] Pengujian unit & integrasi untuk seluruh rute dan interaksi antarmuka.
 - [x] Pemenuhan pedoman warna Contra Kit & aksesibilitas WCAG 2.2 AA.
+
+---
+
+## 7. Arsitektur Manajemen WebAR Admin (/admin/ar) & API Contract
+
+### 7.1 Panel Admin WebAR (`/admin/ar`)
+Menyediakan antarmuka visual terintegrasi dalam layout admin Satukelas Projects dengan sistem dua tab navigasi:
+1. **Tab 1: Object Tracker Markers (`ar_trackers`)**
+   - CRUD target marker MindAR: nama target, nama sekolah/kategori, target index (0, 1, ...), aspect ratio gambar marker (W/H, e.g. 1.6 untuk kartu 16:10, 1.4 untuk buku tahunan), gambar fisik target, dan file biner `.mind`.
+   - Menghitung statistik relasi objek AR per tracker dan menyediakan aksi cepat *Preview*, *Kelola Objek*, *Edit*, dan *Hapus (Cascade)*.
+2. **Tab 2: Objek 3D & Proyeksi Media (`ar_objects`)**
+   - Mendukung 3 tipe objek proyeksi:
+     - `video`: Video kenangan (.mp4/.webm), opsi loop, dan audio terpadu.
+     - `3d_model`: Model 3D berekstensi `.glb`/`.gltf` dengan pemutaran animasi *skeletal/skinned mesh* otomatis via `AnimationMixer`.
+     - `interactive_mesh`: Objek 3D prosedural bawaan Three.js (`diamond-holo`, `cube`, `sphere`, `torus`) dengan kemampuan interaksi klik (raycasting) dan auto-rotation.
+   - Transformasi 3D lengkap yang tersinkronisasi langsung dari CMS: Posisi (X, Y, Z), Skala (X, Y, Z), dan Rotasi derajat (X, Y, Z).
+
+### 7.2 Kontrak API & Dual Storage Architecture
+Sistem mengadopsi pola *Dual Storage Mode* konsisten dengan modul Satukelas Projects lainnya:
+- **Cloud Mode (Hosting / Production Vercel):** Memanfaatkan Supabase PostgreSQL dengan skema tabel relasional `ar_trackers` dan `ar_objects` yang dilindungi *Fail-Closed Row Level Security* (RLS) serta bucket storage `ar-assets`.
+- **Local Fallback Mode (Localhost / Offline):** Menyimpan mutasi data secara atomik di `.satukelas-data/ar_trackers.json` dan `.satukelas-data/ar_objects.json` tanpa mengubah atau merusak konfigurasi hosting produksi.
+
+#### Endpoint API:
+- `GET /api/ar-targets`: Endpoint publik tanpa otentikasi (`force-dynamic`, `Cache-Control: no-store, max-age=0`) yang menyajikan daftar tracker aktif beserta relasi objek 3D aktifnya untuk dikonsumsi langsung oleh WebAR viewer (`/ar-demo`).
+- `GET, POST /api/admin/ar/trackers`: Membaca dan membuat target tracker baru (tervalidasi otentikasi admin).
+- `GET, PUT, DELETE /api/admin/ar/trackers/[id]`: Mengambil, memperbarui, atau menghapus tracker (cascading delete ke objek terkait).
+- `GET, POST /api/admin/ar/objects`: Membaca dan membuat objek proyeksi AR (filter berdasarkan `tracker_id`).
+- `GET, PUT, DELETE /api/admin/ar/objects/[id]`: Mengambil detail, memperbarui transformasi/status objek, atau menghapus objek.
+- `POST /api/admin/ar/upload`: Endpoint unggah berkas aman khusus aset AR (`mind`, `image`, `model`, `video`, `audio`) dengan batas ukuran file yang ketat, sanitasi nama berkas acak UUID, dan validasi ekstensi biner.
+

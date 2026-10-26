@@ -10,6 +10,8 @@ import {
   SiteSettings,
   HomePageContent,
   LogoAsset,
+  ArTracker,
+  ArObject3D,
 } from '@/types';
 import {
   INITIAL_ARTICLES,
@@ -21,6 +23,8 @@ import {
   INITIAL_LEADS,
   INITIAL_HOMEPAGE_CONTENT,
   INITIAL_LOGOS,
+  INITIAL_AR_TRACKERS,
+  INITIAL_AR_OBJECTS,
 } from './data/mock-data';
 import { parseHomepageContent } from './homepage-content';
 import { validPartnerInput } from './partners';
@@ -37,6 +41,8 @@ const STORAGE_KEYS = {
   LEADS: 'satukelas_leads',
   HOMEPAGE: 'satukelas_homepage',
   LOGOS: 'satukelas_logos',
+  AR_TRACKERS: 'satukelas_ar_trackers',
+  AR_OBJECTS: 'satukelas_ar_objects',
 };
 
 // Helper safe localStorage access
@@ -729,4 +735,217 @@ export function resetToDemoData() {
   localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(INITIAL_LEADS));
   localStorage.setItem(STORAGE_KEYS.HOMEPAGE, JSON.stringify(INITIAL_HOMEPAGE_CONTENT));
   localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(INITIAL_LOGOS));
+  localStorage.setItem(STORAGE_KEYS.AR_TRACKERS, JSON.stringify(INITIAL_AR_TRACKERS));
+  localStorage.setItem(STORAGE_KEYS.AR_OBJECTS, JSON.stringify(INITIAL_AR_OBJECTS));
 }
+
+// ============================================================================
+// AR TRACKER & OBJECT CLIENT DATA HELPERS
+// ============================================================================
+
+export async function getArTrackersClient(): Promise<ArTracker[]> {
+  try {
+    const res = await fetch('/api/admin/ar/trackers', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        setLocal(STORAGE_KEYS.AR_TRACKERS, data);
+        return data;
+      }
+    }
+  } catch {
+    // fallback to local storage
+  }
+  return getLocal<ArTracker[]>(STORAGE_KEYS.AR_TRACKERS, INITIAL_AR_TRACKERS);
+}
+
+export async function saveArTrackersClient(items: ArTracker[]): Promise<boolean> {
+  setLocal(STORAGE_KEYS.AR_TRACKERS, items);
+  return true;
+}
+
+export async function createArTrackerClient(tracker: Partial<ArTracker>): Promise<ArTracker> {
+  try {
+    const res = await fetch('/api/admin/ar/trackers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(tracker),
+    });
+    if (res.ok) {
+      const created = await res.json();
+      const current = await getArTrackersClient();
+      setLocal(STORAGE_KEYS.AR_TRACKERS, [...current, created]);
+      return created;
+    }
+  } catch {
+    // offline fallback
+  }
+
+  const current = getLocal<ArTracker[]>(STORAGE_KEYS.AR_TRACKERS, INITIAL_AR_TRACKERS);
+  const now = new Date().toISOString();
+  const fallbackTracker: ArTracker = {
+    id: `tracker-${Date.now()}`,
+    name: tracker.name || 'Tracker Baru',
+    school_name: tracker.school_name || '',
+    description: tracker.description || '',
+    target_index: tracker.target_index ?? current.length,
+    image_url: tracker.image_url || '/ar/card.png',
+    mind_file_url: tracker.mind_file_url || '/ar/card.mind',
+    aspect_ratio: tracker.aspect_ratio ?? 1.6,
+    is_active: tracker.is_active ?? true,
+    created_at: now,
+    updated_at: now,
+  };
+  setLocal(STORAGE_KEYS.AR_TRACKERS, [...current, fallbackTracker]);
+  return fallbackTracker;
+}
+
+export async function updateArTrackerClient(id: string, updates: Partial<ArTracker>): Promise<ArTracker | null> {
+  try {
+    const res = await fetch(`/api/admin/ar/trackers/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      const current = await getArTrackersClient();
+      const next = current.map((t) => (t.id === id ? updated : t));
+      setLocal(STORAGE_KEYS.AR_TRACKERS, next);
+      return updated;
+    }
+  } catch {
+    // offline fallback
+  }
+
+  const current = getLocal<ArTracker[]>(STORAGE_KEYS.AR_TRACKERS, INITIAL_AR_TRACKERS);
+  const index = current.findIndex((t) => t.id === id);
+  if (index === -1) return null;
+  const updated: ArTracker = { ...current[index], ...updates, updated_at: new Date().toISOString() };
+  current[index] = updated;
+  setLocal(STORAGE_KEYS.AR_TRACKERS, current);
+  return updated;
+}
+
+export async function deleteArTrackerClient(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`/api/admin/ar/trackers/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      const current = await getArTrackersClient();
+      setLocal(STORAGE_KEYS.AR_TRACKERS, current.filter((t) => t.id !== id));
+      return true;
+    }
+  } catch {
+    // offline fallback
+  }
+
+  const current = getLocal<ArTracker[]>(STORAGE_KEYS.AR_TRACKERS, INITIAL_AR_TRACKERS);
+  setLocal(STORAGE_KEYS.AR_TRACKERS, current.filter((t) => t.id !== id));
+  return true;
+}
+
+export async function getArObjectsClient(trackerId?: string): Promise<ArObject3D[]> {
+  try {
+    const url = trackerId ? `/api/admin/ar/objects?tracker_id=${trackerId}` : '/api/admin/ar/objects';
+    const res = await fetch(url, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        return data;
+      }
+    }
+  } catch {
+    // fallback to local storage
+  }
+
+  const all = getLocal<ArObject3D[]>(STORAGE_KEYS.AR_OBJECTS, INITIAL_AR_OBJECTS);
+  return trackerId ? all.filter((o) => o.tracker_id === trackerId) : all;
+}
+
+export async function createArObjectClient(obj: Partial<ArObject3D>): Promise<ArObject3D> {
+  try {
+    const res = await fetch('/api/admin/ar/objects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(obj),
+    });
+    if (res.ok) {
+      const created = await res.json();
+      const current = await getArObjectsClient();
+      setLocal(STORAGE_KEYS.AR_OBJECTS, [...current, created]);
+      return created;
+    }
+  } catch {
+    // offline fallback
+  }
+
+  const current = getLocal<ArObject3D[]>(STORAGE_KEYS.AR_OBJECTS, INITIAL_AR_OBJECTS);
+  const now = new Date().toISOString();
+  const fallbackObj: ArObject3D = {
+    id: `ar-obj-${Date.now()}`,
+    tracker_id: obj.tracker_id || 'tracker-card-default',
+    name: obj.name || 'Objek AR Baru',
+    type: obj.type || 'video',
+    asset_url: obj.asset_url || '/ar/sample-video.mp4',
+    thumbnail_url: obj.thumbnail_url || '',
+    scale: obj.scale || [1, 1, 1],
+    position: obj.position || [0, 0, 0.05],
+    rotation: obj.rotation || [0, 0, 0],
+    auto_rotate: obj.auto_rotate || false,
+    rotation_speed: obj.rotation_speed || 1.0,
+    has_audio: obj.has_audio ?? true,
+    audio_url: obj.audio_url || '',
+    loop: obj.loop ?? true,
+    is_active: obj.is_active ?? true,
+    description: obj.description || '',
+    created_at: now,
+    updated_at: now,
+  };
+  setLocal(STORAGE_KEYS.AR_OBJECTS, [...current, fallbackObj]);
+  return fallbackObj;
+}
+
+export async function updateArObjectClient(id: string, updates: Partial<ArObject3D>): Promise<ArObject3D | null> {
+  try {
+    const res = await fetch(`/api/admin/ar/objects/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      const current = await getArObjectsClient();
+      const next = current.map((o) => (o.id === id ? updated : o));
+      setLocal(STORAGE_KEYS.AR_OBJECTS, next);
+      return updated;
+    }
+  } catch {
+    // offline fallback
+  }
+
+  const current = getLocal<ArObject3D[]>(STORAGE_KEYS.AR_OBJECTS, INITIAL_AR_OBJECTS);
+  const index = current.findIndex((o) => o.id === id);
+  if (index === -1) return null;
+  const updated: ArObject3D = { ...current[index], ...updates, updated_at: new Date().toISOString() };
+  current[index] = updated;
+  setLocal(STORAGE_KEYS.AR_OBJECTS, current);
+  return updated;
+}
+
+export async function deleteArObjectClient(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`/api/admin/ar/objects/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      const current = await getArObjectsClient();
+      setLocal(STORAGE_KEYS.AR_OBJECTS, current.filter((o) => o.id !== id));
+      return true;
+    }
+  } catch {
+    // offline fallback
+  }
+
+  const current = getLocal<ArObject3D[]>(STORAGE_KEYS.AR_OBJECTS, INITIAL_AR_OBJECTS);
+  setLocal(STORAGE_KEYS.AR_OBJECTS, current.filter((o) => o.id !== id));
+  return true;
+}
+

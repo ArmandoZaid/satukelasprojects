@@ -18,7 +18,8 @@ import {
   BookOpen,
   MessageSquareQuote,
   Handshake,
-  Sparkles
+  Sparkles,
+  ScanLine
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
@@ -34,6 +35,7 @@ export function AdminSidebar() {
     { label: 'Kelola Artikel', href: '/admin/articles', icon: FileText },
     { label: 'Kelola Portofolio', href: '/admin/portfolio', icon: Layers },
     { label: 'Kelola Layanan', href: '/admin/services', icon: Briefcase },
+    { label: 'Kelola WebAR & 3D', href: '/admin/ar', icon: ScanLine },
     { label: 'Kelola Testimoni', href: '/admin/testimonials', icon: MessageSquareQuote },
     { label: 'Buku Digital', href: '/admin/yearbooks', icon: BookOpen },
     { label: 'Anggota Yearbook', href: '/admin/members', icon: Users },
