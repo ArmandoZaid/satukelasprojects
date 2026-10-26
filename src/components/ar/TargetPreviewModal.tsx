@@ -47,7 +47,10 @@ export function TargetPreviewModal({ isOpen, onClose }: TargetPreviewModalProps)
 
           {/* Target Card Image with Contra Styling */}
           <div className="relative border-2 border-black bg-white p-3 shadow-[4px_4px_0px_0px_#000000]">
-            <div className="relative aspect-[16/10] w-full overflow-hidden border border-black bg-neutral-100 flex items-center justify-center">
+            <div
+              className="relative aspect-[16/10] w-full h-52 sm:h-64 overflow-hidden border border-black bg-neutral-100 flex items-center justify-center"
+              style={{ position: 'relative', height: '240px' }}
+            >
               <Image
                 src="/ar/card.png"
                 alt="Target Marker Satukelas AR Yearbook"

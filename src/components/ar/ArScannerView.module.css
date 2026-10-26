@@ -1,0 +1,83 @@
+.viewport {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: min(650px, 85svh);
+  min-height: 280px;
+  overflow: hidden;
+  border: 2px solid black;
+  background: black;
+  user-select: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* MindAR owns crop dimensions and offsets; don't stretch or clamp its video. */
+.scene > video {
+  z-index: 0 !important;
+  max-width: none;
+}
+
+.scene > canvas {
+  z-index: 1;
+}
+
+.scene > div {
+  z-index: 2;
+}
+
+.hud {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  height: 100%;
+  padding: 12px;
+  pointer-events: none;
+}
+
+.scanArea {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.reticle {
+  position: relative;
+  width: min(80cqw, 64cqh, 320px);
+  aspect-ratio: 4 / 5;
+  border: 2px dashed rgb(255 255 255 / 50%);
+}
+
+.locked {
+  border-style: solid;
+  border-color: #fd5392;
+  box-shadow: 0 0 20px rgb(253 83 146 / 60%);
+}
+
+.scanline {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: #fd5392;
+  animation: scan 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes scan {
+  to { top: calc(100% - 3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline { animation: none; top: 50%; }
+}

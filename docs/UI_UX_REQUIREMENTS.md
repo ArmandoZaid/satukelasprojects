@@ -728,6 +728,10 @@ Purpose: provide full CRUD control over school partner entities directly within 
 - **Pembersihan Siklus Hidup (Lifecycle Cleanup):**
   - Menghentikan track kamera WebRTC (`stream.getTracks().forEach(t => t.stop())`) saat unmount atau berpindah tab mode.
   - Melepaskan objek Three.js (mesh, geometry, material, texture) serta canvas WebGL saat navigasi keluar guna mencegah memory leak.
+- **Isolasi Viewport & Scoped Styling Scanner (`ArScannerView.module.css`):**
+  - Menonaktifkan overlay global MindAR (`uiLoading: 'no'`, `uiScanning: 'no'`, `uiError: 'no'`) untuk mencegah injeksi elemen absolut ke `document.body`.
+  - Mengisolasi stacking context video feed dan WebGL canvas dengan `z-index: 0` dan `max-width: none` agar tidak terpotong oleh layout Tailwind global.
+  - Menggunakan CSS Container Queries (`@container`) pada `.scanArea` sehingga retikel animasi berpusat presisi dan responsif di seluruh breakpoint tanpa menimpa bilah status atas maupun tombol navigasi bawah.
 - **Aksesibilitas (WCAG 2.2 AA):** Seluruh tombol kontrol memiliki label teks atau `aria-label` yang deskriptif, rasio kontras teks memenuhi standar, dan status pemindaian diumumkan secara jelas.
 
 ## 12. Content integrity and performance

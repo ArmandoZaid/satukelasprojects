@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { loadMindARThree } from '@/lib/mindar';
+import styles from './ArScannerView.module.css';
 import {
   Volume2,
   VolumeX,
@@ -68,6 +69,9 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
         })({
           container: containerRef.current,
           imageTargetSrc: '/ar/card.mind',
+          uiLoading: 'no',
+          uiScanning: 'no',
+          uiError: 'no',
           filterMinCF: 0.001,
           filterBeta: 1000,
           warmupTolerance: 5,
@@ -226,20 +230,21 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
   };
 
   return (
-    <div className="relative w-full h-[650px] max-h-[85vh] bg-black border-2 border-black overflow-hidden select-none">
+    <div className={styles.viewport}>
       {/* MindAR Three.js Canvas Container */}
       <div
         ref={containerRef}
-        className="absolute inset-0 w-full h-full [&>video]:absolute [&>video]:inset-0 [&>video]:w-full [&>video]:h-full [&>video]:object-cover [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:w-full [&>canvas]:h-full [&>canvas]:z-10"
+        className={styles.scene}
       />
 
+      <div className={styles.hud}>
       {/* HUD Layer: Top Status Bar */}
-      <div className="absolute top-4 inset-x-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
+      <div className="flex items-start justify-between gap-2 min-w-0">
         {/* Status Pill */}
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000000] text-xs font-mono font-bold"
+          className="pointer-events-auto min-w-0 flex items-center gap-2 px-3 py-1.5 bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000000] text-[10px] sm:text-xs font-mono font-bold [&>svg]:shrink-0 [&>span:first-child]:shrink-0"
         >
           {status === 'initializing' && (
             <>
@@ -287,15 +292,13 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
       </div>
 
       {/* HUD Reticle Overlay (Active when scanning or target found) */}
+      <div className={styles.scanArea}>
       {(status === 'scanning' || status === 'target_lost' || status === 'target_found') && (
-        <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center p-8">
           <div
-            className={`relative w-64 h-80 sm:w-80 sm:h-96 border-2 transition-all duration-300 ${
-              status === 'target_found'
-                ? 'border-[#FD5392] shadow-[0_0_20px_rgba(253,83,146,0.6)]'
-                : 'border-white/50 border-dashed'
-            }`}
+            data-testid="ar-reticle"
+            className={`${styles.reticle} ${status === 'target_found' ? styles.locked : ''}`}
           >
+            {status !== 'target_found' && <div className={styles.scanline} />}
             {/* Corner brackets */}
             <div className="absolute -top-2 -left-2 w-6 h-6 border-t-4 border-l-4 border-[#FD5392]" />
             <div className="absolute -top-2 -right-2 w-6 h-6 border-t-4 border-r-4 border-[#FD5392]" />
@@ -310,12 +313,13 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
               </div>
             )}
           </div>
-        </div>
       )}
+      </div>
 
+      <div className="flex flex-col items-center gap-3">
       {/* Floating Audio Unmute Pill (Prominently displayed when video is playing) */}
       {status === 'target_found' && isVideoPlaying && (
-        <div className="absolute bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none">
+          <div className="flex justify-center pointer-events-none">
           <button
             onClick={toggleAudio}
             className="pointer-events-auto flex items-center gap-2 px-4 py-2 bg-[#FD5392] hover:bg-[#e04580] text-white font-bold text-xs border-2 border-black shadow-[4px_4px_0px_0px_#000000] active:translate-x-0.5 active:translate-y-0.5 transition-all"
@@ -336,7 +340,7 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
       )}
 
       {/* Bottom Controls Bar */}
-      <div className="absolute bottom-4 inset-x-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+      <div className="flex w-full flex-wrap items-center justify-between gap-3 pointer-events-none">
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             onClick={onSwitchToSimulator}
@@ -358,6 +362,9 @@ export function ArScannerView({ onSwitchToSimulator, onOpenTargetModal }: ArScan
             <span>Reset</span>
           </button>
         </div>
+      </div>
+
+      </div>
       </div>
 
       {/* Error Overlay */}

@@ -133,5 +133,8 @@ Aplikasi AR pada browser mobile sensitif terhadap kebocoran memori (*WebGL Conte
 - [x] Bundle MindAR Three client terisolasi tanpa modul native `canvas/node-gyp`.
 - [x] Kompatibilitas Three.js `0.160.1` (`sRGBEncoding`).
 - [x] SSR-Safe via dynamic client loading.
+- [x] Nonaktifkan overlay UI global MindAR (`uiLoading: 'no'`, `uiScanning: 'no'`, `uiError: 'no'`) agar tidak menginjeksi elemen ke `document.body`.
+- [x] Isolasi stacking context & styling video/canvas via `ArScannerView.module.css` (`z-index: 0`, `max-width: none`, container queries untuk retikel responsif).
+- [x] Verifikasi E2E Playwright multi-viewport (1440x900, 390x844, 844x390) menggunakan video capture sintetis Y4M.
 - [x] Pengujian unit & integrasi untuk seluruh rute dan interaksi antarmuka.
 - [x] Pemenuhan pedoman warna Contra Kit & aksesibilitas WCAG 2.2 AA.
