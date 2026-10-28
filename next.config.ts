@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   outputFileTracingIncludes: {
     '/api/pdfjs/**': [
       './node_modules/pdfjs-dist/build/pdf.worker.min.mjs',
