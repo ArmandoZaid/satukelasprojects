@@ -3,6 +3,13 @@
 
 ---
 
+## Optional object storage: Cloudflare R2
+
+- Opt-in `STORAGE_PROVIDER=r2` for admin public images, AR assets, and private yearbook images/PDFs; absent opt-in retains existing storage behavior. Explicit R2 failures never fall back. Database routing and Supabase schema remain unchanged.
+- Private assets retain session, school, assignment, same-book/reference authorization and no-store proxies; never expose private public/signed URLs. Existing URLs/descriptors remain compatible using an `r2-` private filename marker.
+- Configurable lower per-file limits preserve existing content validators. Capacity is an application guard: paginated object usage across both buckets, default aggregate 9,000,000,000 bytes, optional bucket guards, process-local serialization only; not a native R2 quota or billing cap.
+- Setup, security prerequisites, transport limitations, verification status, and cleanup limitations: [R2_INTEGRATION.md](../R2_INTEGRATION.md).
+
 ## 1. Executive Summary & Ringkasan Brand
 
 **Satukelas Projects** (`@satukelasprojects`) adalah agensi produksi kreatif berbasis di Surabaya yang melayani sekolah dan institusi pendidikan di seluruh Indonesia (berdiri sejak 2024). Fokus utamanya mencakup:

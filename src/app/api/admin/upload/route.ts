@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
+import { isR2Storage, putR2Object, r2PublicUrl } from '@/lib/r2-storage';
+import { getSafeFileExtension } from '@/lib/media-upload';
 import { verifySessionToken } from '@/lib/auth';
 import {
   detectImageBufferType,
@@ -58,6 +61,16 @@ export async function POST(req: NextRequest) {
   const timestamp = Date.now();
   const randomSuffix = Math.random().toString(36).substring(2, 8);
   const fileName = `${timestamp}-${randomSuffix}-${cleanName}`;
+
+  if (isR2Storage()) {
+    try {
+      const key = `media/${randomUUID()}${getSafeFileExtension(verifiedMimeType)}`;
+      await putR2Object('public', key, fileBuffer, verifiedMimeType, 'IMAGE');
+      return NextResponse.json({ url: r2PublicUrl(key), name: cleanName, size: fileBuffer.length, storage: 'r2' });
+    } catch {
+      return NextResponse.json({ error: 'Penyimpanan gambar R2 tidak tersedia atau batas penyimpanan tercapai.' }, { status: 503 });
+    }
+  }
 
   // Jika Supabase Storage aktif dan terkonfigurasi
   if (isServerSupabaseConfigured()) {

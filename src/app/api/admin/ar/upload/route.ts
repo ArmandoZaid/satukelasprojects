@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isR2Storage, putR2Object, r2PublicUrl, type R2FileKind } from '@/lib/r2-storage';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
@@ -45,6 +46,16 @@ export async function POST(req: NextRequest) {
   }
 
   const filename = `${randomUUID()}${metadata.extension}`;
+
+  if (isR2Storage()) {
+    try {
+      const key = `ar/${filename}`;
+      await putR2Object('public', key, bytes, metadata.contentType, metadata.kind.toUpperCase() as R2FileKind);
+      return NextResponse.json({ url: r2PublicUrl(key), kind: metadata.kind, size: bytes.length, contentType: metadata.contentType, storage: 'r2' }, { status: 201 });
+    } catch {
+      return NextResponse.json({ error: 'Penyimpanan AR R2 tidak tersedia atau batas penyimpanan tercapai.' }, { status: 503 });
+    }
+  }
 
   if (isServerSupabaseConfigured()) {
     try {

@@ -2,6 +2,10 @@
 
 ## Satukelas Projects: Contra Wireframe Kit Inspired Public Website
 
+## Optional R2 upload behavior
+
+No visual redesign or new credential form. Existing upload controls, previews, reader URLs, PDF metadata, and success/error states remain. Public image/AR upload success can report `storage: r2`; provider errors or application-capacity rejection must show an error, never false success or disk fallback. Existing file type/size hints remain upper bounds; server-only R2 overrides may lower them. Private reader access remains per-request session/assignment-bound and no-store. Operators set byte limits in the server environment, not a CMS bucket-settings UI; see [R2_INTEGRATION.md](../R2_INTEGRATION.md).
+
 ## 1. Scope
 
 This document defines the final visual and interaction requirements for the public Satukelas Projects website. The direction takes inspiration from the Contra Wireframe Kit through visible structure, editorial typography, modular grids, direct labels, outlined controls, and selective color blocks. It must not reproduce the kit screen for screen. Satukelas Projects must retain its own content, hierarchy, and identity.

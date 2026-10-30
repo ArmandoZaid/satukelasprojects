@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isR2Storage, putR2Object, readR2Object, deleteR2Object } from './r2-storage';
 import { createReadStream } from 'node:fs';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { Readable } from 'node:stream';
@@ -44,7 +45,7 @@ export interface YearbookAssetUpload {
   url: string;
   name: string;
   size: number;
-  storage: 'local' | 'supabase';
+  storage: 'local' | 'supabase' | 'r2';
 }
 
 export interface YearbookAsset {
@@ -57,7 +58,7 @@ export function isSafeYearbookAssetBookId(bookId: string): boolean {
 }
 
 export function isSafeYearbookAssetFilename(filename: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|webp)$/.test(filename);
+  return /^(?:r2-)?[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|webp)$/.test(filename);
 }
 
 function assetDirectory(bookId: string) {
@@ -77,8 +78,12 @@ export async function saveYearbookAsset(bookId: string, file: File): Promise<Yea
   }
   const bytes = Buffer.from(await file.arrayBuffer());
   const mime = await verifiedImageType(bytes, file.type);
-  const name = `${randomUUID()}${getSafeFileExtension(mime)}`;
+  const name = `${isR2Storage() ? 'r2-' : ''}${randomUUID()}${getSafeFileExtension(mime)}`;
   const url = `/api/yearbooks/${encodeURIComponent(bookId)}/assets/${name}`;
+  if (isR2Storage()) {
+    await putR2Object('private', `${bookId}/${name}`, bytes, mime, 'IMAGE');
+    return { url, name, size: bytes.length, storage: 'r2' };
+  }
   if (isServerSupabaseConfigured()) {
     const bucket = await privateBucket();
     const { error } = await bucket.upload(`${bookId}/${name}`, bytes, { contentType: mime, upsert: false, cacheControl: '0' });
@@ -115,7 +120,11 @@ export async function readYearbookAsset(bookId: string, filename: string): Promi
   if (!isSafeYearbookAssetBookId(bookId) || !isSafeYearbookAssetFilename(filename)) return null;
   try {
     let bytes: Buffer;
-    if (isServerSupabaseConfigured()) {
+    if (filename.startsWith('r2-')) {
+      const data = await readR2Object('private', `${bookId}/${filename}`, MAX_UPLOAD_IMAGE_BYTES);
+      if (!data) return null;
+      bytes = data;
+    } else if (isServerSupabaseConfigured()) {
       const bucket = await privateBucket();
       const { data, error } = await bucket.download(`${bookId}/${filename}`, {}, {
         cache: 'no-store', signal: AbortSignal.timeout(15_000),
@@ -137,9 +146,14 @@ export async function readYearbookAsset(bookId: string, filename: string): Promi
 export async function deleteYearbookAsset(bookId: string, filename: string): Promise<boolean> {
   if (!isSafeYearbookAssetBookId(bookId) || !isSafeYearbookAssetFilename(filename)) return false;
   try {
+    if (filename.startsWith('r2-')) {
+      await deleteR2Object('private', `${bookId}/${filename}`);
+      return true;
+    }
     if (isServerSupabaseConfigured()) {
       const bucket = await privateBucket();
-      await bucket.remove([`${bookId}/${filename}`]);
+      const { error } = await bucket.remove([`${bookId}/${filename}`]);
+      if (error) throw new Error('Gagal menghapus gambar privat.');
       return true;
     }
     await unlink(join(assetDirectory(bookId), filename)).catch(() => {});

@@ -3,6 +3,13 @@
 
 ---
 
+## Optional R2 storage contract (no database migration)
+
+- Storage selection is independent from PostgreSQL/Supabase DB selection. Two distinct operator-provisioned buckets: public media/AR and private yearbooks.
+- Public keys: `media/<uuid>.<raster>` and `ar/<uuid>.<validated-format>`; stored URLs use an optional public domain or controlled `/uploads/r2/...` proxy.
+- Private keys: `<book-id>/r2-<uuid>.<jpg|png|webp|pdf>`. URLs stay `/api/yearbooks/<book-id>/assets/<filename>` or `/pdf/<filename>`. PDF JSONB descriptor remains exactly `url,filename,originalName,pageCount,size`; no new column or metadata migration. The filename marker directs R2 reads/deletes; old unmarked records retain old routing.
+- Bucket capacity is not a native R2 database constraint: paginated usage guard with process-local serialization and documented multi-writer races. Existing cleanup policy is unchanged; orphaned objects are included in usage. Full specification: [R2_INTEGRATION.md](../R2_INTEGRATION.md).
+
 ## Kontrak CMS Mitra dan Konsep
 - Storage: `homepage_content.content.partners`, `homepage_content.content.concepts`, dan `homepage_content.content.concept_categories`, row `default`. Localhost memakai `.satukelas-data/homepage.json`; tidak memerlukan tabel fisik baru. Seluruh 22 tema konsep pemotretan dari Canva Slide 3 telah tersinkronkan penuh ke database Supabase dan local storage.
 - `partners`: array terurut `id`, `name` (wajib, maks. 160), `description` (maks. 240), `logo_url`, `website_url`. ID unik; maksimal 100 item.

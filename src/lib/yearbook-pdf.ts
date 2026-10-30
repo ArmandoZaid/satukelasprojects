@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isR2Storage, putR2Object, readR2Object, deleteR2Object } from './r2-storage';
 import { createReadStream } from 'node:fs';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -28,7 +29,7 @@ export function isSafeYearbookPdfBookId(value: string): boolean {
 }
 
 export function isSafeYearbookPdfFilename(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/.test(value);
+  return /^(?:r2-)?[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/.test(value);
 }
 
 function cleanOriginalName(value: string): string {
@@ -80,8 +81,12 @@ export async function saveYearbookPdf(bookId: string, file: File): Promise<Yearb
   }
   const bytes = Buffer.from(await file.arrayBuffer());
   const pageCount = await validatePdfBytes(bytes);
-  const filename = `${randomUUID()}.pdf`;
+  const filename = `${isR2Storage() ? 'r2-' : ''}${randomUUID()}.pdf`;
   const pdf = { url: `/api/yearbooks/${encodeURIComponent(bookId)}/pdf/${filename}`, filename, originalName: cleanOriginalName(file.name), pageCount, size: bytes.length };
+  if (isR2Storage()) {
+    await putR2Object('private', `${bookId}/${filename}`, bytes, 'application/pdf', 'PDF');
+    return pdf;
+  }
   if (isServerSupabaseConfigured()) {
     const bucket = await privateBucket();
     const { error } = await bucket.upload(`${bookId}/${filename}`, bytes, { contentType: 'application/pdf', upsert: false, cacheControl: '0' });
@@ -113,7 +118,11 @@ export async function readYearbookPdf(bookId: string, filename: string): Promise
   if (!isSafeYearbookPdfBookId(bookId) || !isSafeYearbookPdfFilename(filename)) return null;
   try {
     let stream: ReadableStream<Uint8Array>;
-    if (isServerSupabaseConfigured()) {
+    if (filename.startsWith('r2-')) {
+      const data = await readR2Object('private', `${bookId}/${filename}`, MAX_YEARBOOK_PDF_BYTES);
+      if (!data) return null;
+      stream = new ReadableStream({ start(controller) { controller.enqueue(data); controller.close(); } });
+    } else if (isServerSupabaseConfigured()) {
       const bucket = await privateBucket();
       const { data, error } = await bucket.download(`${bookId}/${filename}`, {}, { cache: 'no-store', signal: AbortSignal.timeout(15_000) }).asStream();
       if (error || !data) throw new Error('Gagal membaca PDF privat.');
@@ -131,6 +140,10 @@ export async function readYearbookPdf(bookId: string, filename: string): Promise
 
 export async function deleteYearbookPdf(bookId: string, pdf: YearbookPdf): Promise<void> {
   if (!isSafeYearbookPdfBookId(bookId) || !pdf || typeof pdf !== 'object' || !pdf.filename || !isSafeYearbookPdfFilename(pdf.filename)) {
+    return;
+  }
+  if (pdf.filename.startsWith('r2-')) {
+    await deleteR2Object('private', `${bookId}/${pdf.filename}`);
     return;
   }
   if (isServerSupabaseConfigured()) {
