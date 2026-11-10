@@ -45,3 +45,9 @@ Seluruh blueprint spesifikasi telah didokumentasikan secara lengkap pada folder 
    ```
 4. Website otomatis beralih dari mode demo lokal ke Supabase PostgreSQL cloud secara *real-time*.
 
+---
+
+## 🚀 Deployment
+- Production URL: [https://yearbooksurabaya.com](https://yearbooksurabaya.com)
+- Deployed with Dokploy (Docker Swarm) & Traefik.
+
