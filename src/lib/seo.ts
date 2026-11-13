@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { SeoFields } from '@/types';
+import type { SeoFields, SiteSettings } from '@/types';
 
 type SeoFallback = {
   title: string;
@@ -75,5 +75,56 @@ export function buildSeoMetadata({
       description: normalized.description,
       images: image ? [image] : undefined,
     },
+  };
+}
+
+export function generateOrganizationJsonLd(
+  settings: Partial<SiteSettings>,
+  siteUrl: string
+): Record<string, unknown> {
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, '');
+  const name = settings.site_name?.trim() || 'Satukelas Projects';
+  const description =
+    settings.description?.trim() ||
+    settings.seo_description?.trim() ||
+    'Vendor kreatif spesialis Buku Tahunan Sekolah (AR), Video Profile Sinematik, Dokumentasi Wisuda, dan After Movie berbasis di Surabaya.';
+  const logo = absoluteUrl(settings.logo_url || '/brand/satukelas-logo.png', normalizedSiteUrl);
+  const image = absoluteUrl(settings.seo_image || settings.logo_url || '/brand/satukelas-logo.png', normalizedSiteUrl);
+
+  const socialLinks = [
+    settings.instagram_url,
+    settings.tiktok_url,
+    settings.threads_url,
+  ].filter((url): url is string => Boolean(url && url.trim()));
+
+  const phone = settings.whatsapp_number
+    ? (settings.whatsapp_number.startsWith('+') ? settings.whatsapp_number : `+${settings.whatsapp_number}`)
+    : undefined;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${normalizedSiteUrl}/#organization`,
+    name,
+    url: normalizedSiteUrl,
+    description,
+    ...(logo ? { logo } : {}),
+    ...(image ? { image } : {}),
+    ...(phone ? { telephone: phone } : {}),
+    ...(settings.email ? { email: settings.email.trim() } : {}),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: settings.address?.trim() || 'Jl. Ahmad Yani No. 88, Wonokromo',
+      addressLocality: 'Surabaya',
+      addressRegion: 'Jawa Timur',
+      addressCountry: 'ID',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: -7.3015,
+      longitude: 112.7378,
+    },
+    priceRange: '$$',
+    ...(socialLinks.length > 0 ? { sameAs: socialLinks } : {}),
   };
 }

@@ -27,6 +27,7 @@ describe('Dynamic SEO Routes', () => {
     expect(urls.some((u) => u.endsWith('/articles'))).toBe(true);
     expect(urls.some((u) => u.endsWith('/about'))).toBe(true);
     expect(urls.some((u) => u.endsWith('/contact'))).toBe(true);
+    expect(urls.some((u) => u.endsWith('/ar-demo'))).toBe(true);
 
     // Verify all entries have valid url and priority
     map.forEach((entry) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeoMetadata, normalizeSeoFields } from './seo';
+import { buildSeoMetadata, generateOrganizationJsonLd, normalizeSeoFields } from './seo';
 
 describe('normalizeSeoFields', () => {
   it('uses content fallbacks and removes empty keyword entries', () => {
@@ -67,5 +67,45 @@ describe('buildSeoMetadata', () => {
     });
 
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+});
+
+describe('generateOrganizationJsonLd', () => {
+  it('generates valid Schema.org LocalBusiness structured data', () => {
+    const jsonLd = generateOrganizationJsonLd(
+      {
+        site_name: 'Satukelas Projects',
+        description: 'Vendor buku tahunan AR',
+        whatsapp_number: '6281234567890',
+        email: 'satukelasprojects@gmail.com',
+        address: 'Jl. Ahmad Yani No. 88, Wonokromo',
+        instagram_url: 'https://instagram.com/satukelasprojects',
+        tiktok_url: 'https://tiktok.com/@satukelasprojects',
+        threads_url: 'https://threads.net/@satukelasprojects',
+      },
+      'https://yearbooksurabaya.com'
+    );
+
+    expect(jsonLd['@context']).toBe('https://schema.org');
+    expect(jsonLd['@type']).toBe('LocalBusiness');
+    expect(jsonLd['@id']).toBe('https://yearbooksurabaya.com/#organization');
+    expect(jsonLd.name).toBe('Satukelas Projects');
+    expect(jsonLd.url).toBe('https://yearbooksurabaya.com');
+    expect(jsonLd.telephone).toBe('+6281234567890');
+    expect(jsonLd.email).toBe('satukelasprojects@gmail.com');
+    expect(jsonLd.priceRange).toBe('$$');
+    expect(jsonLd.sameAs).toEqual([
+      'https://instagram.com/satukelasprojects',
+      'https://tiktok.com/@satukelasprojects',
+      'https://threads.net/@satukelasprojects',
+    ]);
+  });
+
+  it('provides safe fallbacks for missing values', () => {
+    const jsonLd = generateOrganizationJsonLd({}, 'https://yearbooksurabaya.com/');
+    expect(jsonLd.name).toBe('Satukelas Projects');
+    expect(jsonLd.url).toBe('https://yearbooksurabaya.com');
+    expect(jsonLd.logo).toBe('https://yearbooksurabaya.com/brand/satukelas-logo.png');
+    expect(jsonLd.address).toBeDefined();
   });
 });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { buildSeoMetadata } from '@/lib/seo';
+import { buildSeoMetadata, generateOrganizationJsonLd } from '@/lib/seo';
 import { getServerSiteSettings } from '@/lib/server-content';
 import "./globals.css";
 
@@ -23,24 +23,37 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     ...buildSeoMetadata({
       seo: settings,
-      fallback: { title: settings.site_name, description: settings.description },
+      fallback: {
+        title: settings.site_name,
+        description: settings.description,
+        image: settings.logo_url || '/brand/satukelas-logo.png',
+      },
       siteUrl: SITE_URL,
       pathname: '/',
     }),
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await getServerSiteSettings();
+  const organizationJsonLd = generateOrganizationJsonLd(settings, SITE_URL);
+
   return (
     <html
       lang="id"
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+      </head>
       <body className="flex min-h-full flex-col bg-white text-black">{children}</body>
     </html>
   );

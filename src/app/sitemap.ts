@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getServerArticles, getServerPortfolio } from '@/lib/server-content';
+import { getServerArticles, getServerPortfolio, getServerServices } from '@/lib/server-content';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://satukelasprojects.com').replace(/\/+$/, '');
@@ -25,6 +25,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/ar-demo`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/about`,
       lastModified: now,
       changeFrequency: 'monthly',
@@ -43,6 +49,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
   ];
+
+  let serviceRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const services = await getServerServices();
+    serviceRoutes = services
+      .filter((s) => s.slug)
+      .map((service) => ({
+        url: `${baseUrl}/services/${service.slug}`,
+        lastModified: now,
+        changeFrequency: 'monthly' as const,
+        priority: 0.8,
+      }));
+  } catch {
+    serviceRoutes = [];
+  }
 
   let articleRoutes: MetadataRoute.Sitemap = [];
   try {
@@ -92,5 +113,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     portfolioRoutes = [];
   }
 
-  return [...staticRoutes, ...articleRoutes, ...portfolioRoutes];
+  return [...staticRoutes, ...serviceRoutes, ...articleRoutes, ...portfolioRoutes];
 }

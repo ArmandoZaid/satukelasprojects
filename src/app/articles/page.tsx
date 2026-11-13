@@ -1,13 +1,29 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { buildSeoMetadata } from '@/lib/seo';
 import { getServerArticles } from '@/lib/server-content';
 
-export const metadata = {
-  title: 'Artikel | Satukelas Projects',
-  description: 'Catatan produksi dan panduan proyek kreatif sekolah dari Satukelas Projects.',
-};
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+export const metadata: Metadata = buildSeoMetadata({
+  seo: {
+    seo_title: 'Artikel & Panduan Produksi Buku Tahunan Sekolah | Satukelas Projects',
+    seo_description:
+      'Kumpulan artikel inspirasi konsep foto, tips kepanitiaan buku tahunan sekolah, panduan video profil sinematik, dan tren dokumentasi sekolah terkini dari Satukelas Projects.',
+    seo_keywords:
+      'tips buku tahunan sekolah, panduan bts sekolah, tema foto buku tahunan, ide yearbook angkatan, vendor buku tahunan surabaya',
+  },
+  fallback: {
+    title: 'Artikel & Panduan Proyek Sekolah | Satukelas Projects',
+    description: 'Catatan produksi dan panduan proyek kreatif sekolah dari Satukelas Projects.',
+    image: '/brand/satukelas-logo.png',
+  },
+  siteUrl: SITE_URL,
+  pathname: '/articles',
+});
 
 export default async function ArticlesPage() {
   const articles = await getServerArticles();
