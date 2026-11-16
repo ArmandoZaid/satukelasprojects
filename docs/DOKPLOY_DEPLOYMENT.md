@@ -53,7 +53,7 @@ Dokumen ini berisi panduan teknis dan operasional untuk melakukan deployment apl
 
 1. **`next.config.ts`**:
    - `output: 'standalone'` aktif, menghasilkan bundle runtime minimal di `.next/standalone`.
-2. **`Dockerfile` (Multi-stage Node 20-alpine)**:
+2. **`Dockerfile` (Multi-stage Node 24-alpine)**:
    - Stage 1: `deps` (`npm ci`).
    - Stage 2: `builder` (`npm run build`).
    - Stage 3: `runner` (non-root user `nextjs`, ukuran image ~150MB, hemat RAM VPS).
@@ -109,7 +109,7 @@ MEMBER_SESSION_SECRET=[MIN_32_KARAKTER_ACAK_BERBEDA]
 
 `NEXT_PUBLIC_*` dibaca saat build, jadi isi juga sebagai **Build Args** di Dokploy (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`). Daftar lengkap variabel ada di [README](../README.md#-environment-variables).
 
-> **Catatan:** `CLOUD_FALLBACK_STRICT` yang muncul di `docker-compose.yml` tidak dibaca oleh kode. Perilaku fail-closed (error 503 saat cloud gagal) sudah menjadi default, jadi variabel ini tidak perlu diisi.
+> **Catatan:** perilaku fail-closed (error 503 saat cloud gagal) sudah menjadi default; tidak ada variabel tambahan untuk mengaktifkannya. `docker-compose.yml` meneruskan semua variabel di atas (default kosong) beserta build arg `NEXT_PUBLIC_*`, jadi `docker compose up` lokal memakai nilai dari `.env` yang sama.
 >
 > **Penyimpanan berkas:** volume `satukelas_data` hanya menyimpan `.satukelas-data`. Gambar yang diunggah dalam mode lokal masuk ke `public/uploads` di dalam container dan **hilang saat redeploy**. Di produksi gunakan Supabase Storage atau R2 untuk upload.
 

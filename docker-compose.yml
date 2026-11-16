@@ -6,6 +6,7 @@ services:
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
     container_name: satukelas-web
     restart: unless-stopped
     ports:
@@ -14,10 +15,24 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - HOSTNAME=0.0.0.0
+      # Publik (juga build arg di atas, karena NEXT_PUBLIC_* di-inline saat build)
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-}
       - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-}
       - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      # Server-only
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
-      - CLOUD_FALLBACK_STRICT=${CLOUD_FALLBACK_STRICT:-}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      - ADMIN_ALLOWLIST=${ADMIN_ALLOWLIST:-}
+      - ADMIN_SESSION_SECRET=${ADMIN_SESSION_SECRET:-}
+      - MEMBER_SESSION_SECRET=${MEMBER_SESSION_SECRET:-}
+      # Penyimpanan berkas: kosong = default, "r2" = Cloudflare R2 (lihat .env.r2.example)
+      - STORAGE_PROVIDER=${STORAGE_PROVIDER:-}
+      - R2_ENDPOINT=${R2_ENDPOINT:-}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID:-}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
+      - R2_PUBLIC_BUCKET=${R2_PUBLIC_BUCKET:-}
+      - R2_PRIVATE_BUCKET=${R2_PRIVATE_BUCKET:-}
+      - R2_PUBLIC_BASE_URL=${R2_PUBLIC_BASE_URL:-}
     volumes:
       # Persistent storage volume if local fallback is utilized
       - satukelas_data:/app/.satukelas-data

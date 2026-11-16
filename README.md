@@ -67,7 +67,9 @@ Dokumen acuan ada di folder [`/docs`](./docs/):
 | `npm run build` | Build produksi |
 | `npx playwright test` | E2E (butuh dev server berjalan) |
 
-> **Catatan Windows:** beberapa test memakai `process.env.TMPDIR`, yang tidak ada secara default di Windows. Sampai test diperbaiki, jalankan dengan `TMPDIR` di-set, misalnya di Git Bash: `TMPDIR="$(cygpath -w /tmp)" npm test`.
+> [![CI](https://github.com/ArmandoZaid/satukelasprojects/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmandoZaid/satukelasprojects/actions/workflows/ci.yml)
+>
+> **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) menjalankan `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, dan `npm run build` (Node 24, mode lokal tanpa secret) pada setiap push dan pull request ke `dev`, `dev-staging`, dan `main`. E2E Playwright belum masuk CI.
 
 ---
 

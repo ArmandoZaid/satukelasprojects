@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createYearbook, getYearbookById, getYearbooks, updateYearbook } from './yearbook-management';
 import { writeLocalContent } from './local-content-store';
@@ -12,7 +13,7 @@ const input = { id: 'yb-pdf', schoolId: 'school-cakrawala', title: 'Kenangan', c
 let directory: string;
 beforeEach(async () => {
   vi.clearAllMocks();
-  directory = await mkdtemp(join(process.env.TMPDIR || process.cwd(), 'satukelas-pdf-management-'));
+  directory = await mkdtemp(join(tmpdir(), 'satukelas-pdf-management-'));
   vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', directory);
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', ''); vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', ''); vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
   await writeLocalContent('yearbooks', []);
