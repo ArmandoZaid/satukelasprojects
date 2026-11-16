@@ -157,7 +157,7 @@ Menyediakan antarmuka visual terintegrasi dalam layout admin Satukelas Projects 
 
 ### 7.2 Kontrak API & Dual Storage Architecture
 Sistem mengadopsi pola *Dual Storage Mode* konsisten dengan modul Satukelas Projects lainnya:
-- **Cloud Mode (Hosting / Production Vercel):** Memanfaatkan Supabase PostgreSQL dengan skema tabel relasional `ar_trackers` dan `ar_objects` yang dilindungi *Fail-Closed Row Level Security* (RLS) serta bucket storage `ar-assets`.
+- **Cloud Mode (Hosting / Production Dokploy):** Memanfaatkan Supabase PostgreSQL dengan skema tabel relasional `ar_trackers` dan `ar_objects` yang dilindungi *Fail-Closed Row Level Security* (RLS) serta bucket storage `ar-assets`.
 - **Local Fallback Mode (Localhost / Offline):** Menyimpan mutasi data secara atomik di `.satukelas-data/ar_trackers.json` dan `.satukelas-data/ar_objects.json` tanpa mengubah atau merusak konfigurasi hosting produksi.
 
 #### Endpoint API:

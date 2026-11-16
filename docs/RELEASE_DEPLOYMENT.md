@@ -1,4 +1,6 @@
-# Rilis Git → Supabase → Vercel
+# Rilis Git → Supabase → Dokploy
+
+> Hosting produksi adalah Dokploy (Docker Swarm + Traefik), bukan Vercel. Panduan server ada di [DOKPLOY_DEPLOYMENT.md](DOKPLOY_DEPLOYMENT.md).
 
 ## Urutan rilis
 
@@ -7,8 +9,8 @@
 3. Backup tabel Supabase dan sumber JSON lokal di luar repository sebelum remote write. Backup dapat memuat data privat; jangan commit atau lampirkan ke laporan publik.
 4. Bandingkan skema Supabase melalui OpenAPI PostgREST dengan `src/lib/supabase/schema.sql` dan migrasi tambahan. Terapkan DDL additive hanya jika diperlukan. Jangan menjalankan ulang seluruh seed/schema untuk memperbaiki perbedaan konten.
 5. Pisahkan migrasi struktur dari pemindahan data. Jangan menyalin record pengujian lokal atau mengganti ID/assignment produksi. Pertahankan record yang hanya ada di produksi.
-6. Push berurutan. Push `main` memicu integrasi Git Vercel yang telah terpasang.
-7. Verifikasi status Vercel pada SHA yang baru melalui GitHub commit status/deployment, lalu periksa domain produksi. Sukses push atau build lokal saja bukan bukti deploy berhasil.
+6. Push berurutan. Push `main` memicu Auto Deploy Dokploy (build `Dockerfile` multi-stage, output `standalone`).
+7. Verifikasi log build/deploy Dokploy untuk SHA yang baru, lalu periksa domain produksi (halaman publik, `/robots.txt`, `/sitemap.xml`, dan redirect `/admin` → login). Sukses push atau build lokal saja bukan bukti deploy berhasil.
 8. Uji login admin, persistensi kategori/proyek melalui API admin, readback Supabase, halaman publik, penolakan guest, dan cleanup data uji. Jangan mengubah environment hosting hanya untuk menjalankan localhost.
 
 ## Kontrak kategori portofolio

@@ -98,7 +98,7 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 
 ### 4.2. Di Luar Cakupan (Out-of-Scope)
 - Sistem e-commerce pembayaran langsung di website (transaksi buku tahunan sekolah dilakukan secara B2B melalui termin kontrak/invoicing).
-- Mesin render AR 3D di browser (halaman mendemokan cara kerja dan pemindaian AR melalui integrasi WebAR/filter kamera).
+- Aplikasi AR native (iOS/Android) atau editor 3D kustom. WebAR berbasis browser (Three.js + MindAR) di `/ar-demo` beserta CMS tracker/objek di `/admin/ar` **termasuk dalam cakupan** sesuai FR-31 dan [AR_DEMO_SPECIFICATION.md](AR_DEMO_SPECIFICATION.md).
 - Registrasi sekolah/member mandiri oleh publik; CRUD sekolah hanya untuk admin dan tidak menambah modul marketing atau penjualan baru.
 
 ---
@@ -200,4 +200,14 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 - **Performance:** Skor Google Lighthouse > 90 untuk performa dan SEO.
 - **Responsiveness:** Tampilan responsif sempurna pada Smartphone (360px+), Tablet (768px+), dan Desktop (1024px-1920px).
 - **Security:** RLS (Row Level Security) aktif di Supabase sehingga data leads hanya dapat diakses oleh admin terotorisasi, sementara publik hanya memiliki izin baca pada portofolio dan layanan.
-- **Accessibility:** Kontras warna teks memenuhi standar WCAG AA terhadap background dark theme.
+- **Accessibility:** Kontras warna teks memenuhi standar WCAG AA pada tema terang Contra/Neo-Brutalist (surface putih `#FFFFFF`, teks hitam `#000000`) dan pada blok warna/section gelap yang disetujui di [UI_UX_REQUIREMENTS.md](UI_UX_REQUIREMENTS.md).
+- **Deployment:** Container Docker `standalone` di Dokploy (Docker Swarm + Traefik) dari branch `main`, dengan Node.js 24 dan Next.js `16.4.6`. Lihat [DOKPLOY_DEPLOYMENT.md](DOKPLOY_DEPLOYMENT.md).
+- **Keandalan data:** Mode cloud bersifat fail-closed: kegagalan Supabase menghasilkan error, bukan fallback diam-diam ke data lokal atau sukses semu. Temuan yang belum memenuhi prinsip ini dicatat di [AUDIT_2026-11-16.md](AUDIT_2026-11-16.md).
+
+## 7. Status Implementasi (per 2026-11-16, commit `3735f71`)
+
+- Seluruh rute dan modul FR-01 s/d FR-32 tersedia di kode. Unit test 1.207/1.207 lulus, typecheck dan build produksi lulus, lint 0 error.
+- Celah yang diketahui terhadap requirement (detail dan prioritas di [AUDIT_2026-11-16.md](AUDIT_2026-11-16.md)):
+  - **FR-05/FR-07:** pengiriman form konsultasi belum memeriksa hasil insert Supabase, sehingga kegagalan bisa dilaporkan sebagai sukses; inbox leads menampilkan data contoh saat tabel kosong.
+  - **FR-14:** route upload gambar admin hanya menerima sesi admin lokal, belum sesi admin Supabase.
+  - **KPI performa:** beranda produksi dirender dinamis tanpa cache (`Cache-Control: no-store`).

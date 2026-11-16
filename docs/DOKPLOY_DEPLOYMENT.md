@@ -90,14 +90,28 @@ NODE_ENV=production
 PORT=3000
 HOSTNAME=0.0.0.0
 
+# URL publik (juga dikirim sebagai build arg Docker)
+NEXT_PUBLIC_SITE_URL=https://yearbooksurabaya.com
+
 # Kredensial Supabase Cloud Produksi (jika sudah aktif)
 NEXT_PUBLIC_SUPABASE_URL=https://[YOUR_PROJECT_ID].supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=[YOUR_SUPABASE_ANON_KEY]
 SUPABASE_SERVICE_ROLE_KEY=[YOUR_SUPABASE_SERVICE_ROLE_KEY]
 
-# Strict Cloud Fallback (opsional, default 503 fail-closed jika DB cloud putus)
-CLOUD_FALLBACK_STRICT=true
+# Admin & sesi
+ADMIN_EMAIL=[EMAIL_ADMIN_UTAMA]
+# ADMIN_ALLOWLIST=[email-admin-lain@domain.com,...]
+ADMIN_SESSION_SECRET=[MIN_32_KARAKTER_ACAK]
+MEMBER_SESSION_SECRET=[MIN_32_KARAKTER_ACAK_BERBEDA]
+
+# Cloudflare R2 opsional: STORAGE_PROVIDER=r2 dan R2_* (lihat .env.r2.example)
 ```
+
+`NEXT_PUBLIC_*` dibaca saat build, jadi isi juga sebagai **Build Args** di Dokploy (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`). Daftar lengkap variabel ada di [README](../README.md#-environment-variables).
+
+> **Catatan:** `CLOUD_FALLBACK_STRICT` yang muncul di `docker-compose.yml` tidak dibaca oleh kode. Perilaku fail-closed (error 503 saat cloud gagal) sudah menjadi default, jadi variabel ini tidak perlu diisi.
+>
+> **Penyimpanan berkas:** volume `satukelas_data` hanya menyimpan `.satukelas-data`. Gambar yang diunggah dalam mode lokal masuk ke `public/uploads` di dalam container dan **hilang saat redeploy**. Di produksi gunakan Supabase Storage atau R2 untuk upload.
 
 > **Catatan Keamanan:** Jangan pernah melakukan commit file `.env` asli ke repositori git. Input kredensial hanya melalui tab Environment di dashboard Dokploy.
 

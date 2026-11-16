@@ -12,6 +12,10 @@ Base URL lokal: `http://localhost:3000`. Pakai origin deployment setelah rilis; 
 | `GET /api/concepts` | `Concept[]` (kontrak existing) | `homepage_content`, row `default`, `content.concepts`; lokal `.satukelas-data/homepage.json` |
 | `GET /api/concepts?include=categories` | `{ "concepts": Concept[], "categories": Category[] }` | Konsep dan `content.concept_categories` pada row/store yang sama |
 | `GET /api/testimonials` | `Testimonial[]` | Tabel `testimonials` atau `.satukelas-data/testimonials.json` |
+| `GET /api/partners` | `Partner[]` (`id`, `name`, `description`, `logo_url`, `website_url`) | `homepage_content.content.partners`; lokal `.satukelas-data/homepage.json`. Gagal: `503` `{ "error": "Daftar mitra belum dapat dimuat." }` |
+| `GET /api/ar-targets` | `{ "trackers": Tracker[], "targets": Tracker[], "meta": { "count", "generated_at" } }` | Tabel `ar_trackers` + `ar_objects` aktif; lokal `.satukelas-data/ar_*.json`. Kontrak lengkap di [AR_DEMO_SPECIFICATION.md](AR_DEMO_SPECIFICATION.md) §7 |
+
+Endpoint publik lain yang bukan API konten: `GET /api/pdfjs/[...asset]` (aset worker/font PDF.js yang di-host sendiri), `GET /uploads/r2/[...key]` (proxy aset publik R2, aktif hanya bila `STORAGE_PROVIDER=r2`), serta `GET /api/yearbooks/[id]/pdf|assets/[filename]` yang **wajib** sesi admin atau member yang berhak (404 seragam bila tidak).
 
 - Sukses: HTTP `200`, `Content-Type: application/json`, `Cache-Control: no-store`. Kegagalan baca: `503`, header cache sama.
 - Tidak ada pagination/search/filter server. `include=categories` hanya menambah kategori; filter dilakukan konsumen.

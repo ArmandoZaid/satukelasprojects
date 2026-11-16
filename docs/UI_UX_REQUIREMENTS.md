@@ -23,8 +23,10 @@ The public scope includes:
 - `/articles/[slug]`
 - `/yearbooks`
 - `/yearbooks/[slug]`
+- `/yearbooks/login`
+- `/ar-demo` (WebAR, detail visual di [AR_DEMO_SPECIFICATION.md](AR_DEMO_SPECIFICATION.md))
 - `/admin/login`
-- `/admin/*` (Admin CMS Dashboard, Articles, Leads, Portfolio, Services, Settings, dan Setup Supabase)
+- `/admin/*` (Dashboard, AR, Articles, Branding, Concepts, Homepage, Leads, Members, Partners, Portfolio, Services, Settings, Setup Supabase, Testimonials, dan Yearbooks)
 - Shared public and admin header, navigation, and sidebar
 
 The Admin CMS at `/admin/*` adheres to the Contra Wireframe and Neo-Brutalist design language. The school, member, and digital-yearbook admin screens use white `#FFFFFF` surfaces, black `#000000` text and 2px borders, primary pink `#FD5392`, and hard black offset shadows. These admin requirements take precedence over the flat public-component defaults below. Contextual Open Peeps guidance remains optional as detailed in docs/CHARACTER_GUIDELINES.md.

@@ -228,6 +228,43 @@ erDiagram
         string yearbook_id PK_FK
         timestamp assigned_at
     }
+
+    AR_TRACKERS ||--o{ AR_OBJECTS : "projects"
+
+    AR_TRACKERS {
+        string id PK
+        string name
+        string school_name
+        string description
+        int target_index
+        string image_url
+        string mind_file_url
+        numeric aspect_ratio
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    AR_OBJECTS {
+        string id PK
+        string tracker_id FK
+        string name
+        string type
+        string asset_url
+        string thumbnail_url
+        numeric_array scale
+        numeric_array position
+        numeric_array rotation
+        boolean auto_rotate
+        numeric rotation_speed
+        boolean has_audio
+        string audio_url
+        boolean loop
+        boolean is_active
+        string description
+        timestamp created_at
+        timestamp updated_at
+    }
 ```
 
 ---
@@ -518,6 +555,71 @@ Struktur Entitas Konsep:
 - `videoLabel` (string, opsional): Label tombol aksi video.
 - `wardrobeGuide` / `wardrobe` (text, max 1000): Panduan busana, jenis kain, alas kaki, dan aksesoris siswa maupun pengajar.
 - `location` / `props` (text, max 300): Rekomendasi lokasi foto (indoor studio, kebun, skatepark, dsb.) dan properti penunjang.
+
+### 2.8. Tabel `testimonials` (Ulasan Klien)
+
+Sumber: `src/lib/supabase/schema.sql`. Mode lokal: `.satukelas-data/testimonials.json`. Dikelola di `/admin/testimonials`, dibaca publik melalui `GET /api/testimonials` dan agregasi rating beranda (FR-27).
+
+| Kolom | Tipe | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | - | Primary key |
+| `author` | `TEXT` | No | - | Nama pemberi ulasan |
+| `role` | `TEXT` | Yes | NULL | Peran (mis. Ketua Panitia, Guru Pendamping) |
+| `school` | `TEXT` | No | - | Nama sekolah |
+| `avatar` | `TEXT` | Yes | NULL | URL foto/avatar |
+| `rating` | `INTEGER` | Yes | `5` | Nilai 1–5 untuk agregasi rating |
+| `quote` | `TEXT` | No | - | Isi ulasan |
+| `year` | `INTEGER` | No | - | Tahun angkatan/proyek |
+| `created_at` | `TIMESTAMPTZ` | No | `now()` UTC | Waktu dibuat |
+
+### 2.9. Tabel `homepage_content` (Dokumen Konten Beranda)
+
+Satu baris `id = 'default'` berisi dokumen `content JSONB` untuk teks dan visibilitas section beranda, serta key katalog `partners`, `concepts`, `concept_categories`, dan `portfolio_categories` (kontraknya di bagian atas dokumen ini dan di [RELEASE_DEPLOYMENT.md](RELEASE_DEPLOYMENT.md)). Mode lokal: `.satukelas-data/homepage.json`. Setiap mutasi wajib merge ke `content` yang ada; menyimpan form beranda tidak boleh menimpa key katalog.
+
+| Kolom | Tipe | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | `'default'` | Primary key, satu baris |
+| `content` | `JSONB` | No | - | Dokumen konten beranda dan katalog |
+| `updated_at` | `TIMESTAMPTZ` | No | `now()` UTC | Waktu pembaruan terakhir |
+
+### 2.10. Tabel `ar_trackers` (Marker Target WebAR)
+
+Sumber: `src/lib/supabase/migrations/20261026_ar_trackers_objects_crud.sql`. Mode lokal: `.satukelas-data/ar_trackers.json`. Dikelola di `/admin/ar` (tab tracker), dibaca publik lewat `GET /api/ar-targets` (hanya `is_active = true`).
+
+| Kolom | Tipe | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | - | Primary key |
+| `name` | `TEXT` | No | - | Nama marker |
+| `school_name` | `TEXT` | Yes | `''` | Sekolah pemilik marker (informasi, bukan FK) |
+| `description` | `TEXT` | Yes | `''` | Keterangan |
+| `target_index` | `INTEGER` | No | `0` | Indeks target di file `.mind` MindAR |
+| `image_url` | `TEXT` | No | - | Gambar marker cetak (preview/unduh) |
+| `mind_file_url` | `TEXT` | No | - | File fitur MindAR `.mind` |
+| `aspect_ratio` | `NUMERIC` | No | `1.6` | Rasio marker untuk plane overlay |
+| `is_active` | `BOOLEAN` | No | `true` | Hanya marker aktif yang dipindai publik |
+| `created_at`, `updated_at` | `TIMESTAMPTZ` | No | `now()` UTC | Audit waktu |
+
+### 2.11. Tabel `ar_objects` (Objek Proyeksi AR)
+
+Mode lokal: `.satukelas-data/ar_objects.json`. Menghapus tracker menghapus seluruh objeknya (`ON DELETE CASCADE`).
+
+| Kolom | Tipe | Nullable | Default | Keterangan |
+|---|---|---|---|---|
+| `id` | `TEXT` | No | - | Primary key |
+| `tracker_id` | `TEXT` | No | - | FK ke `ar_trackers.id`, cascade delete |
+| `name` | `TEXT` | No | - | Nama objek |
+| `type` | `TEXT` | No | `'video'` | `video`, `3d_model`, atau `interactive_mesh` (CHECK) |
+| `asset_url` | `TEXT` | No | - | URL video/model/mesh preset |
+| `thumbnail_url` | `TEXT` | Yes | `''` | Thumbnail admin |
+| `scale`, `position`, `rotation` | `NUMERIC[]` | Yes | `{1,1,1}`, `{0,0,0.05}`, `{0,0,0}` | Transformasi XYZ (rotasi dalam derajat) |
+| `auto_rotate` | `BOOLEAN` | Yes | `false` | Rotasi otomatis |
+| `rotation_speed` | `NUMERIC` | Yes | `1.0` | Kecepatan rotasi |
+| `has_audio` | `BOOLEAN` | Yes | `true` | Objek memiliki audio (unmute via tap, kebijakan iOS) |
+| `audio_url` | `TEXT` | Yes | `''` | Audio terpisah opsional |
+| `loop` | `BOOLEAN` | Yes | `true` | Putar ulang media |
+| `is_active` | `BOOLEAN` | No | `true` | Hanya objek aktif yang dikirim ke `/api/ar-targets` |
+| `description` | `TEXT` | Yes | `''` | Keterangan |
+| `created_at`, `updated_at` | `TIMESTAMPTZ` | No | `now()` UTC | Audit waktu |
 
 ## 4. Matriks Keamanan Baris (Row Level Security - RLS)
 
