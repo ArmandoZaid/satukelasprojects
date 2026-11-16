@@ -7,6 +7,14 @@ import {
   setMemberSessionCookie,
   clearMemberSessionCookie,
 } from '@/lib/member-auth';
+import {
+  checkLoginAttempt,
+  clearFailedLogins,
+  formatLoginRateLimitMessage,
+  getLoginRateLimitKey,
+  getRequestClientIp,
+  recordFailedLogin,
+} from '@/lib/rate-limit';
 
 export type MemberLoginState = {
   error: string;
@@ -24,8 +32,15 @@ export async function loginMemberAction(
     return { error: 'Email dan kata sandi wajib diisi.' };
   }
 
+  const rateLimitKey = getLoginRateLimitKey('member', await getRequestClientIp(), email);
+  const status = checkLoginAttempt(rateLimitKey);
+  if (!status.allowed) {
+    return { error: formatLoginRateLimitMessage(status.retryAfterMs) };
+  }
+
   const result = await authenticateMemberCredentials(email, password);
   if (!result.success || !result.member) {
+    recordFailedLogin(rateLimitKey);
     return { error: result.error || 'Autentikasi gagal. Silakan coba lagi.' };
   }
 
@@ -34,6 +49,7 @@ export async function loginMemberAction(
   } catch {
     return { error: 'Layanan login sementara tidak tersedia. Silakan hubungi administrator.' };
   }
+  clearFailedLogins(rateLimitKey);
   redirect(next);
 }
 

@@ -1,15 +1,28 @@
 import { describe, expect, it, vi, beforeEach, afterEach, afterAll } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST } from './route';
-import { signSessionToken } from '@/lib/auth';
 import { promises as fs } from 'fs';
 import path from 'path';
+
+const mocks = vi.hoisted(() => ({ identity: vi.fn() }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/lib/auth')>(),
+  getAdminIdentity: mocks.identity,
+}));
+
+const pngBlob = () => new Blob(
+  [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d])],
+  { type: 'image/png' },
+);
 
 describe('Admin Media Upload API (/api/admin/upload)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('ADMIN_EMAIL', 'admin@satukelasprojects.com');
-    vi.stubEnv('ADMIN_SESSION_SECRET', 'test-secret-super-long-secure-and-random-32-chars');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', '');
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
+    vi.stubEnv('STORAGE_PROVIDER', '');
+    mocks.identity.mockResolvedValue({ email: 'admin@satukelasprojects.com', provider: 'local' });
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -28,21 +41,15 @@ describe('Admin Media Upload API (/api/admin/upload)', () => {
     }
   });
 
-  const createAuthenticatedRequest = (formData: FormData) => {
-    const validToken = signSessionToken({
-      email: 'admin@satukelasprojects.com',
-    });
+  const createAuthenticatedRequest = (formData: FormData) => new NextRequest('http://127.0.0.1:3000/api/admin/upload', {
+    method: 'POST',
+    body: formData,
+  });
 
-    const req = new NextRequest('http://127.0.0.1:3000/api/admin/upload', {
-      method: 'POST',
-      body: formData,
-    });
-    req.cookies.set('satukelas_admin_session', validToken);
-    return req;
-  };
-
-  it('rejects unauthenticated requests with 401', async () => {
+  it('rejects requests without an admin identity with 401', async () => {
+    mocks.identity.mockResolvedValue(null);
     const formData = new FormData();
+    formData.append('file', pngBlob(), 'test-photo.png');
     const req = new NextRequest('http://127.0.0.1:3000/api/admin/upload', {
       method: 'POST',
       body: formData,
@@ -52,6 +59,35 @@ describe('Admin Media Upload API (/api/admin/upload)', () => {
     expect(res.status).toBe(401);
     const body = await res.json();
     expect(body.error).toContain('Sesi admin tidak valid');
+    expect(mocks.identity).toHaveBeenCalledOnce();
+  });
+
+  it('ignores a forged local admin cookie when no admin identity resolves', async () => {
+    mocks.identity.mockResolvedValue(null);
+    const formData = new FormData();
+    formData.append('file', pngBlob(), 'test-photo.png');
+    const req = new NextRequest('http://127.0.0.1:3000/api/admin/upload', {
+      method: 'POST',
+      body: formData,
+      headers: { Cookie: 'satukelas_admin_session=forged-token' },
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(401);
+  });
+
+  it.each([
+    { provider: 'local' as const },
+    { provider: 'supabase' as const },
+  ])('accepts an admin authenticated via $provider', async ({ provider }) => {
+    mocks.identity.mockResolvedValue({ email: 'admin@satukelasprojects.com', provider });
+    const formData = new FormData();
+    formData.append('file', pngBlob(), 'test-photo.png');
+
+    const res = await POST(createAuthenticatedRequest(formData));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.url).toMatch(/\.png$/);
   });
 
   it('rejects request with missing file with 400', async () => {

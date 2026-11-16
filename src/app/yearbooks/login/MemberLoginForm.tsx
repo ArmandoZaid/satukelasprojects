@@ -3,11 +3,24 @@
 import { useActionState, useState } from 'react';
 import { BookOpen, School, Sparkles } from 'lucide-react';
 import { loginMemberAction, type MemberLoginState } from './actions';
-import { DEMO_MEMBERS } from '@/lib/member-auth-shared';
+
+export type MemberLoginDemoAccount = {
+  id: string;
+  email: string;
+  password: string;
+  schoolName: string;
+};
 
 const initialState: MemberLoginState = { error: '' };
 
-export function MemberLoginForm({ next }: { next: string }) {
+export function MemberLoginForm({
+  next,
+  demoAccounts = [],
+}: {
+  next: string;
+  /** Diisi server component hanya di development atau bila NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true. */
+  demoAccounts?: MemberLoginDemoAccount[];
+}) {
   const [state, action, pending] = useActionState(loginMemberAction, initialState);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,8 +93,8 @@ export function MemberLoginForm({ next }: { next: string }) {
         </button>
       </form>
 
-      {/* Demo Credentials Card (hanya ditampilkan pada environment development/test atau jika flag NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS aktif) */}
-      {(process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === 'true') && (
+      {/* Kartu akun demo: data dikirim dari server hanya di development/test atau bila NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true */}
+      {demoAccounts.length > 0 && (
         <section
           aria-label="Akun Simulasi Pengujian Demo"
           className="rounded-[3px] border-2 border-black bg-[#FFF9F1] p-3 shadow-[2px_2px_0px_#000]"
@@ -94,7 +107,7 @@ export function MemberLoginForm({ next }: { next: string }) {
             Pilih salah satu akun demo untuk menguji pembatasan buku per sekolah:
           </p>
           <div className="mt-2.5 grid gap-1.5 sm:grid-cols-1">
-            {DEMO_MEMBERS.map((demo) => (
+            {demoAccounts.map((demo) => (
               <button
                 key={demo.id}
                 type="button"

@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { LockKeyhole, Sparkles, BookOpen, ShieldCheck } from 'lucide-react';
 import { getMemberSession } from '@/lib/member-auth';
 import { getSafeYearbookRedirect } from '@/lib/auth-redirect';
+import { getVisibleDemoAccounts } from '@/lib/member-demo-accounts';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { MemberLoginForm } from './MemberLoginForm';
 
@@ -123,7 +124,7 @@ export default async function MemberLoginPage({
           </p>
 
           <div className="mt-5">
-            <MemberLoginForm next={next} />
+            <MemberLoginForm next={next} demoAccounts={getVisibleDemoAccounts()} />
           </div>
 
           <Link
