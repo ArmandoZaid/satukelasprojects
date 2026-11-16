@@ -36,3 +36,27 @@ describe('contact service selection', () => {
     await waitFor(() => expect(mocks.submit).toHaveBeenCalledWith(expect.objectContaining({ service_interest: expected })));
   });
 });
+
+describe('contact form submission', () => {
+  async function fillAndSubmit() {
+    mocks.services.mockResolvedValue(INITIAL_SERVICES);
+    render(<ContactPage />);
+    await screen.findByRole('option', { name: INITIAL_SERVICES[0].title });
+    fireEvent.change(screen.getByLabelText('Nama lengkap *'), { target: { value: 'Panitia' } });
+    fireEvent.change(screen.getByLabelText('Asal sekolah *'), { target: { value: 'Sekolah' } });
+    fireEvent.change(screen.getByLabelText('Nomor WhatsApp aktif *'), { target: { value: '08123456789' } });
+    fireEvent.submit(screen.getByLabelText('Nama lengkap *').closest('form')!);
+  }
+
+  it('shows the error state when the server rejects the lead', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mocks.submit.mockRejectedValue(new Error('Formulir belum terkirim.'));
+    await fillAndSubmit();
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Formulir belum terkirim'));
+  });
+
+  it('sends an empty honeypot field for human visitors', async () => {
+    await fillAndSubmit();
+    await waitFor(() => expect(mocks.submit).toHaveBeenCalledWith(expect.objectContaining({ website: '' })));
+  });
+});

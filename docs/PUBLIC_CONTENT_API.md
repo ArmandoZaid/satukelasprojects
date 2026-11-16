@@ -17,6 +17,8 @@ Base URL lokal: `http://localhost:3000`. Pakai origin deployment setelah rilis; 
 
 Endpoint publik lain yang bukan API konten: `GET /api/pdfjs/[...asset]` (aset worker/font PDF.js yang di-host sendiri), `GET /uploads/r2/[...key]` (proxy aset publik R2, aktif hanya bila `STORAGE_PROVIDER=r2`), serta `GET /api/yearbooks/[id]/pdf|assets/[filename]` yang **wajib** sesi admin atau member yang berhak (404 seragam bila tidak).
 
+Satu-satunya endpoint **tulis** publik adalah `POST /api/leads` (formulir konsultasi); kontraknya di §7.
+
 - Sukses: HTTP `200`, `Content-Type: application/json`, `Cache-Control: no-store`. Kegagalan baca: `503`, header cache sama.
 - Tidak ada pagination/search/filter server. `include=categories` hanya menambah kategori; filter dilakukan konsumen.
 - Tambah/edit/hapus tetap melalui API admin terautentikasi existing. Tidak perlu tabel, migrasi, duplikasi konten, atau API key baru di browser.
@@ -214,3 +216,39 @@ NEXT_PUBLIC_SUPABASE_URL='' NEXT_PUBLIC_SUPABASE_ANON_KEY='' SUPABASE_SERVICE_RO
 ```
 
 Smoke test build lokal: 7 layanan, 22 konsep, 4 kategori, 3 testimoni; seluruh request `200`/`no-store`. Homepage `200`; `/admin` beralih ke `/admin/login` (`200`). Ini snapshot pengembangan, bukan jumlah target production atau bukti konten pelanggan terverifikasi.
+
+## 7. Formulir konsultasi (`POST /api/leads`)
+
+Endpoint tulis publik untuk form `/contact`. Dipakai same-origin oleh `submitLead` di `src/lib/data-service.ts`; tidak ada CORS.
+
+Body JSON (field lain diabaikan; `id`, `status`, `created_at` dari klien tidak dipakai):
+
+| Field | Wajib | Aturan |
+| --- | --- | --- |
+| `name` | ya | teks, maks 100 karakter |
+| `school_name` | ya | teks, maks 150 |
+| `role` | ya | teks, maks 100 |
+| `whatsapp` | ya | digit/spasi/`+().-`, 8–15 digit |
+| `email` | tidak | format email, maks 254 |
+| `service_interest` | tidak | maks 100 |
+| `estimated_graduates` | tidak | bilangan bulat 1–100000 |
+| `budget_range` | tidak | maks 100 |
+| `notes` | tidak | maks 2000 |
+| `website` | — | honeypot, harus kosong |
+
+| Kondisi | Status | Body |
+| --- | --- | --- |
+| Tersimpan | `201` | `{ "success": true, "id": "<uuid>", "created_at": "<ISO 8601>" }` |
+| Honeypot terisi | `201` | `{ "success": true }` (tidak disimpan) |
+| Validasi gagal / JSON rusak | `400` | `{ "error": "<pesan field>" }` |
+| Body > 16 KB | `413` | `{ "error": "Isi formulir terlalu besar." }` |
+| Lebih dari 5 kiriman per IP dalam 10 menit | `429` + `Retry-After` | `{ "error": "Terlalu banyak pengiriman formulir. ..." }` |
+| Penyimpanan gagal (cloud error / service key tidak ada) | `500` | `{ "error": "Formulir belum terkirim. Coba kembali atau lanjutkan melalui WhatsApp." }` |
+
+Penyimpanan: mode cloud menulis ke tabel `leads` lewat service client (`SUPABASE_SERVICE_ROLE_KEY` wajib) dan memeriksa hasil insert; tidak ada fallback lokal. Mode lokal menulis `.satukelas-data/leads.json`. Rate limit disimpan in-memory per proses (`src/lib/lead-rate-limit.ts`), jadi berlaku per instance dan ter-reset saat restart. IP dibaca dari `x-forwarded-for` (entri pertama) lalu `x-real-ip`.
+
+```bash
+curl -i -X POST http://localhost:3000/api/leads   -H 'Content-Type: application/json'   -d '{"name":"Nabila","school_name":"SMAN 5 Surabaya","role":"Ketua Panitia BTS","whatsapp":"081234567890"}'
+```
+
+Tes: `src/app/api/leads/route.test.ts`, `src/lib/leads.test.ts`, `src/lib/lead-rate-limit.test.ts`.

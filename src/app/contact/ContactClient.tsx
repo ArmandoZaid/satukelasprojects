@@ -41,6 +41,7 @@ export default function ContactClient() {
   const [formData, setFormData] = useState({
     name: '', school_name: '', role: 'Ketua Panitia BTS', whatsapp: '', email: '',
     service_interest: 'buku-tahunan-sekolah-ar', estimated_graduates: '', budget_range: '', notes: '',
+    website: '',
   });
 
   const loadData = useCallback(async () => {
@@ -72,7 +73,7 @@ export default function ContactClient() {
     event.preventDefault();
     setSubmitStatus('submitting');
     try {
-      await submitLead({ name: formData.name, school_name: formData.school_name, role: formData.role, whatsapp: formData.whatsapp, email: formData.email || undefined, service_interest: formData.service_interest, estimated_graduates: formData.estimated_graduates ? Number.parseInt(formData.estimated_graduates, 10) : undefined, budget_range: formData.budget_range, notes: formData.notes });
+      await submitLead({ name: formData.name, school_name: formData.school_name, role: formData.role, whatsapp: formData.whatsapp, email: formData.email || undefined, service_interest: formData.service_interest, estimated_graduates: formData.estimated_graduates ? Number.parseInt(formData.estimated_graduates, 10) : undefined, budget_range: formData.budget_range, notes: formData.notes, website: formData.website });
       setSubmitStatus('success');
     } catch (error) {
       console.error('Gagal mengirim formulir', error);
@@ -183,6 +184,10 @@ export default function ContactClient() {
                       <p className="mt-3 font-medium text-neutral-700">Kolom bertanda bintang wajib diisi.</p>
                     </div>
                     {submitStatus === 'error' && <div id="submit-error" role="alert" className="border-2 border-black bg-[#F86F64] p-4 font-semibold">Formulir belum terkirim. Coba kembali atau lanjutkan melalui WhatsApp.</div>}
+                    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                      <label htmlFor="website">Website (jangan diisi)</label>
+                      <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} />
+                    </div>
                     <div className="grid gap-5 sm:grid-cols-2">
                       <Field label="Nama lengkap *" htmlFor="name"><input id="name" required autoComplete="name" placeholder="Nama Anda" className={controlClass} value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} /></Field>
                       <Field label="Asal sekolah *" htmlFor="school-name"><input id="school-name" required placeholder="Nama sekolah" className={controlClass} value={formData.school_name} onChange={(e) => setFormData({ ...formData, school_name: e.target.value })} /></Field>

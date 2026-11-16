@@ -20,7 +20,6 @@ import {
   INITIAL_PORTFOLIO,
   INITIAL_PORTFOLIO_CATEGORIES,
   INITIAL_TESTIMONIALS,
-  INITIAL_LEADS,
   INITIAL_HOMEPAGE_CONTENT,
   INITIAL_LOGOS,
   INITIAL_AR_TRACKERS,
@@ -38,7 +37,6 @@ const STORAGE_KEYS = {
   PORTFOLIO: 'satukelas_portfolio',
   PORTFOLIO_CATEGORIES: 'satukelas_portfolio_categories',
   TESTIMONIALS: 'satukelas_testimonials',
-  LEADS: 'satukelas_leads',
   HOMEPAGE: 'satukelas_homepage',
   LOGOS: 'satukelas_logos',
   AR_TRACKERS: 'satukelas_ar_trackers',
@@ -438,67 +436,55 @@ export async function deletePortfolioCategory(id: string): Promise<boolean> {
 // -------------------------------------------------------------
 // LEADS (Form Konsultasi / Inquiry)
 // -------------------------------------------------------------
-export async function getLeads(): Promise<Lead[]> {
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data } = await supabase.from('leads').select('*').order('created_at', { ascending: false });
-      if (data && data.length > 0) return data as Lead[];
-    }
+export type LeadSubmission = Omit<Lead, 'id' | 'created_at' | 'status'> & {
+  /** Honeypot anti-spam; harus kosong untuk pengunjung manusia. */
+  website?: string;
+};
+
+async function readApiError(response: Response, fallback: string): Promise<string> {
+  try {
+    const body = await response.json() as { error?: unknown };
+    return typeof body.error === 'string' && body.error ? body.error : fallback;
+  } catch {
+    return fallback;
   }
-  return getLocal<Lead[]>(STORAGE_KEYS.LEADS, INITIAL_LEADS);
 }
 
-export async function submitLead(lead: Omit<Lead, 'id' | 'created_at' | 'status'>): Promise<Lead> {
-  const current = await getLeads();
-  const newLead: Lead = {
-    ...lead,
-    id: `lead-${Date.now()}`,
-    status: 'new',
-    created_at: new Date().toISOString().replace('T', ' ').slice(0, 16),
-  };
-  const updated = [newLead, ...current];
-  setLocal(STORAGE_KEYS.LEADS, updated);
+/**
+ * Daftar lead untuk admin, selalu dari server (`/api/admin/leads`).
+ * Hasil kosong dikembalikan apa adanya; kegagalan dilempar sebagai error,
+ * tidak pernah diganti data contoh.
+ */
+export async function getLeads(): Promise<Lead[]> {
+  const response = await fetch('/api/admin/leads', { cache: 'no-store' });
+  if (!response.ok) throw new Error(await readApiError(response, 'Gagal mengambil data formulir konsultasi.'));
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) throw new Error('Respons data formulir konsultasi tidak valid.');
+  return data as Lead[];
+}
 
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      await supabase.from('leads').insert(newLead);
-    }
-  }
-  return newLead;
+/** Mengirim formulir konsultasi publik ke `POST /api/leads`. Gagal → error. */
+export async function submitLead(lead: LeadSubmission): Promise<void> {
+  const response = await fetch('/api/leads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(lead),
+  });
+  if (!response.ok) throw new Error(await readApiError(response, 'Formulir belum terkirim.'));
 }
 
 export async function updateLeadStatus(id: string, status: Lead['status']): Promise<boolean> {
-  const current = await getLeads();
-  const index = current.findIndex(l => l.id === id);
-  if (index === -1) return false;
-  current[index].status = status;
-  setLocal(STORAGE_KEYS.LEADS, current);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('leads').update({ status }).eq('id', id).select('id');
-      return mutationAffectedExpectedRows(data, error, [id]);
-    }
-  }
-  return true;
+  const response = await fetch(`/api/admin/leads/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  return response.ok;
 }
 
 export async function deleteLead(id: string): Promise<boolean> {
-  const current = await getLeads();
-  const filtered = current.filter(l => l.id !== id);
-  setLocal(STORAGE_KEYS.LEADS, filtered);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('leads').delete().eq('id', id).select('id');
-      return mutationAffectedExpectedRows(data, error, [id]);
-    }
-  }
-  return true;
+  const response = await fetch(`/api/admin/leads/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return response.ok;
 }
 
 // -------------------------------------------------------------
@@ -732,7 +718,6 @@ export function resetToDemoData() {
   localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(INITIAL_SERVICES));
   localStorage.setItem(STORAGE_KEYS.PORTFOLIO, JSON.stringify(INITIAL_PORTFOLIO));
   localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(INITIAL_TESTIMONIALS));
-  localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(INITIAL_LEADS));
   localStorage.setItem(STORAGE_KEYS.HOMEPAGE, JSON.stringify(INITIAL_HOMEPAGE_CONTENT));
   localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(INITIAL_LOGOS));
   localStorage.setItem(STORAGE_KEYS.AR_TRACKERS, JSON.stringify(INITIAL_AR_TRACKERS));

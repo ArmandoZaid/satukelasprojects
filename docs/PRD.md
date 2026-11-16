@@ -208,6 +208,6 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 
 - Seluruh rute dan modul FR-01 s/d FR-32 tersedia di kode. Unit test 1.207/1.207 lulus, typecheck dan build produksi lulus, lint 0 error.
 - Celah yang diketahui terhadap requirement (detail dan prioritas di [AUDIT_2026-11-16.md](AUDIT_2026-11-16.md)):
-  - **FR-05/FR-07:** pengiriman form konsultasi belum memeriksa hasil insert Supabase, sehingga kegagalan bisa dilaporkan sebagai sukses; inbox leads menampilkan data contoh saat tabel kosong.
+  - **FR-05/FR-07 (diperbaiki di branch `claude/leads-reliability-5f34da`, menunggu merge):** form konsultasi kini dikirim ke `POST /api/leads` (validasi server, honeypot `website`, rate limit 5 kiriman/10 menit per IP, ID dan `created_at` dibuat server). Mode cloud menyimpan lewat service client Supabase dan memeriksa `error`; gagal → HTTP 500 dan form menampilkan pesan "Formulir belum terkirim". Mode lokal menyimpan ke `.satukelas-data/leads.json`, tidak lagi ke `localStorage` pengunjung. Inbox admin memakai `GET/PATCH/DELETE /api/admin/leads[/id]`: tabel kosong → `[]` (bukan data contoh), kegagalan cloud → state error dengan tombol coba lagi. Migrasi `20261116_leads_server_insert_only.sql` (menghapus policy insert anonim) perlu dijalankan setelah kode ini live.
   - **FR-14:** route upload gambar admin hanya menerima sesi admin lokal, belum sesi admin Supabase.
   - **KPI performa:** beranda produksi dirender dinamis tanpa cache (`Cache-Control: no-store`).

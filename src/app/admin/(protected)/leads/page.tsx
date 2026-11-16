@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { getLeads, updateLeadStatus, deleteLead } from '@/lib/data-service';
 import { Lead } from '@/types';
@@ -16,15 +16,29 @@ import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 export default function AdminLeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [loadError, setLoadError] = useState('');
   const { success, error } = useAdminFeedback();
 
-  const loadLeads = () => {
-    getLeads().then(setLeads);
-  };
+  const loadLeads = useCallback(async () => {
+    try {
+      setLeads(await getLeads());
+      setLoadError('');
+      setLoadState('ready');
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Gagal mengambil data formulir konsultasi.');
+      setLoadState('error');
+    }
+  }, []);
 
   useEffect(() => {
-    loadLeads();
-  }, []);
+    void Promise.resolve().then(loadLeads);
+  }, [loadLeads]);
+
+  const retryLoad = () => {
+    setLoadState('loading');
+    void loadLeads();
+  };
 
   const handleStatusChange = async (id: string, status: Lead['status']) => {
     try {
@@ -132,7 +146,23 @@ export default function AdminLeadsPage() {
 
       {/* Leads List */}
       <div className="rounded-[4px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000] overflow-hidden">
-        {filteredLeads.length === 0 ? (
+        {loadState === 'loading' ? (
+          <div role="status" className="p-12 text-center text-neutral-500 text-xs font-bold">
+            Memuat formulir konsultasi...
+          </div>
+        ) : loadState === 'error' ? (
+          <div role="alert" className="p-8 sm:p-12 text-center space-y-3">
+            <p className="text-sm font-black text-black">Formulir konsultasi gagal dimuat.</p>
+            <p className="text-xs font-medium text-neutral-700">{loadError}</p>
+            <Button size="sm" onClick={retryLoad} className="border-2 border-black bg-[#FFBD12] hover:bg-[#f5b000] text-black text-xs font-black shadow-[2px_2px_0px_0px_#000]">
+              Coba lagi
+            </Button>
+          </div>
+        ) : leads.length === 0 ? (
+          <div className="p-12 text-center text-neutral-500 text-xs font-bold">
+            Belum ada formulir konsultasi yang masuk.
+          </div>
+        ) : filteredLeads.length === 0 ? (
           <div className="p-12 text-center text-neutral-500 text-xs font-bold">
             Belum ada formulir konsultasi untuk status ini.
           </div>
@@ -209,7 +239,7 @@ export default function AdminLeadsPage() {
                     <div>
                       <span className="text-neutral-500 font-bold block">Waktu Pengisian:</span>
                       <span className="font-extrabold text-black font-mono">
-                        {lead.created_at}
+                        {formatLeadDate(lead.created_at)}
                       </span>
                     </div>
                   </div>
@@ -229,4 +259,10 @@ export default function AdminLeadsPage() {
       </div>
     </div>
   );
+}
+
+function formatLeadDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 }
