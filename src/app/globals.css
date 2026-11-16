@@ -66,6 +66,47 @@ select {
   color: var(--foreground);
 }
 
+@keyframes homepage-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.homepage-marquee::before,
+.homepage-marquee::after {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: clamp(1rem, 4vw, 3.5rem);
+  content: '';
+  pointer-events: none;
+}
+
+.homepage-marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, #ffbd12 0%, rgb(255 189 18 / 0%) 100%);
+}
+
+.homepage-marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, #ffbd12 0%, rgb(255 189 18 / 0%) 100%);
+}
+
+.homepage-marquee-track {
+  animation: homepage-marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.homepage-marquee:hover .homepage-marquee-track,
+.homepage-marquee:focus-within .homepage-marquee-track {
+  animation-play-state: paused;
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -83,5 +124,11 @@ select {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .homepage-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
   }
 }

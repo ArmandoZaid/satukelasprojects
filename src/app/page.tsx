@@ -390,13 +390,28 @@ export default function HomePage() {
 
         {/* MARQUEE SECTION */}
         {homepage.marquee_enabled && homepage.marquee_items?.length > 0 && (
-          <div className="border-b-2 border-black bg-[#FFBD12] py-2.5 overflow-hidden whitespace-nowrap">
-            <div className="flex items-center gap-8 text-xs sm:text-sm font-black uppercase tracking-wider">
-              {homepage.marquee_items.map((item, idx) => (
-                <span key={idx} className="flex items-center gap-8">
-                  <span className="flex items-center gap-2">{item}</span>
-                  <span>*</span>
-                </span>
+          <div
+            className="homepage-marquee relative overflow-hidden whitespace-nowrap border-b-2 border-black bg-[#FFBD12] py-2.5"
+            role="region"
+            aria-label="Informasi layanan Satukelas Projects"
+          >
+            <div className="homepage-marquee-track flex w-max items-center text-xs font-black uppercase tracking-wider sm:text-sm">
+              {[0, 1].map((copyIndex) => (
+                <div
+                  key={copyIndex}
+                  className="flex shrink-0 items-center gap-8 pr-8"
+                  aria-hidden={copyIndex === 1}
+                >
+                  {homepage.marquee_items.map((item, itemIndex) => (
+                    <span
+                      key={`${copyIndex}-${itemIndex}`}
+                      className="flex items-center gap-8"
+                    >
+                      <span>{item}</span>
+                      <span aria-hidden="true">*</span>
+                    </span>
+                  ))}
+                </div>
               ))}
             </div>
           </div>

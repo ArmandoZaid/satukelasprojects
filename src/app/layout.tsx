@@ -18,8 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     icons: {
-      icon: settings.favicon_url || '/brand/satukelas-icon.png',
-      apple: '/brand/satukelas-icon.png',
+      icon: [
+        { url: '/brand/satukelas-logo.png', type: 'image/png' },
+        { url: '/favicon.ico', sizes: 'any' },
+      ],
+      shortcut: '/brand/satukelas-logo.png',
+      apple: '/brand/satukelas-logo.png',
     },
     ...buildSeoMetadata({
       seo: settings,
