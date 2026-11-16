@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeoMetadata, generateOrganizationJsonLd, normalizeSeoFields } from './seo';
+import { buildSeoMetadata, generateOrganizationJsonLd, normalizeSeoFields, resolveSiteIcons } from './seo';
 
 describe('normalizeSeoFields', () => {
   it('uses content fallbacks and removes empty keyword entries', () => {
@@ -67,6 +67,26 @@ describe('buildSeoMetadata', () => {
     });
 
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+});
+
+describe('resolveSiteIcons', () => {
+  it('uses the configured favicon URL with legacy and Apple fallbacks', () => {
+    expect(resolveSiteIcons('/brand/satukelas-logo.png')).toEqual({
+      icon: [
+        { url: '/brand/satukelas-logo.png', type: 'image/png' },
+        { url: '/favicon.ico', sizes: 'any' },
+      ],
+      shortcut: '/brand/satukelas-logo.png',
+      apple: '/brand/satukelas-logo.png',
+    });
+  });
+
+  it('falls back to the official Satukelas logo for an empty value', () => {
+    expect(resolveSiteIcons('')).toMatchObject({
+      shortcut: '/brand/satukelas-logo.png',
+      apple: '/brand/satukelas-logo.png',
+    });
   });
 });
 

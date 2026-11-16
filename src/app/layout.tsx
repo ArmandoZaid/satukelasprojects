@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { buildSeoMetadata, generateOrganizationJsonLd } from '@/lib/seo';
+import { buildSeoMetadata, generateOrganizationJsonLd, resolveSiteIcons } from '@/lib/seo';
 import { getServerSiteSettings } from '@/lib/server-content';
 import "./globals.css";
 
@@ -17,14 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getServerSiteSettings();
   return {
     metadataBase: new URL(SITE_URL),
-    icons: {
-      icon: [
-        { url: '/brand/satukelas-logo.png', type: 'image/png' },
-        { url: '/favicon.ico', sizes: 'any' },
-      ],
-      shortcut: '/brand/satukelas-logo.png',
-      apple: '/brand/satukelas-logo.png',
-    },
+    icons: resolveSiteIcons(settings.favicon_url),
     ...buildSeoMetadata({
       seo: settings,
       fallback: {

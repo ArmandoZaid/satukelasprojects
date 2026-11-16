@@ -47,3 +47,16 @@ Test otomatis memverifikasi auth, payload, kegagalan cloud, konfirmasi ID, peles
 - Menyimpan properti `content.concepts` (22 item) dan `content.concept_categories` (4 kategori kanonis) secara aman via PATCH dengan `Prefer: return=representation`.
 - Properti `content.portfolio_categories` tetap dipertahankan utuh (5 kategori portofolio terverifikasi).
 - Pengujian query REST publik menggunakan `NEXT_PUBLIC_SUPABASE_ANON_KEY` mengonfirmasi 22 item konsep dapat dibaca secara instan (HTTP 200) tanpa memerlukan bypass autentikasi.
+
+## Rilis Homepage Marquee, Browser Icon, dan SEO (November 2026)
+
+- Baseline kode sebelum catatan rilis: `cabf573` (`feat(home): animate marquee and align browser icon`), setelah optimasi SEO `1c4c9fa`.
+- Homepage memiliki satu information marquee di bawah hero dengan dua grup visual identik, loop `translate3d(-50%, 0, 0)` selama `28s`, pause pada hover/focus, duplikat `aria-hidden`, gradient edge, dan fallback statis `prefers-reduced-motion`.
+- Identitas browser menggunakan logo resmi `/brand/satukelas-logo.png` untuk metadata icon, shortcut, Apple touch icon, App Router `icon.png`, dan sumber field `settings.favicon_url`; `/favicon.ico` tetap menjadi fallback browser lama.
+- Canonical subhalaman, Schema.org JSON-LD, fallback Open Graph image, dan sitemap dinamis tetap menjadi bagian dari baseline produksi.
+- Rilis ini tidak membutuhkan tabel atau kolom baru. Sinkronisasi Supabase dibatasi pada `settings.favicon_url` row `default`, setelah backup privat dan dengan readback independen; data lain tidak boleh berubah.
+- Gate rilis: full test suite, TypeScript, lint, production build, `git diff --check`, `graphify update .`, promosi fast-forward `dev` → `dev-staging` → `main`, lalu probe domain produksi dan aset ikon.
+- Hasil verifikasi lokal setelah upgrade keamanan yang disetujui: Next.js dan `eslint-config-next` dipin pada `16.4.6`; 1.207 tes pada 92 file lulus, typecheck dan build produksi lulus, lint tanpa error dengan satu warning existing pada gambar admin portofolio. Audit `--omit=dev` melaporkan 0 kerentanan; audit seluruh dependensi masih memiliki 13 temuan tooling development/test (8 moderate, 3 high, 2 critical), bukan berarti seluruh repository bebas kerentanan.
+- Uji Chromium headless pada build lokal memastikan pergerakan track, hover pause, reduced-motion tanpa animasi/transform, tidak ada overflow pada viewport 375px, metadata ikon logo, dan tidak ada `pageerror`. Ini bukan uji perangkat fisik atau bukti deployment SHA terbaru.
+- Readback Supabase mengonfirmasi `settings/default.favicon_url = '/brand/satukelas-logo.png'`. Pembaruan field telah dilakukan dengan backup dan pemeriksaan pelestarian field lain; tidak ada migrasi skema baru atau penyalinan katalog lokal.
+- Script `npx tsx scripts/sync-release-branding.ts` secara default hanya memeriksa data (read-only). Penulisan ulang memerlukan `--apply` serta `SATUKELAS_BACKUP_DIR` berupa path absolut di luar repository; jangan commit backup privat. Script ini bersifat manual dan bukan bagian dari build/deploy otomatis.

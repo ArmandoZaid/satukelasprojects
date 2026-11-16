@@ -32,7 +32,7 @@ describe('logos local content and mock data', () => {
     expect(INITIAL_SETTINGS.logo_alt).toBe('Satukelas Projects');
     expect(INITIAL_SETTINGS.logo_height).toBe(40);
     expect(INITIAL_SETTINGS.logo_variant).toBe('logo_only');
-    expect(INITIAL_SETTINGS.favicon_url).toBe('/brand/satukelas-icon.png');
+    expect(INITIAL_SETTINGS.favicon_url).toBe('/brand/satukelas-logo.png');
   });
 
   it('reads fallback logos when no local file exists', async () => {

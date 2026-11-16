@@ -179,7 +179,7 @@ export const INITIAL_SETTINGS: SiteSettings = {
   logo_alt: 'Satukelas Projects',
   logo_height: 40,
   logo_variant: 'logo_only',
-  favicon_url: '/brand/satukelas-icon.png',
+  favicon_url: '/brand/satukelas-logo.png',
   seo_title: 'Satukelas Projects | Produksi Kreatif Sekolah',
   seo_description: 'Layanan buku tahunan, video profil, dokumentasi acara, dan materi visual sekolah dari Surabaya.',
   seo_keywords: 'buku tahunan sekolah, video profil sekolah, dokumentasi wisuda, Surabaya',

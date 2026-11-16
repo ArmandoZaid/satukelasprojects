@@ -78,6 +78,20 @@ export function buildSeoMetadata({
   };
 }
 
+export function resolveSiteIcons(faviconUrl?: string): NonNullable<Metadata['icons']> {
+  const iconUrl = faviconUrl?.trim() || '/brand/satukelas-logo.png';
+  const type = iconUrl.toLowerCase().endsWith('.png') ? 'image/png' : undefined;
+
+  return {
+    icon: [
+      { url: iconUrl, ...(type ? { type } : {}) },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
+    shortcut: iconUrl,
+    apple: iconUrl,
+  };
+}
+
 export function generateOrganizationJsonLd(
   settings: Partial<SiteSettings>,
   siteUrl: string

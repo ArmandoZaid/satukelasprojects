@@ -57,7 +57,7 @@ Use these principles:
 
 - **ENERGY 2:** confident headlines, clear blocks, and selective high-color moments without visual shouting.
 - **RHYTHM 2:** a consistent grid with a few purposeful changes in composition between sections.
-- **MOTION 1:** interaction feedback only. No scroll choreography, parallax, looping movement, or automatic marquee.
+- **MOTION 1:** interaction feedback remains the default. The single exception is the homepage information marquee: one slow, linear, auto-moving strip for approved service information, with pause on hover/focus and a static `prefers-reduced-motion` fallback.
 
 ### 2.3 Decision reasons
 
@@ -335,11 +335,12 @@ Use `role="status"` for non-urgent updates and `role="alert"` for blocking error
 
 The required motion setting is **MOTION 1**.
 
-- Limit animation to hover, active, focus, menu opening, dialog opening, filter changes, and short state transitions.
-- Keep transitions between `120ms` and `180ms` with standard ease-out timing.
+- Limit animation to hover, active, focus, menu opening, dialog opening, filter changes, short state transitions, and the approved homepage information marquee.
+- Keep interaction transitions between `120ms` and `180ms` with standard ease-out timing.
 - Do not animate every item on page load.
-- Do not use looping pulses, floating objects, ticker marquees, parallax, cursor followers, or scroll-triggered reveal sequences.
-- Respect `prefers-reduced-motion`. Remove nonessential transforms and use immediate state changes when reduction is requested.
+- The homepage information marquee may loop linearly for `28s` using compositor-friendly `translate3d`, two identical visual groups, and gradient edge masks. Pause it on hover and `focus-within`; mark the duplicated group `aria-hidden="true"` so assistive technology reads the information once.
+- Do not use other looping pulses, floating objects, promotional ticker marquees, parallax, cursor followers, or scroll-triggered reveal sequences.
+- Respect `prefers-reduced-motion`. The homepage marquee must stop, clear its transform, and remove `will-change`; other nonessential transforms use immediate state changes.
 - Loading indicators may rotate only while a real request is pending and must stop when the request resolves.
 
 ## 9. Accessibility requirements
@@ -402,7 +403,7 @@ Required structure:
 4. A selected portfolio preview with working category controls when multiple categories are available.
 5. A final consultation block with an explicit WhatsApp or contact route.
 
-Do not include a moving promotional tape, decorative capability stamps, fabricated guarantees, unsupported camera or production specifications, fake statistics, unverified school logos, or testimonials without approved source content.
+Do not include decorative promotional tape, decorative capability stamps, fabricated guarantees, unsupported camera or production specifications, fake statistics, unverified school logos, or testimonials without approved source content. The only moving strip permitted is the approved yellow information marquee directly below the hero; it contains factual service information, loops seamlessly for `28s`, pauses on hover/focus, and becomes static under reduced-motion preference.
 
 ### 11.2 Services index (`/services`)
 

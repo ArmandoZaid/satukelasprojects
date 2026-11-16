@@ -319,7 +319,7 @@ Menyimpan data narahubung resmi dan teks presentasi dinamis. Menggunakan satu ba
 | `logo_alt` | `TEXT` | Yes | `'Satukelas Projects'` | Teks alternatif aksesibilitas logo |
 | `logo_height` | `INTEGER` | Yes | `40` | Tinggi logo dalam pixel |
 | `logo_variant` | `TEXT` | Yes | `'logo_only'` | Variasi tampilan logo (`logo_only`, `logo_with_text`) |
-| `favicon_url` | `TEXT` | Yes | NULL | URL favicon kustom |
+| `favicon_url` | `TEXT` | Yes | NULL | URL ikon browser aktif; nilai kanonis rilis homepage terbaru adalah `/brand/satukelas-logo.png` |
 | `updated_at` | `TIMESTAMPTZ`| No | `now()` | Waktu pembaruan terakhir |
 
 ---
