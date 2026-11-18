@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   getMembers,
@@ -22,7 +23,7 @@ vi.mock('./supabase/server', () => ({
 
 let dataDirectory: string;
 beforeEach(async () => {
-  dataDirectory = await mkdtemp(join(process.env.TMPDIR!, 'satukelas-member-test-'));
+  dataDirectory = await mkdtemp(join(tmpdir(), 'satukelas-member-test-'));
   vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', dataDirectory);
   await writeLocalContent('yearbooks', [
     { id: 'demo-yb-01', schoolId: 'school-cakrawala', isPublished: true },

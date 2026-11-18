@@ -40,7 +40,7 @@ vi.mock('@/lib/member-management', () => ({
 beforeEach(async () => {
   vi.mocked(isServerSupabaseConfigured).mockReturnValue(false);
   vi.mocked(createAdminServiceClient).mockReturnValue(null);
-  tempDir = await mkdtemp(join(process.env.TMPDIR || tmpdir(), 'satukelas-schools-test-'));
+  tempDir = await mkdtemp(join(tmpdir(), 'satukelas-schools-test-'));
   process.env.SATUKELAS_LOCAL_DATA_DIR = tempDir;
   mockYearbooks.mockResolvedValue([]);
   mockMembers.mockResolvedValue([]);

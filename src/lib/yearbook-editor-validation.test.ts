@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createYearbook, getYearbookById, updateYearbook } from './yearbook-management';
 import type { YearbookPage } from '@/features/yearbooks/yearbook-data';
@@ -11,7 +12,7 @@ vi.mock('./supabase/server', () => ({
 
 let directory: string;
 beforeEach(async () => {
-  directory = await mkdtemp(join(process.env.TMPDIR!, 'satukelas-editor-validation-'));
+  directory = await mkdtemp(join(tmpdir(), 'satukelas-editor-validation-'));
   vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', directory);
 });
 afterEach(async () => {

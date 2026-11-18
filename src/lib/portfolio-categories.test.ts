@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   getPortfolioCategories,
@@ -12,7 +13,7 @@ import { INITIAL_PORTFOLIO_CATEGORIES } from './data/mock-data';
 describe('Portfolio Categories Data Service', () => {
   let directory: string;
   beforeEach(async () => {
-    directory = await mkdtemp(join(process.env.TMPDIR || process.cwd(), 'satukelas-categories-'));
+    directory = await mkdtemp(join(tmpdir(), 'satukelas-categories-'));
     vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', directory);
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', '');

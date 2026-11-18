@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { saveYearbookPdf, readYearbookPdf, deleteYearbookPdf, validateYearbookPdfDescriptor } from './yearbook-pdf';
@@ -30,7 +31,7 @@ async function pdfFile(name = 'Kenangan 2026.pdf') {
 beforeEach(async () => {
   vi.clearAllMocks();
   vi.mocked(createAdminServiceClient).mockReturnValue(null);
-  directory = await mkdtemp(join(process.env.TMPDIR || process.cwd(), 'satukelas-pdf-'));
+  directory = await mkdtemp(join(tmpdir(), 'satukelas-pdf-'));
   vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', directory);
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', '');

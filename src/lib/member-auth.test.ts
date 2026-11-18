@@ -25,7 +25,7 @@ vi.mock('next/headers', () => ({ cookies: cookiesMock }));
 let dataDirectory: string;
 
 beforeEach(async () => {
-  dataDirectory = await mkdtemp(join(process.env.TMPDIR || tmpdir(), 'satukelas-member-auth-'));
+  dataDirectory = await mkdtemp(join(tmpdir(), 'satukelas-member-auth-'));
   vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', dataDirectory);
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', '');
