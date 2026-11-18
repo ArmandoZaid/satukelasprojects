@@ -9,6 +9,9 @@ import { getVisibleDemoAccounts } from '@/lib/member-demo-accounts';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { MemberLoginForm } from './MemberLoginForm';
 
+// Bergantung pada sesi member (cookie); render per permintaan.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Login Anggota Buku Tahunan | Satukelas Projects',
   description: 'Portal privat buku tahunan digital khusus siswa dan anggota terdaftar sekolah.',

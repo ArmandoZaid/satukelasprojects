@@ -1,23 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { getServices, getSiteSettings } from '@/lib/data-service';
 import { ServiceItem, SiteSettings } from '@/types';
-import { ArrowRight, Check, MessageSquare, RefreshCw } from 'lucide-react';
+import { ArrowRight, Check, MessageSquare } from 'lucide-react';
 
 const FALLBACK_WHATSAPP = '6281234567890';
 const ACCENTS = ['bg-[#FD5392]', 'bg-[#F6BF75]', 'bg-[#D77185]', 'bg-[#8766AC] text-white', 'bg-[#4150B1] text-white'];
 const focusStyle = 'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#4150B1]';
 
-export default function ServicesClient() {
-  const [services, setServices] = useState<ServiceItem[]>([]);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+type ServicesClientProps = {
+  services: ServiceItem[];
+  settings: SiteSettings | null;
+};
+
+export default function ServicesClient({ services, settings }: ServicesClientProps) {
   const [activeStep, setActiveStep] = useState<number>(0);
 
   const workflowSteps = [
@@ -59,21 +60,6 @@ export default function ServicesClient() {
     },
   ];
 
-  const loadData = useCallback(async () => {
-    try {
-      const [serviceData, settingData] = await Promise.all([getServices(), getSiteSettings()]);
-      setServices(serviceData);
-      setSettings(settingData);
-      setStatus('ready');
-    } catch {
-      setStatus('error');
-    }
-  }, []);
-
-  useEffect(() => {
-    void Promise.resolve().then(loadData);
-  }, [loadData]);
-
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
   const customWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     'Halo Satukelas Projects, saya ingin diskusi custom paket sekolah kami.'
@@ -109,11 +95,9 @@ export default function ServicesClient() {
         </section>
 
         <section aria-live="polite" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          {status === 'loading' && <div role="status" className="flex min-h-52 items-center justify-center border-2 border-black bg-[#F6BF75] p-8 text-center"><div><RefreshCw aria-hidden="true" className="mx-auto h-8 w-8 animate-spin motion-reduce:animate-none" /><p className="mt-5 text-lg font-bold">Memuat daftar layanan...</p></div></div>}
-          {status === 'error' && <div role="alert" className="border-2 border-black bg-[#F86F64] p-6 sm:p-8"><p className="text-sm font-bold">Data tidak tersambung</p><h2 className="mt-3 text-2xl font-black">Daftar layanan gagal dimuat.</h2><p className="mt-3 font-medium">Periksa koneksi, lalu coba kembali. Tidak ada data paket yang ditampilkan sebagian.</p><button type="button" onClick={() => { setStatus('loading'); void loadData(); }} className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-2 text-sm font-bold transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><RefreshCw aria-hidden="true" className="h-4 w-4" /> Muat ulang layanan</button></div>}
-          {status === 'ready' && services.length === 0 && <div role="status" className="border-2 border-black bg-[#8766AC] p-6 text-white sm:p-8"><p className="text-sm font-bold">Daftar layanan</p><h2 className="mt-3 text-2xl font-black">Belum ada layanan yang ditampilkan.</h2><p className="mt-3 font-medium">Hubungi tim untuk membicarakan kebutuhan proyek sekolah Anda.</p><a href={customWaUrl} target="_blank" rel="noopener noreferrer" className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-2 text-sm font-bold text-black transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanya via WhatsApp</a></div>}
+          {services.length === 0 && <div role="status" className="border-2 border-black bg-[#8766AC] p-6 text-white sm:p-8"><p className="text-sm font-bold">Daftar layanan</p><h2 className="mt-3 text-2xl font-black">Belum ada layanan yang ditampilkan.</h2><p className="mt-3 font-medium">Hubungi tim untuk membicarakan kebutuhan proyek sekolah Anda.</p><a href={customWaUrl} target="_blank" rel="noopener noreferrer" className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-2 text-sm font-bold text-black transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanya via WhatsApp</a></div>}
 
-          {status === 'ready' && services.length > 0 && (
+          {services.length > 0 && (
             <div className="grid grid-cols-1 border-l-2 border-t-2 border-black md:grid-cols-2 xl:grid-cols-3">
               {services.map((service, index) => {
                 const waInquiry = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin tanya detail layanan ${service.title}.`)}`;

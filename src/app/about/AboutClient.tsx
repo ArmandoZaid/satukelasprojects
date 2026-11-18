@@ -1,21 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { PublicPartnersSection } from '@/components/public/PublicPartnersSection';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { getSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
-import { Check, Eye, MessageSquare, RefreshCw, Target } from 'lucide-react';
+import { Check, Eye, MessageSquare, Target } from 'lucide-react';
 
 const FALLBACK_WHATSAPP = '6281234567890';
 const focusStyle = 'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#4150B1]';
 
-export default function AboutClient() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+type AboutClientProps = {
+  settings: SiteSettings | null;
+};
+
+export default function AboutClient({ settings }: AboutClientProps) {
   const [activeCrew, setActiveCrew] = useState<'photographer' | 'editor' | 'director'>('photographer');
 
   const crewDetails = {
@@ -44,20 +45,6 @@ export default function AboutClient() {
       skills: ['Penjadwalan sesi foto per kelas', 'Briefing panitia & wali kelas', 'Manajemen timeline produksi'],
     },
   };
-
-  const loadSettings = useCallback(async () => {
-    try {
-      const data = await getSiteSettings();
-      setSettings(data);
-      setStatus('ready');
-    } catch {
-      setStatus('error');
-    }
-  }, []);
-
-  useEffect(() => {
-    void Promise.resolve().then(loadSettings);
-  }, [loadSettings]);
 
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -204,10 +191,8 @@ export default function AboutClient() {
               <h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Punya konsep yang ingin dibawa ke meja diskusi?</h2>
               <p className="mt-4 max-w-2xl font-medium leading-relaxed">Ceritakan kebutuhan sekolah, jenis acara, dan hasil akhir yang diharapkan melalui WhatsApp.</p>
               <div className="mt-8">
-                {status === 'loading' && <div role="status" className="flex min-h-11 items-center gap-3 border-2 border-white px-4 py-3 font-bold"><RefreshCw aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none" />Menyiapkan kontak...</div>}
-                {status === 'error' && <div role="alert" className="border-2 border-white p-4"><p className="font-bold">Kontak terbaru gagal dimuat. Nomor cadangan tetap tersedia.</p><button type="button" onClick={() => { setStatus('loading'); void loadSettings(); }} className={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-white bg-[#F6BF75] px-4 py-2 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><RefreshCw aria-hidden="true" className="h-4 w-4" /> Muat ulang kontak</button></div>}
-                {status === 'ready' && !settings && <div role="status" className="border-2 border-white p-4 font-bold">Data kontak belum tersedia. Gunakan nomor WhatsApp cadangan.</div>}
-                {status !== 'loading' && <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-white bg-[#FD5392] px-6 py-3 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Tanya via WhatsApp</a>}
+                {!settings && <div role="status" className="border-2 border-white p-4 font-bold">Data kontak belum tersedia. Gunakan nomor WhatsApp cadangan.</div>}
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-white bg-[#FD5392] px-6 py-3 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Tanya via WhatsApp</a>
               </div>
             </div>
             <div className="flex flex-col justify-between border-t-2 border-black bg-[#F8F6EF] p-6 lg:border-l-2 lg:border-t-0">

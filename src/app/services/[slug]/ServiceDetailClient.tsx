@@ -1,36 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { getServiceBySlug, getSiteSettings } from '@/lib/data-service';
 import { ServiceItem, SiteSettings } from '@/types';
-import { ArrowLeft, Check, MessageSquare, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Check, MessageSquare } from 'lucide-react';
 
 const FALLBACK_WHATSAPP = '6281234567890';
 const focusStyle = 'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#4150B1]';
 
-function StateShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-screen flex-col bg-white text-black">
-      <Navbar />
-      <main className="flex flex-1 items-center justify-center px-4 pb-16 pt-28">{children}</main>
-      <Footer />
-    </div>
-  );
-}
+type ServiceDetailClientProps = {
+  service: ServiceItem;
+  settings: SiteSettings | null;
+};
 
-export default function ServiceDetailClient() {
-  const params = useParams();
-  const slug = typeof params?.slug === 'string' ? params.slug : '';
-
-  const [service, setService] = useState<ServiceItem | null>(null);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'not-found' | 'error'>('loading');
+export default function ServiceDetailClient({ service, settings }: ServiceDetailClientProps) {
   const [selectedTip, setSelectedTip] = useState<number>(0);
 
   const tipsBTS = [
@@ -68,78 +55,6 @@ export default function ServiceDetailClient() {
       char: 'presenting' as const,
     },
   ];
-
-  const loadData = useCallback(async () => {
-    if (!slug) {
-      await Promise.resolve();
-      setStatus('not-found');
-      return;
-    }
-
-    try {
-      const [serviceData, settingData] = await Promise.all([
-        getServiceBySlug(slug),
-        getSiteSettings(),
-      ]);
-      if (!serviceData) {
-        setService(null);
-        setStatus('not-found');
-        return;
-      }
-      setService(serviceData);
-      setSettings(settingData);
-      setStatus('ready');
-    } catch {
-      setStatus('error');
-    }
-  }, [slug]);
-
-  useEffect(() => {
-    void Promise.resolve().then(loadData);
-  }, [loadData]);
-
-  if (status === 'loading') {
-    return (
-      <StateShell>
-        <div role="status" className="w-full max-w-xl border-2 border-black bg-[#F6BF75] p-7 sm:p-10">
-          <RefreshCw aria-hidden="true" className="h-8 w-8 animate-spin motion-reduce:animate-none" />
-          <p className="mt-8 text-sm font-bold">Rincian layanan</p>
-          <h1 className="mt-3 text-3xl font-black">Menyiapkan rincian layanan...</h1>
-          <p className="mt-3 font-medium">Data paket, fitur, harga, dan kontak sedang dimuat.</p>
-          <Link href="/services" className={`mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-3 text-sm font-bold transition-colors hover:bg-[#FD5392] ${focusStyle}`}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> Kembali ke layanan</Link>
-        </div>
-      </StateShell>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <StateShell>
-        <div role="alert" className="w-full max-w-xl border-2 border-black bg-[#F86F64] p-7 sm:p-10">
-          <p className="text-sm font-bold">Data tidak tersambung</p>
-          <h1 className="mt-3 text-3xl font-black">Rincian layanan gagal dimuat.</h1>
-          <p className="mt-3 font-medium">Coba muat ulang. Jika masalah berlanjut, kembali ke daftar layanan.</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button type="button" onClick={() => { setStatus('loading'); void loadData(); }} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#4150B1] ${focusStyle}`}><RefreshCw aria-hidden="true" className="h-4 w-4" /> Muat ulang</button>
-            <Link href="/services" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-3 text-sm font-bold transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> Kembali ke layanan</Link>
-          </div>
-        </div>
-      </StateShell>
-    );
-  }
-
-  if (status === 'not-found' || !service) {
-    return (
-      <StateShell>
-        <div role="status" className="w-full max-w-xl border-2 border-black bg-[#8766AC] p-7 text-white sm:p-10">
-          <p className="text-sm font-bold">Layanan tidak ditemukan</p>
-          <h1 className="mt-3 text-3xl font-black">Tautan ini tidak memiliki paket yang aktif.</h1>
-          <p className="mt-3 font-medium">Periksa alamat halaman atau pilih layanan lain dari daftar yang tersedia.</p>
-          <Link href="/services" className={`mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-3 text-sm font-bold text-black transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> Kembali ke layanan</Link>
-        </div>
-      </StateShell>
-    );
-  }
 
   const tips = ['yearbook-berteknologi-ar', 'buku-tahunan-sekolah-ar'].includes(service.slug) ? tipsBTS : tipsGeneral;
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;

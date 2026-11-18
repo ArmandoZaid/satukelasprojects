@@ -415,7 +415,7 @@ Purpose: help visitors compare available services and choose the most relevant n
 - Present every active service from the data source with title, description, relevant media, and working detail action.
 - Use violet only as the stable service-category code, not as a random card background.
 - Let featured or complex services receive more space when their content justifies it.
-- Provide loading, empty, and error states for the service collection.
+- Render the service collection on the server; the initial HTML contains every service title and detail link. Provide an empty state when no services exist.
 - Include a custom-project consultation path for needs that do not match an existing service.
 
 ### 11.3 Service detail (`/services/[slug]`)
@@ -427,7 +427,7 @@ Purpose: explain one service well enough for a school representative to judge fi
 - Show price, duration, deliverables, or availability only when supplied by the data source.
 - Separate package contents from the consultation action through spacing and a clear divider.
 - Keep one primary inquiry action tied to the current service.
-- Provide loading, error, and not-found states with retry or parent-route navigation.
+- Render on the server with the real service title as H1. Unknown slugs return the 404 page; no client-side loading state.
 
 ### 11.4 Portfolio index (`/portfolio`)
 
@@ -438,7 +438,7 @@ Purpose: let visitors inspect relevant work by category and search intent.
 - If search is available, use a visible label and return an announced result count only when that count is computed from real data.
 - Use rose as the portfolio-category code. Use indigo for video, digital, or AR format labels.
 - Project modules must show real media, title, school or client name only when approved, category, and a working detail link.
-- Provide loading, empty-filter, empty-collection, and error states.
+- Render the full archive on the server (every project link present in the initial HTML); filters and search run on the client. Provide empty-filter and empty-collection states.
 - Preserve filter and search state while the visitor browses back from a detail page where practical.
 
 ### 11.5 Portfolio detail (`/portfolio/[slug]`)
@@ -454,7 +454,7 @@ Purpose: present one project as evidence of the studio's work without inventing 
 - Display video or AR actions only when a working URL or configured capability exists.
 - Do not infer performance results, audience numbers, client satisfaction, or project impact.
 - Keep the consultation action secondary to the project content until the closing section.
-- Provide loading, error, and not-found states.
+- Render on the server with the real project title as H1. Unknown slugs return the 404 page; no client-side loading state.
 
 ### 11.6 About (`/about`)
 

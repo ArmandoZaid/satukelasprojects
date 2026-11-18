@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
 import { getTestimonials, updateTestimonial, deleteTestimonial } from '@/lib/data-service';
 import type { Testimonial } from '@/types';
+import { revalidateOnSuccess } from '@/lib/public-revalidation';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,7 @@ export async function GET(
   }
 }
 
-export async function PUT(
+async function handlePUT(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
@@ -126,7 +127,7 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
+async function handleDELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
@@ -152,3 +153,6 @@ export async function DELETE(
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const PUT = revalidateOnSuccess(handlePUT);
+export const DELETE = revalidateOnSuccess(handleDELETE);

@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import { buildSeoMetadata } from '@/lib/seo';
+import { buildSeoMetadata, DEFAULT_OG_IMAGE, resolveSiteUrl } from '@/lib/seo';
+import { getServerSiteSettings } from '@/lib/server-content';
 import AboutClient from './AboutClient';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE_URL = resolveSiteUrl();
 
 export const metadata: Metadata = buildSeoMetadata({
   seo: {
-    seo_title: 'Tentang Satukelas Projects | Vendor Buku Tahunan Sekolah Surabaya',
+    seo_title: 'Tentang Satukelas Projects | Vendor Buku Tahunan Surabaya',
     seo_description:
-      'Kenali profil Satukelas Projects, studio kreatif di Surabaya yang mengkhususkan diri dalam produksi buku tahunan sekolah interaktif WebAR, video profile, dan dokumentasi sekolah.',
+      'Profil Satukelas Projects, studio kreatif Surabaya yang memproduksi buku tahunan sekolah interaktif dengan AR, video profil, dan dokumentasi sekolah.',
     seo_keywords:
       'tentang satukelas projects, vendor buku tahunan surabaya, tim bts sekolah surabaya, studio kreatif surabaya',
   },
@@ -16,12 +17,13 @@ export const metadata: Metadata = buildSeoMetadata({
     title: 'Tentang Kami | Satukelas Projects',
     description:
       'Kenali tim kreatif Satukelas Projects dan pendekatan kami dalam mengabadikan kenangan sekolah.',
-    image: '/brand/satukelas-logo.png',
+    image: DEFAULT_OG_IMAGE,
   },
   siteUrl: SITE_URL,
   pathname: '/about',
 });
 
-export default function AboutPage() {
-  return <AboutClient />;
+export default async function AboutPage() {
+  const settings = await getServerSiteSettings();
+  return <AboutClient settings={settings} />;
 }
