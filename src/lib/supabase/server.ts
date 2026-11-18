@@ -26,6 +26,24 @@ export function createAdminServiceClient() {
   });
 }
 
+/**
+ * Klien anon tanpa cookie untuk membaca konten publik. Tidak memanggil
+ * `cookies()`, sehingga halaman publik tetap bisa di-prerender dan direvalidasi
+ * berkala alih-alih dirender ulang untuk setiap permintaan.
+ */
+export function createPublicSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return null;
+
+  return createSupabaseJsClient(url, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
+
 export async function createServerSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Play, RefreshCw, Search } from 'lucide-react';
+import { ArrowRight, Play, Search } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
-import { getPortfolio, getPortfolioCategories } from '@/lib/data-service';
 import type { CategoryType, PortfolioItem, PortfolioCategory } from '@/types';
 
 const defaultCategories: Array<{ id: 'all' | CategoryType; label: string }> = [
@@ -20,12 +19,20 @@ const defaultCategories: Array<{ id: 'all' | CategoryType; label: string }> = [
 
 const focusClass = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#4150B1]';
 
-export default function PortfolioClient() {
-  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
-  const [categories, setCategories] = useState<Array<{ id: 'all' | CategoryType; label: string }>>(defaultCategories);
+type PortfolioClientProps = {
+  portfolio: PortfolioItem[];
+  portfolioCategories: PortfolioCategory[];
+};
+
+export default function PortfolioClient({ portfolio, portfolioCategories }: PortfolioClientProps) {
+  const categories = useMemo<Array<{ id: 'all' | CategoryType; label: string }>>(
+    () => portfolioCategories.length > 0
+      ? [{ id: 'all', label: 'Semua' }, ...portfolioCategories.map((c) => ({ id: c.id as CategoryType, label: c.label }))]
+      : defaultCategories,
+    [portfolioCategories],
+  );
   const [activeCategory, setActiveCategory] = useState<'all' | CategoryType>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const categoryLabelMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -36,30 +43,6 @@ export default function PortfolioClient() {
     });
     return map;
   }, [categories]);
-
-  const loadPortfolio = useCallback(async () => {
-    try {
-      const [data, loadedCats] = await Promise.all([
-        getPortfolio(),
-        getPortfolioCategories().catch(() => [] as PortfolioCategory[]),
-      ]);
-      setPortfolio(data);
-      if (loadedCats && loadedCats.length > 0) {
-        setCategories([
-          { id: 'all', label: 'Semua' },
-          ...loadedCats.map((c) => ({ id: c.id as CategoryType, label: c.label })),
-        ]);
-      }
-      setStatus('ready');
-    } catch (error) {
-      console.error('Gagal memuat portofolio', error);
-      setStatus('error');
-    }
-  }, []);
-
-  useEffect(() => {
-    void Promise.resolve().then(loadPortfolio);
-  }, [loadPortfolio]);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -109,17 +92,8 @@ export default function PortfolioClient() {
         </section>
 
         <section className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8" aria-live="polite">
-          {status === 'loading' && <DataState title="Memuat arsip proyek..." detail="Data portofolio sedang diambil dari penyimpanan." tone="bg-[#F6BF75]" />}
-          {status === 'error' && (
-            <div role="alert" className="border-2 border-black bg-[#F86F64] p-6 sm:p-8">
-              <p className="text-sm font-bold">Status / Gagal</p>
-              <h2 className="mt-2 text-2xl font-bold">Portofolio gagal dimuat.</h2>
-              <p className="mt-2 font-medium">Periksa koneksi, lalu coba kembali.</p>
-              <button type="button" onClick={() => { setStatus('loading'); void loadPortfolio(); }} className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-[3px] border-2 border-black bg-white px-5 py-2 text-sm font-bold hover:bg-[#F6BF75] ${focusClass}`}><RefreshCw aria-hidden="true" className="size-4" /> Muat ulang</button>
-            </div>
-          )}
-          {status === 'ready' && filteredItems.length === 0 && <DataState title="Tidak ada proyek yang cocok" detail="Ubah kata kunci atau pilih kategori lain untuk melihat arsip yang tersedia." tone="bg-[#8766AC] text-white" />}
-          {status === 'ready' && filteredItems.length > 0 && (
+          {filteredItems.length === 0 && <DataState title="Tidak ada proyek yang cocok" detail="Ubah kata kunci atau pilih kategori lain untuk melihat arsip yang tersedia." tone="bg-[#8766AC] text-white" />}
+          {filteredItems.length > 0 && (
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {filteredItems.map((item) => (
                 <article key={item.id} className="flex min-w-0 flex-col overflow-hidden rounded-[4px] border-2 border-black bg-white">

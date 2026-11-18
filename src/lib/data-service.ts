@@ -29,6 +29,7 @@ import { parseHomepageContent } from './homepage-content';
 import { validPartnerInput } from './partners';
 import { createClient, isSupabaseConfigured } from './supabase/client';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
+import { mergePortfolioCategories } from './portfolio-category-merge';
 
 const STORAGE_KEYS = {
   ARTICLES: 'satukelas_articles',
@@ -61,6 +62,22 @@ function setLocal<T>(key: string, data: T) {
   } catch (e) {
     console.error('Storage error', e);
   }
+}
+
+/**
+ * Minta server merender ulang halaman publik setelah admin menyimpan konten
+ * langsung ke Supabase dari browser. Simpan lewat /api/admin/* sudah memicu
+ * revalidasi di server, jadi helper ini hanya dipakai untuk mutasi langsung.
+ */
+async function revalidatePublicPagesAfter(saved: boolean): Promise<boolean> {
+  if (saved && typeof window !== 'undefined') {
+    try {
+      await fetch('/api/admin/revalidate', { method: 'POST' });
+    } catch {
+      // Revalidasi berkala tetap memperbarui halaman publik.
+    }
+  }
+  return saved;
 }
 
 async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', fallback: T): Promise<T> {
@@ -130,7 +147,7 @@ export async function saveArticles(articles: Article[]): Promise<boolean> {
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('articles').upsert(articles).select('id');
-      return mutationAffectedExpectedRows(data, error, articles.map((article) => article.id));
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, articles.map((article) => article.id)));
     }
   }
   return saveLocalAdminContent('articles', articles);
@@ -162,7 +179,7 @@ export async function deleteArticle(id: string): Promise<boolean> {
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('articles').delete().eq('id', id).select('id');
-      return mutationAffectedExpectedRows(data, error, [id]);
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, [id]));
     }
   }
   return saveLocalAdminContent('articles', next);
@@ -189,7 +206,7 @@ export async function saveSiteSettings(settings: SiteSettings): Promise<boolean>
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('settings').upsert({ id: 'default', ...settings }).select('id');
-      return mutationAffectedExpectedRows(data, error, ['default']);
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, ['default']));
     }
   }
   return saveLocalAdminContent('settings', settings);
@@ -221,7 +238,7 @@ export async function saveServices(services: ServiceItem[]): Promise<boolean> {
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('services').upsert(services).select('id');
-      return mutationAffectedExpectedRows(data, error, services.map((service) => service.id));
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, services.map((service) => service.id)));
     }
   }
   return saveLocalAdminContent('services', services);
@@ -257,7 +274,7 @@ export async function deleteServiceItem(id: string): Promise<boolean> {
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('services').delete().eq('id', id).select('id');
-      return mutationAffectedExpectedRows(data, error, [id]);
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, [id]));
     }
   }
 
@@ -349,39 +366,15 @@ export async function getPortfolioCategories(): Promise<PortfolioCategory[]> {
     categories = await getLocalAdminContent<PortfolioCategory[]>('portfolio_categories', browserFallback);
   }
 
-  const categoryMap = new Map<string, PortfolioCategory>();
-  for (const cat of INITIAL_PORTFOLIO_CATEGORIES) {
-    categoryMap.set(cat.id, cat);
-  }
-  for (const cat of categories) {
-    if (cat && cat.id) {
-      categoryMap.set(cat.id, {
-        ...categoryMap.get(cat.id),
-        ...cat,
-      });
-    }
-  }
-
   // Also auto-discover any categories used in existing portfolio items
+  let portfolioItems: PortfolioItem[] = [];
   try {
-    const portfolioItems = await getPortfolio();
-    for (const item of portfolioItems) {
-      if (item.category && !categoryMap.has(item.category)) {
-        categoryMap.set(item.category, {
-          id: item.category,
-          label: item.category
-            .split('-')
-            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-            .join(' '),
-          is_default: false,
-        });
-      }
-    }
+    portfolioItems = await getPortfolio();
   } catch {
     // If portfolio fetch fails during initialization, proceed with known categories
   }
 
-  return Array.from(categoryMap.values());
+  return mergePortfolioCategories(categories, portfolioItems);
 }
 
 export async function savePortfolioCategories(categories: PortfolioCategory[]): Promise<boolean> {
@@ -509,7 +502,7 @@ export async function saveTestimonials(items: Testimonial[]): Promise<boolean> {
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('testimonials').upsert(items).select('id');
-      return mutationAffectedExpectedRows(data, error, items.map((item) => item.id));
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, items.map((item) => item.id)));
     }
   }
 
@@ -546,7 +539,7 @@ export async function deleteTestimonial(id: string): Promise<boolean> {
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('testimonials').delete().eq('id', id).select('id');
-      return mutationAffectedExpectedRows(data, error, [id]);
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, [id]));
     }
   }
 
@@ -600,7 +593,7 @@ export async function saveLogos(logos: LogoAsset[]): Promise<boolean> {
     const supabase = createClient();
     if (supabase) {
       const { data, error } = await supabase.from('logos').upsert(logos).select('id');
-      return mutationAffectedExpectedRows(data, error, logos.map((l) => l.id));
+      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, logos.map((l) => l.id)));
     }
   }
   return saveLocalAdminContent('logos', logos);

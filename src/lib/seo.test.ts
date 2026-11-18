@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeoMetadata, generateOrganizationJsonLd, normalizeSeoFields, resolveSiteIcons } from './seo';
+import { buildSeoMetadata, DEFAULT_OG_IMAGE, generateOrganizationJsonLd, normalizeSeoFields, resolveSiteIcons, fitTitle, resolveSiteUrl, truncateText, withBrand } from './seo';
 
 describe('normalizeSeoFields', () => {
   it('uses content fallbacks and removes empty keyword entries', () => {
@@ -46,7 +46,7 @@ describe('buildSeoMetadata', () => {
     });
 
     expect(metadata.alternates?.canonical).toBe('https://satukelas.example/articles/panduan');
-    expect(metadata.openGraph?.images).toEqual(['https://satukelas.example/images/article.jpg']);
+    expect(metadata.openGraph?.images).toEqual([{ url: 'https://satukelas.example/images/article.jpg' }]);
     expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' });
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
@@ -98,7 +98,8 @@ describe('generateOrganizationJsonLd', () => {
         description: 'Vendor buku tahunan AR',
         whatsapp_number: '6281234567890',
         email: 'satukelasprojects@gmail.com',
-        address: 'Jl. Ahmad Yani No. 88, Wonokromo',
+        address: 'Jl. Contoh No. 1',
+        city: 'Surabaya, Jawa Timur, Indonesia',
         instagram_url: 'https://instagram.com/satukelasprojects',
         tiktok_url: 'https://tiktok.com/@satukelasprojects',
         threads_url: 'https://threads.net/@satukelasprojects',
@@ -113,7 +114,15 @@ describe('generateOrganizationJsonLd', () => {
     expect(jsonLd.url).toBe('https://yearbooksurabaya.com');
     expect(jsonLd.telephone).toBe('+6281234567890');
     expect(jsonLd.email).toBe('satukelasprojects@gmail.com');
-    expect(jsonLd.priceRange).toBe('$$');
+    expect(jsonLd.priceRange).toBeUndefined();
+    expect(jsonLd.geo).toBeUndefined();
+    expect(jsonLd.address).toEqual({
+      '@type': 'PostalAddress',
+      streetAddress: 'Jl. Contoh No. 1',
+      addressLocality: 'Surabaya',
+      addressRegion: 'Jawa Timur',
+      addressCountry: 'ID',
+    });
     expect(jsonLd.sameAs).toEqual([
       'https://instagram.com/satukelasprojects',
       'https://tiktok.com/@satukelasprojects',
@@ -121,11 +130,56 @@ describe('generateOrganizationJsonLd', () => {
     ]);
   });
 
-  it('provides safe fallbacks for missing values', () => {
-    const jsonLd = generateOrganizationJsonLd({}, 'https://yearbooksurabaya.com/');
+  it('omits address, geo, priceRange and contact fields that settings leave empty', () => {
+    const jsonLd = generateOrganizationJsonLd({ address: ' ', city: '', email: '' }, 'https://yearbooksurabaya.com/');
     expect(jsonLd.name).toBe('Satukelas Projects');
     expect(jsonLd.url).toBe('https://yearbooksurabaya.com');
     expect(jsonLd.logo).toBe('https://yearbooksurabaya.com/brand/satukelas-logo.png');
-    expect(jsonLd.address).toBeDefined();
+    expect(jsonLd.image).toBe(`https://yearbooksurabaya.com${DEFAULT_OG_IMAGE}`);
+    for (const key of ['address', 'geo', 'priceRange', 'telephone', 'email', 'description', 'sameAs']) {
+      expect(jsonLd).not.toHaveProperty(key);
+    }
+    expect(JSON.stringify(jsonLd)).not.toContain('Ahmad Yani');
+  });
+});
+
+describe('metadata length limits', () => {
+  it('truncates long CMS titles and descriptions at word boundaries', () => {
+    const normalized = normalizeSeoFields({}, {
+      title: 'Buku Tahunan Sekolah dengan Augmented Reality dan Video Profil Sinematik Surabaya',
+      description: 'Kata '.repeat(60),
+    });
+    expect(normalized.title.length).toBeLessThanOrEqual(60);
+    expect(normalized.title.endsWith('…')).toBe(true);
+    expect(normalized.description.length).toBeLessThanOrEqual(160);
+    expect(normalized.description).not.toMatch(/\s…$/);
+  });
+
+  it('drops a trailing brand segment before cutting words', () => {
+    expect(fitTitle('Yearbook Nostalgia Rekah SMAN 5 Surabaya | Satukelas Projects')).toBe('Yearbook Nostalgia Rekah SMAN 5 Surabaya');
+    expect(fitTitle('Video Profil | Satukelas Projects')).toBe('Video Profil | Satukelas Projects');
+  });
+
+  it('keeps short text unchanged and collapses whitespace', () => {
+    expect(truncateText('  Satu   kelas  ', 60)).toBe('Satu kelas');
+  });
+
+  it('adds the brand only when the title still fits', () => {
+    expect(withBrand('Video Profil Sekolah')).toBe('Video Profil Sekolah | Satukelas Projects');
+    expect(withBrand('Buku Tahunan Sekolah Interaktif dengan AR')).toBe('Buku Tahunan Sekolah Interaktif dengan AR | Satukelas');
+    const long = 'Dokumentasi Wisuda dan After Movie Pensi Sekolah Menengah Atas';
+    expect(withBrand(long)).toBe(long);
+  });
+
+  it('falls back to the 1200x630 default OG image', () => {
+    const metadata = buildSeoMetadata({ seo: {}, fallback: { title: 'T', description: 'D' }, siteUrl: 'https://yearbooksurabaya.com', pathname: '/x' });
+    expect(metadata.openGraph?.images).toEqual([{ url: `https://yearbooksurabaya.com${DEFAULT_OG_IMAGE}`, width: 1200, height: 630 }]);
+  });
+});
+
+describe('resolveSiteUrl', () => {
+  it('defaults to the production domain and trims trailing slashes', () => {
+    expect(resolveSiteUrl('')).toBe('https://yearbooksurabaya.com');
+    expect(resolveSiteUrl('https://staging.example.com///')).toBe('https://staging.example.com');
   });
 });

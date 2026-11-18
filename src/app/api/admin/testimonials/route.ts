@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
 import { getTestimonials, addTestimonial } from '@/lib/data-service';
+import { revalidateOnSuccess } from '@/lib/public-revalidation';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,7 @@ export async function GET(_req?: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const adminSession = await getAdminIdentity();
 
   if (!adminSession) {
@@ -97,3 +98,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const POST = revalidateOnSuccess(handlePOST);

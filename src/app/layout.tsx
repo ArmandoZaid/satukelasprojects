@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { buildSeoMetadata, generateOrganizationJsonLd, resolveSiteIcons } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { buildSeoMetadata, DEFAULT_OG_IMAGE, generateOrganizationJsonLd, resolveSiteIcons, resolveSiteUrl } from '@/lib/seo';
 import { getServerSiteSettings } from '@/lib/server-content';
 import "./globals.css";
 
@@ -9,9 +10,13 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE_URL = resolveSiteUrl();
 
-export const dynamic = 'force-dynamic';
+// Halaman publik dirender statis lalu direvalidasi paling lambat tiap 5 menit.
+// Admin menyimpan konten -> /api/admin/revalidate memicu revalidasi on-demand.
+// Rute yang butuh sesi/cookie (admin, yearbooks, API privat) memasang
+// `dynamic = 'force-dynamic'` sendiri.
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getServerSiteSettings();
@@ -23,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       fallback: {
         title: settings.site_name,
         description: settings.description,
-        image: settings.logo_url || '/brand/satukelas-logo.png',
+        image: DEFAULT_OG_IMAGE,
       },
       siteUrl: SITE_URL,
       pathname: '/',
@@ -46,10 +51,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} h-full antialiased`}
     >
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+        <JsonLd data={organizationJsonLd} />
       </head>
       <body className="flex min-h-full flex-col bg-white text-black">{children}</body>
     </html>

@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import { buildSeoMetadata } from '@/lib/seo';
+import { buildSeoMetadata, DEFAULT_OG_IMAGE, resolveSiteUrl } from '@/lib/seo';
+import { getServerServices, getServerSiteSettings } from '@/lib/server-content';
 import ServicesClient from './ServicesClient';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE_URL = resolveSiteUrl();
 
 export const metadata: Metadata = buildSeoMetadata({
   seo: {
-    seo_title: 'Layanan Buku Tahunan AR & Video Profil | Satukelas Projects Surabaya',
+    seo_title: 'Layanan Buku Tahunan AR & Video Profil Sekolah | Satukelas',
     seo_description:
-      'Layanan produksi kreatif sekolah: buku tahunan sekolah interaktif (WebAR), video profile sinematik, dokumentasi wisuda, photobooth, dan branding sekolah di Surabaya.',
+      'Layanan buku tahunan sekolah dengan fitur AR, video profil sinematik, dokumentasi wisuda, photobooth, dan branding sekolah dari Satukelas Projects Surabaya.',
     seo_keywords:
       'buku tahunan sekolah surabaya, buku tahunan ar, video profil sekolah surabaya, cetak bts surabaya, photobooth wisuda, after movie pensi',
   },
@@ -16,12 +17,13 @@ export const metadata: Metadata = buildSeoMetadata({
     title: 'Layanan Produksi Kreatif Sekolah | Satukelas Projects',
     description:
       'Pilihan layanan produksi kreatif buku tahunan AR, video profil, dan wisuda dari Satukelas Projects.',
-    image: '/brand/satukelas-logo.png',
+    image: DEFAULT_OG_IMAGE,
   },
   siteUrl: SITE_URL,
   pathname: '/services',
 });
 
-export default function ServicesPage() {
-  return <ServicesClient />;
+export default async function ServicesPage() {
+  const [services, settings] = await Promise.all([getServerServices(), getServerSiteSettings()]);
+  return <ServicesClient services={services} settings={settings} />;
 }

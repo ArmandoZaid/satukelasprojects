@@ -1,79 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { ArrowLeft, MessageSquare, Play, RefreshCw, School, Image as ImageIcon, Quote } from 'lucide-react';
+import { ArrowLeft, MessageSquare, Play, School, Image as ImageIcon, Quote } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { PortfolioVideoPlayer } from '@/components/portfolio/PortfolioVideoPlayer';
-import { getPortfolioBySlug, getSiteSettings } from '@/lib/data-service';
 import type { PortfolioItem, SiteSettings } from '@/types';
 
 const FALLBACK_WHATSAPP = '6281234567890';
 const focusClass = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#4150B1]';
 
-export default function PortfolioDetailClient() {
-  const params = useParams();
-  const slug = typeof params?.slug === 'string' ? params.slug : '';
-  const [item, setItem] = useState<PortfolioItem | null>(null);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+type PortfolioDetailClientProps = {
+  item: PortfolioItem;
+  settings: SiteSettings | null;
+};
+
+export default function PortfolioDetailClient({ item, settings }: PortfolioDetailClientProps) {
+  const [selectedImage, setSelectedImage] = useState<string | null>(item.cover_image);
   const [activeMediaTab, setActiveMediaTab] = useState<'gallery' | 'video'>('gallery');
-  const [status, setStatus] = useState<'loading' | 'ready' | 'not-found' | 'error'>('loading');
-
-  const loadData = useCallback(async () => {
-    if (!slug) {
-      await Promise.resolve();
-      setStatus('not-found');
-      return;
-    }
-    try {
-      const [portfolioItem, siteSettings] = await Promise.all([getPortfolioBySlug(slug), getSiteSettings()]);
-      if (!portfolioItem) {
-        setStatus('not-found');
-        return;
-      }
-      setItem(portfolioItem);
-      setSettings(siteSettings);
-      setSelectedImage(portfolioItem.cover_image);
-      setStatus('ready');
-    } catch (error) {
-      console.error('Gagal memuat rincian portofolio', error);
-      setStatus('error');
-    }
-  }, [slug]);
-
-  useEffect(() => {
-    void Promise.resolve().then(loadData);
-  }, [loadData]);
-
-  if (status !== 'ready' || !item) {
-    const state = status === 'loading'
-      ? { bg: 'bg-[#F6BF75]', title: 'Memuat rincian proyek...', detail: 'Foto dan informasi proyek sedang disiapkan.' }
-      : status === 'error'
-        ? { bg: 'bg-[#F86F64]', title: 'Rincian proyek gagal dimuat.', detail: 'Periksa koneksi lalu coba kembali.' }
-        : { bg: 'bg-[#8766AC] text-white', title: 'Proyek tidak ditemukan.', detail: 'Tautan ini tidak memiliki proyek yang aktif.' };
-    return (
-      <div className="flex min-h-screen flex-col bg-white text-black">
-        <Navbar />
-        <main className="flex flex-1 items-center justify-center px-4 pb-16 pt-28">
-          <div role={status === 'error' ? 'alert' : 'status'} className={`w-full max-w-xl rounded-[4px] border-2 border-black p-7 sm:p-10 ${state.bg}`}>
-            <p className="text-sm font-bold">Status / Proyek</p>
-            {status === 'loading' && <RefreshCw aria-hidden="true" className="mt-5 size-8 animate-spin motion-reduce:animate-none" />}
-            <h1 className="mt-3 text-3xl font-bold">{state.title}</h1>
-            <p className="mt-3 font-medium">{state.detail}</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              {status === 'error' && <button type="button" onClick={() => { setStatus('loading'); void loadData(); }} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-[#FD5392] px-5 py-3 text-sm font-bold ${focusClass}`}><RefreshCw aria-hidden="true" className="size-4" /> Muat ulang</button>}
-              <Link href="/portfolio" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-white px-5 py-3 text-sm font-bold text-black ${focusClass}`}><ArrowLeft aria-hidden="true" className="size-4" /> Kembali ke portofolio</Link>
-            </div>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
 
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin membahas proyek ${item.title}.`)}`;

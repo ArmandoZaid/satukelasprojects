@@ -14,6 +14,7 @@ import {
 import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
 import { parsePartners, validPartnerInput } from '@/lib/partners';
+import { revalidateOnSuccess } from '@/lib/public-revalidation';
 
 const fallbacks = {
   articles: INITIAL_ARTICLES,
@@ -101,7 +102,7 @@ export async function GET(
   return NextResponse.json(data);
 }
 
-export async function PUT(
+async function handlePUT(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
@@ -179,7 +180,7 @@ export async function PUT(
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(
+async function handleDELETE(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
@@ -219,3 +220,6 @@ export async function DELETE(
     return NextResponse.json({ error: 'Portofolio gagal dihapus.' }, { status: 502 });
   }
 }
+
+export const PUT = revalidateOnSuccess(handlePUT);
+export const DELETE = revalidateOnSuccess(handleDELETE);

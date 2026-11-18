@@ -6,6 +6,7 @@ import { parseConcepts, validConceptInput, parseConceptCategories, validConceptC
 import { DEFAULT_CONCEPT_CATEGORIES, type ConceptCategory } from '@/components/home/impact-concept-data';
 import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
+import { revalidateOnSuccess } from '@/lib/public-revalidation';
 
 export const dynamic = 'force-dynamic';
 function isResource(resource: string): resource is 'partners' | 'concepts' | 'concept_categories' {
@@ -146,9 +147,9 @@ async function respond(action: () => Promise<NextResponse>) {
     });
   }
 }
-export async function POST(request: NextRequest, context: Context) { return respond(() => mutate(request, context, 'POST')); }
-export async function PUT(request: NextRequest, context: Context) { return respond(() => mutate(request, context, 'PUT')); }
-export async function DELETE(request: NextRequest, context: Context) { return respond(() => mutate(request, context, 'DELETE')); }
+export const POST = revalidateOnSuccess(async (request: NextRequest, context: Context) => respond(() => mutate(request, context, 'POST')));
+export const PUT = revalidateOnSuccess(async (request: NextRequest, context: Context) => respond(() => mutate(request, context, 'PUT')));
+export const DELETE = revalidateOnSuccess(async (request: NextRequest, context: Context) => respond(() => mutate(request, context, 'DELETE')));
 export async function GET(request: NextRequest, context: Context) { return respond(() => get(request, context)); }
 async function get(_request: NextRequest, context: Context) {
   if (!(await getAdminIdentity())) return NextResponse.json({ error: 'Sesi admin tidak valid.' }, { status: 401 });
