@@ -55,7 +55,6 @@ export function buildBreadcrumbJsonLd(items: BreadcrumbItem[], siteUrl: string):
 
 export function buildServiceJsonLd(service: ServiceItem, siteUrl: string): JsonLd {
   const url = absoluteUrl(`/services/${service.slug}`, siteUrl);
-  const price = typeof service.starting_price === 'number' && service.starting_price > 0 ? service.starting_price : undefined;
   return compact({
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -66,14 +65,8 @@ export function buildServiceJsonLd(service: ServiceItem, siteUrl: string): JsonL
     image: absoluteUrl(service.image_url, siteUrl),
     serviceType: service.title,
     provider: organizationRef(siteUrl),
-    offers: price
-      ? {
-          '@type': 'Offer',
-          priceCurrency: 'IDR',
-          price,
-          url,
-        }
-      : undefined,
+    // Sengaja tanpa `offers`/harga: PRD FR-21/FR-30 melarang harga tampil ke
+    // publik, termasuk di structured data.
   });
 }
 

@@ -12,7 +12,7 @@ import type { Article, PortfolioItem, ServiceItem } from '@/types';
 const SITE = 'https://yearbooksurabaya.com/';
 
 describe('buildServiceJsonLd', () => {
-  it('describes the service with provider reference, absolute URLs and IDR offer', () => {
+  it('describes the service with provider reference and absolute URLs', () => {
     const service: ServiceItem = { ...INITIAL_SERVICES[0], slug: 'buku-ar', image_url: '/img/ar.jpg', starting_price: 150000 };
     const jsonLd = buildServiceJsonLd(service, SITE);
     expect(jsonLd).toMatchObject({
@@ -23,13 +23,19 @@ describe('buildServiceJsonLd', () => {
       url: 'https://yearbooksurabaya.com/services/buku-ar',
       image: 'https://yearbooksurabaya.com/img/ar.jpg',
       provider: { '@id': 'https://yearbooksurabaya.com/#organization' },
-      offers: { '@type': 'Offer', priceCurrency: 'IDR', price: 150000 },
     });
   });
 
-  it('omits offers and image when they are empty', () => {
-    const jsonLd = buildServiceJsonLd({ ...INITIAL_SERVICES[0], image_url: '', starting_price: undefined }, SITE);
+  it('never exposes starting_price (FR-21/FR-30)', () => {
+    const jsonLd = buildServiceJsonLd({ ...INITIAL_SERVICES[0], starting_price: 987654321 }, SITE);
+    const serialized = JSON.stringify(jsonLd);
     expect(jsonLd).not.toHaveProperty('offers');
+    expect(serialized).not.toContain('987654321');
+    expect(serialized).not.toMatch(/"(price|priceCurrency|offers|priceRange|lowPrice|highPrice)"/);
+  });
+
+  it('omits image when it is empty', () => {
+    const jsonLd = buildServiceJsonLd({ ...INITIAL_SERVICES[0], image_url: '' }, SITE);
     expect(jsonLd).not.toHaveProperty('image');
   });
 });

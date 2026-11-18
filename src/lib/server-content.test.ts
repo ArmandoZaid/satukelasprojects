@@ -1,0 +1,130 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { INITIAL_HOMEPAGE_CONTENT, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS } from './data/mock-data';
+import { parseHomepageContent } from './homepage-content';
+
+type Result = { data: unknown; error: unknown };
+
+const mocks = vi.hoisted(() => ({
+  configured: vi.fn(() => true),
+  client: vi.fn(),
+  results: new Map<string, Result | Error>(),
+}));
+
+vi.mock('./supabase/server', () => ({
+  isServerSupabaseConfigured: mocks.configured,
+  createPublicSupabaseClient: mocks.client,
+}));
+
+/** Klien Supabase palsu: hasil ditentukan per tabel lewat `mocks.results`. */
+function fakeClient() {
+  return {
+    from(table: string) {
+      const settle = () => {
+        const result = mocks.results.get(table) ?? { data: null, error: null };
+        return result instanceof Error ? Promise.reject(result) : Promise.resolve(result);
+      };
+      const builder: Record<string, unknown> = {};
+      for (const method of ['select', 'eq', 'order']) builder[method] = () => builder;
+      builder.maybeSingle = settle;
+      builder.then = (resolve: (value: Result) => unknown, reject: (error: unknown) => unknown) => settle().then(resolve, reject);
+      return builder;
+    },
+  };
+}
+
+// `cache()` React tidak aktif di luar render, tetapi impor ulang per test
+// menjamin tidak ada state modul yang terbawa.
+async function load() {
+  vi.resetModules();
+  return import('./server-content');
+}
+
+let dataDir: string;
+
+beforeEach(async () => {
+  mocks.results.clear();
+  mocks.client.mockReset();
+  mocks.configured.mockReturnValue(true);
+  mocks.client.mockImplementation(fakeClient);
+  dataDir = await mkdtemp(join(tmpdir(), 'server-content-'));
+  vi.stubEnv('SATUKELAS_LOCAL_DATA_DIR', dataDir);
+});
+
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await rm(dataDir, { recursive: true, force: true });
+});
+
+describe('server-content in cloud mode (fail-closed)', () => {
+  it('throws on query errors instead of serving mock data', async () => {
+    const content = await load();
+    mocks.results.set('services', { data: null, error: { message: 'boom' } });
+    mocks.results.set('portfolio', { data: null, error: { message: 'boom' } });
+    mocks.results.set('settings', { data: null, error: { message: 'boom' } });
+    mocks.results.set('homepage_content', { data: null, error: { message: 'boom' } });
+    mocks.results.set('articles', { data: null, error: { message: 'boom' } });
+    await expect(content.getServerServices()).rejects.toBeInstanceOf(content.PublicContentError);
+    await expect(content.getServerPortfolioBySlug(INITIAL_PORTFOLIO[0].slug)).rejects.toBeInstanceOf(content.PublicContentError);
+    await expect(content.getServerSiteSettings()).rejects.toBeInstanceOf(content.PublicContentError);
+    await expect(content.getServerHomepageContent()).rejects.toBeInstanceOf(content.PublicContentError);
+    await expect(content.getServerArticles()).rejects.toBeInstanceOf(content.PublicContentError);
+  });
+
+  it('throws when the client is unavailable or the request rejects', async () => {
+    const content = await load();
+    mocks.client.mockReturnValueOnce(null);
+    await expect(content.getServerPortfolio()).rejects.toThrow('portfolio');
+    mocks.results.set('testimonials', new Error('network down'));
+    await expect(content.getServerTestimonials()).rejects.toBeInstanceOf(content.PublicContentError);
+  });
+
+  it('returns [] for empty tables instead of mock lists', async () => {
+    const content = await load();
+    mocks.results.set('services', { data: [], error: null });
+    mocks.results.set('portfolio', { data: [], error: null });
+    mocks.results.set('testimonials', { data: [], error: null });
+    mocks.results.set('articles', { data: [], error: null });
+    expect(await content.getServerServices()).toEqual([]);
+    expect(await content.getServerPortfolio()).toEqual([]);
+    expect(await content.getServerTestimonials()).toEqual([]);
+    expect(await content.getServerArticles()).toEqual([]);
+  });
+
+  it('returns undefined for unknown slugs even when the slug exists in mock data', async () => {
+    const content = await load();
+    mocks.results.set('services', { data: null, error: null });
+    mocks.results.set('portfolio', { data: null, error: null });
+    expect(await content.getServerServiceBySlug(INITIAL_SERVICES[0].slug)).toBeUndefined();
+    expect(await content.getServerPortfolioBySlug(INITIAL_PORTFOLIO[0].slug)).toBeUndefined();
+  });
+
+  it('uses seeded defaults only when the settings or homepage row is missing', async () => {
+    const content = await load();
+    mocks.results.set('settings', { data: null, error: null });
+    mocks.results.set('homepage_content', { data: null, error: null });
+    expect(await content.getServerSiteSettings()).toEqual(INITIAL_SETTINGS);
+    expect(await content.getServerHomepageContent()).toEqual(parseHomepageContent(INITIAL_HOMEPAGE_CONTENT));
+  });
+
+  it('strips starting_price from public service data', async () => {
+    const content = await load();
+    mocks.results.set('services', { data: [{ ...INITIAL_SERVICES[0], starting_price: 4500000 }], error: null });
+    const [service] = await content.getServerServices();
+    expect(service).not.toHaveProperty('starting_price');
+    expect(service.slug).toBe(INITIAL_SERVICES[0].slug);
+  });
+});
+
+describe('server-content in local mode', () => {
+  it('keeps falling back to bundled data without Supabase', async () => {
+    mocks.configured.mockReturnValue(false);
+    const content = await load();
+    expect((await content.getServerServices()).map((item) => item.slug)).toEqual(INITIAL_SERVICES.map((item) => item.slug));
+    expect(await content.getServerPortfolioBySlug(INITIAL_PORTFOLIO[0].slug)).toMatchObject({ slug: INITIAL_PORTFOLIO[0].slug });
+    expect(await content.getServerServiceBySlug('tidak-ada')).toBeUndefined();
+    expect(mocks.client).not.toHaveBeenCalled();
+  });
+});
