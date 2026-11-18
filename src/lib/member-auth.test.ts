@@ -12,6 +12,8 @@ import {
   verifyMemberSessionToken,
   authenticateMemberCredentials,
   getMemberSession,
+  INVALID_MEMBER_CREDENTIALS_MESSAGE,
+  INACTIVE_MEMBER_MESSAGE,
   type MemberSessionData,
 } from './member-auth';
 
@@ -218,7 +220,26 @@ describe('member credential authentication', () => {
 
     expect(result.success).toBe(false);
     expect(result.member).toBeUndefined();
-    expect(result.error).toBe('Akun Anda dinonaktifkan. Hubungi koordinator buku tahunan sekolah Anda.');
+    expect(result.error).toBe(INACTIVE_MEMBER_MESSAGE);
+  });
+
+  it('does not reveal the inactive status when the password is wrong', async () => {
+    const demo = DEMO_MEMBERS[0];
+    await memberManagement.updateMember(demo.id, { isActive: false });
+
+    const result = await authenticateMemberCredentials(demo.email, 'incorrect-password');
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe(INVALID_MEMBER_CREDENTIALS_MESSAGE);
+  });
+
+  it('returns the identical message for unknown emails and wrong passwords', async () => {
+    const unknown = await authenticateMemberCredentials('stranger@external.com', 'somepassword');
+    const wrongPassword = await authenticateMemberCredentials(DEMO_MEMBERS[0].email, 'incorrect-password');
+
+    expect(unknown).toEqual({ success: false, error: INVALID_MEMBER_CREDENTIALS_MESSAGE });
+    expect(wrongPassword).toEqual(unknown);
+    expect(unknown.error).not.toMatch(/tidak terdaftar|dinonaktifkan/i);
   });
 
   it('rejects a persisted deleted demo account', async () => {
@@ -229,7 +250,7 @@ describe('member credential authentication', () => {
 
     expect(result.success).toBe(false);
     expect(result.member).toBeUndefined();
-    expect(result.error).toBe('Akun member tidak terdaftar. Hubungi koordinator buku tahunan sekolah Anda.');
+    expect(result.error).toBe(INVALID_MEMBER_CREDENTIALS_MESSAGE);
   });
 
   it('authenticates valid demo member from school Cakrawala with assigned yearbooks', async () => {

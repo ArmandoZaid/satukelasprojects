@@ -85,7 +85,7 @@ Dokumen acuan ada di folder [`/docs`](./docs/):
 | `MEMBER_SESSION_SECRET` | Disarankan | Secret tanda tangan sesi member. Bila kosong, memakai `ADMIN_SESSION_SECRET`. |
 | `SATUKELAS_LOCAL_DATA_DIR` | Opsional | Lokasi penyimpanan JSON lokal (default `.satukelas-data`). |
 | `SATUKELAS_LOCAL_STORAGE` / `USE_LOCAL_STORAGE` | Opsional | `true` memaksa mode lokal walaupun variabel Supabase terisi. |
-| `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` | Opsional | `true` menampilkan akun demo di `/yearbooks/login` pada build produksi. Biarkan kosong di produksi. |
+| `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` | Opsional | `true` menampilkan akun demo di `/yearbooks/login` pada build produksi (nilai dibekukan saat `next build`). Data akun demo hanya dikirim dari server ke halaman login, tidak pernah dibundel ke JavaScript client. Biarkan kosong di produksi. |
 | `STORAGE_PROVIDER`, `R2_*` | Opsional | Aktivasi dan kredensial Cloudflare R2; lihat [.env.r2.example](./.env.r2.example). |
 | `SATUKELAS_BACKUP_DIR` | Script manual | Direktori backup absolut di luar repo untuk `scripts/sync-release-branding.ts --apply`. |
 

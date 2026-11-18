@@ -1,6 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual, randomUUID } from 'node:crypto';
 import { readLocalContent, writeLocalContent, hasLocalContent } from './local-content-store';
-import { DEMO_MEMBERS } from './member-auth-shared';
+import { DEMO_MEMBERS } from './member-demo-accounts';
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 

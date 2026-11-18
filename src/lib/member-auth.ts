@@ -1,13 +1,12 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
-import { getMembers, getMemberById, verifyMemberPassword } from './member-management';
+import { getMembers, getMemberById, hashMemberPassword, verifyMemberPassword } from './member-management';
 import {
   MEMBER_SESSION_COOKIE,
   MEMBER_SESSION_DURATION_SECONDS,
-  DEMO_MEMBERS,
   type MemberSessionData,
-  type DemoMemberAccount,
 } from './member-auth-shared';
+import { DEMO_MEMBERS, type DemoMemberAccount } from './member-demo-accounts';
 
 export {
   MEMBER_SESSION_COOKIE,
@@ -16,6 +15,17 @@ export {
   type DemoMemberAccount,
   DEMO_MEMBERS,
 };
+
+export const INVALID_MEMBER_CREDENTIALS_MESSAGE =
+  'Email atau kata sandi tidak sesuai. Silakan periksa kembali atau hubungi koordinator buku tahunan sekolah Anda.';
+export const INACTIVE_MEMBER_MESSAGE =
+  'Akun Anda dinonaktifkan. Hubungi koordinator buku tahunan sekolah Anda.';
+
+let timingDummyHash: Promise<string> | null = null;
+function getTimingDummyHash(): Promise<string> {
+  timingDummyHash ??= hashMemberPassword('satukelas-timing-dummy');
+  return timingDummyHash;
+}
 
 function getMemberSecret(): string {
   const secret = process.env.MEMBER_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET;
@@ -87,26 +97,20 @@ export async function authenticateMemberCredentials(
     const storedMembers = await getMembers();
     const stored = storedMembers.find((m) => m.email.toLowerCase() === normalizedEmail);
 
-    if (!stored) {
-      return {
-        success: false,
-        error: 'Akun member tidak terdaftar. Hubungi koordinator buku tahunan sekolah Anda.',
-      };
+    // Pesan kredensial salah sengaja sama untuk email tak terdaftar dan kata sandi salah
+    // agar tidak bisa dipakai menebak email member (enumerasi). Untuk email tak terdaftar
+    // tetap jalankan verifikasi hash tiruan supaya waktu respons tidak membedakannya.
+    const isValid = stored
+      ? await verifyMemberPassword(password, stored.password_hash)
+      : await verifyMemberPassword(password, await getTimingDummyHash()).then(() => false);
+
+    if (!stored || !isValid) {
+      return { success: false, error: INVALID_MEMBER_CREDENTIALS_MESSAGE };
     }
 
+    // Status nonaktif hanya diungkap setelah kata sandi terbukti benar.
     if (!stored.isActive) {
-      return {
-        success: false,
-        error: 'Akun Anda dinonaktifkan. Hubungi koordinator buku tahunan sekolah Anda.',
-      };
-    }
-
-    const isValid = await verifyMemberPassword(password, stored.password_hash);
-    if (!isValid) {
-      return {
-        success: false,
-        error: 'Kata sandi tidak sesuai. Silakan periksa kembali.',
-      };
+      return { success: false, error: INACTIVE_MEMBER_MESSAGE };
     }
 
     const memberSession: MemberSessionData = {

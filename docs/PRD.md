@@ -209,5 +209,9 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 - Seluruh rute dan modul FR-01 s/d FR-32 tersedia di kode. Unit test 1.207/1.207 lulus, typecheck dan build produksi lulus, lint 0 error.
 - Celah yang diketahui terhadap requirement (detail dan prioritas di [AUDIT_2026-11-16.md](AUDIT_2026-11-16.md)):
   - **FR-05/FR-07:** pengiriman form konsultasi belum memeriksa hasil insert Supabase, sehingga kegagalan bisa dilaporkan sebagai sukses; inbox leads menampilkan data contoh saat tabel kosong.
-  - **FR-14:** route upload gambar admin hanya menerima sesi admin lokal, belum sesi admin Supabase.
   - **KPI performa:** beranda produksi dirender dinamis tanpa cache (`Cache-Control: no-store`).
+- Perbaikan Sprint 1 (Security Auth, branch `claude/auth-hardening-98830b`):
+  - **FR-14:** route upload gambar admin kini memakai `getAdminIdentity()`, sehingga admin Supabase dan admin lokal sama-sama dapat mengunggah; tanpa sesi tetap 401 (audit #3).
+  - **FR-10 / login member:** login admin dan member dibatasi 5 percobaan gagal per 15 menit per kombinasi IP + email (in-memory, per proses; IP dari `X-Forwarded-For` paling kanan di belakang Traefik) (audit #2, bagian login).
+  - **Login member:** pesan untuk email tak terdaftar dan kata sandi salah disatukan; status akun nonaktif hanya muncul setelah kata sandi benar (audit #8).
+  - **Akun demo:** data akun demo berpassword dipindah ke modul server-only dan dikirim ke form hanya di development atau bila `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true`, sehingga tidak ada di bundle JavaScript client produksi (audit #5).

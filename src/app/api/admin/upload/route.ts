@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { isR2Storage, putR2Object, r2PublicUrl } from '@/lib/r2-storage';
 import { getSafeFileExtension } from '@/lib/media-upload';
-import { verifySessionToken } from '@/lib/auth';
+import { getAdminIdentity } from '@/lib/auth';
 import {
   detectImageBufferType,
   sanitizeUploadFileName,
@@ -15,8 +15,8 @@ import path from 'path';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const sessionCookie = req.cookies.get('satukelas_admin_session');
-  const session = verifySessionToken(sessionCookie?.value);
+  // Sama seperti route admin lain: menerima sesi Supabase (role admin/allowlist) maupun cookie admin lokal.
+  const session = await getAdminIdentity();
 
   if (!session) {
     return NextResponse.json({ error: 'Sesi admin tidak valid atau telah berakhir.' }, { status: 401 });
