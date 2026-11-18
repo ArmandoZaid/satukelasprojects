@@ -204,13 +204,14 @@ Dokumen ini mendefinisikan seluruh kebutuhan fungsional, non-fungsional, dan pen
 - **Deployment:** Container Docker `standalone` di Dokploy (Docker Swarm + Traefik) dari branch `main`, dengan Node.js 24 dan Next.js `16.4.6`. Lihat [DOKPLOY_DEPLOYMENT.md](DOKPLOY_DEPLOYMENT.md).
 - **Keandalan data:** Mode cloud bersifat fail-closed: kegagalan Supabase menghasilkan error, bukan fallback diam-diam ke data lokal atau sukses semu. Temuan yang belum memenuhi prinsip ini dicatat di [AUDIT_2026-11-16.md](AUDIT_2026-11-16.md).
 
-## 7. Status Implementasi (per 2026-11-16, commit `3735f71`)
+## 7. Status Implementasi (per 2026-11-18, Sprint 1 di-merge ke `dev`)
 
-- Seluruh rute dan modul FR-01 s/d FR-32 tersedia di kode. Unit test 1.207/1.207 lulus, typecheck dan build produksi lulus, lint 0 error.
-- Celah yang diketahui terhadap requirement (detail dan prioritas di [AUDIT_2026-11-16.md](AUDIT_2026-11-16.md)):
-  - **FR-05/FR-07:** pengiriman form konsultasi belum memeriksa hasil insert Supabase, sehingga kegagalan bisa dilaporkan sebagai sukses; inbox leads menampilkan data contoh saat tabel kosong.
-  - **KPI performa:** beranda produksi dirender dinamis tanpa cache (`Cache-Control: no-store`).
-- Perbaikan Sprint 1 (Security Auth, branch `claude/auth-hardening-98830b`):
+- Seluruh rute dan modul FR-01 s/d FR-32 tersedia di kode. Typecheck, lint (0 error), unit test, dan build produksi lulus; CI GitHub Actions menjalankan keempatnya di setiap push/PR ke `dev`, `dev-staging`, `main`.
+- Celah yang masih terbuka (detail dan prioritas di [AUDIT_2026-11-16.md](AUDIT_2026-11-16.md)):
+  - **KPI performa & SEO:** halaman publik dirender di browser dan seluruh situs `force-dynamic` tanpa cache; sedang dikerjakan di Sprint 2 SEO.
+- Perbaikan Sprint 1 (Backend Leads):
+  - **FR-05/FR-07:** form konsultasi dikirim ke `POST /api/leads` (validasi server, honeypot `website`, rate limit 5 kiriman/10 menit per IP, ID UUID dan `created_at` dibuat server). Mode cloud menyimpan lewat service client Supabase dan memeriksa `error`; gagal → HTTP 500 dan form menampilkan pesan "Formulir belum terkirim". Mode lokal menyimpan ke `.satukelas-data/leads.json`, tidak lagi ke `localStorage` pengunjung. Inbox admin memakai `GET/PATCH/DELETE /api/admin/leads[/id]`: tabel kosong → `[]` (bukan data contoh), kegagalan cloud → state error dengan tombol coba lagi. Migrasi `20261116_leads_server_insert_only.sql` (menghapus policy insert anonim) dijalankan **setelah** kode ini live di produksi.
+- Perbaikan Sprint 1 (Security Auth):
   - **FR-14:** route upload gambar admin kini memakai `getAdminIdentity()`, sehingga admin Supabase dan admin lokal sama-sama dapat mengunggah; tanpa sesi tetap 401 (audit #3).
   - **FR-10 / login member:** login admin dan member dibatasi 5 percobaan gagal per 15 menit per kombinasi IP + email (in-memory, per proses; IP dari `X-Forwarded-For` paling kanan di belakang Traefik) (audit #2, bagian login).
   - **Login member:** pesan untuk email tak terdaftar dan kata sandi salah disatukan; status akun nonaktif hanya muncul setelah kata sandi benar (audit #8).

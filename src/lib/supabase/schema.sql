@@ -204,9 +204,9 @@ CREATE POLICY "Public Read Homepage" ON public.homepage_content FOR SELECT USING
 DROP POLICY IF EXISTS "Public Read Logos" ON public.logos;
 CREATE POLICY "Public Read Logos" ON public.logos FOR SELECT USING (true);
 
--- Policy: Publik bisa mengirim form konsultasi (Leads)
+-- Leads: tidak ada policy insert publik. Form konsultasi disimpan oleh server
+-- (`POST /api/leads`) memakai service role; lihat migrasi 20261116_leads_server_insert_only.sql.
 DROP POLICY IF EXISTS "Public Insert Leads" ON public.leads;
-CREATE POLICY "Public Insert Leads" ON public.leads FOR INSERT WITH CHECK (true);
 
 -- Policy: Authenticated admin bisa mengelola semua data
 DROP POLICY IF EXISTS "Admin All Services" ON public.services;
