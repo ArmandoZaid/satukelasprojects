@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['./src/test/server-only.ts'],
-    exclude: [...defaultExclude, 'e2e/**', '**/e2e/**', 'apps/**'],
+    exclude: [...defaultExclude, 'e2e/**', '**/e2e/**', 'apps/**', '.claude/**'],
   },
   resolve: {
     alias: {

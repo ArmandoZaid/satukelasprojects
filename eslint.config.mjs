@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "src/lib/mindar/*.js",
+    // Worktree session Claude Code (salinan repo lain)
+    ".claude/**",
   ]),
 ]);
 

@@ -29,8 +29,10 @@ describe('lead rate limiter', () => {
 });
 
 describe('getLeadClientIp', () => {
-  it('prefers the first x-forwarded-for entry, then x-real-ip', () => {
-    expect(getLeadClientIp(new Headers({ 'x-forwarded-for': '203.0.113.5, 10.0.0.1' }))).toBe('203.0.113.5');
+  it('uses the proxy-written (rightmost) x-forwarded-for entry, then x-real-ip', () => {
+    expect(getLeadClientIp(new Headers({ 'x-forwarded-for': '203.0.113.5, 10.0.0.1' }))).toBe('10.0.0.1');
+    // Entri palsu di depan tidak mengubah kunci rate limit.
+    expect(getLeadClientIp(new Headers({ 'x-forwarded-for': '1.2.3.4, 198.51.100.9' }))).toBe('198.51.100.9');
     expect(getLeadClientIp(new Headers({ 'x-real-ip': '198.51.100.7' }))).toBe('198.51.100.7');
     expect(getLeadClientIp(new Headers())).toBe('unknown');
   });

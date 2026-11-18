@@ -1,4 +1,5 @@
 import 'server-only';
+import { getClientIpFromHeaders } from './rate-limit';
 
 /**
  * Rate limit in-memory khusus endpoint lead publik (`POST /api/leads`).
@@ -60,11 +61,11 @@ export function createLeadRateLimiter(options: {
 
 export const leadRateLimiter = createLeadRateLimiter(LEAD_RATE_LIMIT);
 
-/** IP klien dari header proxy (Traefik/Dokploy meneruskan `x-forwarded-for`). */
+/**
+ * IP klien dari header proxy. Memakai helper bersama login (entri `x-forwarded-for`
+ * paling kanan, ditulis Traefik) agar klien tidak bisa melewati batas dengan memalsukan
+ * entri pertama.
+ */
 export function getLeadClientIp(headers: Headers): string {
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  if (forwarded) return forwarded;
-  const realIp = headers.get('x-real-ip')?.trim();
-  if (realIp) return realIp;
-  return 'unknown';
+  return getClientIpFromHeaders(headers);
 }
