@@ -71,6 +71,8 @@ describe('services migration & schema privilege alignment', () => {
     expect(stagingInventorySection).toMatch(/WITH\s+RECURSIVE/i);
     expect(stagingInventorySection).toMatch(/pg_depend/i);
     expect(stagingInventorySection).toMatch(/pg_rewrite/i);
+    expect(stagingInventorySection).toMatch(/pg_proc/i);
+    expect(stagingInventorySection).toMatch(/touches_sensitive_routine/i);
     expect(stagingInventorySection).not.toMatch(/schemaname\s*=\s*'public'|nspname\s*=\s*'public'/i);
   });
 
@@ -118,6 +120,7 @@ describe('services migration & schema privilege alignment', () => {
 
       expect(section1Queries.length).toBe(2);
       expect(section3Queries.length).toBe(2);
+      expect(section3Queries[0]).toMatch(/pg_proc/i);
 
       // 1. Verify base table column privileges via staging query #1
       const grantsResult = await db.query<{ grantee: string; column_name: string }>(section1Queries[0]);
@@ -132,7 +135,8 @@ describe('services migration & schema privilege alignment', () => {
         auth_can_read_price: false,
       });
 
-      // 2. Seed leak & non-leak scenarios: column-level view grant, transitive alias views/matviews, and RPC wrappers
+      // 2. Seed leak & non-leak scenarios: column-level view grant, transitive alias views/matviews,
+      //    RPC wrappers, views/matviews depending on sensitive routines (and transitive descendants), plus negative control
       await db.exec(`
         CREATE SCHEMA private_analytics;
         REVOKE ALL ON SCHEMA private_analytics FROM PUBLIC, anon, authenticated;
@@ -191,6 +195,26 @@ describe('services migration & schema privilege alignment', () => {
         RETURNS text
         LANGUAGE sql
         AS $$ SELECT 'ok'::text; $$;
+
+        CREATE VIEW public.services_via_rpc_v AS
+          SELECT id, cost FROM public.get_catalog_via_rpc();
+        GRANT SELECT ON public.services_via_rpc_v TO anon;
+
+        CREATE VIEW public.services_via_admin_fn_v AS
+          SELECT public.admin_only_services_fn() AS max_price;
+        GRANT SELECT ON public.services_via_admin_fn_v TO anon;
+
+        CREATE VIEW public.services_via_rpc_chain_v AS
+          SELECT id, cost FROM public.services_via_rpc_v;
+        GRANT SELECT ON public.services_via_rpc_chain_v TO anon;
+
+        CREATE MATERIALIZED VIEW public.services_via_rpc_chain_mv AS
+          SELECT id, cost FROM public.services_via_rpc_chain_v;
+        GRANT SELECT ON public.services_via_rpc_chain_mv TO authenticated;
+
+        CREATE VIEW public.ping_public_v AS
+          SELECT public.ping_public() AS status;
+        GRANT SELECT ON public.ping_public_v TO anon;
       `);
 
       const viewResult = await db.query<{
@@ -198,6 +222,7 @@ describe('services migration & schema privilege alignment', () => {
         object_name: string;
         relkind: string;
         touches_starting_price_col: boolean;
+        touches_sensitive_routine: boolean;
         anon_can_select_starting_price: boolean;
         auth_can_select_starting_price: boolean;
         anon_readable_columns: string;
@@ -221,9 +246,10 @@ describe('services migration & schema privilege alignment', () => {
         anon_readable_columns: 'id',
       });
 
-      // Safe view without starting_price column
+      // Safe view without starting_price column and without sensitive routine dependency
       expect(viewByName.get('public.services_public_ok')).toMatchObject({
         touches_starting_price_col: false,
+        touches_sensitive_routine: false,
         anon_can_select_starting_price: false,
         auth_can_select_starting_price: false,
       });
@@ -242,6 +268,31 @@ describe('services migration & schema privilege alignment', () => {
         touches_starting_price_col: true,
         auth_readable_columns: expect.stringContaining('hidden_cost'),
       });
+
+      // Views/materialized views depending on sensitive routines (pg_depend -> pg_proc) and their transitive descendants
+      expect(viewByName.get('public.services_via_rpc_v')).toMatchObject({
+        relkind: 'v',
+        touches_sensitive_routine: true,
+        anon_readable_columns: expect.stringContaining('cost'),
+      });
+      expect(viewByName.get('public.services_via_admin_fn_v')).toMatchObject({
+        relkind: 'v',
+        touches_sensitive_routine: true,
+        anon_readable_columns: expect.stringContaining('max_price'),
+      });
+      expect(viewByName.get('public.services_via_rpc_chain_v')).toMatchObject({
+        relkind: 'v',
+        touches_sensitive_routine: true,
+        anon_readable_columns: expect.stringContaining('cost'),
+      });
+      expect(viewByName.get('public.services_via_rpc_chain_mv')).toMatchObject({
+        relkind: 'm',
+        touches_sensitive_routine: true,
+        auth_readable_columns: expect.stringContaining('cost'),
+      });
+
+      // Negative control: view calling non-sensitive ping_public() must not be flagged
+      expect(viewByName.get('public.ping_public_v')).toBeUndefined();
 
       const rpcResult = await db.query<{
         schema_name: string;
@@ -278,7 +329,7 @@ describe('services migration & schema privilege alignment', () => {
     } finally {
       await db.close();
     }
-  });
+  }, 15000);
 
   it('removes CREATE POLICY "Admin All Services" FOR ALL TO authenticated from schema.sql and setup-supabase/page.tsx', () => {
     for (const content of [schemaSql, setupPage]) {

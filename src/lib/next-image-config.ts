@@ -9,17 +9,56 @@ const BASE_REMOTE_IMAGE_PATTERNS: readonly RemoteImagePattern[] = [
   {
     protocol: 'https',
     hostname: 'images.unsplash.com',
+    port: '',
   },
   {
     protocol: 'https',
     hostname: '**.supabase.co',
+    port: '',
   },
   {
     protocol: 'https',
     hostname: 'encrypted-tbn0.gstatic.com',
+    port: '',
     pathname: '/images',
   },
 ];
+
+const GLOB_OR_INVALID_HOST_CHARS = /[*?{}[\]!,]/;
+const DNS_LABEL_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+function isPrivateR2Hostname(normalizedHostname: string): boolean {
+  return (
+    normalizedHostname === 'r2.cloudflarestorage.com' ||
+    normalizedHostname.endsWith('.r2.cloudflarestorage.com')
+  );
+}
+
+function isValidLiteralDnsHostname(hostname: string): boolean {
+  if (!hostname || hostname.length > 253 || GLOB_OR_INVALID_HOST_CHARS.test(hostname)) {
+    return false;
+  }
+
+  const labels = hostname.split('.');
+  if (labels.length < 2) {
+    return false;
+  }
+
+  if (labels.some((label) => label.length === 0 || label.length > 63 || !DNS_LABEL_REGEX.test(label))) {
+    return false;
+  }
+
+  // RFC 3696: top-level label must not be all-numeric (also rejects IPv4 literals such as 127.0.0.1).
+  if (/^\d+$/.test(labels[labels.length - 1])) {
+    return false;
+  }
+
+  return true;
+}
+
+function warnInvalidR2PublicBaseUrl(reason: string): void {
+  console.warn(`[next-image-config] Ignoring invalid R2_PUBLIC_BASE_URL: ${reason}`);
+}
 
 function parseR2PublicPattern(rawBaseUrl: string | undefined): RemoteImagePattern | null {
   const trimmed = rawBaseUrl?.trim();
@@ -27,30 +66,52 @@ function parseR2PublicPattern(rawBaseUrl: string | undefined): RemoteImagePatter
     return null;
   }
 
-  try {
-    const parsed = new URL(trimmed);
-    if (
-      parsed.protocol !== 'https:' ||
-      parsed.username ||
-      parsed.password ||
-      parsed.search ||
-      parsed.hash ||
-      parsed.pathname !== '/' ||
-      !parsed.hostname ||
-      parsed.hostname.includes('*') ||
-      parsed.hostname.endsWith('.r2.cloudflarestorage.com')
-    ) {
-      return null;
-    }
-
-    return {
-      protocol: 'https',
-      hostname: parsed.hostname.toLowerCase(),
-      ...(parsed.port ? { port: parsed.port } : {}),
-    };
-  } catch {
+  if (trimmed.includes('?') || trimmed.includes('#')) {
+    warnInvalidR2PublicBaseUrl('query strings and fragments are not allowed.');
     return null;
   }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    warnInvalidR2PublicBaseUrl('not a valid URL.');
+    return null;
+  }
+
+  if (
+    parsed.protocol !== 'https:' ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash ||
+    parsed.pathname !== '/' ||
+    !parsed.hostname
+  ) {
+    warnInvalidR2PublicBaseUrl('must be an https:// origin without credentials, path, query, or hash.');
+    return null;
+  }
+
+  const lowerHostname = parsed.hostname.toLowerCase();
+  const normalizedForDenylist = lowerHostname.replace(/\.+$/, '');
+
+  if (isPrivateR2Hostname(normalizedForDenylist)) {
+    warnInvalidR2PublicBaseUrl('private R2 API endpoints are not allowed.');
+    return null;
+  }
+
+  const normalizedHostname = lowerHostname.endsWith('.') ? lowerHostname.slice(0, -1) : lowerHostname;
+
+  if (!isValidLiteralDnsHostname(normalizedHostname)) {
+    warnInvalidR2PublicBaseUrl('hostname must be a valid literal DNS domain name.');
+    return null;
+  }
+
+  return {
+    protocol: 'https',
+    hostname: normalizedHostname,
+    port: parsed.port,
+  };
 }
 
 export function getRemoteImagePatterns(
