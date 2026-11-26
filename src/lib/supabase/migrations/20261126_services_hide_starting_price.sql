@@ -24,6 +24,10 @@
 --    Jika migrasi dijalankan sebelum aplikasi dideploy, `select('*')` pada kode lama akan gagal
 --    dengan error PostgreSQL `42501 permission denied for table services`.
 
+BEGIN;
+
+DROP POLICY IF EXISTS "Admin All Services" ON public.services;
+
 REVOKE ALL ON TABLE public.services FROM PUBLIC;
 REVOKE ALL ON TABLE public.services FROM anon;
 REVOKE ALL ON TABLE public.services FROM authenticated;
@@ -49,3 +53,31 @@ GRANT SELECT (
 ) ON TABLE public.services TO anon, authenticated;
 
 GRANT ALL ON TABLE public.services TO service_role;
+
+-- Verifikasi Staging (jalankan manual di SQL Editor staging setelah migrasi):
+-- 1. Cek privilege kolom efektif untuk `anon` dan `authenticated`:
+--    SELECT grantee, column_name, privilege_type
+--    FROM information_schema.role_column_grants
+--    WHERE table_schema = 'public' AND table_name = 'services'
+--      AND grantee IN ('anon', 'authenticated')
+--    ORDER BY grantee, column_name;
+--    SELECT has_column_privilege('anon', 'public.services', 'starting_price', 'SELECT') AS anon_can_read_price,
+--           has_column_privilege('authenticated', 'public.services', 'starting_price', 'SELECT') AS auth_can_read_price;
+--    -- Harapan: keduanya `false`, dan tidak ada baris `starting_price` di `role_column_grants`.
+--
+-- 2. Cek perilaku PostgREST langsung dengan anon key / JWT authenticated:
+--    - `GET /rest/v1/services?select=*` -> HTTP 401/403 `42501 permission denied for table services`
+--    - `GET /rest/v1/services?select=starting_price` -> HTTP 401/403 `42501 permission denied for table services`
+--    - `GET /rest/v1/services?select=id,slug,title` -> HTTP 200 tanpa field `starting_price`
+--
+-- 3. Cek view dan RPC agar tidak ada kebocoran tidak langsung kolom `starting_price`:
+--    SELECT schemaname, viewname, definition
+--    FROM pg_views
+--    WHERE schemaname = 'public' AND definition ILIKE '%services%';
+--    SELECT n.nspname, p.proname, pg_get_functiondef(p.oid)
+--    FROM pg_proc p
+--    JOIN pg_namespace n ON n.oid = p.pronamespace
+--    WHERE n.nspname = 'public' AND pg_get_functiondef(p.oid) ILIKE '%services%';
+
+COMMIT;
+

@@ -329,4 +329,17 @@ describe('admin portfolio content API', () => {
     expect(mocks.readLocal).not.toHaveBeenCalled();
     expect(mocks.writeLocal).not.toHaveBeenCalled();
   });
+
+  it('rejects services resource with 404 in both cloud and local mode', async () => {
+    for (const cloud of [true, false]) {
+      mocks.configured.mockReturnValue(cloud);
+      const get = await GET(request('services'), context('services'));
+      const put = await PUT(request('services', 'PUT', []), context('services'));
+      const del = await route.DELETE(request('services', 'DELETE', { id: 'srv-1' }), context('services'));
+      expect([get.status, put.status, del.status]).toEqual([404, 404, 404]);
+    }
+    expect(mocks.client).not.toHaveBeenCalled();
+    expect(mocks.readLocal).not.toHaveBeenCalled();
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+  });
 });

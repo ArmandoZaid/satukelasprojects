@@ -198,7 +198,6 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     icon_name: 'BookOpen',
     badge: 'Layanan Utama & Paling Populer',
     image_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 250000,
     featured: true,
     features: [
       'Fitur Augmented Reality (AR Scan Foto & Video Kenangan)',
@@ -221,7 +220,6 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     icon_name: 'Video',
     badge: 'Rekomendasi Akreditasi',
     image_url: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 7500000,
     featured: true,
     features: [
       'Peralatan Cinema 4K & Drone Pilot Tersertifikasi',
@@ -243,7 +241,6 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     icon_name: 'Film',
     badge: 'Dokumentasi Sinematik',
     image_url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 4500000,
     featured: true,
     features: [
       'Dokumentasi Dinamis Pensi, Wisuda, Study Tour & Reuni Angkatan',
@@ -265,7 +262,6 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     icon_name: 'Radio',
     badge: 'Broadcast Quality',
     image_url: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 5500000,
     featured: false,
     features: [
       'Siaran Langsung Multi-Kamera (3-4 Kamera Broadcast) Full HD',
@@ -287,7 +283,6 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     icon_name: 'Sparkles',
     badge: 'Pertumbuhan Sekolah',
     image_url: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 3500000,
     featured: false,
     features: [
       'Strategi Konten Media Sosial Sekolah Terjadwal',
@@ -309,7 +304,6 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     icon_name: 'Package',
     badge: 'Mitra Resmi Pengadaan',
     image_url: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 500000,
     featured: false,
     features: [
       'Buku Pelajaran Kurikulum Nasional & Pengadaan Buku Perpustakaan',
@@ -331,7 +325,6 @@ export const INITIAL_SERVICES: ServiceItem[] = [
     icon_name: 'Camera',
     badge: 'Interaktif & Instan',
     image_url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1200&auto=format&fit=crop',
-    starting_price: 2500000,
     featured: false,
     features: [
       'Studio Photo Booth Interaktif untuk Pensi, Pameran & Wisuda',

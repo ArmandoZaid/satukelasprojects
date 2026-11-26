@@ -81,7 +81,7 @@ async function revalidatePublicPagesAfter(saved: boolean): Promise<boolean> {
   return saved;
 }
 
-async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', fallback: T): Promise<T> {
+async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', fallback: T): Promise<T> {
   if (typeof window === 'undefined') {
     try {
       const { readLocalContent } = await import('./local-content-store');
@@ -99,7 +99,7 @@ async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'serv
   }
 }
 
-async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'services' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', data: T): Promise<boolean> {
+async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', data: T): Promise<boolean> {
   if (typeof window === 'undefined') {
     if ((resource === 'portfolio' || resource === 'portfolio_categories' || resource === 'homepage') && isSupabaseConfigured()) return false;
     try {
@@ -219,15 +219,13 @@ export async function saveSiteSettings(settings: SiteSettings): Promise<boolean>
 export async function getServices(): Promise<ServiceItem[]> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('services')
-        .select(PUBLIC_SERVICE_SELECT)
-        .order('created_at', { ascending: true });
-      if (!error && data && data.length > 0) {
-        return data.map(toPublicService) as ServiceItem[];
-      }
-    }
+    if (!supabase) throw new Error('Layanan gagal dibaca.');
+    const { data, error } = await supabase
+      .from('services')
+      .select(PUBLIC_SERVICE_SELECT)
+      .order('created_at', { ascending: true });
+    if (error || !data) throw new Error('Layanan gagal dibaca.');
+    return data.map(toPublicService) as ServiceItem[];
   }
 
   if (typeof window !== 'undefined') {
@@ -305,27 +303,25 @@ export async function addServiceItem(item: Omit<ServiceItem, 'id'>): Promise<Ser
 }
 
 export async function updateServiceItem(id: string, updates: Partial<ServiceItem>): Promise<boolean> {
-  try {
-    const response = await fetch(`/api/admin/services/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updates),
-    });
-    return response.ok;
-  } catch {
-    return false;
+  const response = await fetch(`/api/admin/services/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Layanan gagal disimpan.'));
   }
+  return true;
 }
 
 export async function deleteServiceItem(id: string): Promise<boolean> {
-  try {
-    const response = await fetch(`/api/admin/services/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-    return response.ok;
-  } catch {
-    return false;
+  const response = await fetch(`/api/admin/services/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Layanan gagal dihapus.'));
   }
+  return true;
 }
 
 // -------------------------------------------------------------

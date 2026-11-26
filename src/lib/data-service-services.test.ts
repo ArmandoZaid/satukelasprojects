@@ -103,31 +103,69 @@ describe('public service helpers in data-service', () => {
     expect(found).toBeDefined();
     expect(found).not.toHaveProperty('starting_price');
   });
+
+  it('fails closed in cloud mode when Supabase client is null without calling /api/services or localStorage', async () => {
+    mocks.configured.mockReturnValue(true);
+    mocks.client.mockReturnValue(null);
+
+    await expect(dataService.getServices()).rejects.toThrow();
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(localStorage.getItem).not.toHaveBeenCalled();
+  });
+
+  it('fails closed in cloud mode when Supabase query errors without falling back to /api/services, localStorage, or INITIAL_SERVICES', async () => {
+    mocks.configured.mockReturnValue(true);
+    const order = vi.fn().mockResolvedValue({ data: null, error: { message: 'permission denied' } });
+    const select = vi.fn().mockReturnValue({ order });
+    mocks.from.mockReturnValue({ select });
+
+    await expect(dataService.getServices()).rejects.toThrow();
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(localStorage.getItem).not.toHaveBeenCalled();
+  });
+
+  it('returns [] in cloud mode when services table is empty without falling back to /api/services, localStorage, or INITIAL_SERVICES', async () => {
+    mocks.configured.mockReturnValue(true);
+    const order = vi.fn().mockResolvedValue({ data: [], error: null });
+    const select = vi.fn().mockReturnValue({ order });
+    mocks.from.mockReturnValue({ select });
+
+    const services = await dataService.getServices();
+    expect(services).toEqual([]);
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(localStorage.getItem).not.toHaveBeenCalled();
+  });
 });
+
+import { getAdminServicesWithDefaults } from './admin-services-client';
 
 describe('admin service helpers in data-service', () => {
   it('getAdminServices fetches full services including starting_price from /api/admin/services', async () => {
-    mocks.fetch.mockResolvedValue(json(INITIAL_SERVICES));
+    const adminFixture = [{ ...INITIAL_SERVICES[0], starting_price: 250000 }];
+    mocks.fetch.mockResolvedValue(json(adminFixture));
 
-    const getAdminServices = (dataService as Record<string, unknown>).getAdminServices as
-      | (() => Promise<typeof INITIAL_SERVICES>)
-      | undefined;
-    expect(typeof getAdminServices).toBe('function');
-
-    const result = await getAdminServices!();
+    const result = await dataService.getAdminServices();
     expect(mocks.fetch).toHaveBeenCalledWith('/api/admin/services', { cache: 'no-store' });
-    expect(result[0].starting_price).toBe(INITIAL_SERVICES[0].starting_price);
+    expect(result[0].starting_price).toBe(250000);
+    expect(mocks.client).not.toHaveBeenCalled();
+  });
+
+  it('getAdminServicesWithDefaults fetches services and server default starting_price', async () => {
+    const payload = {
+      services: [{ ...INITIAL_SERVICES[0], starting_price: 250000 }],
+      defaults: { starting_price: 150000 },
+    };
+    mocks.fetch.mockResolvedValue(json(payload));
+
+    const result = await getAdminServicesWithDefaults();
+    expect(mocks.fetch).toHaveBeenCalledWith('/api/admin/services?include=defaults', { cache: 'no-store' });
+    expect(result).toEqual(payload);
     expect(mocks.client).not.toHaveBeenCalled();
   });
 
   it('getAdminServices throws when the admin API rejects instead of falling back to mock data', async () => {
     mocks.fetch.mockResolvedValue(json({ error: 'Sesi admin tidak valid.' }, 401));
-    const getAdminServices = (dataService as Record<string, unknown>).getAdminServices as
-      | (() => Promise<typeof INITIAL_SERVICES>)
-      | undefined;
-    expect(typeof getAdminServices).toBe('function');
-
-    await expect(getAdminServices!()).rejects.toThrow('Sesi admin tidak valid.');
+    await expect(dataService.getAdminServices()).rejects.toThrow('Sesi admin tidak valid.');
   });
 
   it('addServiceItem, updateServiceItem, deleteServiceItem, and saveServices go through /api/admin/services with starting_price', async () => {
@@ -171,5 +209,19 @@ describe('admin service helpers in data-service', () => {
 
     expect(mocks.client).not.toHaveBeenCalled();
     expect(storage.has('satukelas_services')).toBe(false);
+  });
+
+  it('updateServiceItem forwards API error messages instead of returning false', async () => {
+    mocks.fetch.mockResolvedValue(json({ error: 'URL gambar tidak valid.' }, 400));
+
+    await expect(
+      dataService.updateServiceItem('srv-1', { image_url: 'javascript:alert(1)' }),
+    ).rejects.toThrow('URL gambar tidak valid.');
+  });
+
+  it('deleteServiceItem forwards API error messages instead of returning false', async () => {
+    mocks.fetch.mockResolvedValue(json({ error: 'Layanan tidak ditemukan.' }, 404));
+
+    await expect(dataService.deleteServiceItem('missing')).rejects.toThrow('Layanan tidak ditemukan.');
   });
 });

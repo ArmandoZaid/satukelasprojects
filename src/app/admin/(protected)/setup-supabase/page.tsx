@@ -229,10 +229,8 @@ CREATE POLICY "Public Read Logos" ON public.logos FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Public Insert Leads" ON public.leads;
 
 -- Policy: Authenticated admin bisa mengelola semua data (service_role atau admin role)
+-- Services: seluruh mutasi & baca starting_price dilakukan server (/api/admin/services/**) via service_role.
 DROP POLICY IF EXISTS "Admin All Services" ON public.services;
-CREATE POLICY "Admin All Services" ON public.services FOR ALL TO authenticated
-  USING ((auth.jwt()->>'role')::text = 'service_role' OR (auth.jwt()->'app_metadata'->>'role')::text = 'admin')
-  WITH CHECK ((auth.jwt()->>'role')::text = 'service_role' OR (auth.jwt()->'app_metadata'->>'role')::text = 'admin');
 
 DROP POLICY IF EXISTS "Admin All Portfolio" ON public.portfolio;
 CREATE POLICY "Admin All Portfolio" ON public.portfolio FOR ALL TO authenticated

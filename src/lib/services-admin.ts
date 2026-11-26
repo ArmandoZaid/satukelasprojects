@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { ServiceItem } from '@/types';
-import { INITIAL_SERVICES } from './data/mock-data';
+import { SEED_SERVICES } from './data/services-seed';
 import { readLocalContent, writeLocalContent } from './local-content-store';
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
@@ -39,6 +39,37 @@ function normalizeOptionalString(value: unknown, label: string): string | undefi
   if (value === undefined || value === null) return undefined;
   if (typeof value !== 'string') throw new ServiceAdminError(`${label} harus berupa teks.`);
   return value.trim();
+}
+
+function validateServiceUrl(value: string, label: string): string {
+  if (!value) return '';
+  if (/[\\\x00-\x1f\x7f]/.test(value) || value.startsWith('//')) {
+    throw new ServiceAdminError(`${label} harus berupa URL http(s) atau path relatif yang diawali '/'.`);
+  }
+  if (value.startsWith('/')) {
+    const pathname = value.split(/[?#]/)[0];
+    if (pathname.split('/').includes('..')) {
+      throw new ServiceAdminError(`${label} harus berupa URL http(s) atau path relatif yang diawali '/'.`);
+    }
+    try {
+      const parsed = new URL(value, 'https://assets.invalid');
+      if (parsed.origin === 'https://assets.invalid' && parsed.pathname.startsWith('/') && !parsed.pathname.startsWith('//')) {
+        return value;
+      }
+    } catch {
+      // Jatuh ke error di bawah.
+    }
+    throw new ServiceAdminError(`${label} harus berupa URL http(s) atau path relatif yang diawali '/'.`);
+  }
+  try {
+    const parsed = new URL(value);
+    if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password && parsed.hostname) {
+      return value;
+    }
+  } catch {
+    // Jatuh ke error di bawah.
+  }
+  throw new ServiceAdminError(`${label} harus berupa URL http(s) atau path relatif yang diawali '/'.`);
 }
 
 function normalizePrice(value: unknown, defaultZero: boolean): number | undefined {
@@ -79,7 +110,8 @@ function normalizeServicePayload(input: unknown, options: { requireId: boolean }
   const tagline = typeof input.tagline === 'string' ? input.tagline.trim() : '';
   const description = typeof input.description === 'string' ? input.description.trim() : '';
   const icon_name = typeof input.icon_name === 'string' && input.icon_name.trim() ? input.icon_name.trim() : 'Sparkles';
-  const image_url = typeof input.image_url === 'string' ? input.image_url.trim() : '';
+  const rawImageUrl = normalizeOptionalString(input.image_url, 'URL gambar');
+  const image_url = rawImageUrl === undefined ? '' : validateServiceUrl(rawImageUrl, 'URL gambar');
   const starting_price = normalizePrice(input.starting_price, true) ?? 0;
   const featured = typeof input.featured === 'boolean' ? input.featured : false;
   const features = normalizeFeatures(input.features, []);
@@ -87,8 +119,10 @@ function normalizeServicePayload(input: unknown, options: { requireId: boolean }
   const seo_title = normalizeOptionalString(input.seo_title, 'SEO title');
   const seo_description = normalizeOptionalString(input.seo_description, 'SEO description');
   const seo_keywords = normalizeOptionalString(input.seo_keywords, 'SEO keywords');
-  const seo_canonical_url = normalizeOptionalString(input.seo_canonical_url, 'SEO canonical URL');
-  const seo_image = normalizeOptionalString(input.seo_image, 'SEO image');
+  const rawCanonical = normalizeOptionalString(input.seo_canonical_url, 'SEO canonical URL');
+  const seo_canonical_url = rawCanonical === undefined ? undefined : validateServiceUrl(rawCanonical, 'SEO canonical URL');
+  const rawSeoImage = normalizeOptionalString(input.seo_image, 'SEO image');
+  const seo_image = rawSeoImage === undefined ? undefined : validateServiceUrl(rawSeoImage, 'SEO image');
   const seo_no_index =
     input.seo_no_index === undefined
       ? undefined
@@ -157,7 +191,7 @@ function normalizeServiceUpdates(input: unknown): Partial<ServiceItem> {
 
   if ('image_url' in input) {
     if (typeof input.image_url !== 'string') throw new ServiceAdminError('URL gambar harus berupa teks.');
-    updates.image_url = input.image_url.trim();
+    updates.image_url = validateServiceUrl(input.image_url.trim(), 'URL gambar');
   }
 
   if ('starting_price' in input) {
@@ -178,11 +212,19 @@ function normalizeServiceUpdates(input: unknown): Partial<ServiceItem> {
     ['seo_title', 'SEO title'],
     ['seo_description', 'SEO description'],
     ['seo_keywords', 'SEO keywords'],
+  ] as const) {
+    if (key in input) {
+      updates[key] = normalizeOptionalString(input[key], label);
+    }
+  }
+
+  for (const [key, label] of [
     ['seo_canonical_url', 'SEO canonical URL'],
     ['seo_image', 'SEO image'],
   ] as const) {
     if (key in input) {
-      updates[key] = normalizeOptionalString(input[key], label);
+      const normalized = normalizeOptionalString(input[key], label);
+      updates[key] = normalized === undefined ? undefined : validateServiceUrl(normalized, label);
     }
   }
 
@@ -201,7 +243,7 @@ function normalizeServiceUpdates(input: unknown): Partial<ServiceItem> {
 }
 
 async function readLocalServices(): Promise<ServiceItem[]> {
-  const services = await readLocalContent<ServiceItem[] | null>('services', INITIAL_SERVICES);
+  const services = await readLocalContent<ServiceItem[] | null>('services', SEED_SERVICES);
   if (!Array.isArray(services)) throw new Error('Data layanan lokal tidak valid.');
   return services;
 }

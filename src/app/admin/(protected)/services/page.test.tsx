@@ -5,7 +5,7 @@ import { INITIAL_SERVICES } from '@/lib/data/mock-data';
 import AdminServicesPage from './page';
 
 const mocks = vi.hoisted(() => ({
-  getAdminServices: vi.fn(),
+  getAdminServicesWithDefaults: vi.fn(),
   addServiceItem: vi.fn(),
   updateServiceItem: vi.fn(),
   deleteServiceItem: vi.fn(),
@@ -14,10 +14,13 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/data-service', () => ({
-  getAdminServices: mocks.getAdminServices,
   addServiceItem: mocks.addServiceItem,
   updateServiceItem: mocks.updateServiceItem,
   deleteServiceItem: mocks.deleteServiceItem,
+}));
+
+vi.mock('@/lib/admin-services-client', () => ({
+  getAdminServicesWithDefaults: mocks.getAdminServicesWithDefaults,
 }));
 
 vi.mock('@/components/admin/AdminFeedback', () => ({
@@ -28,22 +31,31 @@ vi.mock('@/components/visual/CharacterPerson', () => ({ CharacterPerson: () => n
 vi.mock('@/components/admin/SeoFieldsEditor', () => ({ SeoFieldsEditor: () => null }));
 vi.mock('@/components/admin/AdminImageInput', () => ({ AdminImageInput: () => null }));
 
+const ADMIN_SERVICE_FIXTURE = { ...INITIAL_SERVICES[0], starting_price: 250000 };
+
 afterEach(cleanup);
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.getAdminServices.mockResolvedValue([INITIAL_SERVICES[0]]);
+  mocks.getAdminServicesWithDefaults.mockResolvedValue({
+    services: [ADMIN_SERVICE_FIXTURE],
+    defaults: { starting_price: 175000 },
+  });
   mocks.updateServiceItem.mockResolvedValue(true);
-  mocks.addServiceItem.mockResolvedValue({ ...INITIAL_SERVICES[0], id: 'srv-created' });
+  mocks.addServiceItem.mockResolvedValue({ ...ADMIN_SERVICE_FIXTURE, id: 'srv-created' });
   mocks.deleteServiceItem.mockResolvedValue(true);
 });
 
 describe('AdminServicesPage starting_price management', () => {
-  it('loads services with starting_price via getAdminServices and lets admin edit starting_price', async () => {
+  it('loads services and default starting_price from server and lets admin edit starting_price', async () => {
     render(<AdminServicesPage />);
 
-    await screen.findByText(INITIAL_SERVICES[0].title);
-    expect(mocks.getAdminServices).toHaveBeenCalled();
+    await screen.findByText(ADMIN_SERVICE_FIXTURE.title);
+    expect(mocks.getAdminServicesWithDefaults).toHaveBeenCalled();
     expect(screen.getByText(/250\.000/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Tambah Paket Layanan/i }));
+    expect((screen.getByDisplayValue('175000') as HTMLInputElement).value).toBe('175000');
+    fireEvent.click(screen.getByRole('button', { name: /Batal/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /Edit Layanan/i }));
 
@@ -53,9 +65,37 @@ describe('AdminServicesPage starting_price management', () => {
 
     await waitFor(() =>
       expect(mocks.updateServiceItem).toHaveBeenCalledWith(
-        INITIAL_SERVICES[0].id,
+        ADMIN_SERVICE_FIXTURE.id,
         expect.objectContaining({ starting_price: 350000 }),
       ),
+    );
+  });
+
+  it('displays API error messages when updateServiceItem or deleteServiceItem rejects', async () => {
+    mocks.updateServiceItem.mockRejectedValue(new Error('URL gambar harus berupa http(s) atau path relatif.'));
+    mocks.deleteServiceItem.mockRejectedValue(new Error('Layanan tidak ditemukan di database.'));
+    vi.stubGlobal('confirm', vi.fn(() => true));
+
+    render(<AdminServicesPage />);
+    await screen.findByText(ADMIN_SERVICE_FIXTURE.title);
+
+    fireEvent.click(screen.getByRole('button', { name: /Edit Layanan/i }));
+    const priceInput = screen.getByDisplayValue('250000') as HTMLInputElement;
+    fireEvent.submit(priceInput.closest('form')!);
+
+    await waitFor(() =>
+      expect(mocks.error).toHaveBeenCalledWith({
+        title: 'Layanan gagal disimpan',
+        message: 'URL gambar harus berupa http(s) atau path relatif.',
+      }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Hapus$/i }));
+    await waitFor(() =>
+      expect(mocks.error).toHaveBeenCalledWith({
+        title: 'Layanan gagal dihapus',
+        message: 'Layanan tidak ditemukan di database.',
+      }),
     );
   });
 });

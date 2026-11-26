@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
+import { DEFAULT_SERVICE_STARTING_PRICE } from '@/lib/data/services-seed';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
 import {
   createAdminService,
@@ -20,13 +21,20 @@ function errorResponse(error: unknown, fallback: string) {
   return NextResponse.json({ error: fallback }, { status: 500 });
 }
 
-export async function GET() {
+export async function GET(req?: NextRequest) {
   if (!(await getAdminIdentity())) {
     return NextResponse.json(UNAUTHORIZED, { status: 401 });
   }
 
   try {
-    return NextResponse.json(await listAdminServices(), {
+    const services = await listAdminServices();
+    if (req?.nextUrl?.searchParams.get('include') === 'defaults') {
+      return NextResponse.json(
+        { services, defaults: { starting_price: DEFAULT_SERVICE_STARTING_PRICE } },
+        { headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    return NextResponse.json(services, {
       headers: { 'Cache-Control': 'no-store' },
     });
   } catch (error) {
