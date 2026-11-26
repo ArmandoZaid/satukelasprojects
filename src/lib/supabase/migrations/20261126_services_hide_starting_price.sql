@@ -70,14 +70,56 @@ GRANT ALL ON TABLE public.services TO service_role;
 --    - `GET /rest/v1/services?select=starting_price` -> HTTP 401/403 `42501 permission denied for table services`
 --    - `GET /rest/v1/services?select=id,slug,title` -> HTTP 200 tanpa field `starting_price`
 --
--- 3. Cek view dan RPC agar tidak ada kebocoran tidak langsung kolom `starting_price`:
---    SELECT schemaname, viewname, definition
---    FROM pg_views
---    WHERE schemaname = 'public' AND definition ILIKE '%services%';
---    SELECT n.nspname, p.proname, pg_get_functiondef(p.oid)
---    FROM pg_proc p
---    JOIN pg_namespace n ON n.oid = p.pronamespace
---    WHERE n.nspname = 'public' AND pg_get_functiondef(p.oid) ILIKE '%services%';
+-- 3. Cek view, materialized view, dan RPC di seluruh schema non-sistem / terekspos PostgREST
+--    (termasuk `public` dan schema lain pada `pgrst.db_schemas`, cek daftar aktif di
+--    Dashboard -> API -> Exposed schemas atau `pg_db_role_setting` untuk role `authenticator`)
+--    agar tidak ada kebocoran tidak langsung kolom `starting_price`, beserta privilege efektifnya:
+--    WITH view_inventory AS (
+--      SELECT n.nspname AS schema_name,
+--             c.relname AS object_name,
+--             c.relkind,
+--             c.reloptions,
+--             has_schema_privilege('anon', n.oid, 'USAGE') AS anon_schema_usage,
+--             has_schema_privilege('authenticated', n.oid, 'USAGE') AS auth_schema_usage,
+--             has_table_privilege('anon', c.oid, 'SELECT') AS anon_can_select,
+--             has_table_privilege('authenticated', c.oid, 'SELECT') AS auth_can_select,
+--             pg_get_viewdef(c.oid, true) AS definition
+--      FROM pg_class c
+--      JOIN pg_namespace n ON n.oid = c.relnamespace
+--      WHERE c.relkind IN ('v', 'm')
+--        AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+--        AND n.nspname NOT LIKE 'pg_toast%'
+--        AND n.nspname NOT LIKE 'pg_temp%'
+--    )
+--    SELECT *
+--    FROM view_inventory
+--    WHERE definition ILIKE '%services%'
+--    ORDER BY schema_name, object_name;
+--
+--    WITH routine_inventory AS (
+--      SELECT n.nspname AS schema_name,
+--             p.proname AS object_name,
+--             p.prokind,
+--             p.prosecdef AS is_security_definer,
+--             has_schema_privilege('anon', n.oid, 'USAGE') AS anon_schema_usage,
+--             has_schema_privilege('authenticated', n.oid, 'USAGE') AS auth_schema_usage,
+--             has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_execute,
+--             has_function_privilege('authenticated', p.oid, 'EXECUTE') AS auth_can_execute,
+--             CASE
+--               WHEN p.prokind IN ('f', 'p') THEN pg_get_functiondef(p.oid)
+--               ELSE NULL
+--             END AS definition
+--      FROM pg_proc p
+--      JOIN pg_namespace n ON n.oid = p.pronamespace
+--      WHERE p.prokind IN ('f', 'p')
+--        AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+--        AND n.nspname NOT LIKE 'pg_toast%'
+--        AND n.nspname NOT LIKE 'pg_temp%'
+--    )
+--    SELECT *
+--    FROM routine_inventory
+--    WHERE definition ILIKE '%services%'
+--    ORDER BY schema_name, object_name;
 
 COMMIT;
 

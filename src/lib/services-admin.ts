@@ -3,6 +3,7 @@ import 'server-only';
 import type { ServiceItem } from '@/types';
 import { SEED_SERVICES } from './data/services-seed';
 import { readLocalContent, writeLocalContent } from './local-content-store';
+import { isAllowedRemoteImageUrl } from './next-image-config';
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 
@@ -72,6 +73,25 @@ function validateServiceUrl(value: string, label: string): string {
   throw new ServiceAdminError(`${label} harus berupa URL http(s) atau path relatif yang diawali '/'.`);
 }
 
+function validateServiceImageUrl(value: string, label: string): string {
+  const normalized = validateServiceUrl(value, label);
+  if (!normalized) return '';
+  if (normalized.startsWith('/')) {
+    const parsed = new URL(normalized, 'https://assets.invalid');
+    if (parsed.search || parsed.hash) {
+      throw new ServiceAdminError(`${label} lokal tidak boleh menyertakan query string atau fragment.`);
+    }
+    return normalized;
+  }
+  const parsed = new URL(normalized);
+  if (!isAllowedRemoteImageUrl(parsed)) {
+    throw new ServiceAdminError(
+      `${label} harus berasal dari domain, protokol, dan path gambar yang diizinkan atau path lokal yang diawali '/'.`,
+    );
+  }
+  return normalized;
+}
+
 function normalizePrice(value: unknown, defaultZero: boolean): number | undefined {
   if (value === undefined || value === null || value === '') {
     return defaultZero ? 0 : undefined;
@@ -111,7 +131,7 @@ function normalizeServicePayload(input: unknown, options: { requireId: boolean }
   const description = typeof input.description === 'string' ? input.description.trim() : '';
   const icon_name = typeof input.icon_name === 'string' && input.icon_name.trim() ? input.icon_name.trim() : 'Sparkles';
   const rawImageUrl = normalizeOptionalString(input.image_url, 'URL gambar');
-  const image_url = rawImageUrl === undefined ? '' : validateServiceUrl(rawImageUrl, 'URL gambar');
+  const image_url = rawImageUrl === undefined ? '' : validateServiceImageUrl(rawImageUrl, 'URL gambar');
   const starting_price = normalizePrice(input.starting_price, true) ?? 0;
   const featured = typeof input.featured === 'boolean' ? input.featured : false;
   const features = normalizeFeatures(input.features, []);
@@ -191,7 +211,7 @@ function normalizeServiceUpdates(input: unknown): Partial<ServiceItem> {
 
   if ('image_url' in input) {
     if (typeof input.image_url !== 'string') throw new ServiceAdminError('URL gambar harus berupa teks.');
-    updates.image_url = validateServiceUrl(input.image_url.trim(), 'URL gambar');
+    updates.image_url = validateServiceImageUrl(input.image_url.trim(), 'URL gambar');
   }
 
   if ('starting_price' in input) {

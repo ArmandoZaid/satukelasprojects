@@ -264,7 +264,7 @@ describe('/api/admin/services', () => {
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
-  it('accepts safe http(s) URLs and safe root-relative paths for image_url, seo_image, and seo_canonical_url', async () => {
+  it('accepts safe http(s) URLs and safe root-relative paths for image_url (matching remotePatterns), seo_image, and seo_canonical_url', async () => {
     const select = vi.fn().mockResolvedValue({ data: [{ id: 'srv-1' }], error: null });
     const eq = vi.fn().mockReturnValue({ select });
     mocks.from.mockReturnValue({ update: vi.fn().mockReturnValue({ eq }) });
@@ -272,13 +272,72 @@ describe('/api/admin/services', () => {
     const res = await PATCH(
       req('http://localhost/api/admin/services/srv-1', 'PATCH', {
         image_url: '/uploads/r2/yearbook-cover.webp',
-        seo_image: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=1200',
+        seo_image: 'https://cdn.example.com/custom-og-banner.png',
         seo_canonical_url: 'https://yearbooksurabaya.com/services/yearbook-berteknologi-ar',
       }),
       idContext('srv-1'),
     );
     expect(res.status).toBe(200);
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/', 'layout');
+  });
+
+  it.each([
+    'https://images.unsplash.com/photo-1544717305-2782549b5136?w=1200',
+    'https://demo-project.supabase.co/storage/v1/object/public/satukelas-media/cover.webp',
+    'https://nested.demo-project.supabase.co/storage/v1/object/public/satukelas-media/cover.webp',
+    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTest123',
+    '/uploads/r2/yearbook-cover.webp',
+    '',
+  ])('accepts allowed image_url matching remotePatterns or safe root-relative path (%s)', async (goodImageUrl) => {
+    const select = vi.fn().mockResolvedValue({ data: [{ id: 'srv-1' }], error: null });
+    const eq = vi.fn().mockReturnValue({ select });
+    mocks.from.mockReturnValue({ update: vi.fn().mockReturnValue({ eq }) });
+
+    const res = await PATCH(
+      req('http://localhost/api/admin/services/srv-1', 'PATCH', { image_url: goodImageUrl }),
+      idContext('srv-1'),
+    );
+    expect(res.status).toBe(200);
+  });
+
+  it.each([
+    // Host di luar remotePatterns
+    'https://evil.example.com/image.png',
+    'https://supabase.co/storage/v1/object/public/satukelas-media/cover.webp',
+    'https://evil-supabase.co/storage/v1/object/public/satukelas-media/cover.webp',
+    'https://images.unsplash.com.evil.com/photo.jpg',
+    // Protokol di luar remotePatterns
+    'http://images.unsplash.com/photo-1544717305-2782549b5136',
+    'http://demo-project.supabase.co/storage/v1/object/public/satukelas-media/cover.webp',
+    'http://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTest',
+    // Path dan port di luar remotePatterns
+    'https://encrypted-tbn0.gstatic.com/other/image.png',
+    'https://encrypted-tbn0.gstatic.com/images/extra.png',
+    'https://encrypted-tbn0.gstatic.com/',
+    'https://images.unsplash.com:8443/photo-1544717305-2782549b5136',
+  ])('rejects image_url outside remotePatterns (%s) with 400 before touching storage', async (disallowedImageUrl) => {
+    const base = { ...SEED_SERVICES[0], starting_price: 250000 };
+
+    const postRes = await POST(
+      req('http://localhost/api/admin/services', 'POST', { ...base, image_url: disallowedImageUrl }),
+    );
+    expect(postRes.status).toBe(400);
+
+    const putRes = await PUT(
+      req('http://localhost/api/admin/services', 'PUT', [{ ...base, image_url: disallowedImageUrl }]),
+    );
+    expect(putRes.status).toBe(400);
+
+    const patchRes = await PATCH(
+      req('http://localhost/api/admin/services/srv-1', 'PATCH', { image_url: disallowedImageUrl }),
+      idContext('srv-1'),
+    );
+    expect(patchRes.status).toBe(400);
+
+    expect(mocks.client).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it('fails closed without local fallback when cloud client is missing or errors', async () => {
