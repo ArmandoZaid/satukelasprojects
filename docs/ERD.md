@@ -30,7 +30,6 @@
 ```mermaid
 erDiagram
     SERVICES ||--o{ PORTFOLIO : "categorizes"
-    SERVICES ||--o{ LEADS : "service_interest"
 
     ARTICLES {
         string id PK
@@ -314,17 +313,17 @@ Menyimpan hasil karya buku tahunan, video profil, after movie, dan wisuda.
 ---
 
 ### 2.3. Tabel `leads` (Kotak Masuk Konsultasi Klien)
-Menyimpan formulir penawaran yang diisi oleh calon klien dari halaman publik `/contact`.
+Menyimpan formulir penawaran dari `/contact`. Pengunjung dan member mengirim formulir ke `POST /api/leads`. Handler memvalidasi input, lalu di mode cloud menyimpan lead melalui klien Supabase dengan service role di server ([handler](../src/app/api/leads/route.ts#L40), [persistensi](../src/lib/leads.ts#L127)).
 
 | Kolom | Tipe Data | Nullable | Default | Deskripsi |
 |---|---|---|---|---|
 | `id` | `UUID` | No | `gen_random_uuid()` | Primary Key otomatis |
 | `name` | `TEXT` | No | - | Nama lengkap narahubung / siswa panitia / guru |
 | `school_name` | `TEXT` | No | - | Asal instansi sekolah |
-| `role` | `TEXT` | Yes | NULL | Jabatan (*Ketua Panitia BTS, OSIS, Guru, Komite*) |
+| `role` | `TEXT` | Yes | NULL | Jabatan (*Ketua Panitia BTS, OSIS, Guru, Komite*). Kolom SQL menerima `NULL`, sementara [`POST /api/leads`](../src/lib/leads.ts#L63) mewajibkan isian ini. |
 | `whatsapp` | `TEXT` | No | - | Nomor WhatsApp aktif untuk dihubungi |
 | `email` | `TEXT` | Yes | NULL | Email opsional |
-| `service_interest`| `TEXT` | Yes | NULL | Layanan yang dipilih oleh calon klien |
+| `service_interest` | `TEXT` | Yes | NULL | Minat layanan yang dimasukkan calon klien, disimpan sebagai teks tanpa foreign key ke `services`. |
 | `estimated_graduates`| `INTEGER` | Yes | NULL | Perkiraan jumlah siswa / cetakan buku |
 | `budget_range` | `TEXT` | Yes | NULL | Estimasi anggaran angkatan |
 | `notes` | `TEXT` | Yes | NULL | Catatan, ide tema, atau pertanyaan khusus |
@@ -623,14 +622,14 @@ Mode lokal: `.satukelas-data/ar_objects.json`. Menghapus tracker menghapus selur
 
 ## 4. Matriks Keamanan Baris (Row Level Security - RLS)
 
-Supabase PostgreSQL melindungi data dengan aturan kebijakan berikut:
+Matriks ini menjelaskan akses langsung ke tabel Supabase. Untuk `leads`, matriks mengacu pada skema setelah [migrasi `20261116_leads_server_insert_only.sql`](../src/lib/supabase/migrations/20261116_leads_server_insert_only.sql). Urutan penerapan di produksi ada di [panduan rilis](RELEASE_DEPLOYMENT.md#migrasi-akses-leads-setelah-deploy).
 
 | Tabel | Hak Akses Publik (Anonim) | Hak Akses Member Terdaftar | Hak Akses Admin (Authenticated) | Alasan Bisnis |
 |---|---|---|---|---|
 | `services` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat layanan; hanya admin yang bisa merubah harga. |
 | `portfolio` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat portofolio; admin mengelola publikasi. |
 | `articles` | `SELECT` hanya status `published` | `SELECT` hanya status `published` | `ALL` (CRUD) | Draft tetap privat dan artikel terbit dapat dibaca publik. |
-| `leads` | `INSERT` (Create Only) | `INSERT` (Create Only) | `ALL` (CRUD) | Publik bisa mengirim form penawaran; nomor WA klien tidak boleh dibaca publik. |
+| `leads` | `DENY` | `DENY` untuk member tanpa hak admin | `ALL` (CRUD) melalui policy `Admin All Leads` untuk JWT yang memenuhi syarat | Publik mengirim formulir lewat `POST /api/leads`. Server menyimpan ke Supabase memakai service role. |
 | `testimonials` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan ulasan positif kepada pengunjung. |
 | `settings` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan kontak WA ke pengunjung; admin mengubah tujuan nomor. |
 | `homepage_content` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Menampilkan konfigurasi urutan section dan headline beranda publik. |

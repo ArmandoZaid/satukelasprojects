@@ -7,11 +7,24 @@
 1. Audit worktree dan `git fetch origin`. Pertahankan alur `dev` → `dev-staging` → `main`; gunakan fast-forward bila histori memungkinkan, tanpa force push.
 2. Jalankan `npm test`, `npx tsc --noEmit`, `npm run build`, pemeriksaan lint file yang berubah, dan `git diff --check` sebelum push final.
 3. Backup tabel Supabase dan sumber JSON lokal di luar repository sebelum remote write. Backup dapat memuat data privat; jangan commit atau lampirkan ke laporan publik.
-4. Bandingkan skema Supabase melalui OpenAPI PostgREST dengan `src/lib/supabase/schema.sql` dan migrasi tambahan. Terapkan DDL additive hanya jika diperlukan. Jangan menjalankan ulang seluruh seed/schema untuk memperbaiki perbedaan konten.
+4. Bandingkan skema Supabase melalui OpenAPI PostgREST dengan `src/lib/supabase/schema.sql` dan migrasi tambahan. Terapkan DDL additive hanya jika diperlukan. Pencabutan policy insert publik pada `leads` mengikuti urutan pascadeploy di bawah. Jangan menjalankan ulang seluruh seed/schema untuk memperbaiki perbedaan konten.
 5. Pisahkan migrasi struktur dari pemindahan data. Jangan menyalin record pengujian lokal atau mengganti ID/assignment produksi. Pertahankan record yang hanya ada di produksi.
 6. Push berurutan. Push `main` memicu Auto Deploy Dokploy (build `Dockerfile` multi-stage, output `standalone`).
-7. Verifikasi log build/deploy Dokploy untuk SHA yang baru, lalu periksa domain produksi (halaman publik, `/robots.txt`, `/sitemap.xml`, dan redirect `/admin` → login). Sukses push atau build lokal saja bukan bukti deploy berhasil.
-8. Uji login admin, persistensi kategori/proyek melalui API admin, readback Supabase, halaman publik, penolakan guest, dan cleanup data uji. Jangan mengubah environment hosting hanya untuk menjalankan localhost.
+7. Verifikasi log build dan deploy Dokploy untuk SHA yang baru. Periksa domain produksi, termasuk `/robots.txt` dan redirect `/admin` ke login, lalu jalankan pemeriksaan SEO di bawah. Sukses push atau build lokal saja belum membuktikan deploy berhasil.
+8. Uji login admin, persistensi kategori/proyek melalui API admin, readback Supabase, penolakan guest, dan cleanup data uji. Jika rilis membawa `POST /api/leads`, jalankan prosedur pascadeploy di bawah sebelum menutup rilis. Jangan mengubah environment hosting hanya untuk menjalankan localhost.
+
+### Migrasi akses `leads` setelah deploy
+
+1. Sebelum deploy, pastikan `SUPABASE_SERVICE_ROLE_KEY` tersedia di environment runtime Dokploy. `POST /api/leads` memakai service role di server dan mengonfirmasi ID hasil insert sebelum mengembalikan HTTP 201 untuk lead yang tersimpan ([penyimpanan lead](../src/lib/leads.ts#L127)).
+2. Setelah SHA baru live, kirim formulir uji dari `/contact`. Konfirmasi HTTP 201 dengan `id` dan `created_at`, lalu cocokkan ID dan status `new` di inbox admin dan melalui pembacaan independen di Supabase.
+3. Terapkan [`20261116_leads_server_insert_only.sql`](../src/lib/supabase/migrations/20261116_leads_server_insert_only.sql). Migrasi mencabut `Public Insert Leads`. Versi aplikasi sebelum `POST /api/leads` masih bergantung pada policy itu untuk menyimpan formulir.
+4. Periksa `pg_policies` untuk `public.leads`. Pastikan `Public Insert Leads` sudah hilang, anon dan member biasa tidak memiliki policy yang mengizinkan insert, dan `Admin All Leads` tetap ada. Ulangi submit lewat `/contact`, cocokkan ID baru di inbox admin dan Supabase, lalu hapus kedua lead uji melalui inbox. Catat SHA deploy, status migrasi, dan hasil verifikasi tanpa menyertakan data pribadi.
+
+### Pemeriksaan SEO pascadeploy
+
+- Ambil HTML awal beranda, daftar layanan dan portofolio, serta satu halaman detail dari tiap daftar. Periksa H1, konten utama, dan tautan detail `<a href>` tanpa menjalankan JavaScript. Coba slug yang tidak ada dan periksa HTTP 404 ([detail layanan](../src/app/services/%5Bslug%5D/page.tsx#L33), [detail portofolio](../src/app/portfolio/%5Bslug%5D/page.tsx)).
+- Periksa blok `application/ld+json` pada HTML awal. Validasi JSON dan tipe yang sesuai dengan halaman, misalnya `Service` dan `BreadcrumbList` pada detail layanan serta `CreativeWork` pada detail portofolio.
+- Periksa HTTP 200, XML valid, URL kanonis, dan entri konten terbit di `/sitemap.xml`. Konfigurasi [sitemap](../src/app/sitemap.ts#L6) menetapkan ISR 300 detik. Untuk memeriksa interval, amati header cache dan waktu perubahan XML pada request berulang ke deployment yang sama. Jika memakai perubahan CMS untuk cek kesegaran, catat jalurnya karena [revalidasi on-demand](../src/lib/public-revalidation.ts#L8) dapat menyegarkan konten sebelum interval 300 detik.
 
 ## Kontrak kategori portofolio
 

@@ -19,9 +19,10 @@ Endpoint publik lain yang bukan API konten: `GET /api/pdfjs/[...asset]` (aset wo
 
 Satu-satunya endpoint **tulis** publik adalah `POST /api/leads` (formulir konsultasi); kontraknya di §7.
 
-- Sukses: HTTP `200`, `Content-Type: application/json`, `Cache-Control: no-store`. Kegagalan baca: `503`, header cache sama.
+- API baca mengembalikan JSON dengan HTTP `200` saat sukses. Layanan, konsep, testimoni, dan mitra memasang `Cache-Control: no-store` pada respons sukses maupun kegagalan baca `503`.
+- Untuk `GET /api/ar-targets`, [handler](../src/app/api/ar-targets/route.ts#L19) memasang `Cache-Control: no-store, max-age=0` saat sukses. Pada respons error, [helper AR](../src/lib/ar-api-response.ts#L12) memakai status dari `ArError` atau `503` untuk error lain dan tidak menetapkan `Cache-Control` secara eksplisit.
 - Tidak ada pagination/search/filter server. `include=categories` hanya menambah kategori; filter dilakukan konsumen.
-- Tambah/edit/hapus tetap melalui API admin terautentikasi existing. Tidak perlu tabel, migrasi, duplikasi konten, atau API key baru di browser.
+- Tambah/edit/hapus konten CMS tetap melalui API admin terautentikasi existing. Endpoint baca konten memakai sumber yang sama dan tidak memerlukan migrasi atau API key baru di browser.
 - CORS lintas-origin tidak ditambahkan. Contoh frontend memakai same-origin.
 
 ## 2. Field publik
@@ -240,12 +241,17 @@ Body JSON (field lain diabaikan; `id`, `status`, `created_at` dari klien tidak d
 | --- | --- | --- |
 | Tersimpan | `201` | `{ "success": true, "id": "<uuid>", "created_at": "<ISO 8601>" }` |
 | Honeypot terisi | `201` | `{ "success": true }` (tidak disimpan) |
-| Validasi gagal / JSON rusak | `400` | `{ "error": "<pesan field>" }` |
-| Body > 16 KB | `413` | `{ "error": "Isi formulir terlalu besar." }` |
-| Lebih dari 5 kiriman per IP dalam 10 menit | `429` + `Retry-After` | `{ "error": "Terlalu banyak pengiriman formulir. ..." }` |
+| Body gagal dibaca atau JSON rusak | `400` | `{ "error": "Payload JSON tidak valid." }` |
+| Validasi payload gagal | `400` | `{ "error": "<pesan validasi>" }` |
+| Teks body melebihi 16.384 unit kode UTF-16 | `413` | `{ "error": "Isi formulir terlalu besar." }` |
+| Sudah tercatat 5 request untuk IP tersebut dalam 10 menit terakhir | `429` + `Retry-After` (detik) | `{ "error": "Terlalu banyak pengiriman formulir. Coba lagi beberapa menit lagi." }` |
 | Penyimpanan gagal (cloud error / service key tidak ada) | `500` | `{ "error": "Formulir belum terkirim. Coba kembali atau lanjutkan melalui WhatsApp." }` |
 
-Penyimpanan: mode cloud menulis ke tabel `leads` lewat service client (`SUPABASE_SERVICE_ROLE_KEY` wajib) dan memeriksa hasil insert; tidak ada fallback lokal. Mode lokal menulis `.satukelas-data/leads.json`. Rate limit disimpan in-memory per proses (`src/lib/lead-rate-limit.ts`), jadi berlaku per instance dan ter-reset saat restart. IP dibaca dari `x-forwarded-for` (entri pertama) lalu `x-real-ip`.
+Di mode cloud, server menyimpan ke tabel `leads` melalui klien service role (`SUPABASE_SERVICE_ROLE_KEY` wajib) dan memeriksa ID hasil insert. Kegagalan cloud tidak beralih ke penyimpanan lokal. Mode lokal menulis `.satukelas-data/leads.json`.
+
+Limiter berjalan sebelum handler membaca atau mem-parsing body. Request yang lolos limiter tetap tercatat jika JSON rusak, payload gagal validasi, body terlalu panjang, atau honeypot terisi. Hitungan tersimpan di memori masing-masing proses dan ter-reset saat restart. [Helper IP](../src/lib/rate-limit.ts#L123) mengambil entri nonkosong paling kanan dari `X-Forwarded-For`, lalu memakai `X-Real-IP` jika entri tersebut tidak tersedia. Bila kedua header tidak menyediakan nilai, request berbagi kunci `unknown`. Identifikasi IP mengandalkan header yang ditetapkan proxy tepercaya. [Implementasi limiter](../src/lib/lead-rate-limit.ts#L19).
+
+[Handler saat ini](../src/app/api/leads/route.ts#L21) membaca body dengan `req.text()`, memeriksa `raw.length`, lalu memanggil `JSON.parse()`. Pemeriksaan aplikasi itu mengukur panjang string JavaScript setelah decode. Jumlah byte request yang diterima tidak diperiksa oleh handler.
 
 ```bash
 curl -i -X POST http://localhost:3000/api/leads   -H 'Content-Type: application/json'   -d '{"name":"Nabila","school_name":"SMAN 5 Surabaya","role":"Ketua Panitia BTS","whatsapp":"081234567890"}'
