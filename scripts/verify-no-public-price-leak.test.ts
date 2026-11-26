@@ -3,7 +3,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SERVICE_STARTING_PRICE, SERVICE_SEED_PRICES } from '../src/lib/data/services-seed';
-import { DEFAULT_SEED_PRICES, verifyNoPublicPriceLeak } from './verify-no-public-price-leak.mjs';
+import {
+  DEFAULT_SEED_PRICES,
+  extractStaticChunkRefs,
+  findViolationsInContent,
+  normalizeStaticChunkPath,
+  resolveTransitiveChunks,
+  verifyNoPublicPriceLeak,
+} from './verify-no-public-price-leak.mjs';
 
 function writeFixtureFile(rootDir: string, relPath: string, content: string) {
   const fullPath = join(rootDir, relPath);
@@ -192,5 +199,92 @@ describe('verify-no-public-price-leak build scanner', () => {
     const sepResult = verifyNoPublicPriceLeak({ rootDir: sepDir, seedPrices: [1500000] });
     expect(sepResult.ok).toBe(false);
     expect(sepResult.violations[0].hits).toContain('1500000');
+  });
+
+  it('detects seed prices encoded as hexadecimal (including e/E digits), octal, and binary literals with or without BigInt n suffix', () => {
+    // 1500000 === 0x16e360 === 0o5561540 === 0b101101110001101100000
+    // 3500000 === 0x3567e0, 7500000 === 0x7270e0, 5500000 === 0x53ec60
+    expect(findViolationsInContent('const a = 0x16e360;', false, [1500000])).toEqual(['1500000']);
+    expect(findViolationsInContent('const b = 0x16e360n;', false, [1500000])).toEqual(['1500000']);
+    expect(findViolationsInContent('const c = 0X16_E360n;', false, [1500000])).toEqual(['1500000']);
+    expect(findViolationsInContent('const d = 0o5561540n;', false, [1500000])).toEqual(['1500000']);
+    expect(findViolationsInContent('const e = 0b101101110001101100000n;', false, [1500000])).toEqual(['1500000']);
+    expect(findViolationsInContent('const f = 1_500_000n;', false, [1500000])).toEqual(['1500000']);
+    expect(findViolationsInContent('const g = 0x3567e0n; const h = 0x7270E0;')).toEqual(
+      expect.arrayContaining(['3500000', '7500000']),
+    );
+
+    const rootDir = createTempBuildDir();
+    writeFixtureFile(
+      rootDir,
+      '.next/server/app/contact.html',
+      '<html><script src="/_next/static/chunks/public-contact.js"></script></html>',
+    );
+    writeFixtureFile(
+      rootDir,
+      '.next/static/chunks/public-contact.js',
+      'export const hexPlain = 0x16e360; export const hexBig = 0x53ec60n;',
+    );
+
+    const result = verifyNoPublicPriceLeak({ rootDir, seedPrices: [1500000, 5500000] });
+    expect(result.ok).toBe(false);
+    expect(result.violations[0].hits).toEqual(expect.arrayContaining(['1500000', '5500000']));
+  });
+
+  it('rejects path traversal (..) segments and prefix-colliding sibling directories outside .next/static', () => {
+    const rootDir = createTempBuildDir();
+    const nextDir = join(rootDir, '.next');
+    const staticDir = join(nextDir, 'static');
+
+    writeFixtureFile(rootDir, '.next/build-manifest.json', JSON.stringify({ polyfillFiles: [], rootMainFiles: [], lowPriorityFiles: [], pages: {} }));
+    writeFixtureFile(
+      rootDir,
+      '.next/server/app/contact.html',
+      '<html><script src="/_next/static/chunks/public-contact.js"></script></html>',
+    );
+    writeFixtureFile(
+      rootDir,
+      '.next/server/app/admin/(protected)/services/page_client-reference-manifest.js',
+      'globalThis.__RSC_MANIFEST["/admin/(protected)/services/page"] = { clientModules: { x: { chunks: ["/_next/static/chunks/admin-only.js"] } } };',
+    );
+    writeFixtureFile(
+      rootDir,
+      '.next/static/chunks/public-contact.js',
+      'Promise.all(["chunks/../../static-evil/chunks/bridge.js", "/_next/static/../static-evil/chunks/bridge.js"].map(load));',
+    );
+    writeFixtureFile(
+      rootDir,
+      '.next/static/chunks/admin-only.js',
+      'export const adminRow = { starting_price: 999999 };',
+    );
+    // Prefix-colliding sibling directory (.next/static-evil starts with .next/static)
+    writeFixtureFile(
+      rootDir,
+      '.next/static-evil/chunks/bridge.js',
+      'import "/_next/static/chunks/admin-only.js";',
+    );
+
+    expect(normalizeStaticChunkPath(nextDir, '/_next/static/../static-evil/chunks/bridge.js')).toBeNull();
+    expect(normalizeStaticChunkPath(nextDir, 'static/chunks/../../static-evil/chunks/bridge.js')).toBeNull();
+    expect(normalizeStaticChunkPath(nextDir, 'static/chunks/../chunks/admin-only.js')).toBeNull();
+
+    const extracted = extractStaticChunkRefs(
+      'import("chunks/../../static-evil/chunks/bridge.js"); import("/_next/static/../static-evil/chunks/bridge.js"); import("chunks/../chunks/admin-only.js");',
+      nextDir,
+      staticDir,
+    );
+    expect(extracted).toEqual([]);
+
+    const traversed = resolveTransitiveChunks(
+      [join(rootDir, '.next', 'static-evil', 'chunks', 'bridge.js')],
+      nextDir,
+      staticDir,
+    );
+    expect(traversed.size).toBe(0);
+
+    // Integration: bridge.js outside .next/static must not be traversed to taint admin-only.js as public
+    const result = verifyNoPublicPriceLeak({ rootDir });
+    expect(result.ok).toBe(true);
+    expect(result.violations).toEqual([]);
   });
 });

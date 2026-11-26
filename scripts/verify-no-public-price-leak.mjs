@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_SEED_PRICES = [
@@ -78,30 +78,48 @@ function isAdminRouteKey(routeKey) {
   );
 }
 
-function normalizeStaticChunkPath(nextDir, rawRef) {
-  const cleaned = rawRef.replace(/^\/_next\//, '').replace(/^\/+/, '');
-  if (!cleaned.startsWith('static/')) return null;
-  return resolve(nextDir, ...cleaned.split('/'));
+function isPathInside(parentDir, targetPath) {
+  const rel = relative(resolve(parentDir), resolve(targetPath));
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
 }
 
-function extractStaticChunkRefs(content, nextDir, staticDir) {
+export function normalizeStaticChunkPath(nextDir, rawRef) {
+  if (typeof rawRef !== 'string' || rawRef.includes('\\')) return null;
+  const cleaned = rawRef.replace(/^\/_next\//, '').replace(/^\/+/, '');
+  const segments = cleaned.split('/');
+  if (segments[0] !== 'static' || segments.some((seg) => seg === '' || seg === '.' || seg === '..')) {
+    return null;
+  }
+  const staticDir = resolve(nextDir, 'static');
+  const resolved = resolve(nextDir, ...segments);
+  return isPathInside(staticDir, resolved) ? resolved : null;
+}
+
+export function extractStaticChunkRefs(content, nextDir, staticDir) {
+  const resolvedStaticDir = resolve(staticDir);
   const refs = [];
   const staticPathRegex = /(?:\/_next\/)?(static\/[^\s"'`\\)]+?\.js)\b/g;
   let match;
   while ((match = staticPathRegex.exec(content)) !== null) {
     const full = normalizeStaticChunkPath(nextDir, match[1]);
-    if (full) refs.push(full);
+    if (full && isPathInside(resolvedStaticDir, full)) refs.push(full);
   }
 
   const chunksSubpathRegex = /["'`](chunks\/[A-Za-z0-9_.\-/]+?\.js)["'`]/g;
   while ((match = chunksSubpathRegex.exec(content)) !== null) {
-    refs.push(resolve(staticDir, ...match[1].split('/')));
+    const segments = match[1].split('/');
+    if (segments.some((seg) => seg === '' || seg === '.' || seg === '..')) continue;
+    const full = resolve(resolvedStaticDir, ...segments);
+    if (isPathInside(resolvedStaticDir, full)) {
+      refs.push(full);
+    }
   }
 
   const relativeChunkRegex = /["'`](?:\.\/)?([A-Za-z0-9_.-]+?\.js)["'`]/g;
   while ((match = relativeChunkRegex.exec(content)) !== null) {
-    const candidate = resolve(staticDir, 'chunks', match[1]);
-    if (existsSync(candidate)) {
+    if (match[1] === '..' || match[1].includes('/') || match[1].includes('\\')) continue;
+    const candidate = resolve(resolvedStaticDir, 'chunks', match[1]);
+    if (isPathInside(resolvedStaticDir, candidate) && existsSync(candidate)) {
       refs.push(candidate);
     }
   }
@@ -109,19 +127,20 @@ function extractStaticChunkRefs(content, nextDir, staticDir) {
   return refs;
 }
 
-function resolveTransitiveChunks(initialFiles, nextDir, staticDir) {
+export function resolveTransitiveChunks(initialFiles, nextDir, staticDir) {
+  const resolvedStaticDir = resolve(staticDir);
   const visited = new Set();
   const queue = [...initialFiles];
 
   while (queue.length > 0) {
     const current = resolve(queue.pop());
     if (visited.has(current)) continue;
-    if (!current.startsWith(staticDir) || !existsSync(current)) continue;
+    if (!isPathInside(resolvedStaticDir, current) || !existsSync(current)) continue;
     visited.add(current);
 
     const content = readFileSync(current, 'utf8');
-    for (const ref of extractStaticChunkRefs(content, nextDir, staticDir)) {
-      if (!visited.has(ref) && existsSync(ref)) {
+    for (const ref of extractStaticChunkRefs(content, nextDir, resolvedStaticDir)) {
+      if (!visited.has(ref) && isPathInside(resolvedStaticDir, ref) && existsSync(ref)) {
         queue.push(ref);
       }
     }
@@ -188,10 +207,33 @@ function collectManifestRoutes(buildManifestPath, nextDir) {
 }
 
 function parseNumericLiteral(raw) {
-  let cleaned = raw.replace(/_/g, '');
-  if (cleaned.endsWith('n') && !cleaned.includes('.') && !/[eE]/.test(cleaned)) {
-    cleaned = cleaned.slice(0, -1);
+  const cleaned = raw.replace(/_/g, '');
+
+  if (/^0[xXoObB]/.test(cleaned)) {
+    if (cleaned.endsWith('n')) {
+      try {
+        const value = Number(BigInt(cleaned.slice(0, -1)));
+        return Number.isFinite(value) ? value : Number.NaN;
+      } catch {
+        return Number.NaN;
+      }
+    }
+    const value = Number(cleaned);
+    return Number.isFinite(value) ? value : Number.NaN;
   }
+
+  if (cleaned.endsWith('n')) {
+    if (cleaned.includes('.') || /[eE]/.test(cleaned)) {
+      return Number.NaN;
+    }
+    try {
+      const value = Number(BigInt(cleaned.slice(0, -1)));
+      return Number.isFinite(value) ? value : Number.NaN;
+    } catch {
+      return Number.NaN;
+    }
+  }
+
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : Number.NaN;
 }

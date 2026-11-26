@@ -5,7 +5,7 @@ export type RemoteImagePattern = Extract<
   { hostname: string }
 >;
 
-export const REMOTE_IMAGE_PATTERNS: RemoteImagePattern[] = [
+const BASE_REMOTE_IMAGE_PATTERNS: readonly RemoteImagePattern[] = [
   {
     protocol: 'https',
     hostname: 'images.unsplash.com',
@@ -20,6 +20,61 @@ export const REMOTE_IMAGE_PATTERNS: RemoteImagePattern[] = [
     pathname: '/images',
   },
 ];
+
+function parseR2PublicPattern(rawBaseUrl: string | undefined): RemoteImagePattern | null {
+  const trimmed = rawBaseUrl?.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.username ||
+      parsed.password ||
+      parsed.search ||
+      parsed.hash ||
+      parsed.pathname !== '/' ||
+      !parsed.hostname ||
+      parsed.hostname.includes('*') ||
+      parsed.hostname.endsWith('.r2.cloudflarestorage.com')
+    ) {
+      return null;
+    }
+
+    return {
+      protocol: 'https',
+      hostname: parsed.hostname.toLowerCase(),
+      ...(parsed.port ? { port: parsed.port } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function getRemoteImagePatterns(
+  r2PublicBaseUrl: string | undefined = process.env.R2_PUBLIC_BASE_URL,
+): RemoteImagePattern[] {
+  const r2Pattern = parseR2PublicPattern(r2PublicBaseUrl);
+  if (!r2Pattern) {
+    return [...BASE_REMOTE_IMAGE_PATTERNS];
+  }
+
+  const alreadyPresent = BASE_REMOTE_IMAGE_PATTERNS.some(
+    (pattern) =>
+      pattern.protocol === r2Pattern.protocol &&
+      pattern.hostname.toLowerCase() === r2Pattern.hostname &&
+      (pattern.port ?? '') === (r2Pattern.port ?? '') &&
+      pattern.pathname === undefined,
+  );
+
+  return alreadyPresent
+    ? [...BASE_REMOTE_IMAGE_PATTERNS]
+    : [...BASE_REMOTE_IMAGE_PATTERNS, r2Pattern];
+}
+
+export const REMOTE_IMAGE_PATTERNS: RemoteImagePattern[] = getRemoteImagePatterns();
 
 function escapeRegexLiteral(value: string): string {
   return value.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
@@ -106,7 +161,7 @@ export function matchesRemoteImagePattern(pattern: RemoteImagePattern, url: URL)
 
 export function isAllowedRemoteImageUrl(
   url: URL,
-  patterns: readonly RemoteImagePattern[] = REMOTE_IMAGE_PATTERNS,
+  patterns: readonly RemoteImagePattern[] = getRemoteImagePatterns(),
 ): boolean {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
     return false;
