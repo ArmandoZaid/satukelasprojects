@@ -27,6 +27,7 @@ import {
 } from './data/mock-data';
 import { parseHomepageContent } from './homepage-content';
 import { validPartnerInput } from './partners';
+import { PUBLIC_SERVICE_SELECT, toPublicService } from './public-services';
 import { createClient, isSupabaseConfigured } from './supabase/client';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 import { mergePortfolioCategories } from './portfolio-category-merge';
@@ -219,12 +220,42 @@ export async function getServices(): Promise<ServiceItem[]> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { data } = await supabase.from('services').select('*').order('created_at', { ascending: true });
-      if (data && data.length > 0) return data as ServiceItem[];
+      const { data, error } = await supabase
+        .from('services')
+        .select(PUBLIC_SERVICE_SELECT)
+        .order('created_at', { ascending: true });
+      if (!error && data && data.length > 0) {
+        return data.map(toPublicService) as ServiceItem[];
+      }
     }
   }
-  const browserFallback = getLocal<ServiceItem[]>(STORAGE_KEYS.SERVICES, INITIAL_SERVICES);
-  return getLocalAdminContent<ServiceItem[]>('services', browserFallback);
+
+  if (typeof window !== 'undefined') {
+    try {
+      const response = await fetch('/api/services', { cache: 'no-store' });
+      if (response.ok) {
+        const data: unknown = await response.json();
+        if (Array.isArray(data)) {
+          return data.map(toPublicService) as ServiceItem[];
+        }
+      }
+    } catch {
+      // Lanjutkan ke fallback lokal tanpa kolom harga.
+    }
+    return getLocal<ServiceItem[]>(STORAGE_KEYS.SERVICES, INITIAL_SERVICES).map(toPublicService) as ServiceItem[];
+  }
+
+  try {
+    const { readLocalContent } = await import('./local-content-store');
+    const localServices = await readLocalContent<ServiceItem[]>('services', INITIAL_SERVICES);
+    if (Array.isArray(localServices)) {
+      return localServices.map(toPublicService) as ServiceItem[];
+    }
+  } catch {
+    // Fallback ke data bawaan tanpa starting_price.
+  }
+
+  return INITIAL_SERVICES.map(toPublicService) as ServiceItem[];
 }
 
 export async function getServiceBySlug(slug: string): Promise<ServiceItem | undefined> {
@@ -232,53 +263,69 @@ export async function getServiceBySlug(slug: string): Promise<ServiceItem | unde
   return services.find(s => s.slug === slug);
 }
 
-export async function saveServices(services: ServiceItem[]): Promise<boolean> {
-  setLocal(STORAGE_KEYS.SERVICES, services);
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('services').upsert(services).select('id');
-      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, services.map((service) => service.id)));
-    }
+/**
+ * Daftar layanan lengkap (termasuk `starting_price`) untuk admin, selalu dari
+ * `/api/admin/services` dengan autentikasi admin.
+ */
+export async function getAdminServices(): Promise<ServiceItem[]> {
+  const response = await fetch('/api/admin/services', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Gagal mengambil data layanan.'));
   }
-  return saveLocalAdminContent('services', services);
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error('Respons data layanan tidak valid.');
+  }
+  return data as ServiceItem[];
+}
+
+export async function saveServices(services: ServiceItem[]): Promise<boolean> {
+  try {
+    const response = await fetch('/api/admin/services', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(services),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function addServiceItem(item: Omit<ServiceItem, 'id'>): Promise<ServiceItem> {
-  const current = await getServices();
-  const newItem: ServiceItem = {
-    ...item,
-    id: `service-${Date.now()}`,
-  };
-  const updated = [...current, newItem];
-  const saved = await saveServices(updated);
-  if (!saved) throw new Error('Layanan gagal disimpan.');
-  return newItem;
+  const response = await fetch('/api/admin/services', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(item),
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Layanan gagal disimpan.'));
+  }
+  return await response.json() as ServiceItem;
 }
 
 export async function updateServiceItem(id: string, updates: Partial<ServiceItem>): Promise<boolean> {
-  const current = await getServices();
-  const index = current.findIndex(s => s.id === id);
-  if (index === -1) return false;
-
-  current[index] = { ...current[index], ...updates };
-  return saveServices(current);
+  try {
+    const response = await fetch(`/api/admin/services/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function deleteServiceItem(id: string): Promise<boolean> {
-  const current = await getServices();
-  const filtered = current.filter(s => s.id !== id);
-  setLocal(STORAGE_KEYS.SERVICES, filtered);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('services').delete().eq('id', id).select('id');
-      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, [id]));
-    }
+  try {
+    const response = await fetch(`/api/admin/services/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    return response.ok;
+  } catch {
+    return false;
   }
-
-  return saveLocalAdminContent('services', filtered);
 }
 
 // -------------------------------------------------------------

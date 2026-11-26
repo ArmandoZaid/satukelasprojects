@@ -19,6 +19,8 @@ vi.mock('./supabase/server', () => ({
 }));
 
 /** Klien Supabase palsu: hasil ditentukan per tabel lewat `mocks.results`. */
+const selectCalls: Array<{ table: string; columns: string }> = [];
+
 function fakeClient() {
   return {
     from(table: string) {
@@ -27,7 +29,11 @@ function fakeClient() {
         return result instanceof Error ? Promise.reject(result) : Promise.resolve(result);
       };
       const builder: Record<string, unknown> = {};
-      for (const method of ['select', 'eq', 'order']) builder[method] = () => builder;
+      builder.select = (columns = '*') => {
+        selectCalls.push({ table, columns });
+        return builder;
+      };
+      for (const method of ['eq', 'order']) builder[method] = () => builder;
       builder.maybeSingle = settle;
       builder.then = (resolve: (value: Result) => unknown, reject: (error: unknown) => unknown) => settle().then(resolve, reject);
       return builder;
@@ -45,6 +51,7 @@ async function load() {
 let dataDir: string;
 
 beforeEach(async () => {
+  selectCalls.length = 0;
   mocks.results.clear();
   mocks.client.mockReset();
   mocks.configured.mockReturnValue(true);
@@ -109,12 +116,23 @@ describe('server-content in cloud mode (fail-closed)', () => {
     expect(await content.getServerHomepageContent()).toEqual(parseHomepageContent(INITIAL_HOMEPAGE_CONTENT));
   });
 
-  it('strips starting_price from public service data', async () => {
+  it('strips starting_price from public service data and avoids selecting * or starting_price', async () => {
     const content = await load();
     mocks.results.set('services', { data: [{ ...INITIAL_SERVICES[0], starting_price: 4500000 }], error: null });
     const [service] = await content.getServerServices();
+    await content.getServerServiceBySlug(INITIAL_SERVICES[0].slug);
+
     expect(service).not.toHaveProperty('starting_price');
     expect(service.slug).toBe(INITIAL_SERVICES[0].slug);
+
+    const serviceSelects = selectCalls.filter((call) => call.table === 'services');
+    expect(serviceSelects).toHaveLength(2);
+    for (const call of serviceSelects) {
+      const columns = call.columns.split(',').map((col) => col.trim()).filter(Boolean);
+      expect(columns).not.toContain('*');
+      expect(columns).not.toContain('starting_price');
+      expect(columns).toContain('slug');
+    }
   });
 });
 

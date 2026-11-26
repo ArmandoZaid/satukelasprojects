@@ -203,6 +203,15 @@ ALTER TABLE public.logos ENABLE ROW LEVEL SECURITY;
 -- Policy: Publik bisa membaca konten
 DROP POLICY IF EXISTS "Public Read Services" ON public.services;
 CREATE POLICY "Public Read Services" ON public.services FOR SELECT USING (true);
+REVOKE ALL ON TABLE public.services FROM PUBLIC;
+REVOKE ALL ON TABLE public.services FROM anon;
+REVOKE ALL ON TABLE public.services FROM authenticated;
+GRANT SELECT (
+  id, slug, title, tagline, description, icon_name, badge, image_url,
+  featured, features, seo_title, seo_description, seo_keywords,
+  seo_canonical_url, seo_image, seo_no_index, created_at
+) ON TABLE public.services TO anon, authenticated;
+GRANT ALL ON TABLE public.services TO service_role;
 DROP POLICY IF EXISTS "Public Read Portfolio" ON public.portfolio;
 CREATE POLICY "Public Read Portfolio" ON public.portfolio FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Public Read Published Articles" ON public.articles;

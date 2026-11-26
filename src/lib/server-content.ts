@@ -6,6 +6,7 @@ import { createPublicSupabaseClient, isServerSupabaseConfigured } from './supaba
 import type { Article, HomePageContent, LogoAsset, PortfolioCategory, PortfolioItem, ServiceItem, SiteSettings, Testimonial } from '@/types';
 import { parseHomepageContent } from './homepage-content';
 import { mergePortfolioCategories } from './portfolio-category-merge';
+import { PUBLIC_SERVICE_SERVER_SELECT, toPublicService } from './public-services';
 
 // Pembacaan konten publik untuk server component.
 //
@@ -47,24 +48,28 @@ async function runQuery<T>(table: string, query: (client: ReturnType<typeof publ
   return (result.data as T | null) ?? null;
 }
 
-async function readCloudList<T>(table: string, order?: { column: string; ascending: boolean }): Promise<T[]> {
+async function readCloudList<T>(
+  table: string,
+  order?: { column: string; ascending: boolean },
+  columns = '*',
+): Promise<T[]> {
   const rows = await runQuery<T[]>(table, (client) => {
-    const query = client.from(table).select('*');
+    const query = client.from(table).select(columns);
     return order ? query.order(order.column, { ascending: order.ascending }) : query;
   });
   return rows ?? [];
 }
 
-async function readCloudOne<T>(table: string, column: string, value: string): Promise<T | undefined> {
-  const row = await runQuery<T>(table, (client) => client.from(table).select('*').eq(column, value).maybeSingle());
+async function readCloudOne<T>(
+  table: string,
+  column: string,
+  value: string,
+  columns = '*',
+): Promise<T | undefined> {
+  const row = await runQuery<T>(table, (client) =>
+    client.from(table).select(columns).eq(column, value).maybeSingle(),
+  );
   return row ?? undefined;
-}
-
-/** Harga tidak boleh tampil ke publik (PRD FR-21/FR-30), termasuk di payload RSC. */
-function toPublicService(service: ServiceItem): ServiceItem {
-  const { starting_price: _startingPrice, ...rest } = service;
-  void _startingPrice;
-  return rest;
 }
 
 export const getServerSiteSettings = cache(async (): Promise<SiteSettings> => {
@@ -79,7 +84,7 @@ export const getServerLogos = cache(async (): Promise<LogoAsset[]> => {
 
 export const getServerServices = cache(async (): Promise<ServiceItem[]> => {
   const services = isServerSupabaseConfigured()
-    ? await readCloudList<ServiceItem>('services', { column: 'created_at', ascending: true })
+    ? await readCloudList<ServiceItem>('services', { column: 'created_at', ascending: true }, PUBLIC_SERVICE_SERVER_SELECT)
     : await readLocalContent('services', INITIAL_SERVICES);
   return services.map(toPublicService);
 });
@@ -92,7 +97,7 @@ export const getServerPortfolio = cache(async (): Promise<PortfolioItem[]> => {
 
 export const getServerServiceBySlug = cache(async (slug: string): Promise<ServiceItem | undefined> => {
   const service = isServerSupabaseConfigured()
-    ? await readCloudOne<ServiceItem>('services', 'slug', slug)
+    ? await readCloudOne<ServiceItem>('services', 'slug', slug, PUBLIC_SERVICE_SERVER_SELECT)
     : (await readLocalContent('services', INITIAL_SERVICES)).find((item) => item.slug === slug);
   return service ? toPublicService(service) : undefined;
 });

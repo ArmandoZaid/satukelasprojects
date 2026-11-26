@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { 
   getPortfolio, 
-  getServices, 
+  getAdminServices, 
   getLeads, 
   getSiteSettings, 
   getTestimonials,
@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
   const loadData = useCallback(() => {
     Promise.allSettled([
       getPortfolio().then(setPortfolio),
-      getServices().then(setServices),
+      getAdminServices().then(setServices),
       getTestimonials().then(setTestimonials),
       getLeads().then(setLeads),
       getSiteSettings().then(setSettings),

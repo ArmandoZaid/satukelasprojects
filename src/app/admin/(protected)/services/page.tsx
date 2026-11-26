@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { 
-  getServices, 
+  getAdminServices, 
   addServiceItem, 
   updateServiceItem, 
   deleteServiceItem 
@@ -25,13 +25,20 @@ export default function AdminServicesPage() {
   const [isNewService, setIsNewService] = useState(false);
   const { success, error } = useAdminFeedback();
 
-  const loadServices = () => {
-    getServices().then(setServices);
-  };
+  const loadServices = useCallback(async () => {
+    try {
+      setServices(await getAdminServices());
+    } catch {
+      error({
+        title: 'Gagal memuat layanan',
+        message: 'Periksa sesi admin dan koneksi database lalu coba lagi.',
+      });
+    }
+  }, [error]);
 
   useEffect(() => {
-    loadServices();
-  }, []);
+    void Promise.resolve().then(loadServices);
+  }, [loadServices]);
 
   const handleAddNew = () => {
     setIsNewService(true);
