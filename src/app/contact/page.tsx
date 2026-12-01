@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { toContactServiceOption } from '@/lib/public-services';
 import { buildSeoMetadata, DEFAULT_OG_IMAGE, resolveSiteUrl } from '@/lib/seo';
+import { getServerServices, getServerSiteSettings } from '@/lib/server-content';
 import ContactClient from './ContactClient';
 
 const SITE_URL = resolveSiteUrl();
@@ -22,6 +24,16 @@ export const metadata: Metadata = buildSeoMetadata({
   pathname: '/contact',
 });
 
-export default function ContactPage() {
-  return <ContactClient />;
+export default async function ContactPage() {
+  const [services, settings] = await Promise.all([
+    getServerServices(),
+    getServerSiteSettings(),
+  ]);
+
+  return (
+    <ContactClient
+      services={services.map(toContactServiceOption)}
+      settings={settings}
+    />
+  );
 }

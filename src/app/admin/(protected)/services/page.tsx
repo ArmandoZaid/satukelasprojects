@@ -1,16 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { 
-  getServices, 
   addServiceItem, 
   updateServiceItem, 
   deleteServiceItem 
 } from '@/lib/data-service';
+import { getAdminServicesWithDefaults } from '@/lib/admin-services-client';
 import { ServiceItem } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { Edit3, X, ArrowUpRight, Plus, Trash2, CheckCircle2 } from 'lucide-react';
@@ -21,17 +21,29 @@ import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminServicesPage() {
   const [services, setServices] = useState<ServiceItem[]>([]);
+  const [defaultStartingPrice, setDefaultStartingPrice] = useState(0);
   const [editingService, setEditingService] = useState<ServiceItem | null>(null);
   const [isNewService, setIsNewService] = useState(false);
   const { success, error } = useAdminFeedback();
 
-  const loadServices = () => {
-    getServices().then(setServices);
-  };
+  const loadServices = useCallback(async () => {
+    try {
+      const { services: loadedServices, defaults } = await getAdminServicesWithDefaults();
+      setServices(loadedServices);
+      setDefaultStartingPrice(defaults.starting_price);
+    } catch (err) {
+      error({
+        title: 'Gagal memuat layanan',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa sesi admin dan koneksi database lalu coba lagi.',
+      });
+    }
+  }, [error]);
 
   useEffect(() => {
-    loadServices();
-  }, []);
+    void Promise.resolve().then(loadServices);
+  }, [loadServices]);
 
   const handleAddNew = () => {
     setIsNewService(true);
@@ -45,7 +57,7 @@ export default function AdminServicesPage() {
       features: ['Konsultasi & Konsep Desain Buku', 'Sesi Foto & Dokumentasi Studio/Outdoor', 'Cetak Berkualitas Tinggi'],
       badge: 'Paket Baru',
       image_url: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop',
-      starting_price: 150000,
+      starting_price: defaultStartingPrice,
       featured: false,
       seo_title: '',
       seo_description: '',
@@ -67,17 +79,18 @@ export default function AdminServicesPage() {
   const handleDelete = async (service: ServiceItem) => {
     if (!confirm(`Yakin ingin menghapus paket layanan "${service.title}"?`)) return;
     try {
-      const deleted = await deleteServiceItem(service.id);
-      if (!deleted) throw new Error('Layanan gagal dihapus.');
+      await deleteServiceItem(service.id);
       await loadServices();
       success({
         title: 'Layanan dihapus',
         message: `Paket "${service.title}" berhasil dihapus dari katalog.`,
       });
-    } catch {
+    } catch (err) {
       error({
         title: 'Layanan gagal dihapus',
-        message: 'Periksa koneksi database lalu coba lagi.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa koneksi database lalu coba lagi.',
       });
     }
   };
@@ -136,8 +149,7 @@ export default function AdminServicesPage() {
       if (isNewService) {
         await addServiceItem(serviceToSave);
       } else {
-        const saved = await updateServiceItem(serviceToSave.id, serviceToSave);
-        if (!saved) throw new Error('Layanan gagal disimpan.');
+        await updateServiceItem(serviceToSave.id, serviceToSave);
       }
 
       await loadServices();
@@ -146,10 +158,12 @@ export default function AdminServicesPage() {
         title: isNewService ? 'Layanan berhasil dibuat' : 'Layanan diperbarui',
         message: `Paket "${serviceToSave.title}" sudah tersimpan di sistem.`,
       });
-    } catch {
+    } catch (err) {
       error({
         title: 'Layanan gagal disimpan',
-        message: 'Periksa koneksi database lalu coba lagi.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa koneksi database lalu coba lagi.',
       });
     }
   };

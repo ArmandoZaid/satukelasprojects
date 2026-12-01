@@ -1,0 +1,488 @@
+-- Services: tutup akses baca kolom `starting_price` bagi `anon` dan `authenticated`.
+--
+-- Konteks keamanan:
+-- - Website publik (termasuk `/contact`, `/services`, `/`, sitemap, `GET /api/services`,
+--   dan helper `getServices()`) tidak menampilkan harga (`starting_price`) dan hanya
+--   memilih kolom publik eksplisit tanpa `starting_price`.
+-- - Tanpa pencabutan privilege kolom ini, siapa pun yang memegang `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+--   atau JWT `authenticated` masih bisa memanggil PostgREST `GET /rest/v1/services?select=*`
+--   atau `?select=starting_price` langsung ke Supabase.
+-- - Mengapa `REVOKE ALL` lalu `GRANT SELECT (kolom...)`: di PostgreSQL, `GRANT SELECT ON TABLE`
+--   mengalahkan pencabutan per-kolom kecuali table-level privilege dicabut dulu dari `PUBLIC`,
+--   `anon`, dan `authenticated`. Kolom `created_at` tetap di-grant agar `ORDER BY created_at`
+--   dan `sitemap.ts` tetap berjalan.
+-- - CRUD admin untuk `services` (termasuk membaca dan mengubah `starting_price`) berjalan lewat
+--   route server `/api/admin/services/**` yang memakai `SUPABASE_SERVICE_ROLE_KEY` (`service_role`).
+--
+-- URUTAN RILIS WAJIB (JANGAN TERBALIK):
+-- 1. Deploy versi aplikasi yang sudah:
+--    - Memilih kolom eksplisit tanpa `starting_price` di `server-content.ts`, `data-service.ts`,
+--      `/api/services`, dan `/contact` (SSR).
+--    - Memindahkan CRUD layanan admin ke `/api/admin/services` (`service_role`).
+--    - Memiliki env `SUPABASE_SERVICE_ROLE_KEY` terpasang di environment produksi.
+-- 2. Setelah aplikasi baru live, baru jalankan migrasi SQL ini di Supabase produksi.
+--    Jika migrasi dijalankan sebelum aplikasi dideploy, `select('*')` pada kode lama akan gagal
+--    dengan error PostgreSQL `42501 permission denied for table services`.
+
+BEGIN;
+
+DROP POLICY IF EXISTS "Admin All Services" ON public.services;
+
+REVOKE ALL ON TABLE public.services FROM PUBLIC;
+REVOKE ALL ON TABLE public.services FROM anon;
+REVOKE ALL ON TABLE public.services FROM authenticated;
+
+GRANT SELECT (
+  id,
+  slug,
+  title,
+  tagline,
+  description,
+  icon_name,
+  badge,
+  image_url,
+  featured,
+  features,
+  seo_title,
+  seo_description,
+  seo_keywords,
+  seo_canonical_url,
+  seo_image,
+  seo_no_index,
+  created_at
+) ON TABLE public.services TO anon, authenticated;
+
+GRANT ALL ON TABLE public.services TO service_role;
+
+-- Verifikasi Staging (jalankan manual di SQL Editor staging setelah migrasi):
+-- 1. Cek privilege kolom efektif untuk `anon` dan `authenticated`:
+--    SELECT grantee, column_name, privilege_type
+--    FROM information_schema.role_column_grants
+--    WHERE table_schema = 'public' AND table_name = 'services'
+--      AND grantee IN ('anon', 'authenticated')
+--    ORDER BY grantee, column_name;
+--    SELECT has_column_privilege('anon', 'public.services', 'starting_price', 'SELECT') AS anon_can_read_price,
+--           has_column_privilege('authenticated', 'public.services', 'starting_price', 'SELECT') AS auth_can_read_price;
+--    -- Harapan: keduanya `false`, dan tidak ada baris `starting_price` di `role_column_grants`.
+--
+-- 2. Cek perilaku PostgREST langsung dengan anon key / JWT authenticated:
+--    - `GET /rest/v1/services?select=*` -> HTTP 401/403 `42501 permission denied for table services`
+--    - `GET /rest/v1/services?select=starting_price` -> HTTP 401/403 `42501 permission denied for table services`
+--    - `GET /rest/v1/services?select=id,slug,title` -> HTTP 200 tanpa field `starting_price`
+--
+-- 3. Cek view, materialized view, dan RPC di seluruh schema non-sistem / terekspos PostgREST
+--    (termasuk `public` dan schema lain pada `pgrst.db_schemas`, cek daftar aktif di
+--    Dashboard -> API -> Exposed schemas atau `pg_db_role_setting` untuk role `authenticator`)
+--    secara transitif via `pg_depend`/`pg_rewrite` (termasuk view/materialized view yang
+--    bergantung pada routine sensitif via `pg_proc` dan view turunannya secara transitif)
+--    beserta privilege kolom efektifnya:
+--    WITH RECURSIVE services_target AS (
+--      SELECT c.oid AS rel_oid,
+--             a.attnum AS starting_price_attnum
+--      FROM pg_class c
+--      LEFT JOIN pg_attribute a
+--        ON a.attrelid = c.oid
+--       AND a.attname = 'starting_price'
+--       AND a.attnum > 0
+--       AND NOT a.attisdropped
+--      WHERE c.oid = to_regclass('public.services')
+--    ),
+--    view_dep_edges AS (
+--      SELECT d.refobjid AS source_oid,
+--             v.oid AS view_oid,
+--             BOOL_OR(
+--               d.refobjid = st.rel_oid
+--               AND (d.refobjsubid = st.starting_price_attnum OR d.refobjsubid = 0)
+--             ) AS direct_touches_starting_price
+--      FROM pg_depend d
+--      LEFT JOIN pg_rewrite rw
+--        ON d.classid = 'pg_rewrite'::regclass
+--       AND rw.oid = d.objid
+--      JOIN pg_class v
+--        ON v.oid = COALESCE(rw.ev_class, CASE WHEN d.classid = 'pg_class'::regclass THEN d.objid END)
+--      LEFT JOIN services_target st
+--        ON st.rel_oid = d.refobjid
+--      WHERE d.refclassid = 'pg_class'::regclass
+--        AND v.relkind IN ('v', 'm')
+--        AND v.oid <> d.refobjid
+--      GROUP BY d.refobjid, v.oid
+--    ),
+--    service_dependent_views AS (
+--      SELECT e.view_oid,
+--             1 AS depth,
+--             ARRAY[st.rel_oid, e.view_oid] AS path,
+--             e.direct_touches_starting_price AS touches_starting_price_col
+--      FROM services_target st
+--      JOIN view_dep_edges e ON e.source_oid = st.rel_oid
+--      WHERE st.rel_oid IS NOT NULL
+--
+--      UNION ALL
+--
+--      SELECT e.view_oid,
+--             dv.depth + 1 AS depth,
+--             dv.path || e.view_oid AS path,
+--             dv.touches_starting_price_col
+--      FROM service_dependent_views dv
+--      JOIN view_dep_edges e ON e.source_oid = dv.view_oid
+--      WHERE NOT (e.view_oid = ANY(dv.path))
+--    ),
+--    sensitive_relations AS (
+--      SELECT c.oid AS rel_oid,
+--             n.nspname AS schema_name,
+--             c.relname AS object_name
+--      FROM pg_class c
+--      JOIN pg_namespace n ON n.oid = c.relnamespace
+--      WHERE c.oid IN (
+--        SELECT rel_oid FROM services_target WHERE rel_oid IS NOT NULL
+--        UNION
+--        SELECT view_oid FROM service_dependent_views
+--      )
+--    ),
+--    all_routines AS (
+--      SELECT p.oid AS routine_oid,
+--             n.nspname AS schema_name,
+--             p.proname AS object_name,
+--             CASE
+--               WHEN p.prokind IN ('f', 'p') THEN pg_get_functiondef(p.oid)
+--               ELSE NULL
+--             END AS definition
+--      FROM pg_proc p
+--      JOIN pg_namespace n ON n.oid = p.pronamespace
+--      WHERE p.prokind IN ('f', 'p')
+--        AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+--        AND n.nspname NOT LIKE 'pg_toast%'
+--        AND n.nspname NOT LIKE 'pg_temp%'
+--    ),
+--    sensitive_routines AS (
+--      SELECT DISTINCT
+--             r.routine_oid,
+--             1 AS dependency_depth,
+--             ARRAY[r.routine_oid] AS path
+--      FROM all_routines r
+--      WHERE EXISTS (
+--        SELECT 1
+--        FROM pg_depend d
+--        JOIN sensitive_relations sr ON sr.rel_oid = d.refobjid
+--        WHERE d.classid = 'pg_proc'::regclass
+--          AND d.objid = r.routine_oid
+--          AND d.refclassid = 'pg_class'::regclass
+--      )
+--         OR EXISTS (
+--           SELECT 1
+--           FROM sensitive_relations sr
+--           WHERE COALESCE(r.definition, '') ~* (
+--             '\m' || regexp_replace(sr.object_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g') || '\M'
+--           )
+--         )
+--         OR COALESCE(r.definition, '') ~* '\mEXECUTE\M'
+--
+--      UNION ALL
+--
+--      SELECT r2.routine_oid,
+--             sr.dependency_depth + 1 AS dependency_depth,
+--             sr.path || r2.routine_oid AS path
+--      FROM sensitive_routines sr
+--      JOIN all_routines r_prev ON r_prev.routine_oid = sr.routine_oid
+--      JOIN all_routines r2 ON r2.routine_oid <> r_prev.routine_oid
+--      WHERE NOT (r2.routine_oid = ANY(sr.path))
+--        AND (
+--          EXISTS (
+--            SELECT 1
+--            FROM pg_depend d
+--            WHERE d.classid = 'pg_proc'::regclass
+--              AND d.objid = r2.routine_oid
+--              AND d.refclassid = 'pg_proc'::regclass
+--              AND d.refobjid = r_prev.routine_oid
+--          )
+--          OR (
+--            COALESCE(r2.definition, '') ~* (
+--              '\m' || regexp_replace(r_prev.object_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g') || '\M'
+--            )
+--            AND (
+--              r2.object_name <> r_prev.object_name
+--              OR COALESCE(r2.definition, '') ~* (
+--                '\m' || regexp_replace(r_prev.schema_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g')
+--                || '\.' || regexp_replace(r_prev.object_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g') || '\M'
+--              )
+--            )
+--          )
+--        )
+--    ),
+--    routine_dependent_view_seeds AS (
+--      SELECT v.oid AS view_oid,
+--             MIN(sr.dependency_depth) + 1 AS depth,
+--             ARRAY[v.oid] AS path
+--      FROM pg_depend d
+--      LEFT JOIN pg_rewrite rw
+--        ON d.classid = 'pg_rewrite'::regclass
+--       AND rw.oid = d.objid
+--      JOIN pg_class v
+--        ON v.oid = COALESCE(rw.ev_class, CASE WHEN d.classid = 'pg_class'::regclass THEN d.objid END)
+--      JOIN sensitive_routines sr
+--        ON sr.routine_oid = d.refobjid
+--      WHERE d.refclassid = 'pg_proc'::regclass
+--        AND v.relkind IN ('v', 'm')
+--      GROUP BY v.oid
+--    ),
+--    routine_dependent_views AS (
+--      SELECT s.view_oid,
+--             s.depth,
+--             s.path
+--      FROM routine_dependent_view_seeds s
+--
+--      UNION ALL
+--
+--      SELECT e.view_oid,
+--             rdv.depth + 1 AS depth,
+--             rdv.path || e.view_oid AS path
+--      FROM routine_dependent_views rdv
+--      JOIN view_dep_edges e ON e.source_oid = rdv.view_oid
+--      WHERE NOT (e.view_oid = ANY(rdv.path))
+--    ),
+--    aggregated_views AS (
+--      SELECT view_oid,
+--             MIN(depth) AS dependency_depth,
+--             BOOL_OR(touches_starting_price_col) AS touches_starting_price_col,
+--             BOOL_OR(touches_sensitive_routine) AS touches_sensitive_routine
+--      FROM (
+--        SELECT view_oid,
+--               depth,
+--               touches_starting_price_col,
+--               false AS touches_sensitive_routine
+--        FROM service_dependent_views
+--
+--        UNION ALL
+--
+--        SELECT view_oid,
+--               depth,
+--               false AS touches_starting_price_col,
+--               true AS touches_sensitive_routine
+--        FROM routine_dependent_views
+--      ) combined_views
+--      GROUP BY view_oid
+--    ),
+--    view_inventory AS (
+--      SELECT n.nspname AS schema_name,
+--             c.relname AS object_name,
+--             c.relkind,
+--             c.reloptions,
+--             av.dependency_depth,
+--             av.touches_starting_price_col,
+--             av.touches_sensitive_routine,
+--             has_schema_privilege('anon', n.oid, 'USAGE') AS anon_schema_usage,
+--             has_schema_privilege('authenticated', n.oid, 'USAGE') AS auth_schema_usage,
+--             CASE
+--               WHEN EXISTS (
+--                 SELECT 1
+--                 FROM pg_attribute a
+--                 WHERE a.attrelid = c.oid
+--                   AND a.attname = 'starting_price'
+--                   AND a.attnum > 0
+--                   AND NOT a.attisdropped
+--               ) THEN has_column_privilege('anon', c.oid, 'starting_price', 'SELECT')
+--               ELSE false
+--             END AS anon_can_select_starting_price,
+--             CASE
+--               WHEN EXISTS (
+--                 SELECT 1
+--                 FROM pg_attribute a
+--                 WHERE a.attrelid = c.oid
+--                   AND a.attname = 'starting_price'
+--                   AND a.attnum > 0
+--                   AND NOT a.attisdropped
+--               ) THEN has_column_privilege('authenticated', c.oid, 'starting_price', 'SELECT')
+--               ELSE false
+--             END AS auth_can_select_starting_price,
+--             COALESCE((
+--               SELECT string_agg(a.attname, ', ' ORDER BY a.attnum)
+--               FROM pg_attribute a
+--               WHERE a.attrelid = c.oid
+--                 AND a.attnum > 0
+--                 AND NOT a.attisdropped
+--                 AND has_column_privilege('anon', c.oid, a.attnum, 'SELECT')
+--             ), '') AS anon_readable_columns,
+--             COALESCE((
+--               SELECT string_agg(a.attname, ', ' ORDER BY a.attnum)
+--               FROM pg_attribute a
+--               WHERE a.attrelid = c.oid
+--                 AND a.attnum > 0
+--                 AND NOT a.attisdropped
+--                 AND has_column_privilege('authenticated', c.oid, a.attnum, 'SELECT')
+--             ), '') AS auth_readable_columns,
+--             pg_get_viewdef(c.oid, true) AS definition
+--      FROM aggregated_views av
+--      JOIN pg_class c ON c.oid = av.view_oid
+--      JOIN pg_namespace n ON n.oid = c.relnamespace
+--      WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
+--        AND n.nspname NOT LIKE 'pg_toast%'
+--        AND n.nspname NOT LIKE 'pg_temp%'
+--    )
+--    SELECT *
+--    FROM view_inventory
+--    ORDER BY schema_name, object_name;
+--
+--    WITH RECURSIVE services_target AS (
+--      SELECT to_regclass('public.services') AS rel_oid
+--    ),
+--    view_dep_edges AS (
+--      SELECT DISTINCT
+--             d.refobjid AS source_oid,
+--             v.oid AS view_oid
+--      FROM pg_depend d
+--      LEFT JOIN pg_rewrite rw
+--        ON d.classid = 'pg_rewrite'::regclass
+--       AND rw.oid = d.objid
+--      JOIN pg_class v
+--        ON v.oid = COALESCE(rw.ev_class, CASE WHEN d.classid = 'pg_class'::regclass THEN d.objid END)
+--      WHERE d.refclassid = 'pg_class'::regclass
+--        AND v.relkind IN ('v', 'm')
+--        AND v.oid <> d.refobjid
+--    ),
+--    dependent_views AS (
+--      SELECT e.view_oid,
+--             ARRAY[st.rel_oid, e.view_oid] AS path
+--      FROM services_target st
+--      JOIN view_dep_edges e ON e.source_oid = st.rel_oid
+--      WHERE st.rel_oid IS NOT NULL
+--
+--      UNION ALL
+--
+--      SELECT e.view_oid,
+--             dv.path || e.view_oid AS path
+--      FROM dependent_views dv
+--      JOIN view_dep_edges e ON e.source_oid = dv.view_oid
+--      WHERE NOT (e.view_oid = ANY(dv.path))
+--    ),
+--    sensitive_relations AS (
+--      SELECT c.oid AS rel_oid,
+--             n.nspname AS schema_name,
+--             c.relname AS object_name
+--      FROM pg_class c
+--      JOIN pg_namespace n ON n.oid = c.relnamespace
+--      WHERE c.oid IN (
+--        SELECT rel_oid FROM services_target WHERE rel_oid IS NOT NULL
+--        UNION
+--        SELECT view_oid FROM dependent_views
+--      )
+--    ),
+--    all_routines AS (
+--      SELECT p.oid AS routine_oid,
+--             n.nspname AS schema_name,
+--             p.proname AS object_name,
+--             p.prokind,
+--             p.prosecdef AS is_security_definer,
+--             has_schema_privilege('anon', n.oid, 'USAGE') AS anon_schema_usage,
+--             has_schema_privilege('authenticated', n.oid, 'USAGE') AS auth_schema_usage,
+--             has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_execute,
+--             has_function_privilege('authenticated', p.oid, 'EXECUTE') AS auth_can_execute,
+--             CASE
+--               WHEN p.prokind IN ('f', 'p') THEN pg_get_functiondef(p.oid)
+--               ELSE NULL
+--             END AS definition
+--      FROM pg_proc p
+--      JOIN pg_namespace n ON n.oid = p.pronamespace
+--      WHERE p.prokind IN ('f', 'p')
+--        AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+--        AND n.nspname NOT LIKE 'pg_toast%'
+--        AND n.nspname NOT LIKE 'pg_temp%'
+--    ),
+--    sensitive_routines AS (
+--      SELECT DISTINCT
+--             r.routine_oid,
+--             1 AS dependency_depth,
+--             ARRAY[r.routine_oid] AS path,
+--             CASE
+--               WHEN EXISTS (
+--                 SELECT 1
+--                 FROM pg_depend d
+--                 JOIN sensitive_relations sr ON sr.rel_oid = d.refobjid
+--                 WHERE d.classid = 'pg_proc'::regclass
+--                   AND d.objid = r.routine_oid
+--                   AND d.refclassid = 'pg_class'::regclass
+--               ) THEN 'pg_depend'
+--               WHEN COALESCE(r.definition, '') ~* '\mEXECUTE\M' THEN 'dynamic_sql'
+--               ELSE 'relation_ref'
+--             END AS dependency_via
+--      FROM all_routines r
+--      WHERE EXISTS (
+--        SELECT 1
+--        FROM pg_depend d
+--        JOIN sensitive_relations sr ON sr.rel_oid = d.refobjid
+--        WHERE d.classid = 'pg_proc'::regclass
+--          AND d.objid = r.routine_oid
+--          AND d.refclassid = 'pg_class'::regclass
+--      )
+--         OR EXISTS (
+--           SELECT 1
+--           FROM sensitive_relations sr
+--           WHERE COALESCE(r.definition, '') ~* (
+--             '\m' || regexp_replace(sr.object_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g') || '\M'
+--           )
+--         )
+--         OR COALESCE(r.definition, '') ~* '\mEXECUTE\M'
+--
+--      UNION ALL
+--
+--      SELECT r2.routine_oid,
+--             sr.dependency_depth + 1 AS dependency_depth,
+--             sr.path || r2.routine_oid AS path,
+--             'wrapper_rpc' AS dependency_via
+--      FROM sensitive_routines sr
+--      JOIN all_routines r_prev ON r_prev.routine_oid = sr.routine_oid
+--      JOIN all_routines r2 ON r2.routine_oid <> r_prev.routine_oid
+--      WHERE NOT (r2.routine_oid = ANY(sr.path))
+--        AND (
+--          EXISTS (
+--            SELECT 1
+--            FROM pg_depend d
+--            WHERE d.classid = 'pg_proc'::regclass
+--              AND d.objid = r2.routine_oid
+--              AND d.refclassid = 'pg_proc'::regclass
+--              AND d.refobjid = r_prev.routine_oid
+--          )
+--          OR (
+--            COALESCE(r2.definition, '') ~* (
+--              '\m' || regexp_replace(r_prev.object_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g') || '\M'
+--            )
+--            AND (
+--              r2.object_name <> r_prev.object_name
+--              OR COALESCE(r2.definition, '') ~* (
+--                '\m' || regexp_replace(r_prev.schema_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g')
+--                || '\.' || regexp_replace(r_prev.object_name, '([.^$*+?(){}|\\\[\]])', '\\\1', 'g') || '\M'
+--              )
+--            )
+--          )
+--        )
+--    ),
+--    routine_inventory AS (
+--      SELECT r.schema_name,
+--             r.object_name,
+--             r.prokind,
+--             r.is_security_definer,
+--             r.anon_schema_usage,
+--             r.auth_schema_usage,
+--             r.anon_can_execute,
+--             r.auth_can_execute,
+--             EXISTS (SELECT 1 FROM sensitive_routines sr WHERE sr.routine_oid = r.routine_oid) AS touches_services_chain,
+--             (
+--               SELECT MIN(sr.dependency_depth)
+--               FROM sensitive_routines sr
+--               WHERE sr.routine_oid = r.routine_oid
+--             ) AS dependency_depth,
+--             (
+--               SELECT string_agg(DISTINCT sr.dependency_via, ', ')
+--               FROM sensitive_routines sr
+--               WHERE sr.routine_oid = r.routine_oid
+--             ) AS dependency_via,
+--             r.definition
+--      FROM all_routines r
+--      WHERE EXISTS (SELECT 1 FROM sensitive_routines sr WHERE sr.routine_oid = r.routine_oid)
+--         OR (r.anon_schema_usage AND r.anon_can_execute)
+--         OR (r.auth_schema_usage AND r.auth_can_execute)
+--    )
+--    SELECT *
+--    FROM routine_inventory
+--    ORDER BY schema_name, object_name;
+
+COMMIT;
+

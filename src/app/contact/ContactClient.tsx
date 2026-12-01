@@ -1,22 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Check, Mail, MapPin, MessageSquare, Phone, RefreshCw, Send } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Mail, MapPin, MessageSquare, Phone, Send } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
-import { getServices, getSiteSettings, submitLead } from '@/lib/data-service';
-import type { ServiceItem, SiteSettings } from '@/types';
+import { submitLead } from '@/lib/data-service';
+import type { ContactServiceOption } from '@/lib/public-services';
+import type { SiteSettings } from '@/types';
 
 const FALLBACK_WHATSAPP = '6281234567890';
 const focusClass = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#4150B1]';
 const controlClass = `min-h-11 w-full rounded-[3px] border-2 border-black bg-white px-4 py-2 text-sm font-medium text-black placeholder:text-neutral-600 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600 ${focusClass}`;
 const labelClass = 'block text-sm font-bold';
 
-export default function ContactClient() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [services, setServices] = useState<ServiceItem[]>([]);
-  const [dataStatus, setDataStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+type ContactClientProps = {
+  services?: ContactServiceOption[];
+  settings?: SiteSettings | null;
+};
+
+export default function ContactClient({ services = [], settings = null }: ContactClientProps) {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [activeTip, setActiveTip] = useState<number>(0);
 
@@ -38,32 +41,16 @@ export default function ContactClient() {
     },
   ];
 
+  const defaultServiceInterest =
+    services.some(({ slug }) => slug === 'buku-tahunan-sekolah-ar')
+      ? 'buku-tahunan-sekolah-ar'
+      : services[0]?.slug || 'buku-tahunan-sekolah-ar';
+
   const [formData, setFormData] = useState({
     name: '', school_name: '', role: 'Ketua Panitia BTS', whatsapp: '', email: '',
-    service_interest: 'buku-tahunan-sekolah-ar', estimated_graduates: '', budget_range: '', notes: '',
+    service_interest: defaultServiceInterest, estimated_graduates: '', budget_range: '', notes: '',
     website: '',
   });
-
-  const loadData = useCallback(async () => {
-    try {
-      const [siteSettings, serviceData] = await Promise.all([getSiteSettings(), getServices()]);
-      setSettings(siteSettings);
-      setServices(serviceData);
-      if (serviceData.length > 0) setFormData((current) => ({
-        ...current,
-        service_interest: serviceData.some(({ slug }) => slug === current.service_interest)
-          ? current.service_interest : serviceData[0].slug,
-      }));
-      setDataStatus('ready');
-    } catch (error) {
-      console.error('Gagal memuat informasi kontak', error);
-      setDataStatus('error');
-    }
-  }, []);
-
-  useEffect(() => {
-    void Promise.resolve().then(loadData);
-  }, [loadData]);
 
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
   const directWaText = `Halo Satukelas Projects, saya ${formData.name || 'calon klien'} dari ${formData.school_name || 'sekolah'} ingin konsultasi mengenai ${formData.service_interest}.`;
@@ -116,8 +103,6 @@ export default function ContactClient() {
               <div className="rounded-[4px] border-2 border-black bg-[#F6BF75] p-6 sm:p-7">
                 <p className="text-sm font-bold">01 / Jalur langsung</p>
                 <h2 className="mt-2 text-2xl font-bold">Informasi kontak</h2>
-                {dataStatus === 'loading' && <div role="status" className="mt-5 flex items-center gap-2 font-semibold"><RefreshCw aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" /> Memuat informasi kontak...</div>}
-                {dataStatus === 'error' && <div role="alert" className="mt-5 border-2 border-black bg-[#F86F64] p-4"><p className="font-semibold">Informasi terbaru gagal dimuat. WhatsApp cadangan tetap dapat digunakan.</p><button type="button" onClick={() => { setDataStatus('loading'); void loadData(); }} className={`mt-3 min-h-11 rounded-[3px] border-2 border-black bg-white px-4 py-2 text-sm font-bold hover:bg-[#FD5392] ${focusClass}`}>Muat ulang</button></div>}
                 <div className="mt-6 divide-y-2 divide-black border-y-2 border-black text-sm font-medium">
                   <div className="flex items-start gap-3 py-4"><MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0" /><div><strong className="block font-bold">Basis kerja</strong><span>{settings?.city || 'Surabaya, Jawa Timur'}</span></div></div>
                   <div className="flex items-start gap-3 py-4"><Phone aria-hidden="true" className="mt-0.5 size-5 shrink-0" /><div><strong className="block font-bold">WhatsApp</strong><a href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 ${focusClass}`}>{settings?.whatsapp_display || 'Hubungi melalui WhatsApp'}</a></div></div>

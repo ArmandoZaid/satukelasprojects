@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { INITIAL_SERVICES } from '@/lib/data/mock-data';
 import { readLocalContent } from '@/lib/local-content-store';
+import { PUBLIC_SERVICE_SELECT } from '@/lib/public-services';
 import { createServerSupabaseClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
 import type { ServiceItem } from '@/types';
 
@@ -14,7 +15,7 @@ export async function GET() {
       if (!client) throw new Error('Storage unavailable');
       const { data, error } = await client
         .from('services')
-        .select('id,slug,title,tagline,description,icon_name,features,badge,image_url,featured,seo_title,seo_description,seo_keywords,seo_canonical_url,seo_image,seo_no_index')
+        .select(PUBLIC_SERVICE_SELECT)
         .order('created_at', { ascending: true });
       if (error) throw new Error('Read failed');
       services = data ?? [];
