@@ -104,16 +104,23 @@ ADMIN_EMAIL=[EMAIL_ADMIN_UTAMA]
 ADMIN_SESSION_SECRET=[MIN_32_KARAKTER_ACAK]
 MEMBER_SESSION_SECRET=[MIN_32_KARAKTER_ACAK_BERBEDA]
 
-# Cloudflare R2 opsional: STORAGE_PROVIDER=r2 dan R2_* (lihat .env.r2.example)
+# Cloudflare R2 opsional. Lihat bagian Penyimpanan Cloudflare R2.
 ```
 
-`NEXT_PUBLIC_*` dibaca saat build, jadi isi juga sebagai **Build Args** di Dokploy (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`). Daftar lengkap variabel ada di [README](../README.md#-environment-variables).
+Untuk **Build Type Dockerfile**, isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `NEXT_PUBLIC_SITE_URL` di **Environment** dan **Build-time Arguments**. Ketiganya tetap diperlukan saat build. Dengan `docker-compose.yml` dari repo, Compose meneruskannya ke build dan runtime dari konfigurasi Environment. [Dockerfile](../Dockerfile#L24), [Compose](../docker-compose.yml#L6), [daftar variabel](../README.md#-environment-variables).
 
-> **Catatan:** perilaku fail-closed (error 503 saat cloud gagal) sudah menjadi default; tidak ada variabel tambahan untuk mengaktifkannya. `docker-compose.yml` meneruskan semua variabel di atas (default kosong) beserta build arg `NEXT_PUBLIC_*`, jadi `docker compose up` lokal memakai nilai dari `.env` yang sama.
+Simpan `SUPABASE_SERVICE_ROLE_KEY`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `ADMIN_SESSION_SECRET`, dan `MEMBER_SESSION_SECRET` di **Environment** untuk runtime saja. Jangan masukkan nilai tersebut ke **Build-time Arguments** atau commit file `.env` asli. [Environment runtime Compose](../docker-compose.yml#L23).
+
+> **Catatan:** perilaku fail-closed saat cloud gagal sudah menjadi default dan tidak memerlukan flag tambahan.
 >
 > **Penyimpanan berkas:** volume `satukelas_data` hanya menyimpan `.satukelas-data`. Gambar yang diunggah dalam mode lokal masuk ke `public/uploads` di dalam container dan **hilang saat redeploy**. Di produksi gunakan Supabase Storage atau R2 untuk upload.
 
-> **Catatan Keamanan:** Jangan pernah melakukan commit file `.env` asli ke repositori git. Input kredensial hanya melalui tab Environment di dashboard Dokploy.
+#### Penyimpanan Cloudflare R2
+
+- Aktifkan dengan `STORAGE_PROVIDER=r2` dan isi variabel runtime sesuai [contoh konfigurasi R2](../.env.r2.example). Isi `R2_PUBLIC_BUCKET` dan `R2_PRIVATE_BUCKET` dengan dua nama bucket yang berbeda. Untuk bucket privat, nonaktifkan akses `r2.dev` dan jangan pasang custom domain. [Konfigurasi adapter](../src/lib/r2-storage.ts#L129), [batas akses bucket](../R2_INTEGRATION.md#publicprivate-mapping).
+- `R2_PUBLIC_BASE_URL` bersifat opsional. Bila kosong atau tidak disetel, URL gambar R2 publik yang baru menggunakan proxy aplikasi `/uploads/r2/...`. Dalam mode proxy, Build-time Argument `R2_PUBLIC_BASE_URL` boleh dikosongkan atau dilewati. [Pembentukan URL aset](../src/lib/r2-storage.ts#L35).
+- Jika memakai domain publik R2, arahkan domain hanya ke bucket publik. Gunakan format `https://domain` tanpa path, query, fragment, kredensial, atau titik di akhir hostname. Endpoint API `*.r2.cloudflarestorage.com` digunakan untuk `R2_ENDPOINT`. [Validasi URL publik](../src/lib/r2-storage.ts#L35), [konfigurasi hostname gambar](../src/lib/next-image-config.ts#L63).
+- Untuk **Build Type Dockerfile**, isi `R2_PUBLIC_BASE_URL` dengan nilai yang sama di **Environment** dan **Build-time Arguments**, lalu build ulang agar Next.js memasukkan domain ke `images.remotePatterns`. Nilai runtime dipakai untuk membentuk URL upload. Dengan **docker-compose.yml** dari repo, cukup isi nilainya di **Environment** lalu build ulang. Compose meneruskannya sebagai argumen build dan variabel runtime. [Dockerfile](../Dockerfile#L24), [argumen build Compose](../docker-compose.yml#L6), [runtime Compose](../docker-compose.yml#L29), [konfigurasi Next.js](../next.config.ts).
 
 ### Langkah 4: Atur Domain & HTTPS (Auto-SSL)
 1. Masuk ke tab **Domains** pada aplikasi Dokploy.
@@ -130,6 +137,14 @@ MEMBER_SESSION_SECRET=[MIN_32_KARAKTER_ACAK_BERBEDA]
 1. Masuk ke tab **Deployments** &rarr; Klik **Deploy**.
 2. Pantau log proses build secara live di Dokploy.
 3. Setelah status berubah menjadi **Running / Active**, buka domain Anda melalui browser.
+
+### Rilis pembatasan akses harga layanan
+
+Kode perbaikan tersedia di `dev` pada `2704fa7`. Migrasi `20261126_services_hide_starting_price.sql` belum diterapkan. Gunakan urutan berikut bersama [panduan rilis](RELEASE_DEPLOYMENT.md#urutan-rilis).
+
+1. Deploy kode baru ke staging. Pastikan admin dapat membaca dan menyimpan layanan, termasuk harga, melalui API admin yang memakai service role di server. Periksa juga bahwa katalog publik tetap dapat dibaca.
+2. Setelah kode baru live di staging, terapkan [migrasi pembatasan harga](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql#L17) pada database staging. Verifikasi grant `anon` dan `authenticated`, pastikan keduanya hanya dapat membaca kolom publik, lalu ulangi uji katalog serta CRUD admin. Selesaikan pemeriksaan staging sebelum menerapkan migrasi di produksi.
+3. Deploy kode baru ke produksi dan pastikan admin layanan berfungsi. Setelah kode baru live, terapkan migrasi pada database produksi dan ulangi verifikasi. Versi lama masih meminta seluruh kolom dan akan gagal setelah grant dibatasi.
 
 ---
 

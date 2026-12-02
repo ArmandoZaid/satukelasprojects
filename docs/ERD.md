@@ -21,9 +21,9 @@
 ## Kontrak Baca API Publik Layanan dan Testimoni
 
 - `GET /api/services` membaca tabel `services` atau `.satukelas-data/services.json`; `GET /api/testimonials` membaca tabel `testimonials` atau `.satukelas-data/testimonials.json`. Tidak membuat tabel/duplikasi sumber baru.
-- Proyeksi field publik tanpa harga/email/catatan internal/timestamp database. Sukses array `200`/`no-store`; gagal `503` generik tanpa fallback lokal saat cloud gagal.
+- Respons endpoint ini mengecualikan harga, email, catatan internal, dan timestamp database. Sukses mengembalikan array `200` dengan `no-store`. Kegagalan cloud mengembalikan `503` generik tanpa beralih ke penyimpanan lokal. Hak `SELECT` langsung pada tabel `services` mengikuti §2.1 dan §4.
 - `/api/concepts` mempertahankan array existing; `?include=categories` menghasilkan `{ concepts, categories }`. Key konsep belum ada memakai seed existing; key eksplisit `[]` tetap kosong.
-- Field, urutan, contoh, inisialisasi, dan batasan testimoni demo: [PUBLIC_CONTENT_API.md](PUBLIC_CONTENT_API.md). Tidak ada migrasi skema.
+- Lihat [PUBLIC_CONTENT_API.md](PUBLIC_CONTENT_API.md) untuk field, urutan, contoh, inisialisasi, dan batasan testimoni demo.
 
 ## 1. Diagram Relasi Entitas (Mermaid ERD)
 
@@ -273,6 +273,10 @@ erDiagram
 ### 2.1. Tabel `services` (Katalog Layanan Kreatif)
 Menyimpan seluruh jenis penawaran jasa dari Satukelas Projects.
 
+Setelah migrasi, `anon` dan `authenticated` mendapat `SELECT` hanya pada kolom berikut: `id`, `slug`, `title`, `tagline`, `description`, `icon_name`, `badge`, `image_url`, `featured`, `features`, `seo_title`, `seo_description`, `seo_keywords`, `seo_canonical_url`, `seo_image`, `seo_no_index`, dan `created_at`. Hak baca `created_at` mendukung urutan layanan dan sitemap. [Grant kolom](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql#L35).
+
+Admin memakai `GET`, `POST`, dan `PUT` pada `/api/admin/services` serta `PATCH` dan `DELETE` pada `/api/admin/services/[id]` untuk membaca dan mengelola layanan, termasuk `starting_price`. Handler memeriksa identitas admin dengan `getAdminIdentity()` dan memakai klien service role di server untuk akses Supabase. Resource `services` sudah dikeluarkan dari `/api/admin/content/[resource]`. [Rute koleksi](../src/app/api/admin/services/route.ts#L24), [rute per ID](../src/app/api/admin/services/%5Bid%5D/route.ts#L22), [klien server](../src/lib/services-admin.ts#L19), [daftar resource](../src/app/api/admin/content/%5Bresource%5D/route.ts#L18).
+
 | Kolom | Tipe Data | Nullable | Default | Deskripsi |
 |---|---|---|---|---|
 | `id` | `TEXT` | No | - | Primary Key unik (contoh: `srv-1`) |
@@ -283,7 +287,7 @@ Menyimpan seluruh jenis penawaran jasa dari Satukelas Projects.
 | `icon_name` | `TEXT` | Yes | `'Sparkles'` | Nama ikon Lucide React |
 | `badge` | `TEXT` | Yes | NULL | Label penanda (contoh: *Paling Populer*, *Rekomendasi*) |
 | `image_url` | `TEXT` | Yes | NULL | URL cover visual representatif |
-| `starting_price` | `BIGINT` | Yes | `0` | Estimasi harga mulai (Rupiah) |
+| `starting_price` | `BIGINT` | Yes | `0` | Estimasi harga mulai (Rupiah), dikelola lewat API admin dan dikecualikan dari grant `SELECT` publik pascamigrasi. |
 | `featured` | `BOOLEAN` | Yes | `false` | Status tampil di beranda utama |
 | `features` | `TEXT[]` | Yes | `'{}'` | Daftar bullet point fasilitas yang didapatkan |
 | `created_at` | `TIMESTAMPTZ` | No | `now()` | Waktu data dibuat |
@@ -622,11 +626,13 @@ Mode lokal: `.satukelas-data/ar_objects.json`. Menghapus tracker menghapus selur
 
 ## 4. Matriks Keamanan Baris (Row Level Security - RLS)
 
-Matriks ini menjelaskan akses langsung ke tabel Supabase. Untuk `leads`, matriks mengacu pada skema setelah [migrasi `20261116_leads_server_insert_only.sql`](../src/lib/supabase/migrations/20261116_leads_server_insert_only.sql). Urutan penerapan di produksi ada di [panduan rilis](RELEASE_DEPLOYMENT.md#migrasi-akses-leads-setelah-deploy).
+Matriks ini menjelaskan akses langsung ke tabel Supabase. Untuk `leads`, matriks mengacu pada skema setelah [migrasi `20261116_leads_server_insert_only.sql`](../src/lib/supabase/migrations/20261116_leads_server_insert_only.sql). Urutan penerapan untuk `leads` ada di [panduan rilis](RELEASE_DEPLOYMENT.md#migrasi-akses-leads-setelah-deploy).
+
+Baris `services` menggambarkan skema target setelah [migrasi `20261126_services_hide_starting_price.sql`](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql#L29). Migrasi menghapus policy `Admin All Services`, mencabut privilege tingkat tabel dari `PUBLIC`, `anon`, dan `authenticated`, lalu memberi grant kolom pada §2.1. `service_role` tetap memiliki akses penuh. Perubahan kode sudah masuk `dev` pada `2704fa7`. Kode ini belum dirilis ke `dev-staging` atau `main`, dan migrasi belum diterapkan di staging maupun produksi. Pada database yang masih memakai grant `SELECT` tingkat tabel sebelumnya, `starting_price` masih dapat terbaca meski aplikasi sudah memproyeksikan kolom publik.
 
 | Tabel | Hak Akses Publik (Anonim) | Hak Akses Member Terdaftar | Hak Akses Admin (Authenticated) | Alasan Bisnis |
 |---|---|---|---|---|
-| `services` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat layanan; hanya admin yang bisa merubah harga. |
+| `services` | `SELECT` kolom yang diberi grant (§2.1), tanpa `starting_price` atau hak tulis | `SELECT` kolom yang sama untuk `authenticated`, tanpa hak tulis | `SELECT` kolom publik melalui JWT `authenticated`. CRUD termasuk harga lewat API admin dengan service role di server. | Publik dapat melihat katalog. Harga dikelola oleh admin. |
 | `portfolio` | `SELECT` (Read Only) | `SELECT` (Read Only) | `ALL` (CRUD) | Publik bebas melihat portofolio; admin mengelola publikasi. |
 | `articles` | `SELECT` hanya status `published` | `SELECT` hanya status `published` | `ALL` (CRUD) | Draft tetap privat dan artikel terbit dapat dibaca publik. |
 | `leads` | `DENY` | `DENY` untuk member tanpa hak admin | `ALL` (CRUD) melalui policy `Admin All Leads` untuk JWT yang memenuhi syarat | Publik mengirim formulir lewat `POST /api/leads`. Server menyimpan ke Supabase memakai service role. |
