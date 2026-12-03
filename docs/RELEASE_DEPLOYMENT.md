@@ -7,9 +7,9 @@
 1. Audit worktree dan `git fetch origin`. Pertahankan alur `dev` → `dev-staging` → `main`; gunakan fast-forward bila histori memungkinkan, tanpa force push.
 2. Jalankan `npm test`, `npx tsc --noEmit`, `npm run build`, pemeriksaan lint file yang berubah, dan `git diff --check` sebelum push final.
 3. Backup tabel Supabase dan sumber JSON lokal di luar repository sebelum remote write. Backup dapat memuat data privat; jangan commit atau lampirkan ke laporan publik.
-4. Bandingkan skema Supabase melalui OpenAPI PostgREST dengan `src/lib/supabase/schema.sql` dan migrasi tambahan. Terapkan DDL additive hanya jika diperlukan. Pencabutan policy insert publik pada `leads` mengikuti urutan pascadeploy di bawah. Jangan menjalankan ulang seluruh seed/schema untuk memperbaiki perbedaan konten.
+4. Bandingkan skema Supabase melalui OpenAPI PostgREST dengan `src/lib/supabase/schema.sql` dan migrasi tambahan. Terapkan DDL additive hanya jika diperlukan. Pencabutan policy insert publik pada `leads` dan pembatasan grant pada `services` mengikuti urutan pascadeploy di bawah. Jangan menjalankan ulang seluruh seed/schema untuk memperbaiki perbedaan konten.
 5. Pisahkan migrasi struktur dari pemindahan data. Jangan menyalin record pengujian lokal atau mengganti ID/assignment produksi. Pertahankan record yang hanya ada di produksi.
-6. Push berurutan. Push `main` memicu Auto Deploy Dokploy (build `Dockerfile` multi-stage, output `standalone`).
+6. Push berurutan. Untuk rilis pembatasan harga layanan, selesaikan cek staging dan migrasinya sebelum promosi ke `main`. Push `main` memicu Auto Deploy Dokploy (build `Dockerfile` multi-stage, output `standalone`).
 7. Verifikasi log build dan deploy Dokploy untuk SHA yang baru. Periksa domain produksi, termasuk `/robots.txt` dan redirect `/admin` ke login, lalu jalankan pemeriksaan SEO di bawah. Sukses push atau build lokal saja belum membuktikan deploy berhasil.
 8. Uji login admin, persistensi kategori/proyek melalui API admin, readback Supabase, penolakan guest, dan cleanup data uji. Jika rilis membawa `POST /api/leads`, jalankan prosedur pascadeploy di bawah sebelum menutup rilis. Jangan mengubah environment hosting hanya untuk menjalankan localhost.
 
@@ -19,6 +19,19 @@
 2. Setelah SHA baru live, kirim formulir uji dari `/contact`. Konfirmasi HTTP 201 dengan `id` dan `created_at`, lalu cocokkan ID dan status `new` di inbox admin dan melalui pembacaan independen di Supabase.
 3. Terapkan [`20261116_leads_server_insert_only.sql`](../src/lib/supabase/migrations/20261116_leads_server_insert_only.sql). Migrasi mencabut `Public Insert Leads`. Versi aplikasi sebelum `POST /api/leads` masih bergantung pada policy itu untuk menyimpan formulir.
 4. Periksa `pg_policies` untuk `public.leads`. Pastikan `Public Insert Leads` sudah hilang, anon dan member biasa tidak memiliki policy yang mengizinkan insert, dan `Admin All Leads` tetap ada. Ulangi submit lewat `/contact`, cocokkan ID baru di inbox admin dan Supabase, lalu hapus kedua lead uji melalui inbox. Catat SHA deploy, status migrasi, dan hasil verifikasi tanpa menyertakan data pribadi.
+
+### Migrasi akses `services` setelah deploy
+
+Status pada baseline `dev` `576c59d`: kode perbaikan masuk melalui merge `2704fa7` dan dokumen ERD serta Dokploy diperbarui pada `576c59d`. Kode belum ada di `dev-staging` atau `main`, dan migrasi belum diterapkan di lingkungan mana pun.
+
+**Terapkan migrasi hanya setelah kode baru live di lingkungan yang bersangkutan.** Versi lama masih meminta seluruh kolom `services` dan query itu akan gagal setelah grant dibatasi. Selama produksi belum dimigrasi, akses langsung ke tabel Supabase masih dapat membaca harga meski aplikasi sudah membuangnya dari respons publik. [Catatan urutan migrasi](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql#L17).
+
+1. Deploy kode baru ke staging. Pastikan admin dapat membaca dan menyimpan layanan, termasuk harga, dan katalog publik tetap dapat dibaca. Admin memakai service role di server melalui API layanan. [Handler admin](../src/app/api/admin/services/route.ts#L24), [penyimpanan admin](../src/lib/services-admin.ts#L19).
+2. Setelah kode baru live di staging, terapkan [`20261126_services_hide_starting_price.sql`](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql) pada database staging. Verifikasi bahwa `anon` dan `authenticated` hanya dapat memilih kolom publik, tanpa hak baca `starting_price` atau hak tulis langsung. Gunakan [kueri verifikasi dalam komentar migrasi](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql#L57).
+3. Jalankan smoke check pascamigrasi. Pastikan `/contact` dan `/services` tampil, HTML dan payload publik kedua halaman serta respons `GET /api/services` tidak memuat `starting_price` atau nilai harga layanan, dan admin masih dapat menyimpan harga. [Kontak](../src/app/contact/page.tsx#L26), [katalog](../src/app/services/page.tsx#L26), [API publik](../src/app/api/services/route.ts#L16), [handler simpan harga](../src/app/api/admin/services/%5Bid%5D/route.ts#L22).
+4. Setelah staging lulus, ulangi langkah yang sama di produksi: deploy, cek admin dan katalog, terapkan migrasi setelah kode live, lalu verifikasi grant dan jalankan smoke check. Catat SHA deploy dan hasil cek untuk tiap lingkungan.
+
+Opsional setelah `npm run build`, jalankan `node scripts/verify-no-public-price-leak.mjs` untuk memeriksa artefak HTML, RSC, dan chunk JavaScript dari build. Skrip ini belum menjadi langkah CI. Verifikasi grant tetap dilakukan di database. [Skrip verifikasi](../scripts/verify-no-public-price-leak.mjs#L285), [workflow CI](../.github/workflows/ci.yml#L38).
 
 ### Pemeriksaan SEO pascadeploy
 
