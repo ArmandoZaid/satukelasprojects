@@ -134,17 +134,25 @@ Simpan `SUPABASE_SERVICE_ROLE_KEY`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, 
 4. Klik **Save**. Traefik Dokploy akan otomatis menerbitkan sertifikat SSL.
 
 ### Langkah 5: Deploy Pertama Kali
-1. Masuk ke tab **Deployments** &rarr; Klik **Deploy**.
-2. Pantau log proses build secara live di Dokploy.
-3. Setelah status berubah menjadi **Running / Active**, buka domain Anda melalui browser.
+1. Masuk ke tab **Deployments** &rarr; Klik **Deploy** untuk deployment awal dari `main`.
+2. Pantau log build, startup, dan health check secara langsung di Dokploy.
+3. Setelah status berubah menjadi **Running / Active**, cocokkan commit atau SHA deployment dengan `main`, lalu pastikan versi tersebut benar-benar live di domain produksi.
+
+Deployment berikutnya dipicu otomatis hanya oleh push atau merge ke `main`. Branch `dev-staging` dipakai untuk promosi commit dan CI, bukan sebagai environment: branch tersebut tidak memiliki URL, deployment, webhook, runtime, atau database sendiri. Sebelum promosi ke `main`, tunggu CI `dev-staging` lulus. Setelah Dokploy menyelesaikan deployment dari `main`, lakukan smoke test produksi sesuai [urutan rilis](RELEASE_DEPLOYMENT.md#urutan-rilis); keberhasilan CI tidak membuktikan bahwa build sudah live atau bahwa akses database produksi sudah benar.
 
 ### Rilis pembatasan akses harga layanan
 
-Kode perbaikan tersedia di `dev` pada `2704fa7`. Migrasi `20261126_services_hide_starting_price.sql` belum diterapkan. Gunakan urutan berikut bersama [panduan rilis](RELEASE_DEPLOYMENT.md#urutan-rilis).
+Dokploy hanya men-deploy produksi dari `main`. Gunakan urutan ini bersama [urutan rilis umum](RELEASE_DEPLOYMENT.md#urutan-rilis), [bukti uji migrasi](RELEASE_DEPLOYMENT.md#bukti-uji-sebelum-produksi), dan [urutan produksi terperinci](RELEASE_DEPLOYMENT.md#urutan-produksi).
 
-1. Deploy kode baru ke staging. Pastikan admin dapat membaca dan menyimpan layanan, termasuk harga, melalui API admin yang memakai service role di server. Periksa juga bahwa katalog publik tetap dapat dibaca.
-2. Setelah kode baru live di staging, terapkan [migrasi pembatasan harga](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql#L17) pada database staging. Verifikasi grant `anon` dan `authenticated`, pastikan keduanya hanya dapat membaca kolom publik, lalu ulangi uji katalog serta CRUD admin. Selesaikan pemeriksaan staging sebelum menerapkan migrasi di produksi.
-3. Deploy kode baru ke produksi dan pastikan admin layanan berfungsi. Setelah kode baru live, terapkan migrasi pada database produksi dan ulangi verifikasi. Versi lama masih meminta seluruh kolom dan akan gagal setelah grant dibatasi.
+Uji Nemo item 55 atas migrasi `20261126_services_hide_starting_price.sql` sudah lulus pada Supabase lokal terpisah dengan skema `main`. Uji itu mencakup grant, kueri aplikasi, `service_role`, idempotensi, kegagalan transaksi, rollback, dan migrasi ulang, tetapi belum mencakup UI Next.js penuh atau grant, view, RPC, dan objek tambahan yang mungkin hanya ada di produksi. CI `dev-staging` memakai fallback lokal tanpa secret Supabase, sehingga tidak menggantikan uji database. Produksi adalah target migrasi yang dikendalikan operator, bukan tempat mencoba rancangan migrasi.
+
+1. **Verifikasi prasyarat dan backup.** Pastikan `SUPABASE_SERVICE_ROLE_KEY` hanya tersedia di environment runtime Dokploy dan API admin layanan memakai `service_role`. Dapatkan izin operator, inventaris privilege produksi, buat backup privat di luar repository, dan pastikan jalur pemulihan dapat digunakan. Sebelum backup selesai, batasi smoke check produksi pada operasi baca. Backup wajib selesai sebelum smoke check yang menulis, seperti menyimpan harga atau membuat data uji, serta sebelum migrasi atau cleanup yang mengubah data. Jangan lanjut jika service role, izin, backup, atau pemulihan belum terverifikasi.
+2. **Promosikan dan deploy kode.** Promosikan commit yang sama setelah CI `dev-staging` lulus, lalu push atau merge ke `main`. Tunggu auto-deploy Dokploy, cocokkan SHA live, dan periksa log build, startup, serta health check. Jangan menjalankan migrasi hanya karena CI atau build selesai.
+3. **Pastikan versi baru live.** Lakukan pemeriksaan read-only pada `/contact`, `/services`, `GET /api/services`, dan pembacaan layanan dari admin. Respons publik tidak boleh memuat `starting_price`; tunda migrasi bila versi baru belum live atau jalur admin tidak memakai service role.
+4. **Migrasikan dengan izin operator.** Jalankan [migrasi pembatasan harga](../src/lib/supabase/migrations/20261126_services_hide_starting_price.sql#L17) satu kali pada Supabase produksi hanya setelah izin dikonfirmasi. Ikuti kueri verifikasi dalam migrasi dan catat hasil tanpa menyimpan secret atau data privat dalam laporan.
+5. **Verifikasi hak akses dan alur aplikasi.** Pastikan `anon` dan `authenticated` hanya dapat memilih kolom publik, tidak dapat membaca `starting_price`, dan tidak memiliki hak tulis langsung. Periksa view, materialized view, RPC, schema terekspos, dan grant tambahan. Ulangi smoke test `/contact`, `/services`, API publik, serta permintaan langsung harga. Uji baca dan simpan harga melalui alur admin dengan perubahan terkontrol, konfirmasi readback melalui service role, lalu pulihkan nilai semula.
+
+Versi lama masih meminta seluruh kolom `services` dan akan gagal setelah grant dibatasi. Jika rollback diperlukan, ikuti [prosedur rollback pembatasan harga](RELEASE_DEPLOYMENT.md#rollback-pembatasan-harga) dan gunakan hanya skrip manual yang sudah direview: [`20261126_services_hide_starting_price.rollback.sql`](../src/lib/supabase/rollbacks/20261126_services_hide_starting_price.rollback.sql). Pulihkan dan verifikasi ACL sebelum versi lama menerima trafik. Jika build atau startup versi lama mengakses database produksi, jangan jalankan proses tersebut sebelum ACL pulih dan terverifikasi. Segera setelah transaksi rollback berhasil melakukan `COMMIT`, akses baca `starting_price` untuk `anon` dan `authenticated` kembali terbuka melalui Data API, termasuk sebelum trafik berpindah; perlakukan jeda ini sebagai paparan yang disengaja dan batasi durasinya.
 
 ---
 
