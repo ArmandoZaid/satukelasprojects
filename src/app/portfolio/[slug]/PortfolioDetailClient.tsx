@@ -18,12 +18,28 @@ type PortfolioDetailClientProps = {
 };
 
 export default function PortfolioDetailClient({ item, settings }: PortfolioDetailClientProps) {
-  const [selectedImage, setSelectedImage] = useState<string | null>(item.cover_image);
+  const [selectedImage, setSelectedImage] = useState<string | null>(item.cover_image || null);
   const [activeMediaTab, setActiveMediaTab] = useState<'gallery' | 'video'>('gallery');
+  const [failedImages, setFailedImages] = useState<{
+    hero: Record<string, boolean>;
+    thumb: Record<string, boolean>;
+  }>({ hero: {}, thumb: {} });
 
   const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin membahas proyek ${item.title}.`)}`;
-  const allImages = [item.cover_image, ...(item.gallery_images || [])].filter((url, index, arr) => arr.indexOf(url) === index);
+  const allImages = [item.cover_image, ...(item.gallery_images || [])].filter(
+    (url, index, arr): url is string => Boolean(url) && arr.indexOf(url) === index,
+  );
+  const activeImage = selectedImage || item.cover_image || allImages[0] || '';
+  const hasActiveImageError = Boolean(activeImage && failedImages.hero[activeImage]);
+
+  const markImageFailed = (context: 'hero' | 'thumb', url: string) => {
+    setFailedImages((prev) =>
+      prev[context][url]
+        ? prev
+        : { ...prev, [context]: { ...prev[context], [url]: true } },
+    );
+  };
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-black selection:bg-[#FD5392] selection:text-black">
@@ -101,18 +117,67 @@ export default function PortfolioDetailClient({ item, settings }: PortfolioDetai
                 <PortfolioVideoPlayer videoUrl={item.video_url} title={item.title} />
               ) : (
                 <>
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] border-2 border-black bg-neutral-100 shadow-[4px_4px_0px_0px_#000]">
-                    <Image src={selectedImage || item.cover_image} alt={`Visual proyek ${item.title}`} fill sizes="(max-width: 1024px) 92vw, 65vw" className="object-cover" priority />
+                  <div className="relative flex h-[min(70svh,32rem)] w-full items-center justify-center overflow-hidden rounded-[4px] border-2 border-black bg-neutral-100 shadow-[4px_4px_0px_0px_#000] sm:h-[34rem] lg:h-[min(70vh,38rem)]">
+                    {!activeImage ? (
+                      <p className="px-6 text-center text-sm font-bold text-neutral-600">
+                        Visual proyek belum tersedia.
+                      </p>
+                    ) : hasActiveImageError ? (
+                      <div role="status" className="flex flex-col items-center justify-center gap-2 px-6 text-center text-neutral-700">
+                        <ImageIcon aria-hidden="true" className="size-8 text-neutral-500" />
+                        <p className="text-sm font-bold text-black">Gambar gagal dimuat.</p>
+                        {allImages.length > 1 && (
+                          <p className="text-xs font-medium text-neutral-600">Silakan pilih foto lain pada galeri di bawah.</p>
+                        )}
+                      </div>
+                    ) : (
+                      <Image
+                        key={activeImage}
+                        src={activeImage}
+                        alt={`Visual proyek ${item.title}`}
+                        fill
+                        sizes="(max-width: 1023px) 92vw, (max-width: 1279px) 62vw, 800px"
+                        className="object-contain"
+                        preload={activeImage === allImages[0]}
+                        loading="eager"
+                        onError={() => markImageFailed('hero', activeImage)}
+                      />
+                    )}
                   </div>
                   {allImages.length > 1 && (
                     <div className="mt-4 border-2 border-black bg-[#F6BF75] p-3 shadow-[2px_2px_0px_#000]">
                       <p className="mb-3 text-sm font-bold">Galeri / Pilih foto</p>
                       <div className="flex gap-3 overflow-x-auto pb-2" aria-label="Pilih foto galeri">
-                        {allImages.map((imageUrl, index) => (
-                          <button key={`${imageUrl}-${index}`} type="button" onClick={() => setSelectedImage(imageUrl)} aria-pressed={selectedImage === imageUrl} aria-label={`Tampilkan foto ${index + 1}`} className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-[2px] border-2 border-black bg-white ${focusClass} ${selectedImage === imageUrl ? 'ring-4 ring-[#4150B1] ring-offset-2' : 'opacity-75 hover:opacity-100'}`}>
-                            <Image src={imageUrl} alt="" fill sizes="112px" className="object-cover" />
-                          </button>
-                        ))}
+                        {allImages.map((imageUrl, index) => {
+                          const isActive = activeImage === imageUrl;
+                          const isThumbFailed = Boolean(failedImages.thumb[imageUrl]);
+                          return (
+                            <button
+                              key={`${imageUrl}-${index}`}
+                              type="button"
+                              onClick={() => setSelectedImage(imageUrl)}
+                              aria-pressed={isActive}
+                              aria-label={`Tampilkan foto ${index + 1}`}
+                              className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-[2px] border-2 border-black bg-white ${focusClass} ${isActive ? 'ring-4 ring-[#4150B1] ring-offset-2' : 'opacity-75 hover:opacity-100'}`}
+                            >
+                              {isThumbFailed ? (
+                                <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-neutral-100 px-1 text-center text-[10px] font-bold text-neutral-700">
+                                  <ImageIcon aria-hidden="true" className="size-4" />
+                                  Gagal
+                                </span>
+                              ) : (
+                                <Image
+                                  src={imageUrl}
+                                  alt=""
+                                  fill
+                                  sizes="112px"
+                                  className="object-cover"
+                                  onError={() => markImageFailed('thumb', imageUrl)}
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
