@@ -72,8 +72,8 @@ export default function ServicesClient({ services, settings }: ServicesClientPro
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid border-2 border-black lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="bg-[#FD5392] p-6 sm:p-10 lg:p-12">
-              <p className="mb-8 text-sm font-bold">Layanan kreatif sekolah</p>
-              <h1 className="max-w-4xl text-4xl font-black leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">Satu proyek, banyak cara untuk dikenang.</h1>
+              <p className="mb-8 text-sm font-bold">Satu proyek, banyak cara untuk dikenang.</p>
+              <h1 className="max-w-4xl text-4xl font-black leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">Layanan Produksi Kreatif untuk Sekolah</h1>
             </div>
             <div className="flex flex-col justify-between border-t-2 border-black bg-[#F8F6EF] p-5 sm:p-6 lg:border-l-2 lg:border-t-0">
               <div>

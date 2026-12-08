@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Metadata } from 'next';
+import { generateMetadata as getHomepageMetadata } from './page';
 
-// Halaman di bawah ini hanya diimpor untuk membaca `metadata` statisnya.
-vi.mock('@/lib/server-content', () => ({}));
+const { getHomepage } = vi.hoisted(() => ({
+  getHomepage: vi.fn().mockResolvedValue({}),
+}));
+vi.mock('@/lib/server-content', () => ({ getServerHomepageContent: getHomepage }));
+vi.mock('@/components/home/HomePageClient', () => ({ default: () => null }));
 
 const pages: Record<string, () => Promise<{ metadata: Metadata }>> = {
-  '/': () => import('./page'),
+  '/': async () => ({ metadata: await getHomepageMetadata() }),
   '/services': () => import('./services/page'),
   '/portfolio': () => import('./portfolio/page'),
   '/about': () => import('./about/page'),
@@ -15,6 +19,24 @@ const pages: Record<string, () => Promise<{ metadata: Metadata }>> = {
 };
 
 describe('public page metadata', () => {
+  it('renders homepage SEO from the CMS', async () => {
+    getHomepage.mockResolvedValueOnce({
+      seo_title: 'Buku Tahunan dari CMS',
+      seo_description: 'Deskripsi dari CMS.',
+      seo_canonical_url: '/beranda-utama',
+      seo_image: '/sampul.jpg',
+      seo_no_index: true,
+    });
+    const { metadata } = await pages['/']();
+    expect(metadata).toMatchObject({
+      title: 'Buku Tahunan dari CMS',
+      description: 'Deskripsi dari CMS.',
+      alternates: { canonical: expect.stringMatching(/\/beranda-utama$/) },
+      openGraph: { images: [{ url: expect.stringMatching(/\/sampul.jpg$/) }] },
+      robots: { index: false, follow: false },
+    });
+  });
+
   it.each(Object.keys(pages))('%s has title <= 60 and description between 120 and 160 chars', async (path) => {
     const { metadata } = await pages[path]();
     const title = String(metadata.title);

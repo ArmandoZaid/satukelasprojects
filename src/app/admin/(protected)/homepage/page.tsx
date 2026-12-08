@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { AdminImageInput } from '@/components/admin/AdminImageInput';
 import { SeoFieldsEditor } from '@/components/admin/SeoFieldsEditor';
+import { DEFAULT_HOMEPAGE_SEO } from '@/lib/seo';
 import { PartnersEditor } from '@/components/admin/PartnersEditor';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 import { getHomepageContent, saveHomepageContent } from '@/lib/data-service';
@@ -623,9 +624,9 @@ export default function AdminHomepagePage() {
         <SeoFieldsEditor
           value={content}
           onChange={setContent}
-          fallbackTitle={content.hero_title || 'Satukelas Projects - Buku Tahunan Sekolah AR'}
-          fallbackDescription={content.hero_subtitle || 'Creative production house buku tahunan sekolah dengan integrasi AR di Surabaya.'}
-          fallbackImage={content.hero_book_image}
+          fallbackTitle={DEFAULT_HOMEPAGE_SEO.title}
+          fallbackDescription={DEFAULT_HOMEPAGE_SEO.description}
+          fallbackImage={DEFAULT_HOMEPAGE_SEO.image}
         />
 
         {/* Bottom Save Action */}

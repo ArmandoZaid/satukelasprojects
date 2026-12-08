@@ -75,8 +75,8 @@ export default function ContactClient({ services = [], settings = null }: Contac
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid border-2 border-black lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="min-w-0 p-6 sm:p-10 lg:p-12">
-              <p className="mb-5 text-sm font-bold">Kontak / Brief proyek</p>
-              <h1 className="max-w-4xl text-4xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Mulai dari kebutuhan yang jelas.</h1>
+              <p className="mb-5 text-sm font-bold">Mulai dari kebutuhan yang jelas.</p>
+              <h1 className="max-w-4xl text-4xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Konsultasi Proyek Sekolah</h1>
             </div>
             <div className="flex flex-col justify-between border-t-2 border-black bg-[#F8F6EF] p-5 sm:p-6 lg:border-l-2 lg:border-t-0">
               <div>

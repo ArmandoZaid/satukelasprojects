@@ -20,19 +20,23 @@ export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getServerSiteSettings();
+  const defaults = buildSeoMetadata({
+    seo: settings,
+    fallback: {
+      title: settings.site_name,
+      description: settings.description,
+      image: DEFAULT_OG_IMAGE,
+    },
+    siteUrl: SITE_URL,
+    pathname: '/',
+  });
   return {
+    ...defaults,
     metadataBase: new URL(SITE_URL),
     icons: resolveSiteIcons(settings.favicon_url),
-    ...buildSeoMetadata({
-      seo: settings,
-      fallback: {
-        title: settings.site_name,
-        description: settings.description,
-        image: DEFAULT_OG_IMAGE,
-      },
-      siteUrl: SITE_URL,
-      pathname: '/',
-    }),
+    alternates: undefined,
+    robots: undefined,
+    openGraph: { ...defaults.openGraph, url: undefined },
   };
 }
 

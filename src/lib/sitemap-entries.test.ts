@@ -44,4 +44,29 @@ describe('buildSitemapEntries', () => {
     expect(byUrl.has('https://yearbooksurabaya.com/articles/draf')).toBe(false);
     expect(entries.some((entry) => entry.url.endsWith('/services/'))).toBe(false);
   });
+
+  it('lists only indexable pages with a canonical matching their own URL', () => {
+    const urls = buildSitemapEntries({
+      baseUrl: 'https://yearbooksurabaya.com/',
+      homepage: { seo_no_index: true },
+      services: [
+        { ...INITIAL_SERVICES[0], slug: 'tersembunyi', seo_no_index: true },
+        { ...INITIAL_SERVICES[0], slug: 'layanan-utama', seo_canonical_url: '/services/layanan-utama' },
+      ],
+      portfolio: [
+        { ...INITIAL_PORTFOLIO[0], slug: 'duplikat', seo_canonical_url: '/portfolio/proyek-utama' },
+        { ...INITIAL_PORTFOLIO[0], slug: 'proyek-utama' },
+      ],
+      articles: [
+        { ...ARTICLE, slug: 'sindikasi', seo_canonical_url: 'https://example.org/artikel' },
+        { ...ARTICLE, slug: 'tersembunyi', seo_no_index: true },
+        { ...ARTICLE, slug: 'artikel-utama', seo_canonical_url: ' https://yearbooksurabaya.com/articles/artikel-utama ' },
+      ],
+    }).map(({ url }) => new URL(url).pathname);
+
+    expect(urls).toEqual([
+      '/services', '/portfolio', '/ar-demo', '/about', '/articles', '/contact',
+      '/services/layanan-utama', '/articles/artikel-utama', '/portfolio/proyek-utama',
+    ]);
+  });
 });

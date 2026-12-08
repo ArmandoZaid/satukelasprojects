@@ -19,6 +19,12 @@ export const SEO_TITLE_MAX_LENGTH = 60;
 export const SEO_DESCRIPTION_MAX_LENGTH = 160;
 export const DEFAULT_OG_IMAGE = '/og/satukelas-default.png';
 export const DEFAULT_SITE_URL = 'https://yearbooksurabaya.com';
+export const DEFAULT_HOMEPAGE_SEO = {
+  title: 'Buku Tahunan Sekolah AR & Video Profil Surabaya | Satukelas',
+  description:
+    'Satukelas Projects membuat buku tahunan sekolah dengan fitur AR, video profil, after movie, dan dokumentasi wisuda untuk sekolah di Surabaya dan sekitarnya.',
+  image: DEFAULT_OG_IMAGE,
+};
 
 /** URL situs tanpa garis miring di akhir; fallback ke domain produksi. */
 export function resolveSiteUrl(value = process.env.NEXT_PUBLIC_SITE_URL): string {
@@ -73,6 +79,12 @@ function absoluteUrl(value: string | undefined, siteUrl: string): string | undef
   }
 }
 
+export function resolveCanonicalUrl(seo: SeoFields, pathname: string, siteUrl: string): string | undefined {
+  const override = absoluteUrl(seo.seo_canonical_url?.trim(), siteUrl);
+  if (override && /^https?:\/\//.test(override)) return override;
+  return absoluteUrl(pathname, siteUrl);
+}
+
 export function normalizeSeoFields(
   seo: SeoFields,
   fallback: SeoFallback,
@@ -95,7 +107,7 @@ export function buildSeoMetadata({
   type = 'website',
 }: BuildSeoMetadataOptions): Metadata {
   const normalized = normalizeSeoFields(seo, fallback);
-  const canonical = absoluteUrl(normalized.canonicalUrl || pathname, siteUrl);
+  const canonical = resolveCanonicalUrl(seo, pathname, siteUrl);
   const image = absoluteUrl(normalized.image, siteUrl);
 
   return {

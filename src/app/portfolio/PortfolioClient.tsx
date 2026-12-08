@@ -60,8 +60,8 @@ export default function PortfolioClient({ portfolio, portfolioCategories }: Port
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid border-2 border-black lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="min-w-0 p-6 sm:p-10 lg:p-12">
-              <p className="mb-5 text-sm font-bold">Portofolio / Arsip proyek</p>
-              <h1 className="max-w-4xl text-4xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Temukan proyek dari medium dan kebutuhan.</h1>
+              <p className="mb-5 text-sm font-bold">Temukan proyek dari medium dan kebutuhan.</p>
+              <h1 className="max-w-4xl text-4xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Portofolio Buku Tahunan dan Proyek Sekolah</h1>
             </div>
             <div className="flex items-end border-t-2 border-black bg-[#FD5392] p-6 sm:p-8 lg:border-l-2 lg:border-t-0">
               <p className="max-w-sm text-base font-semibold leading-7">Telusuri buku tahunan, video profile, after movie, dokumentasi wisuda, dan materi branding.</p>

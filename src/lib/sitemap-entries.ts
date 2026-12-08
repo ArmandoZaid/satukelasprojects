@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
-import type { Article, PortfolioItem, ServiceItem } from '@/types';
+import type { Article, PortfolioItem, SeoFields, ServiceItem } from '@/types';
+import { resolveCanonicalUrl } from './seo';
 
 type Entry = MetadataRoute.Sitemap[number];
 type Timestamps = { updated_at?: string; created_at?: string; published_at?: string };
@@ -33,37 +34,45 @@ function withLastModified(entry: Entry, record: Timestamps): Entry {
   return lastModified ? { ...entry, lastModified } : entry;
 }
 
+function isIndexable(seo: SeoFields, path: string, root: string): boolean {
+  return !seo.seo_no_index && resolveCanonicalUrl(seo, path, root) === resolveCanonicalUrl({}, path, root);
+}
+
 export function buildSitemapEntries({
   baseUrl,
   services,
   portfolio,
   articles,
+  homepage = {},
 }: {
   baseUrl: string;
   services: ServiceItem[];
   portfolio: PortfolioItem[];
   articles: Article[];
+  homepage?: SeoFields;
 }): MetadataRoute.Sitemap {
   const root = baseUrl.replace(/\/+$/, '');
 
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map(({ path, ...rest }) => ({ url: `${root}${path}`, ...rest }));
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES
+    .filter(({ path }) => path !== '' || isIndexable(homepage, '/', root))
+    .map(({ path, ...rest }) => ({ url: `${root}${path}`, ...rest }));
 
   const serviceEntries = services
-    .filter((service) => service.slug)
+    .filter((service) => service.slug && isIndexable(service, `/services/${service.slug}`, root))
     .map((service) => withLastModified(
       { url: `${root}/services/${service.slug}`, changeFrequency: 'monthly', priority: 0.8 },
       service as ServiceItem & Timestamps,
     ));
 
   const portfolioEntries = portfolio
-    .filter((item) => item.slug)
+    .filter((item) => item.slug && isIndexable(item, `/portfolio/${item.slug}`, root))
     .map((item) => withLastModified(
       { url: `${root}/portfolio/${item.slug}`, changeFrequency: 'monthly', priority: 0.7 },
       item as PortfolioItem & Timestamps,
     ));
 
   const articleEntries = articles
-    .filter((article) => article.status === 'published' && article.slug)
+    .filter((article) => article.status === 'published' && article.slug && isIndexable(article, `/articles/${article.slug}`, root))
     .map((article) => withLastModified(
       { url: `${root}/articles/${article.slug}`, changeFrequency: 'monthly', priority: 0.7 },
       article,

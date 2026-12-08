@@ -26,6 +26,17 @@ describe('normalizeSeoFields', () => {
 });
 
 describe('buildSeoMetadata', () => {
+  it.each(['https://[', 'mailto:info@example.org'])('uses the page URL when the canonical override is unusable (%s)', (override) => {
+    const metadata = buildSeoMetadata({
+      seo: { seo_canonical_url: override },
+      fallback: { title: 'Judul', description: 'Ringkasan' },
+      siteUrl: 'https://satukelas.example',
+      pathname: '/articles/panduan',
+    });
+
+    expect(metadata.alternates?.canonical).toBe('https://satukelas.example/articles/panduan');
+  });
+
   it('resolves canonical and social images against the configured site URL', () => {
     const metadata = buildSeoMetadata({
       seo: {
