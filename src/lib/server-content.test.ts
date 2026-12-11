@@ -134,6 +134,41 @@ describe('server-content in cloud mode (fail-closed)', () => {
       expect(columns).toContain('slug');
     }
   });
+
+  it('never leaks draft articles from public cloud or local readers', async () => {
+    const draftArticle = {
+      id: 'art-draft',
+      slug: 'draft-rahasia',
+      title: 'Draft Rahasia',
+      excerpt: 'Ringkasan',
+      content: 'Konten draft',
+      cover_image: '',
+      status: 'draft' as const,
+      created_at: '2026-04-01T00:00:00.000Z',
+      updated_at: '2026-04-01T00:00:00.000Z',
+    };
+    const publishedArticle = {
+      ...draftArticle,
+      id: 'art-pub',
+      slug: 'artikel-publik',
+      title: 'Artikel Publik',
+      status: 'published' as const,
+      published_at: '2026-04-02T00:00:00.000Z',
+    };
+
+    const content = await load();
+    mocks.results.set('articles', { data: draftArticle, error: null });
+    expect(await content.getServerArticleBySlug('draft-rahasia')).toBeUndefined();
+
+    mocks.configured.mockReturnValue(false);
+    const { writeLocalContent } = await import('./local-content-store');
+    await writeLocalContent('articles', [draftArticle, publishedArticle]);
+    const localContent = await load();
+    const publicList = await localContent.getServerArticles();
+    expect(publicList.map((a) => a.slug)).toEqual(['artikel-publik']);
+    expect(await localContent.getServerArticleBySlug('draft-rahasia')).toBeUndefined();
+    expect(await localContent.getServerArticleBySlug('artikel-publik')).toMatchObject({ slug: 'artikel-publik' });
+  });
 });
 
 describe('server-content in local mode', () => {

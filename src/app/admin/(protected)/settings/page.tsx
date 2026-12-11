@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getSiteSettings, saveSiteSettings } from '@/lib/data-service';
+import { getAdminSiteSettings, saveSiteSettings } from '@/lib/data-service';
 import { SiteSettings } from '@/types';
 import { Save, Phone, Sparkles, Palette, ExternalLink } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/icons';
@@ -14,31 +14,90 @@ import { AdminImageInput } from '@/components/admin/AdminImageInput';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 
 export default function AdminSettingsPage() {
+  const [initialSettings, setInitialSettings] = useState<SiteSettings | null>(null);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const { success, error } = useAdminFeedback();
 
   useEffect(() => {
-    getSiteSettings().then(setSettings);
-  }, []);
+    let active = true;
+    getAdminSiteSettings()
+      .then((data) => {
+        if (!active) return;
+        setInitialSettings(data);
+        setSettings(data);
+        setLoadError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        const message = err instanceof Error && err.message
+          ? err.message
+          : 'Pengaturan gagal dimuat.';
+        setLoadError(message);
+        error({
+          title: 'Pengaturan gagal dimuat',
+          message,
+        });
+      });
+    return () => {
+      active = false;
+    };
+  }, [error]);
+
+  const getDirtyUpdates = (current: SiteSettings, baseline: SiteSettings): Partial<SiteSettings> => {
+    const dirty: Partial<SiteSettings> = {};
+    for (const key of Object.keys(current) as Array<keyof SiteSettings>) {
+      if (current[key] !== baseline[key]) {
+        (dirty as Record<string, unknown>)[key] = current[key];
+      }
+    }
+    return dirty;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!settings) return;
+    if (!settings || !initialSettings || saving) return;
 
+    const dirtyUpdates = getDirtyUpdates(settings, initialSettings);
+    if (Object.keys(dirtyUpdates).length === 0) {
+      success({
+        title: 'Tidak ada perubahan',
+        message: 'Belum ada pengaturan yang diubah.',
+      });
+      return;
+    }
+
+    setSaving(true);
     try {
-      const saved = await saveSiteSettings(settings);
+      const saved = await saveSiteSettings(dirtyUpdates);
       if (!saved) throw new Error('Pengaturan gagal disimpan.');
+      const synced = typeof saved === 'object' ? saved : settings;
+      setSettings(synced);
+      setInitialSettings(synced);
       success({
         title: 'Pengaturan diperbarui',
         message: 'Kontak, tampilan, dan metadata global sudah tersimpan.',
       });
-    } catch {
+    } catch (err) {
       error({
         title: 'Pengaturan gagal disimpan',
-        message: 'Periksa koneksi database lalu coba lagi.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa koneksi database lalu coba lagi.',
       });
+    } finally {
+      setSaving(false);
     }
   };
+
+  if (loadError) {
+    return (
+      <div role="alert" className="border-2 border-black bg-[#F86F64] p-5 font-bold text-black">
+        {loadError}
+      </div>
+    );
+  }
 
   if (!settings) {
     return (
@@ -285,10 +344,11 @@ export default function AdminSettingsPage() {
           <Button
             type="submit"
             size="lg"
+            disabled={saving}
             className="h-12 gap-2 border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-black font-black text-sm px-8 shadow-[3px_3px_0px_0px_#000]"
           >
             <Save className="size-4" />
-            Simpan Seluruh Pengaturan
+            {saving ? 'Menyimpan...' : 'Simpan Seluruh Pengaturan'}
           </Button>
         </div>
       </form>

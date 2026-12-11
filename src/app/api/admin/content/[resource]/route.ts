@@ -2,10 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
 import { readLocalContent, writeLocalContent } from '@/lib/local-content-store';
 import {
-  INITIAL_ARTICLES,
   INITIAL_HOMEPAGE_CONTENT,
   INITIAL_PORTFOLIO,
-  INITIAL_SETTINGS,
   INITIAL_LOGOS,
   INITIAL_TESTIMONIALS,
   INITIAL_PORTFOLIO_CATEGORIES,
@@ -16,10 +14,8 @@ import { parsePartners, validPartnerInput } from '@/lib/partners';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
 
 const fallbacks = {
-  articles: INITIAL_ARTICLES,
   portfolio: INITIAL_PORTFOLIO,
   portfolio_categories: INITIAL_PORTFOLIO_CATEGORIES,
-  settings: INITIAL_SETTINGS,
   homepage: INITIAL_HOMEPAGE_CONTENT,
   logos: INITIAL_LOGOS,
   testimonials: INITIAL_TESTIMONIALS,
@@ -120,7 +116,7 @@ async function handlePUT(
     return NextResponse.json({ error: 'Format data portofolio tidak valid.' }, { status: 400 });
   }
 
-  if (authorization.resource === 'settings' || authorization.resource === 'homepage') {
+  if (authorization.resource === 'homepage') {
     if (!data || Array.isArray(data) || typeof data !== 'object') {
       return NextResponse.json({ error: 'Format data konten tidak valid.' }, { status: 400 });
     }

@@ -15,6 +15,9 @@ describe('public seed data & browser reset have no starting_price', () => {
     vi.stubGlobal('localStorage', {
       getItem: vi.fn((key: string) => storage.get(key) ?? null),
       setItem: vi.fn((key: string, value: string) => storage.set(key, value)),
+      removeItem: vi.fn((key: string) => {
+        storage.delete(key);
+      }),
     });
   });
 
@@ -33,7 +36,8 @@ describe('public seed data & browser reset have no starting_price', () => {
     }
   });
 
-  it('resetToDemoData writes price-free service catalog to localStorage', () => {
+  it('resetToDemoData writes price-free service catalog and clears legacy satukelas_articles', () => {
+    storage.set('satukelas_articles', JSON.stringify([{ id: 'draft-1', status: 'draft' }]));
     resetToDemoData();
     const raw = storage.get('satukelas_services') ?? '';
     expect(raw).not.toBe('');
@@ -41,6 +45,7 @@ describe('public seed data & browser reset have no starting_price', () => {
     for (const price of SEED_PRICES) {
       expect(raw).not.toContain(String(price));
     }
+    expect(storage.has('satukelas_articles')).toBe(false);
   });
 
   it('admin services client page does not hardcode default starting_price 150000', () => {

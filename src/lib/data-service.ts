@@ -14,7 +14,6 @@ import {
   ArObject3D,
 } from '@/types';
 import {
-  INITIAL_ARTICLES,
   INITIAL_SETTINGS,
   INITIAL_SERVICES,
   INITIAL_PORTFOLIO,
@@ -32,8 +31,9 @@ import { createClient, isSupabaseConfigured } from './supabase/client';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 import { mergePortfolioCategories } from './portfolio-category-merge';
 
+const LEGACY_ARTICLES_STORAGE_KEY = 'satukelas_articles';
+
 const STORAGE_KEYS = {
-  ARTICLES: 'satukelas_articles',
   SETTINGS: 'satukelas_settings',
   SERVICES: 'satukelas_services',
   PORTFOLIO: 'satukelas_portfolio',
@@ -44,6 +44,15 @@ const STORAGE_KEYS = {
   AR_TRACKERS: 'satukelas_ar_trackers',
   AR_OBJECTS: 'satukelas_ar_objects',
 };
+
+export function clearLegacyArticlesCache() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(LEGACY_ARTICLES_STORAGE_KEY);
+  } catch {
+    // Abaikan kegagalan akses localStorage pada mode privat/terbatas.
+  }
+}
 
 // Helper safe localStorage access
 function getLocal<T>(key: string, fallback: T): T {
@@ -81,7 +90,7 @@ async function revalidatePublicPagesAfter(saved: boolean): Promise<boolean> {
   return saved;
 }
 
-async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', fallback: T): Promise<T> {
+async function getLocalAdminContent<T>(resource: 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', fallback: T): Promise<T> {
   if (typeof window === 'undefined') {
     try {
       const { readLocalContent } = await import('./local-content-store');
@@ -99,7 +108,7 @@ async function getLocalAdminContent<T>(resource: 'articles' | 'settings' | 'port
   }
 }
 
-async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', data: T): Promise<boolean> {
+async function saveLocalAdminContent<T>(resource: 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', data: T): Promise<boolean> {
   if (typeof window === 'undefined') {
     if ((resource === 'portfolio' || resource === 'portfolio_categories' || resource === 'homepage') && isSupabaseConfigured()) return false;
     try {
@@ -126,15 +135,16 @@ async function saveLocalAdminContent<T>(resource: 'articles' | 'settings' | 'por
 // ARTICLES
 // -------------------------------------------------------------
 export async function getArticles(): Promise<Article[]> {
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data } = await supabase.from('articles').select('*').order('created_at', { ascending: false });
-      if (data) return data as Article[];
-    }
+  clearLegacyArticlesCache();
+  const response = await fetch('/api/admin/articles', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Gagal mengambil data artikel.'));
   }
-  const browserFallback = getLocal<Article[]>(STORAGE_KEYS.ARTICLES, INITIAL_ARTICLES);
-  return getLocalAdminContent<Article[]>('articles', browserFallback);
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error('Respons data artikel tidak valid.');
+  }
+  return data as Article[];
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
@@ -142,75 +152,95 @@ export async function getArticleBySlug(slug: string): Promise<Article | undefine
   return articles.find((article) => article.slug === slug);
 }
 
-export async function saveArticles(articles: Article[]): Promise<boolean> {
-  setLocal(STORAGE_KEYS.ARTICLES, articles);
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('articles').upsert(articles).select('id');
-      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, articles.map((article) => article.id)));
-    }
-  }
-  return saveLocalAdminContent('articles', articles);
-}
-
 export async function addArticle(article: Omit<Article, 'id' | 'created_at' | 'updated_at'>): Promise<Article> {
-  const now = new Date().toISOString();
-  const next: Article = { ...article, id: `article-${Date.now()}`, created_at: now, updated_at: now };
-  const articles = [next, ...(await getArticles())];
-  const saved = await saveArticles(articles);
-  if (!saved) throw new Error('Artikel gagal disimpan.');
-  return next;
+  const response = await fetch('/api/admin/articles', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(article),
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Artikel gagal disimpan.'));
+  }
+  return await response.json() as Article;
 }
 
 export async function updateArticle(id: string, updates: Partial<Article>): Promise<boolean> {
-  const articles = await getArticles();
-  const next = articles.map((article) => article.id === id
-    ? { ...article, ...updates, updated_at: new Date().toISOString() }
-    : article);
-  if (!articles.some((article) => article.id === id)) return false;
-  return saveArticles(next);
+  const response = await fetch(`/api/admin/articles/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Artikel gagal disimpan.'));
+  }
+  return true;
 }
 
 export async function deleteArticle(id: string): Promise<boolean> {
-  const articles = await getArticles();
-  const next = articles.filter((article) => article.id !== id);
-  setLocal(STORAGE_KEYS.ARTICLES, next);
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('articles').delete().eq('id', id).select('id');
-      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, [id]));
-    }
+  const response = await fetch(`/api/admin/articles/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Artikel gagal dihapus.'));
   }
-  return saveLocalAdminContent('articles', next);
+  return true;
 }
 
 // -------------------------------------------------------------
 // SETTINGS
 // -------------------------------------------------------------
+export async function getAdminSiteSettings(): Promise<SiteSettings> {
+  const response = await fetch('/api/admin/settings', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Gagal mengambil pengaturan website.'));
+  }
+  const data: unknown = await response.json();
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Respons pengaturan website tidak valid.');
+  }
+  return data as SiteSettings;
+}
+
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (supabase) {
-      const { data } = await supabase.from('settings').select('*').single();
+      const { data } = await supabase.from('settings').select('*').eq('id', 'default').maybeSingle();
       if (data) return data as SiteSettings;
     }
   }
-  const browserFallback = getLocal<SiteSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
-  return getLocalAdminContent<SiteSettings>('settings', browserFallback);
-}
-
-export async function saveSiteSettings(settings: SiteSettings): Promise<boolean> {
-  setLocal(STORAGE_KEYS.SETTINGS, settings);
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('settings').upsert({ id: 'default', ...settings }).select('id');
-      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, ['default']));
+  if (typeof window === 'undefined') {
+    try {
+      const { readLocalContent } = await import('./local-content-store');
+      return await readLocalContent<SiteSettings>('settings', INITIAL_SETTINGS);
+    } catch {
+      return INITIAL_SETTINGS;
     }
   }
-  return saveLocalAdminContent('settings', settings);
+  return getLocal<SiteSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
+}
+
+export async function saveSiteSettings(settings: Partial<SiteSettings>): Promise<SiteSettings | boolean> {
+  const response = await fetch('/api/admin/settings', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(settings),
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Pengaturan gagal disimpan.'));
+  }
+  let nextSettings: SiteSettings | null = null;
+  try {
+    const body = await response.json() as { settings?: SiteSettings };
+    if (body && typeof body === 'object' && !Array.isArray(body) && body.settings) {
+      nextSettings = body.settings;
+    }
+  } catch {
+    // Abaikan bila respons tidak memiliki body JSON.
+  }
+  const cached = getLocal<SiteSettings | null>(STORAGE_KEYS.SETTINGS, null);
+  setLocal(STORAGE_KEYS.SETTINGS, { ...(cached ?? INITIAL_SETTINGS), ...(nextSettings ?? settings) });
+  return nextSettings ?? true;
 }
 
 // -------------------------------------------------------------
@@ -661,9 +691,7 @@ export async function createLogo(
       ...l,
       is_active: l.id === id,
     }));
-    const currentSettings = await getSiteSettings();
     await saveSiteSettings({
-      ...currentSettings,
       logo_url: newLogo.image_url,
       logo_alt: newLogo.alt_text,
     });
@@ -695,9 +723,7 @@ export async function updateLogo(id: string, updates: Partial<LogoAsset>): Promi
   const ok = await saveLogos(nextLogos);
   if (ok && updatedLogo && (updates.is_active || updates.image_url || updates.alt_text)) {
     if (updatedLogo.is_active) {
-      const currentSettings = await getSiteSettings();
       await saveSiteSettings({
-        ...currentSettings,
         logo_url: updatedLogo.image_url,
         logo_alt: updatedLogo.alt_text,
       });
@@ -714,9 +740,7 @@ export async function deleteLogo(id: string): Promise<boolean> {
   const nextLogos = current.filter((l) => l.id !== id);
   if (target.is_active && nextLogos.length > 0) {
     nextLogos[0].is_active = true;
-    const currentSettings = await getSiteSettings();
     await saveSiteSettings({
-      ...currentSettings,
       logo_url: nextLogos[0].image_url,
       logo_alt: nextLogos[0].alt_text,
     });
@@ -737,9 +761,7 @@ export async function setActiveLogo(id: string): Promise<boolean> {
 
   const saved = await saveLogos(nextLogos);
   if (saved) {
-    const currentSettings = await getSiteSettings();
     await saveSiteSettings({
-      ...currentSettings,
       logo_url: target.image_url,
       logo_alt: target.alt_text,
     });
@@ -750,6 +772,7 @@ export async function setActiveLogo(id: string): Promise<boolean> {
 // Reset data to default (helpful for testing)
 export function resetToDemoData() {
   if (typeof window === 'undefined') return;
+  clearLegacyArticlesCache();
   localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(INITIAL_SETTINGS));
   localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(INITIAL_SERVICES));
   localStorage.setItem(STORAGE_KEYS.PORTFOLIO, JSON.stringify(INITIAL_PORTFOLIO));

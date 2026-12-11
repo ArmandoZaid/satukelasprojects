@@ -7,7 +7,7 @@ import {
   getPortfolio, 
   getAdminServices, 
   getLeads, 
-  getSiteSettings, 
+  getAdminSiteSettings,
   getTestimonials,
   resetToDemoData 
 } from '@/lib/data-service';
@@ -58,7 +58,7 @@ export default function AdminDashboardPage() {
       getAdminServices().then(setServices),
       getTestimonials().then(setTestimonials),
       getLeads().then(setLeads),
-      getSiteSettings().then(setSettings),
+      getAdminSiteSettings().then(setSettings),
       fetch('/api/admin/yearbooks')
         .then((res) => (res.ok ? res.json() : []))
         .then((data) => setYearbooks(Array.isArray(data) ? data : []))

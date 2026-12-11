@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { clearLegacyArticlesCache } from '@/lib/data-service';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { ExternalLink, LogOut } from 'lucide-react';
 import { logoutAction } from '@/app/admin/actions';
@@ -9,6 +11,10 @@ import { adminHeaderLayout } from './admin-header-layout';
 
 export function AdminHeader({ email }: { email: string }) {
   const supabaseActive = isSupabaseConfigured();
+
+  useEffect(() => {
+    clearLegacyArticlesCache();
+  }, []);
 
   return (
     <header className={adminHeaderLayout.header}>
@@ -42,7 +48,11 @@ export function AdminHeader({ email }: { email: string }) {
               Buka Website
             </Button>
           </Link>
-          <form action={logoutAction} className={adminHeaderLayout.action}>
+          <form
+            action={logoutAction}
+            onSubmit={() => clearLegacyArticlesCache()}
+            className={adminHeaderLayout.action}
+          >
             <Button type="submit" variant="outline" size="sm" className="h-11 w-full gap-1.5 border-2 border-black bg-white text-xs font-bold text-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#F86F64] sm:h-9 sm:w-auto">
               <LogOut className="size-3.5" />
               Keluar

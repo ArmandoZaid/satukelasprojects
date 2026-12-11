@@ -29,7 +29,7 @@ import {
   updateLogo,
   deleteLogo,
   setActiveLogo,
-  getSiteSettings,
+  getAdminSiteSettings,
   saveSiteSettings,
 } from '@/lib/data-service';
 import type { LogoAsset, SiteSettings } from '@/types';
@@ -79,20 +79,20 @@ export default function AdminBrandingPage() {
 
   const { success, error } = useAdminFeedback();
 
+  const applyServerSettings = (next: SiteSettings) => {
+    setSettings(next);
+    if (next.logo_height) setHeaderHeight(next.logo_height);
+    if (next.logo_variant) setHeaderVariant(next.logo_variant);
+  };
+
   const loadData = async () => {
     try {
       const [fetchedLogos, fetchedSettings] = await Promise.all([
         getLogos(),
-        getSiteSettings(),
+        getAdminSiteSettings(),
       ]);
       setLogos(fetchedLogos);
-      setSettings(fetchedSettings);
-      if (fetchedSettings?.logo_height) {
-        setHeaderHeight(fetchedSettings.logo_height);
-      }
-      if (fetchedSettings?.logo_variant) {
-        setHeaderVariant(fetchedSettings.logo_variant);
-      }
+      applyServerSettings(fetchedSettings);
     } catch {
       error({
         title: 'Gagal memuat data branding',
@@ -189,10 +189,12 @@ export default function AdminBrandingPage() {
       }
       setIsModalOpen(false);
       await loadData();
-    } catch {
+    } catch (err) {
       error({
         title: 'Operasi gagal disimpan',
-        message: 'Periksa kembali input data atau koneksi database Anda.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa kembali input data atau koneksi database Anda.',
       });
     } finally {
       setIsSubmitting(false);
@@ -208,10 +210,12 @@ export default function AdminBrandingPage() {
         message: `"${item.name}" sekarang aktif sebagai identitas utama website.`,
       });
       await loadData();
-    } catch {
+    } catch (err) {
       error({
         title: 'Gagal mengaktifkan logo',
-        message: 'Tidak dapat memperbarui status logo aktif.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Tidak dapat memperbarui status logo aktif.',
       });
     }
   };
@@ -227,36 +231,52 @@ export default function AdminBrandingPage() {
       });
       setDeletingLogo(null);
       await loadData();
-    } catch {
+    } catch (err) {
       error({
         title: 'Gagal menghapus logo',
-        message: 'Terjadi kendala saat menghapus aset logo.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Terjadi kendala saat menghapus aset logo.',
       });
     }
   };
 
   const handleSaveDisplaySettings = async () => {
     if (!settings) return;
+    // Kirim hanya field tampilan header yang berbeda dari state server terakhir,
+    // agar field lain (kontak/SEO) yang diubah dari tab lain tidak tertimpa.
+    // logo_url/logo_alt hanya ditulis lewat aksi eksplisit "aktifkan logo" (setActiveLogo).
+    const displayUpdates: Partial<SiteSettings> = {};
+    if (headerHeight !== (settings.logo_height ?? 40)) displayUpdates.logo_height = headerHeight;
+    if (headerVariant !== (settings.logo_variant ?? 'logo_only')) displayUpdates.logo_variant = headerVariant;
+
+    if (Object.keys(displayUpdates).length === 0) {
+      success({
+        title: 'Tidak ada perubahan',
+        message: 'Pengaturan tampilan header sudah sesuai dengan yang tersimpan.',
+      });
+      return;
+    }
+
     try {
       setSavingDisplay(true);
-      const updated = {
-        ...settings,
-        logo_height: headerHeight,
-        logo_variant: headerVariant,
-        logo_url: activeLogo ? activeLogo.image_url : settings.logo_url,
-        logo_alt: activeLogo ? activeLogo.alt_text : settings.logo_alt,
-      };
-      const ok = await saveSiteSettings(updated);
-      if (!ok) throw new Error('Gagal menyimpan pengaturan');
-      setSettings(updated);
+      const saved = await saveSiteSettings(displayUpdates);
+      if (!saved) throw new Error('Gagal menyimpan pengaturan');
+      if (typeof saved === 'object') {
+        applyServerSettings(saved);
+      } else {
+        setSettings({ ...settings, ...displayUpdates });
+      }
       success({
         title: 'Pengaturan header disimpan',
-        message: `Ukuran logo (${headerHeight}px) dan mode tampilan header berhasil diperbarui.`,
+        message: `Ukuran logo (${typeof saved === 'object' && saved.logo_height ? saved.logo_height : headerHeight}px) dan mode tampilan header berhasil diperbarui.`,
       });
-    } catch {
+    } catch (err) {
       error({
         title: 'Gagal menyimpan pengaturan',
-        message: 'Periksa koneksi database lalu coba kembali.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa koneksi database lalu coba kembali.',
       });
     } finally {
       setSavingDisplay(false);

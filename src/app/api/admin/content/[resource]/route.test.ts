@@ -189,7 +189,7 @@ describe('admin portfolio content API', () => {
   });
 
   it('retains the cloud conflict for unrelated CMS resources', async () => {
-    const response = await PUT(request('articles', 'PUT', []), context('articles'));
+    const response = await PUT(request('logos', 'PUT', []), context('logos'));
     expect(response.status).toBe(409);
     expect(mocks.client).not.toHaveBeenCalled();
     expect(mocks.writeLocal).not.toHaveBeenCalled();
@@ -330,12 +330,15 @@ describe('admin portfolio content API', () => {
     expect(mocks.writeLocal).not.toHaveBeenCalled();
   });
 
-  it('rejects services resource with 404 in both cloud and local mode', async () => {
+  it.each(['services', 'settings', 'articles'])('rejects %s resource with 404 in both cloud and local mode', async (resource) => {
     for (const cloud of [true, false]) {
       mocks.configured.mockReturnValue(cloud);
-      const get = await GET(request('services'), context('services'));
-      const put = await PUT(request('services', 'PUT', []), context('services'));
-      const del = await route.DELETE(request('services', 'DELETE', { id: 'srv-1' }), context('services'));
+      const get = await GET(request(resource), context(resource));
+      const put = await PUT(
+        request(resource, 'PUT', resource === 'settings' ? { tagline: 'X' } : []),
+        context(resource),
+      );
+      const del = await route.DELETE(request(resource, 'DELETE', { id: 'item-1' }), context(resource));
       expect([get.status, put.status, del.status]).toEqual([404, 404, 404]);
     }
     expect(mocks.client).not.toHaveBeenCalled();

@@ -38,15 +38,24 @@ export default function AdminArticlesPage() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [editing, setEditing] = useState<Article | null>(null);
   const [form, setForm] = useState<ArticleForm>(emptyArticle);
+  // Snapshot form saat dialog edit dibuka; dipakai untuk mengirim hanya field yang diedit.
+  const [initialForm, setInitialForm] = useState<ArticleForm>(emptyArticle);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { success, error } = useAdminFeedback();
 
   const load = async () => {
     try {
       setArticles(await getArticles());
+      setLoadError(null);
       setStatus('ready');
-    } catch {
+    } catch (err) {
+      setLoadError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Daftar artikel gagal dimuat. Muat ulang halaman untuk mencoba lagi.',
+      );
       setStatus('error');
     }
   };
@@ -58,43 +67,68 @@ export default function AdminArticlesPage() {
   const startAdd = () => {
     setEditing(null);
     setForm(emptyArticle);
+    setInitialForm(emptyArticle);
     setOpen(true);
   };
 
   const startEdit = (article: Article) => {
     setEditing(article);
-    setForm({
+    const snapshot: ArticleForm = {
       slug: article.slug,
       title: article.title,
       excerpt: article.excerpt,
       content: article.content,
       cover_image: article.cover_image,
       status: article.status,
-      published_at: article.published_at,
       seo_title: article.seo_title || '',
       seo_description: article.seo_description || '',
       seo_keywords: article.seo_keywords || '',
       seo_canonical_url: article.seo_canonical_url || '',
       seo_image: article.seo_image || '',
       seo_no_index: Boolean(article.seo_no_index),
-    });
+    };
+    setForm(snapshot);
+    setInitialForm(snapshot);
     setOpen(true);
   };
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    const next = {
-      ...form,
+    // published_at tidak pernah dikirim dari klien: server mengisi tanggal transisi
+    // dan mempertahankan tanggal yang sudah ada (termasuk presisi mikrodetik).
+    const { published_at: _ignoredPublishedAt, ...formFields } = form;
+    void _ignoredPublishedAt;
+    const next: ArticleForm = {
+      ...formFields,
       slug: slugify(form.slug || form.title),
-      published_at: form.status === 'published' ? (form.published_at || new Date().toISOString()) : undefined,
       seo_no_index: form.status === 'draft' ? true : Boolean(form.seo_no_index),
     };
 
     try {
       const isEditing = Boolean(editing);
-      const saved = editing
-        ? await updateArticle(editing.id, next)
-        : Boolean(await addArticle(next));
+      let saved: boolean;
+      if (editing) {
+        // Baseline melewati normalisasi yang sama dengan `next`, jadi hanya edit pengguna yang terkirim.
+        const baseline: ArticleForm = {
+          ...initialForm,
+          slug: slugify(initialForm.slug || initialForm.title),
+          seo_no_index: initialForm.status === 'draft' ? true : Boolean(initialForm.seo_no_index),
+        };
+        const changes: Partial<Article> = {};
+        for (const key of Object.keys(next) as (keyof ArticleForm)[]) {
+          if (next[key] !== baseline[key]) {
+            (changes as Record<string, unknown>)[key] = next[key];
+          }
+        }
+        if (Object.keys(changes).length === 0) {
+          setOpen(false);
+          success({ title: 'Tidak ada perubahan', message: `"${next.title}" tidak berubah.` });
+          return;
+        }
+        saved = await updateArticle(editing.id, changes);
+      } else {
+        saved = Boolean(await addArticle(next));
+      }
       if (!saved) throw new Error('Artikel gagal disimpan.');
 
       setOpen(false);
@@ -103,10 +137,12 @@ export default function AdminArticlesPage() {
         title: isEditing ? 'Artikel diperbarui' : 'Artikel ditambahkan',
         message: `Perubahan untuk "${next.title}" sudah tersimpan.`,
       });
-    } catch {
+    } catch (err) {
       error({
         title: 'Artikel gagal disimpan',
-        message: 'Periksa koneksi database lalu coba lagi.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa koneksi database lalu coba lagi.',
       });
     }
   };
@@ -122,10 +158,12 @@ export default function AdminArticlesPage() {
         title: 'Artikel dihapus',
         message: `"${article.title}" sudah dihapus dari daftar.`,
       });
-    } catch {
+    } catch (err) {
       error({
         title: 'Artikel gagal dihapus',
-        message: 'Periksa koneksi database lalu coba lagi.',
+        message: err instanceof Error && err.message
+          ? err.message
+          : 'Periksa koneksi database lalu coba lagi.',
       });
     }
   };
@@ -142,7 +180,7 @@ export default function AdminArticlesPage() {
       </header>
 
       {status === 'loading' && <div role="status" className="border-2 border-black bg-[#F6BF75] p-5 font-bold">Memuat daftar artikel...</div>}
-      {status === 'error' && <div role="alert" className="border-2 border-black bg-[#F86F64] p-5 font-bold">Daftar artikel gagal dimuat. Muat ulang halaman untuk mencoba lagi.</div>}
+      {status === 'error' && <div role="alert" className="border-2 border-black bg-[#F86F64] p-5 font-bold">{loadError || 'Daftar artikel gagal dimuat. Muat ulang halaman untuk mencoba lagi.'}</div>}
       {status === 'ready' && articles.length === 0 && <div role="status" className="border-2 border-black bg-white p-8 text-center"><FileText className="mx-auto size-9" /><h2 className="mt-3 text-xl font-black">Belum ada artikel</h2><p className="mt-2 text-sm font-medium">Tulis artikel pertama untuk membuat halaman `/articles` terisi.</p></div>}
 
       {articles.length > 0 && (
