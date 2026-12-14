@@ -38,3 +38,18 @@ describe('AdminHeader legacy article cache cleanup', () => {
     expect(localStorage.getItem('satukelas_articles')).toBeNull();
   });
 });
+
+describe('AdminHeader legacy portfolio cache cleanup', () => {
+  it('removes cached portfolio rows (which may include hidden entries) on mount and after logout', () => {
+    const hidden = JSON.stringify([{ id: 'rahasia', is_hidden: true }]);
+    localStorage.setItem('satukelas_portfolio', hidden);
+    render(<AdminHeader email="admin@example.test" />);
+    expect(localStorage.getItem('satukelas_portfolio')).toBeNull();
+
+    localStorage.setItem('satukelas_portfolio', hidden);
+    fireEvent.submit(screen.getByRole('button', { name: /Keluar/i }).closest('form')!);
+    expect(localStorage.getItem('satukelas_portfolio')).toBeNull();
+    expect(localStorage.getItem('satukelas_articles')).toBeNull();
+    expect(localStorage.length).toBe(0);
+  });
+});

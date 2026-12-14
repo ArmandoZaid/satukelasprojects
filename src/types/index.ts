@@ -37,6 +37,8 @@ export interface PortfolioItem extends SeoFields {
   video_url?: string;
   has_ar: boolean;
   featured: boolean;
+  /** Disembunyikan dari situs publik tanpa dihapus. `undefined` (data lama) = tampil. */
+  is_hidden?: boolean;
   client_feedback?: string;
   created_at: string;
 }

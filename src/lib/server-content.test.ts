@@ -20,6 +20,7 @@ vi.mock('./supabase/server', () => ({
 
 /** Klien Supabase palsu: hasil ditentukan per tabel lewat `mocks.results`. */
 const selectCalls: Array<{ table: string; columns: string }> = [];
+const eqCalls: Array<{ table: string; column: string; value: unknown }> = [];
 
 function fakeClient() {
   return {
@@ -33,7 +34,11 @@ function fakeClient() {
         selectCalls.push({ table, columns });
         return builder;
       };
-      for (const method of ['eq', 'order']) builder[method] = () => builder;
+      builder.eq = (column: string, value: unknown) => {
+        eqCalls.push({ table, column, value });
+        return builder;
+      };
+      builder.order = () => builder;
       builder.maybeSingle = settle;
       builder.then = (resolve: (value: Result) => unknown, reject: (error: unknown) => unknown) => settle().then(resolve, reject);
       return builder;
@@ -52,6 +57,7 @@ let dataDir: string;
 
 beforeEach(async () => {
   selectCalls.length = 0;
+  eqCalls.length = 0;
   mocks.results.clear();
   mocks.client.mockReset();
   mocks.configured.mockReturnValue(true);
@@ -168,6 +174,41 @@ describe('server-content in cloud mode (fail-closed)', () => {
     expect(publicList.map((a) => a.slug)).toEqual(['artikel-publik']);
     expect(await localContent.getServerArticleBySlug('draft-rahasia')).toBeUndefined();
     expect(await localContent.getServerArticleBySlug('artikel-publik')).toMatchObject({ slug: 'artikel-publik' });
+  });
+});
+
+describe('portfolio visibility in public readers', () => {
+  const legacy = { ...INITIAL_PORTFOLIO[0] };
+  const visible = { ...INITIAL_PORTFOLIO[1], is_hidden: false };
+  const hidden = { ...INITIAL_PORTFOLIO[2], is_hidden: true };
+
+  it('asks Supabase for visible rows only and drops hidden rows even if RLS returns them', async () => {
+    const content = await load();
+    mocks.results.set('portfolio', { data: [legacy, visible, hidden], error: null });
+    const list = await content.getServerPortfolio();
+    expect(list.map((item) => item.slug)).toEqual([legacy.slug, visible.slug]);
+    expect(eqCalls).toContainEqual({ table: 'portfolio', column: 'is_hidden', value: false });
+  });
+
+  it('returns undefined for a hidden slug in cloud mode and filters on is_hidden', async () => {
+    const content = await load();
+    mocks.results.set('portfolio', { data: hidden, error: null });
+    expect(await content.getServerPortfolioBySlug(hidden.slug)).toBeUndefined();
+    expect(eqCalls).toContainEqual({ table: 'portfolio', column: 'slug', value: hidden.slug });
+    expect(eqCalls).toContainEqual({ table: 'portfolio', column: 'is_hidden', value: false });
+
+    mocks.results.set('portfolio', { data: legacy, error: null });
+    expect(await content.getServerPortfolioBySlug(legacy.slug)).toMatchObject({ slug: legacy.slug });
+  });
+
+  it('hides flagged items in local mode while keeping legacy rows visible', async () => {
+    mocks.configured.mockReturnValue(false);
+    const { writeLocalContent } = await import('./local-content-store');
+    await writeLocalContent('portfolio', [legacy, visible, hidden]);
+    const content = await load();
+    expect((await content.getServerPortfolio()).map((item) => item.slug)).toEqual([legacy.slug, visible.slug]);
+    expect(await content.getServerPortfolioBySlug(hidden.slug)).toBeUndefined();
+    expect(await content.getServerPortfolioBySlug(legacy.slug)).toMatchObject({ slug: legacy.slug });
   });
 });
 

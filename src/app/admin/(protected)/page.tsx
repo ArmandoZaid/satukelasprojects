@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { 
-  getPortfolio, 
+  getAdminPortfolio,
   getAdminServices, 
   getLeads, 
   getAdminSiteSettings,
@@ -54,7 +54,7 @@ export default function AdminDashboardPage() {
 
   const loadData = useCallback(() => {
     Promise.allSettled([
-      getPortfolio().then(setPortfolio),
+      getAdminPortfolio().then(setPortfolio),
       getAdminServices().then(setServices),
       getTestimonials().then(setTestimonials),
       getLeads().then(setLeads),

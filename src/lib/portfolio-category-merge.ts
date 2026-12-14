@@ -33,3 +33,17 @@ export function mergePortfolioCategories(
   }
   return Array.from(categoryMap.values());
 }
+
+/**
+ * Kategori untuk filter publik: kategori bawaan selalu ada, kategori kustom hanya
+ * bila punya minimal satu item publik. `items` WAJIB sudah difilter publik, agar
+ * kategori yang hanya dipakai entri tersembunyi tidak muncul sebagai filter kosong.
+ */
+export function publicPortfolioCategories(
+  stored: PortfolioCategory[],
+  publicItems: Pick<PortfolioItem, 'category'>[],
+): PortfolioCategory[] {
+  const builtIn = new Set(INITIAL_PORTFOLIO_CATEGORIES.map((cat) => cat.id));
+  const used = new Set(publicItems.map((item) => item.category));
+  return mergePortfolioCategories(stored, publicItems).filter((cat) => builtIn.has(cat.id) || used.has(cat.id));
+}

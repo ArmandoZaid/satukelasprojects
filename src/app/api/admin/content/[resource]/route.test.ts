@@ -5,6 +5,8 @@ import * as route from './route';
 import * as catalog from '../../catalog/[resource]/route';
 import { CONCEPT_ITEMS } from '@/components/home/impact-concept-data';
 import { INITIAL_HOMEPAGE_CONTENT, INITIAL_PORTFOLIO } from '@/lib/data/mock-data';
+import { patchAdminPortfolio, setAdminPortfolioVisibility } from '@/lib/portfolio-admin';
+import type { PortfolioItem } from '@/types';
 
 const mocks = vi.hoisted(() => ({
   identity: vi.fn(), configured: vi.fn(), client: vi.fn(),
@@ -240,13 +242,79 @@ describe('admin portfolio content API', () => {
     expect(mocks.readLocal).not.toHaveBeenCalled();
   });
 
-  it('upserts portfolio rows with the server service client', async () => {
+  it('upserts portfolio rows with the server service client without ever writing is_hidden', async () => {
     const upsert = vi.fn().mockReturnValue({ select: vi.fn().mockResolvedValue({ data: items.map(({ id }) => ({ id })), error: null }) });
     mocks.from.mockReturnValue({ upsert });
     const response = await PUT(request('portfolio', 'PUT', items), context('portfolio'));
     expect(response.status).toBe(200);
     expect(mocks.from).toHaveBeenCalledWith('portfolio');
-    expect(upsert).toHaveBeenCalledWith(items);
+    expect(upsert).toHaveBeenCalledWith(items.map((item) => {
+      const { is_hidden: _hidden, ...rest } = item;
+      void _hidden;
+      return rest;
+    }));
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+  });
+
+  it('legacy cloud snapshot never sends is_hidden, so stale tabs cannot unhide (or hide) rows', async () => {
+    const rows = [INITIAL_PORTFOLIO[0], { ...INITIAL_PORTFOLIO[1], is_hidden: true }, { ...INITIAL_PORTFOLIO[2], is_hidden: false }];
+    const upsert = vi.fn().mockReturnValue({ select: vi.fn().mockResolvedValue({ data: rows.map(({ id }) => ({ id })), error: null }) });
+    mocks.from.mockReturnValue({ upsert });
+    const response = await PUT(request('portfolio', 'PUT', rows), context('portfolio'));
+    expect(response.status).toBe(200);
+    for (const row of upsert.mock.calls[0][0]) expect(row).not.toHaveProperty('is_hidden');
+  });
+
+  it('legacy local snapshot keeps stored is_hidden and rows missing from a stale snapshot', async () => {
+    mocks.configured.mockReturnValue(false);
+    const [a, b, c] = INITIAL_PORTFOLIO;
+    mocks.readLocal.mockResolvedValue([{ ...a, is_hidden: true }, b, { ...c, is_hidden: true }]);
+    // Tab lama mengirim snapshot tanpa `is_hidden` (dan tanpa baris c yang dibuat tab lain).
+    const stale = [{ ...a, title: 'Edit dari tab lama' }, { ...b, is_hidden: true }];
+    expect((await PUT(request('portfolio', 'PUT', stale), context('portfolio'))).status).toBe(200);
+    expect(mocks.writeLocal).toHaveBeenCalledExactlyOnceWith('portfolio', [
+      { ...a, title: 'Edit dari tab lama', is_hidden: true },
+      b,
+      { ...c, is_hidden: true },
+    ]);
+  });
+
+  it.each([
+    ['GET', () => GET(request('portfolio'), context('portfolio'))],
+    ['PUT', () => PUT(request('portfolio', 'PUT', items), context('portfolio'))],
+    ['DELETE', () => route.DELETE(request('portfolio', 'DELETE', { id: items[0].id }), context('portfolio'))],
+  ])('marks legacy %s portfolio responses private/no-store on success and error', async (_method, call) => {
+    mocks.configured.mockReturnValue(false);
+    expect((await call()).headers.get('Cache-Control')).toBe('private, no-store');
+    mocks.identity.mockResolvedValue(null);
+    const denied = await call();
+    expect(denied.status).toBe(401);
+    expect(denied.headers.get('Cache-Control')).toBe('private, no-store');
+  });
+
+  it('reports revalidation honestly on legacy portfolio saves', async () => {
+    mocks.configured.mockReturnValue(false);
+    const body = await (await PUT(request('portfolio', 'PUT', items), context('portfolio'))).json();
+    // Di luar runtime Next revalidatePath gagal: respons wajib mengakuinya.
+    expect(body).toMatchObject({ ok: true, revalidated: false, revalidationFailed: true });
+    expect(typeof body.warning).toBe('string');
+  });
+
+  it('returns hidden rows to admins so they can still be edited', async () => {
+    const rows = [INITIAL_PORTFOLIO[0], { ...INITIAL_PORTFOLIO[1], is_hidden: true }];
+    const order = vi.fn().mockResolvedValue({ data: rows, error: null });
+    const select = vi.fn().mockReturnValue({ order });
+    mocks.from.mockReturnValue({ select });
+    const response = await GET(request('portfolio'), context('portfolio'));
+    expect(await response.json()).toEqual(rows);
+    expect(select).toHaveBeenCalledWith('*');
+  });
+
+  it('refuses hide/restore writes without an admin session', async () => {
+    mocks.identity.mockResolvedValue(null);
+    const response = await PUT(request('portfolio', 'PUT', [{ ...INITIAL_PORTFOLIO[0], is_hidden: true }]), context('portfolio'));
+    expect(response.status).toBe(401);
+    expect(mocks.client).not.toHaveBeenCalled();
     expect(mocks.writeLocal).not.toHaveBeenCalled();
   });
 
@@ -255,6 +323,8 @@ describe('admin portfolio content API', () => {
     ['portfolio', [{ ...items[0], year: '2026' }]],
     ['portfolio', [{ ...items[0], gallery_images: [1] }]],
     ['portfolio', [items[0], items[0]]],
+    ['portfolio', [{ ...items[0], is_hidden: 'yes' }]],
+    ['portfolio', [{ ...items[0], is_hidden: null }]],
     ['portfolio_categories', [null]], ['portfolio_categories', [{ id: '', label: 'Empty' }]],
     ['portfolio_categories', [{ id: 'x', label: ' ' }]],
     ['portfolio_categories', [{ id: 'x', label: 'Valid', is_default: 'yes' }]],
@@ -344,5 +414,78 @@ describe('admin portfolio content API', () => {
     expect(mocks.client).not.toHaveBeenCalled();
     expect(mocks.readLocal).not.toHaveBeenCalled();
     expect(mocks.writeLocal).not.toHaveBeenCalled();
+  });
+  describe('legacy local PUT/DELETE share the per-ID portfolio mutation queue', () => {
+    let stored: PortfolioItem[];
+    const [a, b] = INITIAL_PORTFOLIO;
+    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    beforeEach(() => {
+      mocks.configured.mockReturnValue(false);
+      stored = [{ ...a }, { ...b }];
+      // Baca lambat + snapshot saat baca: tanpa antrean bersama, dua mutasi saling menimpa.
+      mocks.readLocal.mockImplementation(async () => {
+        const snapshot = structuredClone(stored);
+        await delay(15);
+        return snapshot;
+      });
+      mocks.writeLocal.mockImplementation(async (_resource, value) => { stored = structuredClone(value); });
+    });
+
+    const legacyPut = (rows: unknown) => PUT(request('portfolio', 'PUT', rows), context('portfolio'));
+    const legacyDelete = (id: string) => route.DELETE(request('portfolio', 'DELETE', { id }), context('portfolio'));
+
+    it.each(['hide-first', 'put-first'])('legacy PUT concurrent with per-ID hide keeps both changes (%s)', async (order) => {
+      const staleSnapshot = [{ ...a, title: 'Edit tab lama', is_hidden: false }, { ...b }];
+      const [first, second] = order === 'hide-first'
+        ? [() => setAdminPortfolioVisibility(a.id, { hidden: true }), () => legacyPut(staleSnapshot)]
+        : [() => legacyPut(staleSnapshot), () => setAdminPortfolioVisibility(a.id, { hidden: true })];
+      const p1 = first();
+      await delay(1);
+      await Promise.all([p1, second()]);
+      expect(stored.find((row) => row.id === a.id)).toMatchObject({ title: 'Edit tab lama', is_hidden: true });
+      expect(stored).toHaveLength(2);
+    });
+
+    it.each(['delete-first', 'hide-first'])('legacy DELETE concurrent with per-ID hide never resurrects the row (%s)', async (order) => {
+      const [first, second] = order === 'delete-first'
+        ? [() => legacyDelete(a.id), () => setAdminPortfolioVisibility(b.id, { hidden: true })]
+        : [() => setAdminPortfolioVisibility(b.id, { hidden: true }), () => legacyDelete(a.id)];
+      const p1 = first();
+      await delay(1);
+      await Promise.all([p1, second()]);
+      expect(stored.map((row) => row.id)).toEqual([b.id]);
+      expect(stored[0].is_hidden).toBe(true);
+    });
+
+    it.each(['delete-first', 'edit-first'])('legacy DELETE concurrent with per-ID edit keeps the edit and the deletion (%s)', async (order) => {
+      const [first, second] = order === 'delete-first'
+        ? [() => legacyDelete(a.id), () => patchAdminPortfolio(b.id, { title: 'Edit per-ID' })]
+        : [() => patchAdminPortfolio(b.id, { title: 'Edit per-ID' }), () => legacyDelete(a.id)];
+      const p1 = first();
+      await delay(1);
+      await Promise.all([p1, second()]);
+      expect(stored).toEqual([{ ...b, title: 'Edit per-ID' }]);
+    });
+
+    it('normal legacy PUT merges the snapshot and keeps the stored hidden flag', async () => {
+      stored = [{ ...a, is_hidden: true }, { ...b }];
+      const response = await legacyPut([{ ...a, title: 'Baru', is_hidden: false }, { ...b }]);
+      expect(response.status).toBe(200);
+      expect(stored).toEqual([{ ...a, title: 'Baru', is_hidden: true }, { ...b }]);
+    });
+
+    it('normal legacy DELETE removes only the requested row', async () => {
+      const response = await legacyDelete(a.id);
+      expect(response.status).toBe(200);
+      expect(stored).toEqual([{ ...b }]);
+      expect(mocks.client).not.toHaveBeenCalled();
+    });
+
+    it('legacy DELETE of an unknown id returns 404 without writing', async () => {
+      const response = await legacyDelete('missing-id');
+      expect(response.status).toBe(404);
+      expect(mocks.writeLocal).not.toHaveBeenCalled();
+    });
   });
 });

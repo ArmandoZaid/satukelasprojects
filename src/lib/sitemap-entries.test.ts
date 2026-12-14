@@ -69,4 +69,18 @@ describe('buildSitemapEntries', () => {
       '/services/layanan-utama', '/articles/artikel-utama', '/portfolio/proyek-utama',
     ]);
   });
+
+  it('never lists hidden portfolio items even if a caller passes them', () => {
+    const urls = buildSitemapEntries({
+      baseUrl: 'https://yearbooksurabaya.com/',
+      services: [],
+      portfolio: [
+        { ...INITIAL_PORTFOLIO[0], slug: 'tampil' },
+        { ...INITIAL_PORTFOLIO[0], slug: 'disembunyikan', is_hidden: true },
+      ],
+      articles: [],
+    }).map((entry) => entry.url);
+    expect(urls).toContain('https://yearbooksurabaya.com/portfolio/tampil');
+    expect(urls).not.toContain('https://yearbooksurabaya.com/portfolio/disembunyikan');
+  });
 });

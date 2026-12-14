@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import type { Article, PortfolioItem, SeoFields, ServiceItem } from '@/types';
+import { isPortfolioPublic } from './portfolio-visibility';
 import { resolveCanonicalUrl } from './seo';
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -65,7 +66,7 @@ export function buildSitemapEntries({
     ));
 
   const portfolioEntries = portfolio
-    .filter((item) => item.slug && isIndexable(item, `/portfolio/${item.slug}`, root))
+    .filter((item) => item.slug && isPortfolioPublic(item) && isIndexable(item, `/portfolio/${item.slug}`, root))
     .map((item) => withLastModified(
       { url: `${root}/portfolio/${item.slug}`, changeFrequency: 'monthly', priority: 0.7 },
       item as PortfolioItem & Timestamps,

@@ -1,19 +1,23 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { 
-  getPortfolio, 
+  getAdminPortfolio,
   addPortfolioItem, 
   updatePortfolioItem, 
   deletePortfolioItem,
+  setPortfolioItemHidden,
   getPortfolioCategories,
   addPortfolioCategory,
   deletePortfolioCategory,
+  type PortfolioMutationResult,
 } from '@/lib/data-service';
+import { mergePortfolioCategories } from '@/lib/portfolio-category-merge';
+import { buildPortfolioPatch } from '@/lib/portfolio-edit';
 import { PortfolioItem, CategoryType, PortfolioCategory } from '@/types';
 import { INITIAL_PORTFOLIO_CATEGORIES } from '@/lib/data/mock-data';
 import {
@@ -23,6 +27,8 @@ import {
   Trash2,
   Edit3,
   Eye,
+  EyeOff,
+  RotateCcw,
   X,
   Tags,
 } from 'lucide-react';
@@ -38,6 +44,11 @@ export default function AdminPortfolioPage() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const { success, error } = useAdminFeedback();
+  const [loadError, setLoadError] = useState<string | null>(null);
+  // Baris yang sedang punya permintaan berjalan (sembunyikan/tampilkan, edit, hapus).
+  // Ref mencegah klik ganda sebelum state ter-render; state dipakai untuk men-disable tombol.
+  const pendingRef = useRef(new Set<string>());
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -73,8 +84,40 @@ export default function AdminPortfolioPage() {
     seo_no_index: false,
   });
 
-  const loadItems = () => {
-    getPortfolio().then(setItems);
+  const LOAD_ERROR = 'Daftar portofolio gagal dimuat. Periksa sesi admin dan koneksi database, lalu muat ulang.';
+
+  // Daftar admin memuat juga portofolio tersembunyi (lewat API admin server).
+  const loadItems = async () => {
+    try {
+      setItems(await getAdminPortfolio());
+      setLoadError(null);
+    } catch {
+      setLoadError(LOAD_ERROR);
+    }
+  };
+
+  const beginRow = (id: string): boolean => {
+    if (pendingRef.current.has(id)) return false;
+    pendingRef.current.add(id);
+    setPendingIds(new Set(pendingRef.current));
+    return true;
+  };
+
+  const endRow = (id: string) => {
+    pendingRef.current.delete(id);
+    setPendingIds(new Set(pendingRef.current));
+  };
+
+  /** Notifikasi hasil mutasi: kegagalan revalidasi halaman publik tidak disamarkan sebagai sukses. */
+  const notifyMutation = (result: Extract<PortfolioMutationResult, { ok: true }>, title: string, message: string) => {
+    if (result.revalidationFailed) {
+      error({
+        title: `${title}, tetapi halaman publik belum diperbarui`,
+        message: `${message} ${result.warning ?? ''}`.trim(),
+      });
+      return;
+    }
+    success({ title, message });
   };
 
   const loadCategories = async () => {
@@ -88,9 +131,16 @@ export default function AdminPortfolioPage() {
 
   useEffect(() => {
     let active = true;
-    void getPortfolio().then((data) => {
-      if (active) setItems(data);
-    });
+    void getAdminPortfolio()
+      .then((data) => {
+        if (active) {
+          setItems(data);
+          setLoadError(null);
+        }
+      })
+      .catch(() => {
+        if (active) setLoadError(LOAD_ERROR);
+      });
     void getPortfolioCategories()
       .then((cats) => {
         if (active) setCategories(cats);
@@ -103,13 +153,21 @@ export default function AdminPortfolioPage() {
     };
   }, []);
 
+  // Kategori admin dihitung dari katalog admin (termasuk entri tersembunyi) dan
+  // kategori entri yang sedang diedit, agar kategori tak terdaftar tidak hilang
+  // dari filter, modal, maupun pilihan edit.
+  const adminCategories = useMemo(
+    () => mergePortfolioCategories(categories, isModalOpen ? [...items, { category: formData.category }] : items),
+    [categories, items, isModalOpen, formData.category],
+  );
+
   const categoryMap = useMemo(() => {
     const map = new Map<string, string>();
-    for (const cat of categories) {
+    for (const cat of adminCategories) {
       map.set(cat.id, cat.label);
     }
     return map;
-  }, [categories]);
+  }, [adminCategories]);
 
   const handleAddCategory = async (label: string, slug?: string) => {
     const trimmed = label.trim();
@@ -243,55 +301,81 @@ export default function AdminPortfolioPage() {
       ? formData.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-')
       : formData.title.toLowerCase().replace(/[^a-z0-9-]/g, '-');
 
+    const galleryImages = formData.gallery_images && formData.gallery_images.length > 0
+      ? formData.gallery_images
+      : [formData.cover_image];
+    const payload = { ...formData, slug: generatedSlug, gallery_images: galleryImages };
+    const target = editingItem;
+
+    if (target) {
+      // Edit per-field: hanya field yang berubah dikirim; `is_hidden` tidak pernah ikut.
+      const patch = buildPortfolioPatch(target, payload);
+      if (Object.keys(patch).length === 0) {
+        setIsModalOpen(false);
+        return;
+      }
+      if (!beginRow(target.id)) return;
+      try {
+        const result = await updatePortfolioItem(target.id, patch);
+        if (!result.ok) {
+          error({ title: 'Portofolio gagal disimpan', message: result.error });
+          return;
+        }
+        setIsModalOpen(false);
+        await loadItems();
+        notifyMutation(result, 'Portofolio diperbarui', `Perubahan untuk "${formData.title}" sudah tersimpan.`);
+      } finally {
+        endRow(target.id);
+      }
+      return;
+    }
+
+    const result = await addPortfolioItem(payload);
+    if (!result.ok) {
+      error({ title: 'Portofolio gagal disimpan', message: result.error });
+      return;
+    }
+    setIsModalOpen(false);
+    await loadItems();
+    notifyMutation(result, 'Portofolio ditambahkan', `"${formData.title}" sudah tersimpan.`);
+  };
+
+  const handleDelete = async (item: PortfolioItem) => {
+    if (pendingRef.current.has(item.id)) return;
+    if (!confirm(`Yakin ingin menghapus portofolio "${item.title}"?`)) return;
+    if (!beginRow(item.id)) return;
     try {
-      const isEditing = Boolean(editingItem);
-      const galleryImages = formData.gallery_images && formData.gallery_images.length > 0
-        ? formData.gallery_images
-        : [formData.cover_image];
-
-      const saved = editingItem
-        ? await updatePortfolioItem(editingItem.id, {
-            ...formData,
-            slug: generatedSlug,
-            gallery_images: galleryImages,
-          })
-        : Boolean(await addPortfolioItem({
-            ...formData,
-            slug: generatedSlug,
-            gallery_images: galleryImages,
-          }));
-      if (!saved) throw new Error('Portofolio gagal disimpan.');
-
-      setIsModalOpen(false);
+      const result = await deletePortfolioItem(item.id);
+      if (!result.ok) {
+        error({ title: 'Portofolio gagal dihapus', message: result.error });
+        return;
+      }
       await loadItems();
-      success({
-        title: isEditing ? 'Portofolio diperbarui' : 'Portofolio ditambahkan',
-        message: `Perubahan untuk "${formData.title}" sudah tersimpan.`,
-      });
-    } catch {
-      error({
-        title: 'Portofolio gagal disimpan',
-        message: 'Periksa koneksi database lalu coba lagi.',
-      });
+      notifyMutation(result, 'Portofolio dihapus', `"${item.title}" sudah dihapus dari daftar.`);
+    } finally {
+      endRow(item.id);
     }
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Yakin ingin menghapus portofolio "${title}"?`)) return;
-
+  const handleToggleHidden = async (item: PortfolioItem) => {
+    if (!beginRow(item.id)) return;
+    const hide = item.is_hidden !== true;
     try {
-      const deleted = await deletePortfolioItem(id);
-      if (!deleted) throw new Error('Portofolio gagal dihapus.');
+      const result = await setPortfolioItemHidden(item.id, hide);
+      if (!result.ok) {
+        error({ title: 'Status portofolio gagal diubah', message: result.error });
+        return;
+      }
       await loadItems();
-      success({
-        title: 'Portofolio dihapus',
-        message: `"${title}" sudah dihapus dari daftar.`,
-      });
-    } catch {
-      error({
-        title: 'Portofolio gagal dihapus',
-        message: 'Periksa koneksi database lalu coba lagi.',
-      });
+      notifyMutation(
+        result,
+        hide ? 'Portofolio disembunyikan' : 'Portofolio ditampilkan kembali',
+        hide
+          ? `"${item.title}" tidak lagi tampil di situs publik. Data tetap tersimpan dan bisa ditampilkan kembali.`
+          : `"${item.title}" kembali tampil di situs publik.`,
+      );
+    } finally {
+      endRow(item.id);
     }
   };
 
@@ -377,7 +461,7 @@ export default function AdminPortfolioPage() {
           >
             Semua
           </button>
-          {categories.map((cat) => (
+          {adminCategories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setCategoryFilter(cat.id)}
@@ -404,6 +488,23 @@ export default function AdminPortfolioPage() {
         </div>
       </div>
 
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-[4px] border-2 border-black bg-[#F86F64] p-4 text-xs font-bold text-black shadow-[3px_3px_0px_0px_#000] sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>{loadError}</span>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => void loadItems()}
+            className="border-2 border-black bg-white text-xs font-black text-black hover:bg-neutral-100"
+          >
+            Muat ulang
+          </Button>
+        </div>
+      )}
+
       {/* Items Table */}
       <div className="rounded-[4px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000] overflow-hidden">
         <div className="overflow-x-auto">
@@ -422,7 +523,7 @@ export default function AdminPortfolioPage() {
               {filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-neutral-500 font-bold">
-                    Belum ada portofolio yang cocok dengan pencarian.
+                    {loadError ? 'Daftar portofolio belum dapat ditampilkan.' : 'Belum ada portofolio yang cocok dengan pencarian.'}
                   </td>
                 </tr>
               ) : (
@@ -442,6 +543,11 @@ export default function AdminPortfolioPage() {
                           <span className="text-[10px] text-neutral-600 font-mono font-bold">
                             /{item.slug}
                           </span>
+                          {item.is_hidden && (
+                            <span className="mt-1 inline-flex items-center gap-1 border border-black bg-neutral-200 px-1.5 py-0.5 text-[10px] font-black uppercase text-neutral-800">
+                              <EyeOff className="size-3" /> Disembunyikan
+                            </span>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -465,22 +571,57 @@ export default function AdminPortfolioPage() {
                     <td className="p-4 font-mono font-bold">{item.year}</td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Link href={`/portfolio/${item.slug}`} target="_blank">
-                          <button className="p-1.5 rounded-[3px] border-2 border-black bg-white hover:bg-neutral-100 text-black shadow-[2px_2px_0px_0px_#000]" title="Lihat Publik">
+                        {item.is_hidden ? (
+                          <span
+                            role="img"
+                            aria-label={`Detail publik tidak tersedia untuk ${item.title}`}
+                            title="Detail publik tidak tersedia selama portofolio disembunyikan"
+                            className="p-1.5 rounded-[3px] border-2 border-dashed border-neutral-400 bg-neutral-100 text-neutral-400 cursor-not-allowed"
+                          >
+                            <EyeOff className="size-4" />
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/portfolio/${item.slug}`}
+                            target="_blank"
+                            aria-label={`Lihat publik ${item.title}`}
+                            title="Lihat Halaman Publik"
+                            className="p-1.5 rounded-[3px] border-2 border-black bg-white hover:bg-neutral-100 text-black shadow-[2px_2px_0px_0px_#000]"
+                          >
                             <Eye className="size-4" />
-                          </button>
-                        </Link>
+                          </Link>
+                        )}
                         <button
+                          type="button"
+                          onClick={() => void handleToggleHidden(item)}
+                          disabled={pendingIds.has(item.id)}
+                          aria-busy={pendingIds.has(item.id)}
+                          className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-[3px] border-2 border-black text-[10px] font-black uppercase text-black shadow-[2px_2px_0px_0px_#000] disabled:cursor-wait disabled:opacity-50 ${
+                            item.is_hidden ? 'bg-[#00C6AE] hover:bg-teal-300' : 'bg-white hover:bg-neutral-100'
+                          }`}
+                          title={item.is_hidden ? 'Tampilkan lagi di situs publik' : 'Sembunyikan dari situs publik'}
+                          aria-label={item.is_hidden ? `Tampilkan lagi ${item.title}` : `Sembunyikan ${item.title}`}
+                        >
+                          {item.is_hidden ? <RotateCcw className="size-4" /> : <EyeOff className="size-4" />}
+                          <span className="hidden xl:inline">{item.is_hidden ? 'Tampilkan lagi' : 'Sembunyikan'}</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openEditModal(item)}
-                          className="p-1.5 rounded-[3px] border-2 border-black bg-[#FFBD12] hover:bg-amber-300 text-black shadow-[2px_2px_0px_0px_#000]"
+                          disabled={pendingIds.has(item.id)}
+                          className="p-1.5 rounded-[3px] border-2 border-black bg-[#FFBD12] hover:bg-amber-300 text-black shadow-[2px_2px_0px_0px_#000] disabled:cursor-wait disabled:opacity-50"
                           title="Edit Portofolio"
+                          aria-label={`Edit ${item.title}`}
                         >
                           <Edit3 className="size-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(item.id, item.title)}
-                          className="p-1.5 rounded-[3px] border-2 border-black bg-[#F86F64] hover:bg-red-400 text-black shadow-[2px_2px_0px_0px_#000]"
+                          type="button"
+                          onClick={() => void handleDelete(item)}
+                          disabled={pendingIds.has(item.id)}
+                          className="p-1.5 rounded-[3px] border-2 border-black bg-[#F86F64] hover:bg-red-400 text-black shadow-[2px_2px_0px_0px_#000] disabled:cursor-wait disabled:opacity-50"
                           title="Hapus Portofolio"
+                          aria-label={`Hapus ${item.title}`}
                         >
                           <Trash2 className="size-4" />
                         </button>
@@ -607,7 +748,7 @@ export default function AdminPortfolioPage() {
                         }
                       }}
                     >
-                      {categories.map((cat) => (
+                      {adminCategories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.label} {cat.is_default ? '' : '(Kustom)'}
                         </option>
@@ -717,7 +858,7 @@ export default function AdminPortfolioPage() {
                 <Button type="button" variant="outline" size="sm" onClick={() => setIsModalOpen(false)} className="border-2 border-black font-bold">
                   Batal
                 </Button>
-                <Button type="submit" size="sm" className="border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-black font-black shadow-[2px_2px_0px_0px_#000]">
+                <Button type="submit" size="sm" disabled={Boolean(editingItem && pendingIds.has(editingItem.id))} className="border-2 border-black bg-[#FD5392] hover:bg-pink-400 text-black font-black shadow-[2px_2px_0px_0px_#000]">
                   Simpan Portofolio
                 </Button>
               </div>
@@ -804,7 +945,7 @@ export default function AdminPortfolioPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black uppercase tracking-wider text-black">
-                  Daftar Kategori Aktif ({categories.length})
+                  Daftar Kategori Aktif ({adminCategories.length})
                 </h4>
                 <span className="text-[10px] text-neutral-500 font-medium">
                   Kategori bawaan dilindungi
@@ -812,7 +953,7 @@ export default function AdminPortfolioPage() {
               </div>
 
               <div className="divide-y-2 divide-black border-2 border-black rounded-[4px] bg-white overflow-hidden max-h-64 overflow-y-auto">
-                {categories.map((cat) => {
+                {adminCategories.map((cat) => {
                   const count = items.filter((i) => i.category === cat.id).length;
                   return (
                     <div key={cat.id} className="p-3 flex items-center justify-between hover:bg-[#F8F6EF]/50 transition-colors">

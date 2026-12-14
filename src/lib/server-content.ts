@@ -5,8 +5,9 @@ import { readLocalContent } from './local-content-store';
 import { createPublicSupabaseClient, isServerSupabaseConfigured } from './supabase/server';
 import type { Article, HomePageContent, LogoAsset, PortfolioCategory, PortfolioItem, ServiceItem, SiteSettings, Testimonial } from '@/types';
 import { parseHomepageContent } from './homepage-content';
-import { mergePortfolioCategories } from './portfolio-category-merge';
+import { publicPortfolioCategories } from './portfolio-category-merge';
 import { PUBLIC_SERVICE_SERVER_SELECT, toPublicService } from './public-services';
+import { filterPublicPortfolio, isPortfolioPublic } from './portfolio-visibility';
 
 // Pembacaan konten publik untuk server component.
 //
@@ -89,10 +90,15 @@ export const getServerServices = cache(async (): Promise<ServiceItem[]> => {
   return services.map(toPublicService);
 });
 
+// Portofolio tersembunyi (`is_hidden`) tidak pernah keluar dari pembaca publik:
+// difilter di query (dan oleh RLS `Public Read Portfolio`), lalu sekali lagi di
+// aplikasi sebagai lapis kedua.
 export const getServerPortfolio = cache(async (): Promise<PortfolioItem[]> => {
-  if (!isServerSupabaseConfigured()) return readLocalContent('portfolio', INITIAL_PORTFOLIO);
+  if (!isServerSupabaseConfigured()) return filterPublicPortfolio(await readLocalContent('portfolio', INITIAL_PORTFOLIO));
   // Urutan sama dengan `getPortfolio()` di browser (tahun terbaru dulu).
-  return readCloudList<PortfolioItem>('portfolio', { column: 'year', ascending: false });
+  const rows = await runQuery<PortfolioItem[]>('portfolio', (client) =>
+    client.from('portfolio').select('*').eq('is_hidden', false).order('year', { ascending: false }));
+  return filterPublicPortfolio(rows ?? []);
 });
 
 export const getServerServiceBySlug = cache(async (slug: string): Promise<ServiceItem | undefined> => {
@@ -103,10 +109,11 @@ export const getServerServiceBySlug = cache(async (slug: string): Promise<Servic
 });
 
 export const getServerPortfolioBySlug = cache(async (slug: string): Promise<PortfolioItem | undefined> => {
-  if (!isServerSupabaseConfigured()) {
-    return (await readLocalContent('portfolio', INITIAL_PORTFOLIO)).find((item) => item.slug === slug);
-  }
-  return readCloudOne<PortfolioItem>('portfolio', 'slug', slug);
+  const item = isServerSupabaseConfigured()
+    ? (await runQuery<PortfolioItem>('portfolio', (client) =>
+      client.from('portfolio').select('*').eq('slug', slug).eq('is_hidden', false).maybeSingle())) ?? undefined
+    : (await readLocalContent('portfolio', INITIAL_PORTFOLIO)).find((entry) => entry.slug === slug);
+  return isPortfolioPublic(item) ? item : undefined;
 });
 
 export const getServerArticles = cache(async (): Promise<Article[]> => {
@@ -153,7 +160,7 @@ export const getServerPortfolioCategories = cache(async (): Promise<PortfolioCat
   } else {
     stored = await readLocalContent('portfolio_categories', INITIAL_PORTFOLIO_CATEGORIES);
   }
-  return mergePortfolioCategories(stored, await getServerPortfolio());
+  return publicPortfolioCategories(stored, await getServerPortfolio());
 });
 
 export const getServerTestimonials = cache(async (): Promise<Testimonial[]> => {

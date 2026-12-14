@@ -11,7 +11,9 @@ import {
 import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
 import { parsePartners, validPartnerInput } from '@/lib/partners';
-import { revalidateOnSuccess } from '@/lib/public-revalidation';
+import { revalidateAfterMutation, withPrivateNoStore } from '@/lib/public-revalidation';
+import { PortfolioAdminError, withLocalPortfolio } from '@/lib/portfolio-admin';
+import type { PortfolioItem } from '@/types';
 
 const fallbacks = {
   portfolio: INITIAL_PORTFOLIO,
@@ -45,8 +47,31 @@ function validPortfolioRows(resource: 'portfolio' | 'portfolio_categories', data
     return ['title', 'slug', 'school_name', 'category', 'created_at'].every((key) => typeof row[key] === 'string' && Boolean(row[key].trim())) &&
       typeof row.description === 'string' && typeof row.cover_image === 'string' &&
       Number.isInteger(row.year) && typeof row.has_ar === 'boolean' && typeof row.featured === 'boolean' &&
+      (row.is_hidden === undefined || typeof row.is_hidden === 'boolean') &&
       Array.isArray(row.gallery_images) && row.gallery_images.every((image) => typeof image === 'string');
   });
+}
+
+function withoutHiddenFlag(row: Record<string, unknown>): Record<string, unknown> {
+  const { is_hidden: _ignored, ...rest } = row;
+  void _ignored;
+  return rest;
+}
+
+/**
+ * Mode lokal: gabungkan snapshot lama per-ID alih-alih mengganti seluruh berkas.
+ * `is_hidden` tersimpan dipertahankan (nilai kiriman diabaikan) dan baris yang
+ * tidak ada di snapshot basi (dibuat tab lain) tidak hilang. Hapus tetap lewat DELETE.
+ */
+function mergeLegacyPortfolioSnapshot(stored: PortfolioItem[], incoming: Record<string, unknown>[]): unknown[] {
+  const storedById = new Map(stored.map((row) => [row.id, row]));
+  const incomingIds = new Set(incoming.map((row) => row.id as string));
+  const merged = incoming.map((row) => {
+    const next = withoutHiddenFlag(row);
+    const previous = storedById.get(row.id as string);
+    return previous?.is_hidden === undefined ? next : { ...next, is_hidden: previous.is_hidden };
+  });
+  return [...merged, ...stored.filter((row) => !incomingIds.has(row.id))];
 }
 
 async function authorize(resource: string): Promise<
@@ -65,7 +90,7 @@ async function authorize(resource: string): Promise<
   return { resource, cloud };
 }
 
-export async function GET(
+async function handleGET(
   _request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
@@ -141,7 +166,12 @@ async function handlePUT(
       const supabase = createAdminServiceClient();
       if (!supabase) return NextResponse.json({ error: 'Penyimpanan cloud tidak tersedia.' }, { status: 503 });
       if (authorization.resource === 'portfolio') {
-        const result = await supabase.from('portfolio').upsert(data as Record<string, unknown>[]).select('id');
+        // Kompatibilitas pemanggil lama (snapshot katalog penuh, mis. tab admin versi lama):
+        // `is_hidden` TIDAK pernah ditulis lewat jalur ini. Baris yang ada mempertahankan
+        // status sembunyi di DB; baris baru mendapat default kolom (false). Visibilitas
+        // hanya diubah lewat `PUT /api/admin/portfolio/[id]/visibility`.
+        const rows = (data as Record<string, unknown>[]).map(withoutHiddenFlag);
+        const result = await supabase.from('portfolio').upsert(rows).select('id');
         const ids = (data as { id: string }[]).map(({ id }) => id);
         if (!mutationAffectedExpectedRows(result.data, result.error, ids)) {
           return NextResponse.json({ error: 'Konten gagal disimpan.' }, { status: 502 });
@@ -170,6 +200,16 @@ async function handlePUT(
     const existing = await readLocalContent('homepage', INITIAL_HOMEPAGE_CONTENT);
     data = { ...existing, ...(data as Record<string, unknown>) };
   }
+  if (authorization.resource === 'portfolio') {
+    // Baca-gabung-tulis di dalam antrean mutasi lokal yang sama dengan route per-ID,
+    // agar snapshot lama tidak menimpa hide/edit/hapus per-ID yang berjalan bersamaan.
+    const incoming = data as Record<string, unknown>[];
+    await withLocalPortfolio((rows) => ({
+      rows: mergeLegacyPortfolioSnapshot(rows, incoming) as PortfolioItem[],
+      result: undefined,
+    }));
+    return NextResponse.json({ ok: true });
+  }
   await writeLocalContent(authorization.resource, data);
   return NextResponse.json({ ok: true });
 }
@@ -195,11 +235,18 @@ async function handleDELETE(
   }
   const { id } = payload;
   if (!authorization.cloud) {
-    const current = await readLocalContent('portfolio', INITIAL_PORTFOLIO);
-    if (!current.some((item) => item.id === id)) {
-      return NextResponse.json({ error: 'Portofolio tidak ditemukan.' }, { status: 404 });
+    try {
+      // Antrean mutasi lokal bersama dengan route per-ID (lihat `withLocalPortfolio`).
+      await withLocalPortfolio((rows) => {
+        if (!rows.some((item) => item.id === id)) throw new PortfolioAdminError('Portofolio tidak ditemukan.', 404);
+        return { rows: rows.filter((item) => item.id !== id), result: undefined };
+      });
+    } catch (error) {
+      if (error instanceof PortfolioAdminError) {
+        return NextResponse.json({ error: error.message }, { status: error.status });
+      }
+      return NextResponse.json({ error: 'Portofolio gagal dihapus.' }, { status: 502 });
     }
-    await writeLocalContent('portfolio', current.filter((item) => item.id !== id));
     return NextResponse.json({ ok: true });
   }
   try {
@@ -215,5 +262,7 @@ async function handleDELETE(
   }
 }
 
-export const PUT = revalidateOnSuccess(handlePUT);
-export const DELETE = revalidateOnSuccess(handleDELETE);
+// Respons admin tidak pernah boleh di-cache (private, no-store), termasuk error.
+export const GET = withPrivateNoStore(handleGET);
+export const PUT = withPrivateNoStore(revalidateAfterMutation(handlePUT));
+export const DELETE = withPrivateNoStore(revalidateAfterMutation(handleDELETE));

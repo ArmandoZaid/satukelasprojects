@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS public.portfolio (
   video_url TEXT,
   has_ar BOOLEAN DEFAULT false,
   featured BOOLEAN DEFAULT false,
+  is_hidden BOOLEAN NOT NULL DEFAULT false,
   client_feedback TEXT,
   seo_title TEXT,
   seo_description TEXT,
@@ -163,7 +164,9 @@ ALTER TABLE public.portfolio
   ADD COLUMN IF NOT EXISTS seo_keywords TEXT,
   ADD COLUMN IF NOT EXISTS seo_canonical_url TEXT,
   ADD COLUMN IF NOT EXISTS seo_image TEXT,
-  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false;
+  ADD COLUMN IF NOT EXISTS seo_no_index BOOLEAN DEFAULT false,
+  -- Sembunyikan dari publik tanpa menghapus; lihat migrasi 20261213_portfolio_visibility.sql.
+  ADD COLUMN IF NOT EXISTS is_hidden BOOLEAN NOT NULL DEFAULT false;
 
 ALTER TABLE public.settings
   ADD COLUMN IF NOT EXISTS seo_title TEXT,
@@ -203,7 +206,7 @@ GRANT SELECT (
 ) ON TABLE public.services TO anon, authenticated;
 GRANT ALL ON TABLE public.services TO service_role;
 DROP POLICY IF EXISTS "Public Read Portfolio" ON public.portfolio;
-CREATE POLICY "Public Read Portfolio" ON public.portfolio FOR SELECT USING (true);
+CREATE POLICY "Public Read Portfolio" ON public.portfolio FOR SELECT USING (is_hidden = false);
 DROP POLICY IF EXISTS "Public Read Published Articles" ON public.articles;
 CREATE POLICY "Public Read Published Articles" ON public.articles FOR SELECT USING (status = 'published');
 DROP POLICY IF EXISTS "Public Read Testimonials" ON public.testimonials;

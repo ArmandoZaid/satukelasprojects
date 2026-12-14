@@ -30,6 +30,7 @@ import { PUBLIC_SERVICE_SELECT, toPublicService } from './public-services';
 import { createClient, isSupabaseConfigured } from './supabase/client';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 import { mergePortfolioCategories } from './portfolio-category-merge';
+import { filterPublicPortfolio } from './portfolio-visibility';
 
 const LEGACY_ARTICLES_STORAGE_KEY = 'satukelas_articles';
 
@@ -357,16 +358,54 @@ export async function deleteServiceItem(id: string): Promise<boolean> {
 // -------------------------------------------------------------
 // PORTFOLIO
 // -------------------------------------------------------------
+/** Pembaca publik: portofolio tersembunyi (`is_hidden`) tidak pernah dikembalikan. */
 export async function getPortfolio(): Promise<PortfolioItem[]> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
     if (!supabase) throw new Error('Portofolio gagal dibaca.');
-    const { data, error } = await supabase.from('portfolio').select('*').order('year', { ascending: false });
+    const { data, error } = await supabase.from('portfolio').select('*').eq('is_hidden', false).order('year', { ascending: false });
     if (error || !data) throw new Error('Portofolio gagal dibaca.');
-    return data as PortfolioItem[];
+    return filterPublicPortfolio(data as PortfolioItem[]);
   }
-  const browserFallback = getLocal<PortfolioItem[]>(STORAGE_KEYS.PORTFOLIO, INITIAL_PORTFOLIO);
-  return getLocalAdminContent<PortfolioItem[]>('portfolio', browserFallback);
+  // Tanpa cache localStorage: data portofolio (bisa berisi entri tersembunyi) tidak
+  // pernah disimpan di browser.
+  return filterPublicPortfolio(await getLocalAdminContent<PortfolioItem[]>('portfolio', INITIAL_PORTFOLIO));
+}
+
+/**
+ * Hapus cache portofolio lama di localStorage (versi sebelumnya menyimpan seluruh
+ * katalog, termasuk entri tersembunyi, di browser admin).
+ */
+export function clearLegacyPortfolioCache() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(STORAGE_KEYS.PORTFOLIO);
+  } catch {
+    // Abaikan kegagalan akses localStorage pada mode privat/terbatas.
+  }
+}
+
+/** Bersihkan seluruh cache admin lama di browser (dipanggil saat masuk admin dan logout). */
+export function clearLegacyAdminCaches() {
+  clearLegacyArticlesCache();
+  clearLegacyPortfolioCache();
+}
+
+/**
+ * Pembaca admin: semua portofolio termasuk yang disembunyikan, lewat
+ * `/api/admin/portfolio` (sesi admin; service role di server pada mode cloud).
+ * Fail-closed di kedua mode: tidak pernah memakai cache browser atau data mock.
+ */
+export async function getAdminPortfolio(): Promise<PortfolioItem[]> {
+  try {
+    const response = await fetch('/api/admin/portfolio', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Portofolio gagal dibaca.');
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) throw new Error('Portofolio gagal dibaca.');
+    return data as PortfolioItem[];
+  } catch {
+    throw new Error('Portofolio gagal dibaca.');
+  }
 }
 
 export async function getPortfolioBySlug(slug: string): Promise<PortfolioItem | undefined> {
@@ -374,48 +413,65 @@ export async function getPortfolioBySlug(slug: string): Promise<PortfolioItem | 
   return list.find(p => p.slug === slug);
 }
 
-export async function savePortfolio(items: PortfolioItem[]): Promise<boolean> {
-  const saved = await saveLocalAdminContent('portfolio', items);
-  if (saved) setLocal(STORAGE_KEYS.PORTFOLIO, items);
-  return saved;
-}
+export type PortfolioMutationResult =
+  | { ok: true; item?: PortfolioItem; revalidationFailed: boolean; warning?: string }
+  | { ok: false; error: string };
 
-export async function addPortfolioItem(item: Omit<PortfolioItem, 'id' | 'created_at'>): Promise<PortfolioItem> {
-  const current = await getPortfolio();
-  const newItem: PortfolioItem = {
-    ...item,
-    id: `port-${Date.now()}`,
-    created_at: new Date().toISOString()
-  };
-  const updated = [newItem, ...current];
-  const saved = await savePortfolio(updated);
-  if (!saved) throw new Error('Portofolio gagal disimpan.');
-  return newItem;
-}
-
-export async function updatePortfolioItem(id: string, updates: Partial<PortfolioItem>): Promise<boolean> {
-  const current = await getPortfolio();
-  const index = current.findIndex(p => p.id === id);
-  if (index === -1) return false;
-
-  current[index] = { ...current[index], ...updates };
-  return savePortfolio(current);
-}
-
-export async function deletePortfolioItem(id: string): Promise<boolean> {
+async function portfolioMutation(url: string, method: string, body: unknown, fallback: string): Promise<PortfolioMutationResult> {
   try {
-    const response = await fetch('/api/admin/content/portfolio', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id }),
+    const response = await fetch(url, {
+      method,
+      cache: 'no-store',
+      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
-    if (!response.ok) return false;
-    const cached = getLocal<PortfolioItem[]>(STORAGE_KEYS.PORTFOLIO, []);
-    setLocal(STORAGE_KEYS.PORTFOLIO, cached.filter((item) => item.id !== id));
-    return true;
+    let payload: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = await response.json();
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) payload = parsed as Record<string, unknown>;
+    } catch {
+      payload = {};
+    }
+    if (!response.ok) {
+      return { ok: false, error: typeof payload.error === 'string' ? payload.error : fallback };
+    }
+    const revalidationFailed = payload.revalidationFailed === true;
+    return {
+      ok: true,
+      item: payload.item as PortfolioItem | undefined,
+      revalidationFailed,
+      ...(revalidationFailed ? { warning: typeof payload.warning === 'string' ? payload.warning : 'Halaman publik gagal diperbarui.' } : {}),
+    };
   } catch {
-    return false;
+    return { ok: false, error: fallback };
   }
+}
+
+const portfolioUrl = (id: string) => `/api/admin/portfolio/${encodeURIComponent(id)}`;
+
+/** Buat portofolio baru (insert). Server membuat id/created_at dan default `is_hidden = false`. */
+export function addPortfolioItem(item: Omit<PortfolioItem, 'id' | 'created_at'>): Promise<PortfolioMutationResult> {
+  const { is_hidden: _hidden, ...fields } = item;
+  void _hidden;
+  return portfolioMutation('/api/admin/portfolio', 'POST', fields, 'Portofolio gagal disimpan.');
+}
+
+/**
+ * Edit metadata per-field satu portofolio. Hanya field yang dikirim yang berubah;
+ * `is_hidden`, `id`, dan `created_at` tidak pernah dikirim dari sini.
+ */
+export function updatePortfolioItem(id: string, updates: Partial<PortfolioItem>): Promise<PortfolioMutationResult> {
+  const { is_hidden: _hidden, id: _id, created_at: _created, ...patch } = updates;
+  void _hidden; void _id; void _created;
+  return portfolioMutation(portfolioUrl(id), 'PATCH', patch, 'Portofolio gagal disimpan.');
+}
+
+/** Aksi visibilitas eksplisit: sembunyikan (`true`) atau tampilkan kembali (`false`) tanpa menghapus. */
+export function setPortfolioItemHidden(id: string, hidden: boolean): Promise<PortfolioMutationResult> {
+  return portfolioMutation(`${portfolioUrl(id)}/visibility`, 'PUT', { hidden }, 'Status portofolio gagal disimpan.');
+}
+
+export function deletePortfolioItem(id: string): Promise<PortfolioMutationResult> {
+  return portfolioMutation(portfolioUrl(id), 'DELETE', undefined, 'Portofolio gagal dihapus.');
 }
 
 // -------------------------------------------------------------
@@ -775,7 +831,7 @@ export function resetToDemoData() {
   clearLegacyArticlesCache();
   localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(INITIAL_SETTINGS));
   localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(INITIAL_SERVICES));
-  localStorage.setItem(STORAGE_KEYS.PORTFOLIO, JSON.stringify(INITIAL_PORTFOLIO));
+  clearLegacyPortfolioCache();
   localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(INITIAL_TESTIMONIALS));
   localStorage.setItem(STORAGE_KEYS.HOMEPAGE, JSON.stringify(INITIAL_HOMEPAGE_CONTENT));
   localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(INITIAL_LOGOS));
