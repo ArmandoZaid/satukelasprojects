@@ -4,6 +4,7 @@ import { buildSeoMetadata, DEFAULT_HOMEPAGE_SEO, resolveSiteUrl } from '@/lib/se
 import {
   getServerHomepageContent,
   getServerPortfolio,
+  getServerPortfolioCategories,
   getServerServices,
   getServerSiteSettings,
   getServerTestimonials,
@@ -26,12 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [settings, services, portfolio, homepage, testimonials] = await Promise.all([
+  const [settings, services, portfolio, homepage, testimonials, portfolioCategories] = await Promise.all([
     getServerSiteSettings(),
     getServerServices(),
     getServerPortfolio(),
     getServerHomepageContent(),
     getServerTestimonials(),
+    getServerPortfolioCategories(),
   ]);
 
   return (
@@ -39,6 +41,7 @@ export default async function HomePage() {
       settings={settings}
       services={services}
       portfolio={portfolio}
+      portfolioCategories={portfolioCategories}
       homepage={homepage}
       testimonials={testimonials}
     />

@@ -9,9 +9,11 @@ import { PublicPartnersSection } from '@/components/public/PublicPartnersSection
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { PublicImpactConceptShowcase } from '@/components/home/PublicImpactConceptShowcase';
 import { calculateTestimonialStats } from '@/lib/testimonial-stats';
+import { categoryLabelFromSlug } from '@/lib/category-label';
 import type {
   CategoryType,
   HomePageContent,
+  PortfolioCategory,
   PortfolioItem,
   ServiceItem,
   SiteSettings,
@@ -28,23 +30,6 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-
-const categories: Array<{ id: 'all' | CategoryType; label: string }> = [
-  { id: 'all', label: 'Semua' },
-  { id: 'yearbook', label: 'Buku Tahunan' },
-  { id: 'video-profile', label: 'Video Profile' },
-  { id: 'after-movie', label: 'After Movie' },
-  { id: 'wisuda', label: 'Wisuda' },
-  { id: 'branding', label: 'Branding' },
-];
-
-const categoryLabels: Record<CategoryType, string> = {
-  yearbook: 'Buku Tahunan',
-  'video-profile': 'Video Profile',
-  'after-movie': 'After Movie',
-  wisuda: 'Wisuda',
-  branding: 'Branding',
-};
 
 const serviceColors = [
   'bg-[#F6BF75]',
@@ -63,6 +48,7 @@ type HomePageClientProps = {
   settings: SiteSettings | null;
   services: ServiceItem[];
   portfolio: PortfolioItem[];
+  portfolioCategories: PortfolioCategory[];
   testimonials: Testimonial[];
   homepage: HomePageContent;
 };
@@ -71,10 +57,21 @@ export default function HomePageClient({
   settings,
   services,
   portfolio,
+  portfolioCategories,
   testimonials,
   homepage,
 }: HomePageClientProps) {
   const [activeCategory, setActiveCategory] = useState<'all' | CategoryType>('all');
+  // Hanya kategori yang punya proyek tayang (disaring di server).
+  const categories = useMemo<Array<{ id: 'all' | CategoryType; label: string }>>(
+    () => [{ id: 'all', label: 'Semua' }, ...portfolioCategories.map((c) => ({ id: c.id as CategoryType, label: c.label }))],
+    [portfolioCategories],
+  );
+  const categoryLabels = useMemo(
+    () => new Map(portfolioCategories.map((c) => [c.id, c.label])),
+    [portfolioCategories],
+  );
+  const labelOf = (category: string) => categoryLabels.get(category) || categoryLabelFromSlug(category);
 
   const [heroView, setHeroView] = useState<'preview' | 'crew'>('preview');
   const [activeCrewIndex, setActiveCrewIndex] = useState<number>(0);
@@ -641,7 +638,7 @@ export default function HomePageClient({
                           item.cover_image ||
                           'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=900&auto=format&fit=crop'
                         }
-                        alt={`Foto referensi visual untuk kategori ${categoryLabels[item.category]}`}
+                        alt={`Foto referensi visual untuk kategori ${labelOf(item.category)}`}
                         fill
                         unoptimized
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -651,7 +648,7 @@ export default function HomePageClient({
                     <div className="flex flex-1 flex-col p-5 sm:p-6">
                       <div className="flex flex-wrap gap-2">
                         <span className="border border-black bg-[#8766AC] px-2.5 py-1 text-xs font-bold text-white">
-                          {categoryLabels[item.category]}
+                          {labelOf(item.category)}
                         </span>
                         {item.has_ar && (
                           <span className="border border-black bg-[#FD5392] px-2.5 py-1 text-xs font-bold">

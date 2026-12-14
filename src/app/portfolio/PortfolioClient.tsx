@@ -6,16 +6,8 @@ import Link from 'next/link';
 import { ArrowRight, Play, Search } from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { categoryLabelFromSlug } from '@/lib/category-label';
 import type { CategoryType, PortfolioItem, PortfolioCategory } from '@/types';
-
-const defaultCategories: Array<{ id: 'all' | CategoryType; label: string }> = [
-  { id: 'all', label: 'Semua' },
-  { id: 'yearbook', label: 'Buku Tahunan' },
-  { id: 'video-profile', label: 'Video Profile' },
-  { id: 'after-movie', label: 'After Movie' },
-  { id: 'wisuda', label: 'Wisuda' },
-  { id: 'branding', label: 'Branding' },
-];
 
 const focusClass = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#4150B1]';
 
@@ -26,9 +18,7 @@ type PortfolioClientProps = {
 
 export default function PortfolioClient({ portfolio, portfolioCategories }: PortfolioClientProps) {
   const categories = useMemo<Array<{ id: 'all' | CategoryType; label: string }>>(
-    () => portfolioCategories.length > 0
-      ? [{ id: 'all', label: 'Semua' }, ...portfolioCategories.map((c) => ({ id: c.id as CategoryType, label: c.label }))]
-      : defaultCategories,
+    () => [{ id: 'all', label: 'Semua' }, ...portfolioCategories.map((c) => ({ id: c.id as CategoryType, label: c.label }))],
     [portfolioCategories],
   );
   const [activeCategory, setActiveCategory] = useState<'all' | CategoryType>('all');
@@ -100,7 +90,7 @@ export default function PortfolioClient({ portfolio, portfolioCategories }: Port
                   <div className="relative aspect-[4/3] border-b-2 border-black bg-neutral-100">
                     <Image src={item.cover_image} alt={`Visual proyek ${item.title}`} fill sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 30vw" className="object-cover" />
                     <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-2">
-                      <span className="rounded-[2px] border-2 border-black bg-white px-2.5 py-1 text-xs font-bold">{item.has_ar ? 'Fitur AR' : (categoryLabelMap.get(item.category) || item.category.replace('-', ' '))}</span>
+                      <span className="rounded-[2px] border-2 border-black bg-white px-2.5 py-1 text-xs font-bold">{item.has_ar ? 'Fitur AR' : (categoryLabelMap.get(item.category) || categoryLabelFromSlug(item.category))}</span>
                       <span className="rounded-[2px] border-2 border-black bg-[#F6BF75] px-2.5 py-1 text-xs font-bold">{item.year}</span>
                     </div>
                     {item.video_url && <span className="absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-[3px] border-2 border-black bg-[#FD5392]" aria-label="Proyek memiliki video"><Play aria-hidden="true" className="size-5 fill-current" /></span>}

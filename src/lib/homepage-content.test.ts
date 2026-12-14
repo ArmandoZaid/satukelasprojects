@@ -35,3 +35,18 @@ describe('homepage content schema and parser', () => {
     expect(custom.marquee_items).toEqual(['Item 1', 'Item 2']);
   });
 });
+
+describe('parseHomepageContent strips catalog-owned fields', () => {
+  it('drops portfolio_categories, concept_categories and concepts from the public payload', () => {
+    const parsed = parseHomepageContent({
+      hero_title: 'Judul',
+      portfolio_categories: [{ id: 'pentas-seni', label: 'Pentas Seni' }],
+      concept_categories: [{ id: 'retro', label: 'Retro' }],
+      concepts: [{ id: 'c1' }],
+    }) as unknown as Record<string, unknown>;
+    expect(parsed.hero_title).toBe('Judul');
+    expect(parsed).not.toHaveProperty('portfolio_categories');
+    expect(parsed).not.toHaveProperty('concept_categories');
+    expect(parsed).not.toHaveProperty('concepts');
+  });
+});
