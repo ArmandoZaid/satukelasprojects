@@ -7,6 +7,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { PublicPartnersSection } from '@/components/public/PublicPartnersSection';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SiteSettings } from '@/types';
+import { DEFAULT_ABOUT_STUDIO_IMAGE, type AboutStudioImage } from '@/lib/about-studio-image';
 import { Check, Eye, MessageSquare, Target } from 'lucide-react';
 
 const FALLBACK_WHATSAPP = '6281234567890';
@@ -14,9 +15,10 @@ const focusStyle = 'focus-visible:outline focus-visible:outline-3 focus-visible:
 
 type AboutClientProps = {
   settings: SiteSettings | null;
+  studioImage?: AboutStudioImage;
 };
 
-export default function AboutClient({ settings }: AboutClientProps) {
+export default function AboutClient({ settings, studioImage = DEFAULT_ABOUT_STUDIO_IMAGE }: AboutClientProps) {
   const [activeCrew, setActiveCrew] = useState<'photographer' | 'editor' | 'director'>('photographer');
 
   const crewDetails = {
@@ -83,7 +85,7 @@ export default function AboutClient({ settings }: AboutClientProps) {
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="grid border-x-2 border-t-2 border-black md:grid-cols-2 lg:grid-cols-12">
             <div className="border-b-2 border-black lg:col-span-7">
-              <Image src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop" alt="Sekelompok pelajar berdiskusi di meja" width={1200} height={900} sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw" className="aspect-[4/3] h-full w-full object-cover" />
+              <Image src={studioImage.src} alt={studioImage.alt} width={1200} height={900} sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw" className="aspect-[4/3] h-full w-full object-cover" />
             </div>
             <div className="flex flex-col border-b-2 border-black md:border-l-2 lg:col-span-5">
               <div className="border-b-2 border-black bg-[#F6BF75] px-5 py-4 text-sm font-bold">Dibuat bersama, bukan dari template</div>

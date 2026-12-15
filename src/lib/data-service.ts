@@ -109,7 +109,17 @@ async function getLocalAdminContent<T>(resource: 'portfolio' | 'homepage' | 'log
   }
 }
 
-async function saveLocalAdminContent<T>(resource: 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories', data: T): Promise<boolean> {
+class ApiValidationError extends Error {}
+
+/**
+ * Simpan konten admin lewat API lokal. Dengan `throwValidationError`, respons
+ * 400 dilempar sebagai Error berisi pesan API agar bisa tampil di toast admin.
+ */
+async function saveLocalAdminContent<T>(
+  resource: 'portfolio' | 'homepage' | 'logos' | 'testimonials' | 'portfolio_categories',
+  data: T,
+  { throwValidationError = false }: { throwValidationError?: boolean } = {},
+): Promise<boolean> {
   if (typeof window === 'undefined') {
     if ((resource === 'portfolio' || resource === 'portfolio_categories' || resource === 'homepage') && isSupabaseConfigured()) return false;
     try {
@@ -126,8 +136,12 @@ async function saveLocalAdminContent<T>(resource: 'portfolio' | 'homepage' | 'lo
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
+    if (!response.ok && response.status === 400 && throwValidationError) {
+      throw new ApiValidationError(await readApiError(response, 'Data konten tidak valid.'));
+    }
     return response.ok;
-  } catch {
+  } catch (error) {
+    if (error instanceof ApiValidationError) throw error;
     return false;
   }
 }
@@ -696,7 +710,7 @@ export async function getHomepageContent(): Promise<HomePageContent> {
 export async function saveHomepageContent(content: HomePageContent): Promise<boolean> {
   if (!validPartnerInput(content.partners ?? [])) return false;
   const parsed = parseHomepageContent(content);
-  const saved = await saveLocalAdminContent('homepage', parsed);
+  const saved = await saveLocalAdminContent('homepage', parsed, { throwValidationError: true });
   if (saved) setLocal(STORAGE_KEYS.HOMEPAGE, parsed);
   return saved;
 }

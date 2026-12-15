@@ -50,3 +50,12 @@ describe('parseHomepageContent strips catalog-owned fields', () => {
     expect(parsed).not.toHaveProperty('concepts');
   });
 });
+
+describe('parseHomepageContent about studio image fields', () => {
+  it.each([null, 42, { x: 1 }, undefined])('normalizes non-string about image values (%j) to empty strings', async (bad) => {
+    const { parseHomepageContent } = await import('./homepage-content');
+    const parsed = parseHomepageContent({ about_image_url: bad, about_image_alt: bad });
+    expect(parsed.about_image_url).toBe('');
+    expect(parsed.about_image_alt).toBe('');
+  });
+});

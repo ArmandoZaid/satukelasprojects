@@ -20,6 +20,8 @@ export const INITIAL_HOMEPAGE_CONTENT: HomePageContent = {
   hero_quote_text: '"Punya ide tema buku tahunan impian? Diskusikan ide kreatifmu bersama tim kami."',
   hero_book_image: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop',
   hero_book_alt: 'Foto referensi buku terbuka untuk menggambarkan proses penyusunan buku tahunan',
+  about_image_url: '',
+  about_image_alt: '',
   hero_footer_note: 'Format editorial untuk menyimpan foto, pesan, dan cerita angkatan.',
   hero_crew_profiles: [
     {

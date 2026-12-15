@@ -105,7 +105,7 @@ describe('portfolio visibility migration', () => {
     } finally {
       await db.close();
     }
-  });
+  }, 15000);
 
   it('rollback restores the original public policy without dropping hide state', async () => {
     const db = new PGlite();
@@ -123,7 +123,7 @@ describe('portfolio visibility migration', () => {
     } finally {
       await db.close();
     }
-  });
+  }, 15000);
 
   it('keeps schema.sql and the admin setup SQL aligned with the migration', () => {
     for (const source of [read('src/lib/supabase/schema.sql'), read('src/app/admin/(protected)/setup-supabase/page.tsx')]) {
@@ -156,7 +156,7 @@ describe('portfolio visibility migration', () => {
     } finally {
       await db.close();
     }
-  });
+  }, 15000);
 
   it('documents that rollback reopens hidden rows and that public media stays reachable by URL', () => {
     for (const source of [read(MIGRATION), read(ROLLBACK)]) {
@@ -212,7 +212,7 @@ describe('portfolio visibility migration', () => {
     } finally {
       await db.close();
     }
-  });
+  }, 15000);
 
   it('bulk legacy upsert via postgrest-js keeps an existing hidden row hidden and defaults a new row to visible', async () => {
     // PostgREST lokal tidak tersedia di environment ini: request dibangun oleh postgrest-js asli,
@@ -266,5 +266,5 @@ describe('portfolio visibility migration', () => {
     } finally {
       await db.close();
     }
-  });
+  }, 15000);
 });

@@ -25,3 +25,9 @@ describe('authenticated homepage persistence', () => {
     expect(localStorage.getItem('satukelas_homepage')).toBe('{"hero_title":"Keep"}');
   });
 });
+describe('homepage save error messages', () => {
+  it('surfaces the API 400 error message to the caller', async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 400, json: async () => ({ error: 'URL foto studio harus berupa media unggahan Satukelas.' }) });
+    await expect(saveHomepageContent(INITIAL_HOMEPAGE_CONTENT)).rejects.toThrow('URL foto studio harus berupa media unggahan Satukelas.');
+  });
+});

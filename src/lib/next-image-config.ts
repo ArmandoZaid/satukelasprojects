@@ -5,17 +5,19 @@ export type RemoteImagePattern = Extract<
   { hostname: string }
 >;
 
+const SUPABASE_REMOTE_IMAGE_PATTERN: RemoteImagePattern = {
+  protocol: 'https',
+  hostname: '**.supabase.co',
+  port: '',
+};
+
 const BASE_REMOTE_IMAGE_PATTERNS: readonly RemoteImagePattern[] = [
   {
     protocol: 'https',
     hostname: 'images.unsplash.com',
     port: '',
   },
-  {
-    protocol: 'https',
-    hostname: '**.supabase.co',
-    port: '',
-  },
+  SUPABASE_REMOTE_IMAGE_PATTERN,
   {
     protocol: 'https',
     hostname: 'encrypted-tbn0.gstatic.com',
@@ -133,6 +135,54 @@ export function getRemoteImagePatterns(
   return alreadyPresent
     ? [...BASE_REMOTE_IMAGE_PATTERNS]
     : [...BASE_REMOTE_IMAGE_PATTERNS, r2Pattern];
+}
+
+function parseSupabaseProjectHostname(rawUrl: string | undefined): string | null {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed || trimmed.includes('?') || trimmed.includes('#')) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (
+    parsed.protocol !== 'https:' ||
+    parsed.username ||
+    parsed.password ||
+    parsed.port ||
+    parsed.pathname !== '/' ||
+    !isValidLiteralDnsHostname(parsed.hostname) ||
+    !matchesRemoteImagePattern(SUPABASE_REMOTE_IMAGE_PATTERN, parsed)
+  ) {
+    return null;
+  }
+  return parsed.hostname;
+}
+
+/**
+ * Pola persis keluaran `/api/admin/upload`: objek publik bucket
+ * `satukelas-media` di proyek Supabase aplikasi (`NEXT_PUBLIC_SUPABASE_URL`)
+ * dan `media/` di domain publik R2 (`R2_PUBLIC_BASE_URL`). Dipakai validasi
+ * CMS foto Tentang; `remotePatterns` global `next/image` tidak berubah.
+ */
+export function getUploadMediaImagePatterns(
+  r2PublicBaseUrl: string | undefined = process.env.R2_PUBLIC_BASE_URL,
+  supabaseUrl: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL,
+): RemoteImagePattern[] {
+  const patterns: RemoteImagePattern[] = [];
+  const supabaseHostname = parseSupabaseProjectHostname(supabaseUrl);
+  if (supabaseHostname) {
+    patterns.push({
+      protocol: 'https',
+      hostname: supabaseHostname,
+      port: '',
+      pathname: '/storage/v1/object/public/satukelas-media/*',
+    });
+  }
+  const r2Pattern = parseR2PublicPattern(r2PublicBaseUrl);
+  if (r2Pattern) patterns.push({ ...r2Pattern, pathname: '/media/*' });
+  return patterns;
 }
 
 export const REMOTE_IMAGE_PATTERNS: RemoteImagePattern[] = getRemoteImagePatterns();

@@ -11,6 +11,7 @@ import {
 import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
 import { parsePartners, validPartnerInput } from '@/lib/partners';
+import { aboutImageMergeError, validateAboutImageInput } from '@/lib/about-studio-image';
 import { revalidateAfterMutation, withPrivateNoStore } from '@/lib/public-revalidation';
 import { PortfolioAdminError, withLocalPortfolio } from '@/lib/portfolio-admin';
 import type { PortfolioItem } from '@/types';
@@ -158,7 +159,14 @@ async function handlePUT(
     void portfolio_categories;
     void concept_categories;
     void concepts;
-    data = 'partners' in homepage ? { ...homepage, partners: parsePartners(homepage.partners) } : homepage;
+    const aboutImage = validateAboutImageInput(homepage);
+    if (!aboutImage.ok) return NextResponse.json({ error: aboutImage.error }, { status: 400 });
+    // Tolak lebih awal bila payload sendiri sudah tidak lengkap; gabungan dengan
+    // baris tersimpan diperiksa lagi tepat sebelum menulis.
+    const payloadError = 'about_image_alt' in aboutImage.value ? aboutImageMergeError(aboutImage.value) : null;
+    if (payloadError) return NextResponse.json({ error: payloadError }, { status: 400 });
+    const normalized = { ...homepage, ...aboutImage.value };
+    data = 'partners' in normalized ? { ...normalized, partners: parsePartners(normalized.partners) } : normalized;
   }
 
   if (authorization.cloud) {
@@ -184,6 +192,8 @@ async function handlePUT(
       const updated = authorization.resource === 'homepage'
         ? { ...content, ...(data as Record<string, unknown>) }
         : { ...content, portfolio_categories: data };
+      const mergeError = authorization.resource === 'homepage' ? aboutImageMergeError(updated) : null;
+      if (mergeError) return NextResponse.json({ error: mergeError }, { status: 400 });
       const result = await supabase.from('homepage_content').upsert({
         id: 'default', content: updated, updated_at: new Date().toISOString(),
       }).select('id');
@@ -198,7 +208,10 @@ async function handlePUT(
 
   if (authorization.resource === 'homepage') {
     const existing = await readLocalContent('homepage', INITIAL_HOMEPAGE_CONTENT);
-    data = { ...existing, ...(data as Record<string, unknown>) };
+    const merged = { ...existing, ...(data as Record<string, unknown>) };
+    const mergeError = aboutImageMergeError(merged);
+    if (mergeError) return NextResponse.json({ error: mergeError }, { status: 400 });
+    data = merged;
   }
   if (authorization.resource === 'portfolio') {
     // Baca-gabung-tulis di dalam antrean mutasi lokal yang sama dengan route per-ID,

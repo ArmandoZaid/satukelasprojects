@@ -10,6 +10,7 @@ import {
   Users,
   MessageSquare,
   RotateCcw,
+  Camera,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +22,7 @@ import { PartnersEditor } from '@/components/admin/PartnersEditor';
 import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 import { getHomepageContent, saveHomepageContent } from '@/lib/data-service';
 import { INITIAL_HOMEPAGE_CONTENT } from '@/lib/data/mock-data';
+import { ABOUT_IMAGE_ALT_MAX_LENGTH, DEFAULT_ABOUT_STUDIO_IMAGE } from '@/lib/about-studio-image';
 import type { HomePageContent } from '@/types';
 
 export default function AdminHomepagePage() {
@@ -49,6 +51,13 @@ export default function AdminHomepagePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (content.about_image_url?.trim() && !content.about_image_alt?.trim()) {
+      error({
+        title: 'Teks Alt Foto Studio Wajib Diisi',
+        message: 'Isi teks alt untuk foto "Catatan dari studio" atau kembalikan ke foto bawaan.',
+      });
+      return;
+    }
     setSaving(true);
 
     try {
@@ -59,7 +68,7 @@ export default function AdminHomepagePage() {
           message: 'Seluruh teks, visibilitas section, dan media homepage telah diperbarui.',
         });
       } else {
-        throw new Error('Penyimpanan konten homepage tidak memengaruhi baris data.');
+        throw new Error('Konten homepage gagal disimpan. Periksa koneksi atau sesi admin, lalu coba lagi.');
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal memperbarui homepage.';
@@ -619,6 +628,64 @@ export default function AdminHomepagePage() {
           value={content.partners}
           onChange={(partners) => setContent({ ...content, partners })}
         />
+
+        {/* Foto bagian "Catatan dari studio" di halaman /about */}
+        <div className="border-2 border-black bg-white rounded-[4px] shadow-[4px_4px_0px_0px_#000] p-6 space-y-5">
+          <div className="border-b-2 border-black pb-3 flex items-center justify-between gap-3">
+            <h2 className="text-base font-black text-black flex items-center gap-2">
+              <Camera className="size-5 text-[#00C6AE]" />
+              Halaman Tentang Kami: Catatan dari Studio
+            </h2>
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-[#F8F6EF] border border-black px-2 py-0.5">
+              /about
+            </span>
+          </div>
+
+          <AdminImageInput
+            id="about-studio-image"
+            label="Foto Catatan dari Studio"
+            value={content.about_image_url ?? ''}
+            onChange={(url) => setContent({ ...content, about_image_url: url, ...(url ? {} : { about_image_alt: '' }) })}
+            placeholder="/uploads/..."
+            allowRelativePath
+            helpText="Unggah foto (maks 3 MB). Hanya media unggahan Satukelas yang diterima. Kosongkan untuk memakai foto bawaan."
+            aspectRatio="video"
+          />
+
+          <div className="space-y-1.5">
+            <label htmlFor="about-studio-image-alt" className="text-xs font-bold uppercase tracking-wider text-black">
+              Teks alt foto studio
+            </label>
+            <Input
+              id="about-studio-image-alt"
+              value={content.about_image_alt ?? ''}
+              maxLength={ABOUT_IMAGE_ALT_MAX_LENGTH}
+              onChange={(e) => setContent({ ...content, about_image_alt: e.target.value })}
+              className="border-2 border-black bg-white text-xs"
+              placeholder={DEFAULT_ABOUT_STUDIO_IMAGE.alt}
+            />
+            <p className="text-[11px] text-neutral-600">
+              Jelaskan isi foto untuk pembaca layar. Wajib bila foto diganti, maksimal {ABOUT_IMAGE_ALT_MAX_LENGTH} karakter.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-black pt-4">
+            <p className="text-xs text-neutral-600">
+              {content.about_image_url?.trim()
+                ? 'Halaman /about memakai foto kustom di atas setelah disimpan.'
+                : `Halaman /about memakai foto bawaan (${DEFAULT_ABOUT_STUDIO_IMAGE.src}).`}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setContent({ ...content, about_image_url: '', about_image_alt: '' })}
+              className="border-2 border-black bg-white font-bold text-xs"
+            >
+              <RotateCcw className="size-3.5 mr-1" />
+              Kembalikan foto bawaan
+            </Button>
+          </div>
+        </div>
 
         {/* Section 7: SEO & Sharing Media */}
         <SeoFieldsEditor

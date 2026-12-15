@@ -15,6 +15,8 @@ export interface AdminImageInputProps {
   required?: boolean;
   disabled?: boolean;
   aspectRatio?: 'video' | 'square' | 'wide';
+  /** Izinkan path relatif (`/uploads/...`) tanpa validasi native `type="url"`. */
+  allowRelativePath?: boolean;
 }
 
 export function AdminImageInput({
@@ -28,6 +30,7 @@ export function AdminImageInput({
   required = false,
   disabled = false,
   aspectRatio = 'video',
+  allowRelativePath = false,
 }: AdminImageInputProps) {
   const generatedId = useId();
   const inputId = explicitId || generatedId;
@@ -161,7 +164,8 @@ export function AdminImageInput({
           <input
             id={inputId}
             name={name}
-            type="url"
+            type={allowRelativePath ? 'text' : 'url'}
+            {...(allowRelativePath ? { inputMode: 'url' as const, autoComplete: 'off', spellCheck: false } : {})}
             value={value}
             onChange={(e) => {
               onChange(e.target.value);

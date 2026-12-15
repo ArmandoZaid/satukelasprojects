@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { buildSeoMetadata, DEFAULT_OG_IMAGE, resolveSiteUrl } from '@/lib/seo';
-import { getServerSiteSettings } from '@/lib/server-content';
+import { getServerHomepageContent, getServerSiteSettings } from '@/lib/server-content';
+import { resolveAboutStudioImage } from '@/lib/about-studio-image';
 import AboutClient from './AboutClient';
 
 const SITE_URL = resolveSiteUrl();
@@ -24,6 +25,6 @@ export const metadata: Metadata = buildSeoMetadata({
 });
 
 export default async function AboutPage() {
-  const settings = await getServerSiteSettings();
-  return <AboutClient settings={settings} />;
+  const [settings, homepage] = await Promise.all([getServerSiteSettings(), getServerHomepageContent()]);
+  return <AboutClient settings={settings} studioImage={resolveAboutStudioImage(homepage)} />;
 }

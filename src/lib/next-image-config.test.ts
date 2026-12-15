@@ -222,3 +222,57 @@ describe('Next.js remote image configuration', () => {
     }
   });
 });
+
+describe('getUploadMediaImagePatterns (CMS about-photo allowlist)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('limits Supabase to the app project + satukelas-media bucket and R2 to media/', async () => {
+    const { getUploadMediaImagePatterns } = await import('./next-image-config');
+    expect(getUploadMediaImagePatterns('https://media.satukelas.test', 'https://abcd.supabase.co')).toEqual([
+      { protocol: 'https', hostname: 'abcd.supabase.co', port: '', pathname: '/storage/v1/object/public/satukelas-media/*' },
+      { protocol: 'https', hostname: 'media.satukelas.test', port: '', pathname: '/media/*' },
+    ]);
+  });
+
+  it('reads both origins from env by default and returns nothing when unset', async () => {
+    const { getUploadMediaImagePatterns } = await import('./next-image-config');
+    vi.stubEnv('R2_PUBLIC_BASE_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
+    expect(getUploadMediaImagePatterns()).toEqual([]);
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://abcd.supabase.co/');
+    expect(getUploadMediaImagePatterns().map((p) => p.hostname)).toEqual(['abcd.supabase.co']);
+  });
+
+  it.each([
+    'http://abcd.supabase.co',
+    'https://abcd.supabase.co/rest',
+    'https://abcd.supabase.co?x',
+    'https://user:pw@abcd.supabase.co',
+    'https://abcd.supabase.co:8443',
+    'https://db.example.com',
+    'https://**.supabase.co',
+    'not a url',
+  ])('ignores an unusable NEXT_PUBLIC_SUPABASE_URL %s', async (supabaseUrl) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { getUploadMediaImagePatterns } = await import('./next-image-config');
+    expect(getUploadMediaImagePatterns('', supabaseUrl)).toEqual([]);
+  });
+
+  it.each([
+    ['https://abcd.supabase.co/storage/v1/object/public/satukelas-media/foto.jpg', true],
+    ['https://media.satukelas.test/media/foto.jpg', true],
+    ['https://other.supabase.co/storage/v1/object/public/satukelas-media/foto.jpg', false],
+    ['https://abcd.supabase.co/storage/v1/object/public/other/foto.jpg', false],
+    ['https://abcd.supabase.co/storage/v1/object/public/satukelas-media/a/foto.jpg', false],
+    ['https://media.satukelas.test/ar/foto.jpg', false],
+    ['https://media.satukelas.test/foto.jpg', false],
+    ['https://media.satukelas.test/media/a/foto.jpg', false],
+  ])('matches %s → %s', async (raw, expected) => {
+    const { getUploadMediaImagePatterns, matchesRemoteImagePattern } = await import('./next-image-config');
+    const patterns = getUploadMediaImagePatterns('https://media.satukelas.test', 'https://abcd.supabase.co');
+    expect(patterns.some((p) => matchesRemoteImagePattern(p, new URL(raw)))).toBe(expected);
+  });
+});

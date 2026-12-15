@@ -22,6 +22,8 @@ export function parseHomepageContent(input: unknown): HomePageContent {
     ...INITIAL_HOMEPAGE_CONTENT,
     ...raw,
     partners: parsePartners(raw.partners),
+    about_image_url: typeof raw.about_image_url === 'string' ? raw.about_image_url : '',
+    about_image_alt: typeof raw.about_image_alt === 'string' ? raw.about_image_alt : '',
     hero_crew_profiles: Array.isArray(raw.hero_crew_profiles) && raw.hero_crew_profiles.length > 0
       ? raw.hero_crew_profiles
       : INITIAL_HOMEPAGE_CONTENT.hero_crew_profiles,

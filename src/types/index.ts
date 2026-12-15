@@ -177,6 +177,10 @@ export interface HomePageContent extends SeoFields {
   hero_footer_note: string;
   hero_crew_profiles: CrewProfileItem[];
 
+  /** Foto bagian "Catatan dari studio" di /about; kosong = foto bawaan. */
+  about_image_url?: string;
+  about_image_alt?: string;
+
   marquee_enabled: boolean;
   marquee_items: string[];
 
