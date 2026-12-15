@@ -82,21 +82,23 @@ describe('buildSeoMetadata', () => {
 });
 
 describe('resolveSiteIcons', () => {
-  it('uses the configured favicon URL with legacy and Apple fallbacks', () => {
-    expect(resolveSiteIcons('/brand/satukelas-logo.png')).toEqual({
+  it('uses a custom CMS favicon URL with an Apple fallback (favicon.ico comes from the app/ file convention)', () => {
+    expect(resolveSiteIcons('/uploads/favicon-sekolah.png')).toEqual({
       icon: [
-        { url: '/brand/satukelas-logo.png', type: 'image/png' },
-        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/uploads/favicon-sekolah.png', type: 'image/png' },
       ],
-      shortcut: '/brand/satukelas-logo.png',
-      apple: '/brand/satukelas-logo.png',
+      shortcut: '/uploads/favicon-sekolah.png',
+      apple: '/uploads/favicon-sekolah.png',
     });
   });
 
-  it('falls back to the official Satukelas logo for an empty value', () => {
-    expect(resolveSiteIcons('')).toMatchObject({
-      shortcut: '/brand/satukelas-logo.png',
-      apple: '/brand/satukelas-logo.png',
+  it.each(['', '  ', undefined, '/brand/satukelas-logo.png'])('serves the lightweight 32 px and 180 px brand icons for the default favicon (%s)', (value) => {
+    expect(resolveSiteIcons(value)).toEqual({
+      icon: [
+        { url: '/brand/satukelas-icon-32.png', sizes: '32x32', type: 'image/png' },
+      ],
+      shortcut: '/brand/satukelas-icon-32.png',
+      apple: [{ url: '/brand/apple-touch-icon-180.png', sizes: '180x180', type: 'image/png' }],
     });
   });
 });
@@ -107,7 +109,7 @@ describe('generateOrganizationJsonLd', () => {
       {
         site_name: 'Satukelas Projects',
         description: 'Vendor buku tahunan AR',
-        whatsapp_number: '6281234567890',
+        whatsapp_number: '0899-9891-745',
         email: 'satukelasprojects@gmail.com',
         address: 'Jl. Contoh No. 1',
         city: 'Surabaya, Jawa Timur, Indonesia',
@@ -123,7 +125,7 @@ describe('generateOrganizationJsonLd', () => {
     expect(jsonLd['@id']).toBe('https://yearbooksurabaya.com/#organization');
     expect(jsonLd.name).toBe('Satukelas Projects');
     expect(jsonLd.url).toBe('https://yearbooksurabaya.com');
-    expect(jsonLd.telephone).toBe('+6281234567890');
+    expect(jsonLd.telephone).toBe('+628999891745');
     expect(jsonLd.email).toBe('satukelasprojects@gmail.com');
     expect(jsonLd.priceRange).toBeUndefined();
     expect(jsonLd.geo).toBeUndefined();
@@ -139,6 +141,107 @@ describe('generateOrganizationJsonLd', () => {
       'https://tiktok.com/@satukelasprojects',
       'https://threads.net/@satukelasprojects',
     ]);
+  });
+
+  it('serves Surabaya and its surrounding region (areaServed) from the settings city', () => {
+    const jsonLd = generateOrganizationJsonLd({ city: 'Surabaya, Jawa Timur, Indonesia' }, 'https://yearbooksurabaya.com');
+    expect(jsonLd.areaServed).toEqual([
+      { '@type': 'City', name: 'Surabaya' },
+      { '@type': 'AdministrativeArea', name: 'Jawa Timur' },
+    ]);
+    expect(generateOrganizationJsonLd({ city: '' }, 'https://yearbooksurabaya.com').areaServed).toEqual([
+      { '@type': 'City', name: 'Surabaya' },
+    ]);
+  });
+
+  it('adds postalCode only when the settings address or city contains one, never a fabricated geo', () => {
+    const withCode = generateOrganizationJsonLd(
+      { address: 'Jl. Raya Darmo No. 88, Wonokromo', city: 'Surabaya 60243, Jawa Timur, Indonesia' },
+      'https://yearbooksurabaya.com',
+    );
+    expect(withCode.address).toEqual({
+      '@type': 'PostalAddress',
+      streetAddress: 'Jl. Raya Darmo No. 88, Wonokromo',
+      addressLocality: 'Surabaya',
+      addressRegion: 'Jawa Timur',
+      postalCode: '60243',
+      addressCountry: 'ID',
+    });
+    expect(withCode).not.toHaveProperty('geo');
+
+    const inStreet = generateOrganizationJsonLd({ address: 'Jl. Raya Darmo No. 88, Wonokromo 60243', city: 'Surabaya' }, 'https://yearbooksurabaya.com');
+    expect(inStreet.address).toMatchObject({ postalCode: '60243', addressLocality: 'Surabaya' });
+
+    const without = generateOrganizationJsonLd({ address: 'Jl. Raya Darmo No. 88', city: 'Surabaya' }, 'https://yearbooksurabaya.com');
+    expect(without.address).not.toHaveProperty('postalCode');
+    expect(without).not.toHaveProperty('geo');
+  });
+
+  it('does not repeat the city in streetAddress for the official address', () => {
+    const official = 'Jl. Sukosemolo XII No.C-20, Semolowaru, Kec. Sukolilo, Surabaya, Jawa Timur 60119';
+    for (const city of ['Surabaya', 'Surabaya, Jawa Timur, Indonesia']) {
+      const jsonLd = generateOrganizationJsonLd({ address: official, city }, 'https://yearbooksurabaya.com');
+      expect(jsonLd.address).toMatchObject({
+        '@type': 'PostalAddress',
+        streetAddress: 'Jl. Sukosemolo XII No.C-20, Semolowaru, Kec. Sukolilo',
+        addressLocality: 'Surabaya',
+        addressRegion: 'Jawa Timur',
+        postalCode: '60119',
+      });
+    }
+  });
+
+  it('keeps address parts it cannot split with certainty in streetAddress', () => {
+    const jsonLd = generateOrganizationJsonLd({ address: 'Ruko Surabaya Square Blok A-3, Gubeng', city: 'Surabaya' }, 'https://yearbooksurabaya.com');
+    expect(jsonLd.address).toMatchObject({ streetAddress: 'Ruko Surabaya Square Blok A-3, Gubeng', addressLocality: 'Surabaya' });
+  });
+
+  it.each([
+    ['two-segment tail without Indonesia', 'Jl. Raya Darmo No. 1, Surabaya, Wonokromo, Jawa Timur', 'Surabaya'],
+    ['tail that differs from the settings region', 'Jl. Raya Darmo No. 1, Surabaya, Jatim', 'Surabaya, Jawa Timur'],
+    ['city with more than locality and region', 'Jl. Raya Darmo No. 1', 'Wonokromo, Surabaya, Jawa Timur, Indonesia'],
+    ['tail with an unknown segment next to Indonesia', 'Jl. Raya Darmo No. 1, Surabaya, Jawa Timur, Indonesia, Asia', 'Surabaya'],
+  ])('keeps every address segment when the city/region/country split is ambiguous (%s)', (_label, address, city) => {
+    const jsonLd = generateOrganizationJsonLd({ address, city }, 'https://yearbooksurabaya.com');
+    const published = Object.values(jsonLd.address as Record<string, string>).join(' | ');
+    for (const segment of [...address.split(','), ...city.split(',')].map((part) => part.trim())) {
+      // "Indonesia" boleh pindah ke addressCountry atau tetap utuh di streetAddress.
+      if (/^indonesia$/i.test(segment) && (jsonLd.address as Record<string, string>).addressCountry === 'ID') continue;
+      expect(published).toContain(segment);
+    }
+  });
+
+  it('still splits an unambiguous tail matching the settings region', () => {
+    const jsonLd = generateOrganizationJsonLd(
+      { address: 'Jl. Raya Darmo No. 1, Surabaya, Jawa Timur, Indonesia', city: 'Surabaya, Jawa Timur' },
+      'https://yearbooksurabaya.com',
+    );
+    expect(jsonLd.address).toEqual({
+      '@type': 'PostalAddress',
+      streetAddress: 'Jl. Raya Darmo No. 1',
+      addressLocality: 'Surabaya',
+      addressRegion: 'Jawa Timur',
+      addressCountry: 'ID',
+    });
+  });
+
+  it.each(['Jl. Ahmad Yani No. 88', 'Jl. Ahmad Yani No. 88, Wonokromooo'])(
+    'drops the legacy sample address variant %s from the schema',
+    (address) => {
+      const jsonLd = generateOrganizationJsonLd({ address, city: 'Surabaya' }, 'https://yearbooksurabaya.com');
+      expect(JSON.stringify(jsonLd)).not.toMatch(/Ahmad Yani|Wonokrom/);
+      expect(jsonLd.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Surabaya' });
+    },
+  );
+
+  it('never publishes the placeholder phone or address in the LocalBusiness schema', () => {
+    const jsonLd = generateOrganizationJsonLd(
+      { whatsapp_number: '6281234567890', address: 'Jl. Ahmad Yani No. 88, Wonokromo', city: '' },
+      'https://yearbooksurabaya.com',
+    );
+    expect(jsonLd).not.toHaveProperty('telephone');
+    expect(jsonLd).not.toHaveProperty('address');
+    expect(JSON.stringify(jsonLd)).not.toMatch(/6281234567890|Ahmad Yani/);
   });
 
   it('omits address, geo, priceRange and contact fields that settings leave empty', () => {

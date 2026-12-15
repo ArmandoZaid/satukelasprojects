@@ -8,8 +8,8 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { PortfolioVideoPlayer } from '@/components/portfolio/PortfolioVideoPlayer';
 import type { PortfolioItem, SiteSettings } from '@/types';
+import { buildWhatsappUrl, contactCtaLabel, whatsappLinkProps } from '@/lib/public-contact';
 
-const FALLBACK_WHATSAPP = '6281234567890';
 const focusClass = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#4150B1]';
 
 type PortfolioDetailClientProps = {
@@ -25,8 +25,7 @@ export default function PortfolioDetailClient({ item, settings }: PortfolioDetai
     thumb: Record<string, boolean>;
   }>({ hero: {}, thumb: {} });
 
-  const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
-  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin membahas proyek ${item.title}.`)}`;
+  const waLink = whatsappLinkProps(buildWhatsappUrl(settings?.whatsapp_number, `Halo Satukelas Projects, saya ingin membahas proyek ${item.title}.`));
   const allImages = [item.cover_image, ...(item.gallery_images || [])].filter(
     (url, index, arr): url is string => Boolean(url) && arr.indexOf(url) === index,
   );
@@ -139,6 +138,7 @@ export default function PortfolioDetailClient({ item, settings }: PortfolioDetai
                         sizes="(max-width: 1023px) 92vw, (max-width: 1279px) 62vw, 800px"
                         className="object-contain"
                         preload={activeImage === allImages[0]}
+                        fetchPriority={activeImage === allImages[0] ? 'high' : undefined}
                         loading="eager"
                         onError={() => markImageFailed('hero', activeImage)}
                       />
@@ -226,7 +226,7 @@ export default function PortfolioDetailClient({ item, settings }: PortfolioDetai
                 <p className="text-sm font-bold">{item.client_feedback ? '03 / Kontak' : '02 / Kontak'}</p>
                 <h2 className="mt-2 text-2xl font-bold">Bahas pendekatan serupa</h2>
                 <p className="mt-3 text-sm font-medium leading-6">Sampaikan kebutuhan, jadwal, dan medium yang ingin digunakan untuk proyek sekolahmu.</p>
-                <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-black px-4 py-3 text-sm font-bold text-white hover:bg-[#4150B1] ${focusClass}`}><MessageSquare aria-hidden="true" className="size-5" /> Tanya via WhatsApp</a>
+                <a {...waLink} className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-black px-4 py-3 text-sm font-bold text-white hover:bg-[#4150B1] ${focusClass}`}><MessageSquare aria-hidden="true" className="size-5" /> {contactCtaLabel(waLink, 'Tanya via WhatsApp')}</a>
               </div>
             </aside>
           </div>

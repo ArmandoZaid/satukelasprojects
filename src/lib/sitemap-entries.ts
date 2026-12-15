@@ -35,6 +35,11 @@ function withLastModified(entry: Entry, record: Timestamps): Entry {
   return lastModified ? { ...entry, lastModified } : entry;
 }
 
+/** `/articles` hanya layak diindeks bila minimal satu artikel sudah terbit. */
+export function hasPublishedArticles(articles: Article[]): boolean {
+  return articles.some((article) => article.status === 'published' && Boolean(article.slug));
+}
+
 function isIndexable(seo: SeoFields, path: string, root: string): boolean {
   return !seo.seo_no_index && resolveCanonicalUrl(seo, path, root) === resolveCanonicalUrl({}, path, root);
 }
@@ -56,6 +61,7 @@ export function buildSitemapEntries({
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES
     .filter(({ path }) => path !== '' || isIndexable(homepage, '/', root))
+    .filter(({ path }) => path !== '/articles' || hasPublishedArticles(articles))
     .map(({ path, ...rest }) => ({ url: `${root}${path}`, ...rest }));
 
   const serviceEntries = services

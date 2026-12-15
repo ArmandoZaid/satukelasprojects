@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_PORTFOLIO, INITIAL_SERVICES } from './data/mock-data';
 import type { Article } from '@/types';
-import { buildSitemapEntries, resolveLastModified } from './sitemap-entries';
+import { buildSitemapEntries, hasPublishedArticles, resolveLastModified } from './sitemap-entries';
 
 const ARTICLE: Article = {
   id: 'a1', slug: 'artikel', title: 'Judul', excerpt: 'Ringkasan', content: 'Isi', cover_image: '',
@@ -82,5 +82,15 @@ describe('buildSitemapEntries', () => {
     }).map((entry) => entry.url);
     expect(urls).toContain('https://yearbooksurabaya.com/portfolio/tampil');
     expect(urls).not.toContain('https://yearbooksurabaya.com/portfolio/disembunyikan');
+  });
+
+  it('drops /articles while no article is published and restores it once one is', () => {
+    const urlsFor = (articles: Article[]) => buildSitemapEntries({ baseUrl: 'https://yearbooksurabaya.com', services: [], portfolio: [], articles })
+      .map(({ url }) => url);
+    expect(urlsFor([])).not.toContain('https://yearbooksurabaya.com/articles');
+    expect(urlsFor([{ ...ARTICLE, slug: 'draf', status: 'draft' }])).not.toContain('https://yearbooksurabaya.com/articles');
+    expect(urlsFor([{ ...ARTICLE, slug: 'terbit', status: 'published' }])).toContain('https://yearbooksurabaya.com/articles');
+    expect(hasPublishedArticles([])).toBe(false);
+    expect(hasPublishedArticles([{ ...ARTICLE, status: 'published' }])).toBe(true);
   });
 });

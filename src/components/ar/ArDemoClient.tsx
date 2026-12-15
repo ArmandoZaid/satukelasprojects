@@ -14,6 +14,8 @@ import {
   Eye,
 } from 'lucide-react';
 import { TargetPreviewModal } from './TargetPreviewModal';
+import { useSiteSettings } from '@/components/layout/SiteSettingsProvider';
+import { buildWhatsappUrl, contactCtaLabel, whatsappLinkProps } from '@/lib/public-contact';
 import { checkBrowserArCapabilities } from '@/lib/mindar';
 import { INITIAL_AR_TRACKERS, INITIAL_AR_OBJECTS } from '@/lib/data/mock-data';
 
@@ -50,6 +52,13 @@ const ArSimulatorView = dynamic(
 );
 
 export function ArDemoClient() {
+  const settings = useSiteSettings();
+  const arConsultLink = whatsappLinkProps(
+    buildWhatsappUrl(
+      settings?.whatsapp_number,
+      'Halo Satukelas Projects, saya tertarik dengan fitur Augmented Reality (AR) untuk Buku Tahunan Sekolah kami.'
+    )
+  );
   const [activeMode, setActiveMode] = useState<'scanner' | 'simulator'>(() => {
     if (typeof window !== 'undefined') {
       const caps = checkBrowserArCapabilities();
@@ -286,13 +295,11 @@ export function ArDemoClient() {
           </div>
 
           <a
-            href="https://wa.me/6281234567890?text=Halo%20Satukelas%20Projects,%20saya%20tertarik%20dengan%20fitur%20Augmented%20Reality%20(AR)%20untuk%20Buku%20Tahunan%20Sekolah%20kami."
-            target="_blank"
-            rel="noopener noreferrer"
+            {...arConsultLink}
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#FD5392] hover:bg-[#e04580] text-white font-bold text-sm border-2 border-black shadow-[4px_4px_0px_0px_#000000] active:translate-x-0.5 active:translate-y-0.5 transition-all shrink-0"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>Konsultasi Fitur AR via WhatsApp</span>
+            <span>{contactCtaLabel(arConsultLink, 'Konsultasi Fitur AR via WhatsApp', 'Konsultasi Fitur AR lewat formulir kontak')}</span>
           </a>
         </section>
       </main>

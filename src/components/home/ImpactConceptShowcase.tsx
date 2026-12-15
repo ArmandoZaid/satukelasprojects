@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { PortfolioVideoPlayer } from '@/components/portfolio/PortfolioVideoPlayer';
+import { buildWhatsappUrl, contactCtaLabel, whatsappLinkProps } from '@/lib/public-contact';
 import {
   IMPACT_METRICS,
   DEFAULT_CONCEPT_CATEGORIES,
@@ -33,7 +34,6 @@ export interface ImpactConceptShowcaseProps {
   className?: string;
 }
 
-const FALLBACK_WHATSAPP = '6281234567890';
 const focusStyle =
   'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#4150B1]';
 
@@ -45,7 +45,7 @@ const METRIC_ICONS: Record<string, React.ReactNode> = {
 };
 
 export function ImpactConceptShowcase({
-  whatsappNumber = FALLBACK_WHATSAPP,
+  whatsappNumber,
   className = '',
   concepts = [],
   categories = DEFAULT_CONCEPT_CATEGORIES,
@@ -76,9 +76,9 @@ export function ImpactConceptShowcase({
 
   // Consultation WhatsApp Link for Active Concept
   const waConceptUrl = useMemo(() => {
-    if (!activeConcept) return '';
+    if (!activeConcept) return null;
     const text = `Halo Satukelas Projects, saya tertarik dengan konsep "${activeConcept.title}" (${activeConcept.categoryLabel}) untuk buku tahunan sekolah kami. Boleh diskusi teknis dan jadwal pemotretannya?`;
-    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
+    return buildWhatsappUrl(whatsappNumber, text);
   }, [activeConcept, whatsappNumber]);
 
   const handleCategoryChange = (catId: string) => {
@@ -340,7 +340,7 @@ export function ImpactConceptShowcase({
   );
 }
 
-function ConceptDetails({ activeConcept, waConceptUrl }: { activeConcept: ConceptItem; waConceptUrl: string }) {
+function ConceptDetails({ activeConcept, waConceptUrl }: { activeConcept: ConceptItem; waConceptUrl: string | null }) {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [mediaView, setMediaView] = useState<'photo' | 'video'>('photo');
   const currentPhoto = activeConcept.photos[activePhotoIndex] || activeConcept.photos[0];
@@ -533,17 +533,17 @@ function ConceptDetails({ activeConcept, waConceptUrl }: { activeConcept: Concep
             {/* Bottom CTA Action Bar */}
             <div className="mt-8 border-t-2 border-black pt-6">
               <a
-                href={waConceptUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...whatsappLinkProps(waConceptUrl)}
                 className={`flex w-full min-h-12 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-6 py-3 text-sm sm:text-base font-black text-white shadow-[4px_4px_0px_0px_#FD5392] transition-all hover:bg-[#4150B1] hover:shadow-[4px_4px_0px_0px_#000] active:translate-y-0.5 ${focusStyle}`}
               >
                 <MessageSquare aria-hidden="true" className="size-5" />
-                Konsultasikan Konsep Ini via WhatsApp
+                {contactCtaLabel(waConceptUrl, 'Konsultasikan Konsep Ini via WhatsApp', 'Konsultasikan Konsep Ini lewat formulir kontak')}
               </a>
-              <span className="mt-2 block text-center text-xs font-semibold text-neutral-500">
-                Pesan WhatsApp otomatis menyertakan nama konsep terpilih
-              </span>
+              {waConceptUrl && (
+                <span className="mt-2 block text-center text-xs font-semibold text-neutral-500">
+                  Pesan WhatsApp otomatis menyertakan nama konsep terpilih
+                </span>
+              )}
             </div>
           </div>
         </div>

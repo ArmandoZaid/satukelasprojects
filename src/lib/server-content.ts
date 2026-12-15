@@ -8,6 +8,7 @@ import { parseHomepageContent } from './homepage-content';
 import { publicPortfolioCategories } from './portfolio-category-merge';
 import { PUBLIC_SERVICE_SERVER_SELECT, toPublicService } from './public-services';
 import { filterPublicPortfolio, isPortfolioPublic } from './portfolio-visibility';
+import { toPublicSiteSettings } from './public-contact';
 
 // Pembacaan konten publik untuk server component.
 //
@@ -74,8 +75,10 @@ async function readCloudOne<T>(
 }
 
 export const getServerSiteSettings = cache(async (): Promise<SiteSettings> => {
-  if (!isServerSupabaseConfigured()) return readLocalContent('settings', INITIAL_SETTINGS);
-  return (await readCloudOne<SiteSettings>('settings', 'id', 'default')) ?? INITIAL_SETTINGS;
+  const settings = isServerSupabaseConfigured()
+    ? (await readCloudOne<SiteSettings>('settings', 'id', 'default')) ?? INITIAL_SETTINGS
+    : await readLocalContent('settings', INITIAL_SETTINGS);
+  return toPublicSiteSettings(settings);
 });
 
 export const getServerLogos = cache(async (): Promise<LogoAsset[]> => {

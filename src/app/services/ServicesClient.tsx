@@ -8,8 +8,8 @@ import { Navbar } from '@/components/layout/Navbar';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { ServiceItem, SiteSettings } from '@/types';
 import { ArrowRight, Check, MessageSquare } from 'lucide-react';
+import { buildWhatsappUrl, contactCtaLabel, whatsappLinkProps } from '@/lib/public-contact';
 
-const FALLBACK_WHATSAPP = '6281234567890';
 const ACCENTS = ['bg-[#FD5392]', 'bg-[#F6BF75]', 'bg-[#D77185]', 'bg-[#8766AC] text-white', 'bg-[#4150B1] text-white'];
 const focusStyle = 'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#4150B1]';
 
@@ -60,10 +60,10 @@ export default function ServicesClient({ services, settings }: ServicesClientPro
     },
   ];
 
-  const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
-  const customWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    'Halo Satukelas Projects, saya ingin diskusi custom paket sekolah kami.'
-  )}`;
+  const waNumber = settings?.whatsapp_number;
+  const customWaLink = whatsappLinkProps(
+    buildWhatsappUrl(waNumber, 'Halo Satukelas Projects, saya ingin diskusi custom paket sekolah kami.')
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-black selection:bg-[#FD5392] selection:text-black">
@@ -95,12 +95,12 @@ export default function ServicesClient({ services, settings }: ServicesClientPro
         </section>
 
         <section aria-live="polite" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          {services.length === 0 && <div role="status" className="border-2 border-black bg-[#8766AC] p-6 text-white sm:p-8"><p className="text-sm font-bold">Daftar layanan</p><h2 className="mt-3 text-2xl font-black">Belum ada layanan yang ditampilkan.</h2><p className="mt-3 font-medium">Hubungi tim untuk membicarakan kebutuhan proyek sekolah Anda.</p><a href={customWaUrl} target="_blank" rel="noopener noreferrer" className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-2 text-sm font-bold text-black transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanya via WhatsApp</a></div>}
+          {services.length === 0 && <div role="status" className="border-2 border-black bg-[#8766AC] p-6 text-white sm:p-8"><p className="text-sm font-bold">Daftar layanan</p><h2 className="mt-3 text-2xl font-black">Belum ada layanan yang ditampilkan.</h2><p className="mt-3 font-medium">Hubungi tim untuk membicarakan kebutuhan proyek sekolah Anda.</p><a {...customWaLink} className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-[4px] border-2 border-black bg-white px-5 py-2 text-sm font-bold text-black transition-colors hover:bg-[#F6BF75] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> {contactCtaLabel(customWaLink, 'Tanya via WhatsApp')}</a></div>}
 
           {services.length > 0 && (
             <div className="grid grid-cols-1 border-l-2 border-t-2 border-black md:grid-cols-2 xl:grid-cols-3">
               {services.map((service, index) => {
-                const waInquiry = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Satukelas Projects, saya ingin tanya detail layanan ${service.title}.`)}`;
+                const waInquiry = whatsappLinkProps(buildWhatsappUrl(waNumber, `Halo Satukelas Projects, saya ingin tanya detail layanan ${service.title}.`));
                 return (
                   <article key={service.id} id={service.slug} className="scroll-mt-28 border-b-2 border-r-2 border-black bg-white">
                     <div className="relative border-b-2 border-black">
@@ -115,7 +115,7 @@ export default function ServicesClient({ services, settings }: ServicesClientPro
                       <div className="mt-6 border-2 border-black bg-[#F8F6EF] p-4"><span className="block text-xs font-bold uppercase tracking-wider text-neutral-600">Skema Kerja Sama</span><span className="mt-1 block text-base font-black text-black">Bespoke & Sesuai Kebutuhan</span></div>
                       <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-1 2xl:grid-cols-2">
                         <Link href={`/services/${service.slug}`} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-white px-4 py-2 text-sm font-bold transition-colors hover:bg-[#F6BF75] ${focusStyle}`}>Rincian paket <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
-                        <a href={waInquiry} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#4150B1] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanya paket</a>
+                        <a {...waInquiry} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-black bg-black px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#4150B1] ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanya paket</a>
                       </div>
                     </div>
                   </article>
@@ -188,7 +188,7 @@ export default function ServicesClient({ services, settings }: ServicesClientPro
               <h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Kebutuhan sekolah tidak selalu muat dalam satu paket.</h2>
               <p className="mt-4 max-w-2xl font-medium leading-relaxed">Sampaikan jumlah peserta, konsep, hasil akhir, dan ruang lingkup proyek agar tim dapat menyiapkan pembahasan yang relevan.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <a href={customWaUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-white bg-[#FD5392] px-5 py-3 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Diskusi via WhatsApp</a>
+                <a {...customWaLink} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-white bg-[#FD5392] px-5 py-3 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> {contactCtaLabel(customWaLink, 'Diskusi via WhatsApp')}</a>
                 <Link href="/contact" className={`inline-flex min-h-11 items-center justify-center rounded-[4px] border-2 border-white bg-black px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white hover:text-black ${focusStyle}`}>Isi formulir penawaran</Link>
               </div>
             </div>

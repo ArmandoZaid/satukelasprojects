@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_PORTFOLIO, INITIAL_SERVICES } from './data/mock-data';
 import {
+  buildAreaServed,
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
   buildCreativeWorkJsonLd,
   buildServiceJsonLd,
   serializeJsonLd,
@@ -37,6 +39,34 @@ describe('buildServiceJsonLd', () => {
   it('omits image when it is empty', () => {
     const jsonLd = buildServiceJsonLd({ ...INITIAL_SERVICES[0], image_url: '' }, SITE);
     expect(jsonLd).not.toHaveProperty('image');
+  });
+});
+
+describe('areaServed', () => {
+  it('derives the city and region from the settings city, defaulting to Surabaya', () => {
+    expect(buildAreaServed('Surabaya, Jawa Timur, Indonesia')).toEqual([
+      { '@type': 'City', name: 'Surabaya' },
+      { '@type': 'AdministrativeArea', name: 'Jawa Timur' },
+    ]);
+    expect(buildAreaServed('Surabaya 60243')).toEqual([{ '@type': 'City', name: 'Surabaya' }]);
+    expect(buildAreaServed(undefined)).toEqual([{ '@type': 'City', name: 'Surabaya' }]);
+  });
+
+  it('is attached to Service structured data', () => {
+    expect(buildServiceJsonLd(INITIAL_SERVICES[0], SITE).areaServed).toEqual([{ '@type': 'City', name: 'Surabaya' }]);
+    const areaServed = buildAreaServed('Surabaya, Jawa Timur');
+    expect(buildServiceJsonLd(INITIAL_SERVICES[0], SITE, areaServed).areaServed).toEqual(areaServed);
+  });
+});
+
+describe('buildFaqPageJsonLd', () => {
+  it('maps questions and answers to FAQPage', () => {
+    expect(buildFaqPageJsonLd([{ q: 'Berapa lama?', a: '2 bulan.' }], 'https://yearbooksurabaya.com/services/x')).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      '@id': 'https://yearbooksurabaya.com/services/x#faq',
+      mainEntity: [{ '@type': 'Question', name: 'Berapa lama?', acceptedAnswer: { '@type': 'Answer', text: '2 bulan.' } }],
+    });
   });
 });
 

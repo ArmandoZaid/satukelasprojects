@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { SiteSettingsProvider } from '@/components/layout/SiteSettingsProvider';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildSeoMetadata, DEFAULT_OG_IMAGE, generateOrganizationJsonLd, resolveSiteIcons, resolveSiteUrl } from '@/lib/seo';
 import { getServerSiteSettings } from '@/lib/server-content';
@@ -57,7 +58,10 @@ export default async function RootLayout({
       <head>
         <JsonLd data={organizationJsonLd} />
       </head>
-      <body className="flex min-h-full flex-col bg-white text-black">{children}</body>
+      <body className="flex min-h-full flex-col bg-white text-black">
+        {/* Navbar/Footer membaca settings yang sama dengan JSON-LD di atas. */}
+        <SiteSettingsProvider settings={settings}>{children}</SiteSettingsProvider>
+      </body>
     </html>
   );
 }

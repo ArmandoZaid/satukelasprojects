@@ -43,7 +43,7 @@ describe('ImpactConceptShowcase Component', () => {
 
   it('renders all four operational metrics with counts and labels', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="628999891745" />
     );
 
     // 1. Sekolah
@@ -65,7 +65,7 @@ describe('ImpactConceptShowcase Component', () => {
 
   it('renders concept theme categories and active concept details', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="628999891745" />
     );
 
     // Categories
@@ -83,16 +83,23 @@ describe('ImpactConceptShowcase Component', () => {
 
   it('renders WhatsApp inquiry button prefilled with active concept name', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="628999891745" />
     );
 
-    expect(markup).toContain('https://wa.me/6281234567890?text=');
+    expect(markup).toContain('https://wa.me/628999891745?text=');
     expect(markup).toContain('The%20High-School%20Editorial');
+  });
+
+  it.each([undefined, '', '6281234567890'])('renders no wa.me link or placeholder number for whatsappNumber=%s', (whatsappNumber) => {
+    const markup = renderToStaticMarkup(<ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber={whatsappNumber} />);
+    expect(markup).not.toContain('wa.me');
+    expect(markup).not.toContain('6281234567890');
+    expect(markup).toContain('href="/contact"');
   });
 
   it('includes accessible region labels and interactive buttons', () => {
     const markup = renderToStaticMarkup(
-      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="6281234567890" />
+      <ImpactConceptShowcase concepts={CONCEPT_ITEMS} whatsappNumber="628999891745" />
     );
 
     expect(markup).toContain('aria-label="Pencapaian dan Skala Produksi Satukelas Projects"');

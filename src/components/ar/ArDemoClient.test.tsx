@@ -3,6 +3,8 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { ArDemoClient } from './ArDemoClient';
+import { SiteSettingsProvider } from '@/components/layout/SiteSettingsProvider';
+import { INITIAL_SETTINGS } from '@/lib/data/mock-data';
 
 // Mock next/dynamic
 vi.mock('next/dynamic', () => ({
@@ -79,7 +81,7 @@ describe('ArDemoClient Container Component', () => {
     expect(screen.getByText(/Buka di Smartphone/i)).toBeDefined();
     expect(screen.getByText(/Arahkan ke Foto/i)).toBeDefined();
     expect(screen.getByText(/Video & Suara Berputar/i)).toBeDefined();
-    expect(screen.getByText(/Konsultasi Fitur AR via WhatsApp/i)).toBeDefined();
+    expect(screen.getByText(/Konsultasi Fitur AR/i)).toBeDefined();
   });
 
   it('allows switching between Camera Scanner and 3D Simulator modes', () => {
@@ -110,5 +112,31 @@ describe('ArDemoClient Container Component', () => {
 
     expect(screen.getByText(/KARTU TARGET FOTO AR/i)).toBeDefined();
     expect(screen.getByAltText('Target Marker Satukelas AR Yearbook')).toBeDefined();
+  });
+
+  it('sends the AR consultation CTA to the CMS WhatsApp number from SiteSettingsProvider', () => {
+    render(
+      <SiteSettingsProvider settings={{ ...INITIAL_SETTINGS, whatsapp_number: '0899 9891 745' }}>
+        <ArDemoClient />
+      </SiteSettingsProvider>,
+    );
+    const cta = screen.getByRole('link', { name: /Konsultasi Fitur AR via WhatsApp/i });
+    expect(cta.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/628999891745\?text=/);
+    expect(cta.getAttribute('href')).toContain(encodeURIComponent('Augmented Reality (AR)'));
+  });
+
+  it.each([
+    ['without settings', null],
+    ['with an empty number', { ...INITIAL_SETTINGS, whatsapp_number: '' }],
+    ['with the placeholder number', { ...INITIAL_SETTINGS, whatsapp_number: '6281234567890' }],
+  ])('falls back to the contact page %s instead of a placeholder wa.me link', (_label, settings) => {
+    const { container } = render(
+      settings ? <SiteSettingsProvider settings={settings}><ArDemoClient /></SiteSettingsProvider> : <ArDemoClient />,
+    );
+    const cta = screen.getByRole('link', { name: /Konsultasi Fitur AR/i });
+    expect(cta.getAttribute('href')).toBe('/contact');
+    expect(cta.textContent).not.toMatch(/WhatsApp/i);
+    expect(container.innerHTML).not.toContain('wa.me');
+    expect(container.innerHTML).not.toContain('6281234567890');
   });
 });

@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildSeoMetadata, resolveSiteUrl, withBrand } from '@/lib/seo';
 import { getServerServiceBySlug, getServerServices, getServerSiteSettings } from '@/lib/server-content';
-import { buildBreadcrumbJsonLd, buildServiceJsonLd } from '@/lib/structured-data';
+import { getServiceFaqs } from '@/lib/service-faq';
+import { buildAreaServed, buildBreadcrumbJsonLd, buildFaqPageJsonLd, buildServiceJsonLd } from '@/lib/structured-data';
 import ServiceDetailClient from './ServiceDetailClient';
 
 const SITE_URL = resolveSiteUrl();
@@ -38,7 +39,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
     <>
       <JsonLd
         data={[
-          buildServiceJsonLd(service, SITE_URL),
+          buildServiceJsonLd(service, SITE_URL, buildAreaServed(settings.city)),
           buildBreadcrumbJsonLd(
             [
               { name: 'Beranda', path: '/' },
@@ -47,6 +48,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
             ],
             SITE_URL,
           ),
+          buildFaqPageJsonLd(getServiceFaqs(service.slug), `${SITE_URL}/services/${service.slug}`),
         ]}
       />
       <ServiceDetailClient service={service} settings={settings} />

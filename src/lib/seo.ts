@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import type { SeoFields, SiteSettings } from '@/types';
+import { BRAND_APPLE_TOUCH_ICON, BRAND_FAVICON_MASTER, BRAND_ICON_32 } from './brand-assets';
+import { buildAreaServed, POSTAL_CODE_PATTERN } from './structured-data';
+import { isPlaceholderAddress, normalizeWhatsappNumber } from './public-contact';
 
 type SeoFallback = {
   title: string;
@@ -136,30 +139,74 @@ export function buildSeoMetadata({
 }
 
 export function resolveSiteIcons(faviconUrl?: string): NonNullable<Metadata['icons']> {
-  const iconUrl = faviconUrl?.trim() || '/brand/satukelas-logo.png';
-  const type = iconUrl.toLowerCase().endsWith('.png') ? 'image/png' : undefined;
+  const custom = faviconUrl?.trim();
+  if (!custom || custom === BRAND_FAVICON_MASTER) {
+    // Ikon bawaan: versi ringan 32 px dan 180 px, bukan PNG master 1024 px.
+    // `/favicon.ico` sudah dipasang otomatis oleh konvensi file app/favicon.ico.
+    return {
+      icon: [
+        { url: BRAND_ICON_32, sizes: '32x32', type: 'image/png' },
+      ],
+      shortcut: BRAND_ICON_32,
+      apple: [{ url: BRAND_APPLE_TOUCH_ICON, sizes: '180x180', type: 'image/png' }],
+    };
+  }
+  const type = custom.toLowerCase().endsWith('.png') ? 'image/png' : undefined;
 
   return {
     icon: [
-      { url: iconUrl, ...(type ? { type } : {}) },
-      { url: '/favicon.ico', sizes: 'any' },
+      { url: custom, ...(type ? { type } : {}) },
     ],
-    shortcut: iconUrl,
-    apple: iconUrl,
+    shortcut: custom,
+    apple: custom,
   };
 }
 
 function buildPostalAddress(settings: Partial<SiteSettings>): Record<string, unknown> | undefined {
-  const streetAddress = settings.address?.trim();
-  const cityParts = (settings.city || '').split(',').map((part) => part.trim()).filter(Boolean);
-  const country = cityParts.length > 1 && /^indonesia$/i.test(cityParts[cityParts.length - 1]) ? cityParts.pop() : undefined;
-  const [addressLocality, addressRegion] = cityParts;
+  const rawStreet = isPlaceholderAddress(settings.address) ? '' : settings.address?.trim() || '';
+  const rawCityParts = (settings.city || '').split(',').map((part) => part.trim()).filter(Boolean);
+  // Kode pos hanya dipakai bila memang tertulis di alamat/kota settings.
+  const postalCode = [...rawCityParts, rawStreet].map((part) => part.match(POSTAL_CODE_PATTERN)?.[0]).find(Boolean);
+  const cityParts = rawCityParts.map((part) => part.replace(POSTAL_CODE_PATTERN, '').trim()).filter(Boolean);
+  let country = cityParts.length > 1 && /^indonesia$/i.test(cityParts[cityParts.length - 1]) ? cityParts.pop() : undefined;
+  // "Kelurahan, Kota, Provinsi": segmen ekstra tetap ikut di locality, tidak dibuang.
+  const addressLocality = cityParts.length > 2 ? cityParts.slice(0, -1).join(', ') : cityParts[0];
+  let addressRegion = cityParts.length > 1 ? cityParts[cityParts.length - 1] : undefined;
+
+  // Ekor alamat "…, Surabaya, Jawa Timur 60119" dipindah ke locality/region/
+  // postalCode agar kota tidak tercatat dua kali. Hanya bila setiap segmen
+  // ekor terserap utuh (region yang sama/satu-satunya region, atau
+  // "Indonesia"); selain itu alamat dibiarkan utuh agar tidak ada segmen hilang.
+  let streetAddress = rawStreet;
+  if (addressLocality && rawStreet) {
+    const segments = rawStreet.split(',').map((part) => part.trim());
+    const bare = segments.map((part) => part.replace(POSTAL_CODE_PATTERN, '').trim());
+    const index = bare.findLastIndex((part) => part.toLowerCase() === addressLocality.toLowerCase());
+    const tail = bare.slice(index + 1);
+    const isCountry = (part: string) => /^indonesia$/i.test(part);
+    const regions = tail.filter((part) => !isCountry(part));
+    const countries = tail.filter(isCountry);
+    const absorbable =
+      index > 0 &&
+      tail.every((part) => part && !/\d/.test(part)) &&
+      countries.length <= 1 &&
+      (countries.length === 0 || isCountry(tail[tail.length - 1])) &&
+      (regions.length === 0 ||
+        (regions.length === 1 && (!addressRegion || regions[0].toLowerCase() === addressRegion.toLowerCase())));
+    if (absorbable) {
+      streetAddress = segments.slice(0, index).join(', ');
+      if (!addressRegion && regions[0]) addressRegion = regions[0];
+      if (!country && countries.length) country = 'Indonesia';
+    }
+  }
+
   if (!streetAddress && !addressLocality) return undefined;
   return {
     '@type': 'PostalAddress',
     ...(streetAddress ? { streetAddress } : {}),
     ...(addressLocality ? { addressLocality } : {}),
     ...(addressRegion ? { addressRegion } : {}),
+    ...(postalCode ? { postalCode } : {}),
     ...(country ? { addressCountry: 'ID' } : {}),
   };
 }
@@ -180,7 +227,7 @@ export function generateOrganizationJsonLd(
     settings.threads_url,
   ].filter((url): url is string => Boolean(url && url.trim()));
 
-  const digits = settings.whatsapp_number?.replace(/[^\d]/g, '');
+  const digits = normalizeWhatsappNumber(settings.whatsapp_number);
   const phone = digits ? `+${digits}` : undefined;
   const address = buildPostalAddress(settings);
 
@@ -196,6 +243,8 @@ export function generateOrganizationJsonLd(
     ...(phone ? { telephone: phone } : {}),
     ...(settings.email?.trim() ? { email: settings.email.trim() } : {}),
     ...(address ? { address } : {}),
+    // Tanpa `geo`: settings belum menyimpan koordinat, jadi tidak dikarang.
+    areaServed: buildAreaServed(settings.city),
     ...(socialLinks.length > 0 ? { sameAs: socialLinks } : {}),
   };
 }

@@ -126,3 +126,14 @@ describe('AdminBrandingPage header display partial save', () => {
     expect(mocks.saveSiteSettings).not.toHaveBeenCalled();
   });
 });
+
+describe('AdminBrandingPage initial load', () => {
+  it('shows an error and leaves the loading state when admin settings fail to load', async () => {
+    mocks.getAdminSiteSettings.mockRejectedValueOnce(new Error('Sesi admin tidak valid.'));
+    render(<AdminBrandingPage />);
+
+    await waitFor(() => expect(mocks.error).toHaveBeenCalledWith(expect.objectContaining({ title: 'Gagal memuat data branding' })));
+    expect(screen.queryByText('Memuat data logo...')).toBeNull();
+    expect(mocks.saveSiteSettings).not.toHaveBeenCalled();
+  });
+});

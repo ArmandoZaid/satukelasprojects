@@ -5,8 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, MessageSquare, X } from 'lucide-react';
-import { getSiteSettings } from '@/lib/data-service';
-import { SiteSettings } from '@/types';
+import { resolveLogoSrc } from '@/lib/brand-assets';
+import { buildWhatsappUrl, contactCtaLabel, whatsappLinkProps } from '@/lib/public-contact';
+import { useSiteSettings } from './SiteSettingsProvider';
 
 const navLinks = [
   { label: 'Beranda', href: '/' },
@@ -23,12 +24,8 @@ const mobileMenuId = 'public-mobile-navigation';
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const settings = useSiteSettings();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    getSiteSettings().then(setSettings);
-  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -44,11 +41,9 @@ export function Navbar() {
     return () => document.removeEventListener('keydown', handleEscape);
   }, [mobileMenuOpen]);
 
-  const waNumber = settings?.whatsapp_number || '6281234567890';
-  const waMessage = encodeURIComponent(
-    'Halo Satukelas Projects, saya ingin konsultasi mengenai proyek sekolah.'
+  const waLink = whatsappLinkProps(
+    buildWhatsappUrl(settings?.whatsapp_number, 'Halo Satukelas Projects, saya ingin konsultasi mengenai proyek sekolah.')
   );
-  const waUrl = `https://wa.me/${waNumber}?text=${waMessage}`;
   const isActive = (href: string) =>
     href === '/' ? pathname === href : pathname.startsWith(href);
 
@@ -63,11 +58,14 @@ export function Navbar() {
           >
             <div className="relative flex items-center justify-center">
               <Image
-                src={settings?.logo_url || '/brand/satukelas-logo-tight.png'}
+                src={resolveLogoSrc(settings?.logo_url)}
                 alt={settings?.logo_alt || 'Satukelas Projects'}
                 width={160}
                 height={settings?.logo_height || 40}
-                priority
+                loading="eager"
+                // Logo kecil: dimuat langsung tetapi tanpa preload/prioritas
+                // tinggi agar tidak menyalip gambar hero (LCP) halaman.
+                fetchPriority="low"
                 unoptimized
                 className="h-9 sm:h-10 w-auto object-contain transition-transform duration-150 group-hover:scale-105"
                 style={{ maxHeight: `${Math.max(28, Math.min(60, settings?.logo_height || 40))}px` }}
@@ -107,13 +105,11 @@ export function Navbar() {
 
           <div className="flex shrink-0 items-center gap-2">
             <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...waLink}
               className="hidden min-h-11 items-center gap-2 rounded-md border-2 border-black bg-[#FD5392] px-4 text-sm font-bold text-black transition-colors duration-150 hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] sm:flex"
             >
               <MessageSquare className="size-4" aria-hidden="true" />
-              Tanya WhatsApp
+              {contactCtaLabel(waLink, 'Tanya WhatsApp', 'Hubungi Kami')}
             </a>
 
             <button
@@ -159,14 +155,12 @@ export function Navbar() {
                 );
               })}
               <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...waLink}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-black bg-[#FD5392] px-4 text-sm font-bold text-black focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] sm:hidden"
               >
                 <MessageSquare className="size-4" aria-hidden="true" />
-                Tanya WhatsApp
+                {contactCtaLabel(waLink, 'Tanya WhatsApp', 'Hubungi Kami')}
               </a>
             </div>
           </nav>

@@ -5,10 +5,11 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { buildSeoMetadata, DEFAULT_OG_IMAGE, resolveSiteUrl } from '@/lib/seo';
 import { getServerArticles } from '@/lib/server-content';
+import { hasPublishedArticles } from '@/lib/sitemap-entries';
 
 const SITE_URL = resolveSiteUrl();
 
-export const metadata: Metadata = buildSeoMetadata({
+const baseMetadata: Metadata = buildSeoMetadata({
   seo: {
     seo_title: 'Artikel & Panduan Buku Tahunan Sekolah | Satukelas Projects',
     seo_description:
@@ -24,6 +25,13 @@ export const metadata: Metadata = buildSeoMetadata({
   siteUrl: SITE_URL,
   pathname: '/articles',
 });
+
+// Halaman daftar kosong tidak diindeks (tautannya tetap boleh diikuti) dan
+// otomatis kembali indexable begitu ada artikel terbit.
+export async function generateMetadata(): Promise<Metadata> {
+  const articles = await getServerArticles();
+  return hasPublishedArticles(articles) ? baseMetadata : { ...baseMetadata, robots: { index: false, follow: true } };
+}
 
 export default async function ArticlesPage() {
   const articles = await getServerArticles();

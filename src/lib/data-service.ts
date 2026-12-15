@@ -27,6 +27,7 @@ import {
 import { parseHomepageContent } from './homepage-content';
 import { validPartnerInput } from './partners';
 import { PUBLIC_SERVICE_SELECT, toPublicService } from './public-services';
+import { withoutSqlNulls } from './public-contact';
 import { createClient, isSupabaseConfigured } from './supabase/client';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 import { mergePortfolioCategories } from './portfolio-category-merge';
@@ -216,13 +217,20 @@ export async function getAdminSiteSettings(): Promise<SiteSettings> {
   return data as SiteSettings;
 }
 
+/**
+ * Pembaca settings legacy (bukan jalur Admin CMS: admin memakai
+ * `getAdminSiteSettings()`; publik memakai `getServerSiteSettings()`).
+ *
+ * Mode cloud fail-closed: error Supabase dilempar, bukan jatuh diam-diam ke
+ * cache browser/default. SQL `NULL` dinormalkan ke string kosong.
+ */
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
-    if (supabase) {
-      const { data } = await supabase.from('settings').select('*').eq('id', 'default').maybeSingle();
-      if (data) return data as SiteSettings;
-    }
+    if (!supabase) throw new Error('Pengaturan situs gagal dibaca.');
+    const { data, error } = await supabase.from('settings').select('*').eq('id', 'default').maybeSingle();
+    if (error) throw new Error('Pengaturan situs gagal dibaca.');
+    return data ? withoutSqlNulls(data as SiteSettings) : INITIAL_SETTINGS;
   }
   if (typeof window === 'undefined') {
     try {

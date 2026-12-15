@@ -8,6 +8,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { PublicPartnersSection } from '@/components/public/PublicPartnersSection';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { PublicImpactConceptShowcase } from '@/components/home/PublicImpactConceptShowcase';
+import { buildWhatsappUrl, contactCtaLabel, normalizeWhatsappNumber, whatsappLinkProps } from '@/lib/public-contact';
 import { calculateTestimonialStats } from '@/lib/testimonial-stats';
 import { categoryLabelFromSlug } from '@/lib/category-label';
 import type {
@@ -82,11 +83,11 @@ export default function HomePageClient({
     [testimonials]
   );
 
-  const waNumber =
-    settings?.whatsapp_number?.replace(/\D/g, '') || '6281234567890';
-  const defaultWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+  const waNumber = normalizeWhatsappNumber(settings?.whatsapp_number) ?? undefined;
+  const waLink = (text: string) => whatsappLinkProps(buildWhatsappUrl(waNumber, text));
+  const defaultWaLink = waLink(
     'Halo Satukelas Projects, saya ingin konsultasi tentang buku tahunan atau produksi visual sekolah.'
-  )}`;
+  );
 
   const filteredPortfolio = (
     activeCategory === 'all'
@@ -148,13 +149,11 @@ export default function HomePageClient({
               <div>
                 <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                   <a
-                    href={defaultWaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...defaultWaLink}
                     className={`${controlClass} bg-[#FD5392]`}
                   >
                     <MessageSquare aria-hidden="true" className="size-5" />{' '}
-                    {homepage.hero_whatsapp_label || 'Tanya via WhatsApp'}
+                    {contactCtaLabel(defaultWaLink, homepage.hero_whatsapp_label || 'Tanya via WhatsApp')}
                   </a>
                   <Link
                     href="/portfolio"
@@ -474,11 +473,9 @@ export default function HomePageClient({
                     Coba Demo WebAR Sekarang
                   </Link>
                   <a
-                    href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                    {...waLink(
                       'Halo Satukelas Projects, saya ingin melihat alur demo AR.'
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    )}
                     className={`${controlClass} bg-white`}
                   >
                     <Camera aria-hidden="true" className="size-5" />{' '}
@@ -566,14 +563,12 @@ export default function HomePageClient({
                           <ArrowRight aria-hidden="true" className="size-4" />
                         </Link>
                         <a
-                          href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                          {...waLink(
                             `Halo Satukelas Projects, saya ingin bertanya tentang ${service.title}.`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          )}
                           className={textLinkClass}
                         >
-                          Tanya di WA
+                          {contactCtaLabel(defaultWaLink, 'Tanya di WA', 'Tanya lewat formulir')}
                         </a>
                       </div>
                     </div>
@@ -805,11 +800,9 @@ export default function HomePageClient({
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a
-                  href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                  {...waLink(
                     currentTopic.waMessage
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  )}
                   className="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-white bg-[#FD5392] px-5 py-2.5 text-sm font-bold text-black transition-colors hover:bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#FD5392] active:bg-[#F86F64]"
                 >
                   <MessageSquare aria-hidden="true" className="size-5" />{' '}

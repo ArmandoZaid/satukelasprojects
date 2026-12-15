@@ -9,8 +9,8 @@ import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { SiteSettings } from '@/types';
 import { DEFAULT_ABOUT_STUDIO_IMAGE, type AboutStudioImage } from '@/lib/about-studio-image';
 import { Check, Eye, MessageSquare, Target } from 'lucide-react';
+import { buildWhatsappUrl, contactCtaLabel, whatsappLinkProps } from '@/lib/public-contact';
 
-const FALLBACK_WHATSAPP = '6281234567890';
 const focusStyle = 'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#4150B1]';
 
 type AboutClientProps = {
@@ -48,10 +48,9 @@ export default function AboutClient({ settings, studioImage = DEFAULT_ABOUT_STUD
     },
   };
 
-  const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
-  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    'Halo Satukelas Projects, saya ingin tahu lebih banyak tentang layanan kalian.'
-  )}`;
+  const waLink = whatsappLinkProps(
+    buildWhatsappUrl(settings?.whatsapp_number, 'Halo Satukelas Projects, saya ingin tahu lebih banyak tentang layanan kalian.')
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-black selection:bg-[#FD5392] selection:text-black">
@@ -191,10 +190,10 @@ export default function AboutClient({ settings, studioImage = DEFAULT_ABOUT_STUD
             <div className="bg-black p-6 text-white sm:p-10 lg:p-12">
               <p className="text-sm font-bold text-[#F6BF75]">Bicarakan proyeknya</p>
               <h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-4xl">Punya konsep yang ingin dibawa ke meja diskusi?</h2>
-              <p className="mt-4 max-w-2xl font-medium leading-relaxed">Ceritakan kebutuhan sekolah, jenis acara, dan hasil akhir yang diharapkan melalui WhatsApp.</p>
+              <p className="mt-4 max-w-2xl font-medium leading-relaxed">Ceritakan kebutuhan sekolah, jenis acara, dan hasil akhir yang diharapkan {waLink.target ? 'melalui WhatsApp' : 'melalui formulir kontak'}.</p>
               <div className="mt-8">
-                {!settings && <div role="status" className="border-2 border-white p-4 font-bold">Data kontak belum tersedia. Gunakan nomor WhatsApp cadangan.</div>}
-                <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-white bg-[#FD5392] px-6 py-3 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> Tanya via WhatsApp</a>
+                {!settings && <div role="status" className="border-2 border-white p-4 font-bold">Data kontak belum tersedia. Gunakan formulir di halaman kontak.</div>}
+                <a {...waLink} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border-2 border-white bg-[#FD5392] px-6 py-3 text-sm font-bold text-black transition-colors hover:bg-white ${focusStyle}`}><MessageSquare aria-hidden="true" className="h-5 w-5" /> {contactCtaLabel(waLink, 'Tanya via WhatsApp')}</a>
               </div>
             </div>
             <div className="flex flex-col justify-between border-t-2 border-black bg-[#F8F6EF] p-6 lg:border-l-2 lg:border-t-0">

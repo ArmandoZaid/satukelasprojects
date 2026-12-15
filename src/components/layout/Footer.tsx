@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, MapPin, MessageSquare } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/icons';
-import { getSiteSettings } from '@/lib/data-service';
-import { SiteSettings } from '@/types';
+import { resolveLogoSrc } from '@/lib/brand-assets';
+import { resolvePublicContact, contactCtaLabel, whatsappLinkProps } from '@/lib/public-contact';
+import { useSiteSettings } from './SiteSettingsProvider';
 
 const pageLinks = [
   { label: 'Beranda', href: '/' },
@@ -18,19 +18,11 @@ const pageLinks = [
 ];
 
 export function Footer() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-
-  useEffect(() => {
-    getSiteSettings().then(setSettings);
-  }, []);
-
+  const settings = useSiteSettings();
   const currentYear = new Date().getFullYear();
-  const whatsappNumber = settings?.whatsapp_number || '6281234567890';
-  const whatsappDisplay = settings?.whatsapp_display || '+62 812-3456-7890';
-  const whatsappUrl = `https://wa.me/${whatsappNumber}`;
-  const email = settings?.email || 'satukelasprojects@gmail.com';
-  const address = settings?.address || 'Jl. Ahmad Yani No. 88, Wonokromo';
-  const city = settings?.city || 'Surabaya, Jawa Timur';
+  const contact = resolvePublicContact(settings);
+  const whatsappUrl = contact.whatsappUrl();
+  const email = settings?.email?.trim() || 'satukelasprojects@gmail.com';
   const focusStyles = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#FD5392]';
 
   return (
@@ -44,7 +36,7 @@ export function Footer() {
             >
               <div className="relative flex items-center justify-center">
                 <Image
-                  src={settings?.logo_url || '/brand/satukelas-logo-tight.png'}
+                  src={resolveLogoSrc(settings?.logo_url)}
                   alt={settings?.logo_alt || 'Satukelas Projects'}
                   width={160}
                   height={44}
@@ -67,13 +59,11 @@ export function Footer() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...whatsappLinkProps(whatsappUrl)}
                 className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-black bg-[#FD5392] px-5 text-sm font-bold transition-colors duration-150 hover:bg-black hover:text-white ${focusStyles}`}
               >
                 <MessageSquare className="size-4" aria-hidden="true" />
-                Tanya via WhatsApp
+                {contactCtaLabel(whatsappUrl, 'Tanya via WhatsApp')}
               </a>
               <a
                 href={`mailto:${email}`}
@@ -91,19 +81,23 @@ export function Footer() {
           >
             <p className="text-sm font-bold">Basis produksi</p>
             <address className="mt-5 space-y-4 not-italic">
-              <p className="flex items-start gap-3 font-bold leading-relaxed">
-                <MapPin className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-                <span>{address}, {city}</span>
-              </p>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex min-h-11 items-center gap-3 rounded-sm font-semibold underline decoration-2 underline-offset-4 ${focusStyles}`}
-              >
-                <MessageSquare className="size-5 shrink-0" aria-hidden="true" />
-                {whatsappDisplay}
-              </a>
+              {contact.addressLine && (
+                <p className="flex items-start gap-3 font-bold leading-relaxed">
+                  <MapPin className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                  <span>{contact.addressLine}</span>
+                </p>
+              )}
+              {whatsappUrl && contact.whatsappDisplay && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex min-h-11 items-center gap-3 rounded-sm font-semibold underline decoration-2 underline-offset-4 ${focusStyles}`}
+                >
+                  <MessageSquare className="size-5 shrink-0" aria-hidden="true" />
+                  {contact.whatsappDisplay}
+                </a>
+              )}
               <a
                 href={`mailto:${email}`}
                 className={`flex min-h-11 items-center gap-3 break-all rounded-sm font-semibold underline decoration-2 underline-offset-4 ${focusStyles}`}

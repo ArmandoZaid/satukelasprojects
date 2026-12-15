@@ -38,6 +38,40 @@ function organizationRef(siteUrl: string): JsonLd {
   return { '@id': `${trimSiteUrl(siteUrl)}/#organization` };
 }
 
+/** Kode pos Indonesia (5 digit) yang tertulis di teks alamat settings. */
+export const POSTAL_CODE_PATTERN = /\b\d{5}\b/;
+
+/**
+ * Wilayah layanan dari kolom kota settings ("Surabaya, Jawa Timur, Indonesia"):
+ * kota dan provinsinya (Surabaya dan sekitarnya). Default Surabaya.
+ */
+export function buildAreaServed(city?: string): JsonLd[] {
+  const parts = (city || '')
+    .split(',')
+    .map((part) => part.replace(POSTAL_CODE_PATTERN, '').trim())
+    .filter((part) => part && !/^indonesia$/i.test(part));
+  const [locality = 'Surabaya', region] = parts;
+  return [
+    { '@type': 'City', name: locality },
+    ...(region ? [{ '@type': 'AdministrativeArea', name: region }] : []),
+  ];
+}
+
+export type FaqEntry = { q: string; a: string };
+
+export function buildFaqPageJsonLd(faqs: FaqEntry[], pageUrl: string): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+}
+
 export type BreadcrumbItem = { name: string; path: string };
 
 export function buildBreadcrumbJsonLd(items: BreadcrumbItem[], siteUrl: string): JsonLd {
@@ -53,7 +87,7 @@ export function buildBreadcrumbJsonLd(items: BreadcrumbItem[], siteUrl: string):
   };
 }
 
-export function buildServiceJsonLd(service: ServiceItem, siteUrl: string): JsonLd {
+export function buildServiceJsonLd(service: ServiceItem, siteUrl: string, areaServed: JsonLd[] = buildAreaServed()): JsonLd {
   const url = absoluteUrl(`/services/${service.slug}`, siteUrl);
   return compact({
     '@context': 'https://schema.org',
@@ -65,6 +99,7 @@ export function buildServiceJsonLd(service: ServiceItem, siteUrl: string): JsonL
     image: absoluteUrl(service.image_url, siteUrl),
     serviceType: service.title,
     provider: organizationRef(siteUrl),
+    areaServed,
     // Sengaja tanpa `offers`/harga: PRD FR-21/FR-30 melarang harga tampil ke
     // publik, termasuk di structured data.
   });

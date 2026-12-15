@@ -19,6 +19,7 @@ vi.mock('next/image', () => ({
     preload,
     priority,
     loading,
+    fetchPriority,
     style,
     onLoad,
     onError,
@@ -33,6 +34,7 @@ vi.mock('next/image', () => ({
     preload?: boolean;
     priority?: boolean;
     loading?: 'eager' | 'lazy';
+    fetchPriority?: 'high' | 'low' | 'auto';
     style?: React.CSSProperties;
     onLoad?: React.ReactEventHandler<HTMLImageElement>;
     onError?: React.ReactEventHandler<HTMLImageElement>;
@@ -49,6 +51,7 @@ vi.mock('next/image', () => ({
       style={style}
       data-fill={fill ? 'true' : undefined}
       data-preload={preload || priority ? 'true' : undefined}
+      data-fetchpriority={fetchPriority}
       onLoad={onLoad}
       onError={onError}
     />
@@ -229,12 +232,14 @@ describe('Portfolio Detail Client Feedback & Media Layout', () => {
     const firstHero = screen.getByAltText(`Visual proyek ${baseItem.title}`) as HTMLImageElement;
     expect(firstHero.getAttribute('data-preload')).toBe('true');
     expect(firstHero.getAttribute('loading')).toBe('eager');
+    expect(firstHero.getAttribute('data-fetchpriority')).toBe('high');
     expect(firstHero.getAttribute('sizes')).toBe('(max-width: 1023px) 92vw, (max-width: 1279px) 62vw, 800px');
 
     fireEvent.click(screen.getByRole('button', { name: 'Tampilkan foto 2' }));
     const secondHero = screen.getByAltText(`Visual proyek ${baseItem.title}`) as HTMLImageElement;
     expect(secondHero.getAttribute('src')).toBe('/uploads/cahaya-ananda-square.jpg');
     expect(secondHero.getAttribute('data-preload')).toBeNull();
+    expect(secondHero.getAttribute('data-fetchpriority')).toBeNull();
     expect(secondHero.getAttribute('loading')).toBe('eager');
 
     fireEvent.click(screen.getByRole('button', { name: 'Tampilkan foto 3' }));

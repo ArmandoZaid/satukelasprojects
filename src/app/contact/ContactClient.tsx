@@ -8,8 +8,8 @@ import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import { submitLead } from '@/lib/data-service';
 import type { ContactServiceOption } from '@/lib/public-services';
 import type { SiteSettings } from '@/types';
+import { resolvePublicContact } from '@/lib/public-contact';
 
-const FALLBACK_WHATSAPP = '6281234567890';
 const focusClass = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#4150B1]';
 const controlClass = `min-h-11 w-full rounded-[3px] border-2 border-black bg-white px-4 py-2 text-sm font-medium text-black placeholder:text-neutral-600 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600 ${focusClass}`;
 const labelClass = 'block text-sm font-bold';
@@ -52,9 +52,10 @@ export default function ContactClient({ services = [], settings = null }: Contac
     website: '',
   });
 
-  const waNumber = settings?.whatsapp_number || FALLBACK_WHATSAPP;
+  const contact = resolvePublicContact(settings);
   const directWaText = `Halo Satukelas Projects, saya ${formData.name || 'calon klien'} dari ${formData.school_name || 'sekolah'} ingin konsultasi mengenai ${formData.service_interest}.`;
-  const directWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(directWaText)}`;
+  // Tanpa nomor valid, jalur WhatsApp disembunyikan; formulir tetap tersedia.
+  const directWaUrl = contact.whatsappUrl(directWaText);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -105,16 +106,16 @@ export default function ContactClient({ services = [], settings = null }: Contac
                 <h2 className="mt-2 text-2xl font-bold">Informasi kontak</h2>
                 <div className="mt-6 divide-y-2 divide-black border-y-2 border-black text-sm font-medium">
                   <div className="flex items-start gap-3 py-4"><MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0" /><div><strong className="block font-bold">Basis kerja</strong><span>{settings?.city || 'Surabaya, Jawa Timur'}</span></div></div>
-                  <div className="flex items-start gap-3 py-4"><Phone aria-hidden="true" className="mt-0.5 size-5 shrink-0" /><div><strong className="block font-bold">WhatsApp</strong><a href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 ${focusClass}`}>{settings?.whatsapp_display || 'Hubungi melalui WhatsApp'}</a></div></div>
+                  {contact.whatsappNumber && <div className="flex items-start gap-3 py-4"><Phone aria-hidden="true" className="mt-0.5 size-5 shrink-0" /><div><strong className="block font-bold">WhatsApp</strong><a href={contact.whatsappUrl() ?? undefined} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 ${focusClass}`}>{contact.whatsappDisplay}</a></div></div>}
                   {settings?.email && <div className="flex items-start gap-3 py-4"><Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0" /><div className="min-w-0"><strong className="block font-bold">Email</strong><a href={`mailto:${settings.email}`} className={`inline-flex min-h-11 max-w-full items-center break-all underline decoration-2 underline-offset-4 ${focusClass}`}>{settings.email}</a></div></div>}
                 </div>
               </div>
-              <div className="rounded-[4px] border-2 border-black bg-[#8766AC] p-6 text-white">
+              {directWaUrl && <div className="rounded-[4px] border-2 border-black bg-[#8766AC] p-6 text-white">
                 <p className="text-sm font-bold">02 / Pesan cepat</p>
                 <h2 className="mt-2 text-2xl font-bold">Lebih nyaman lewat chat?</h2>
                 <p className="mt-3 text-sm font-medium leading-6">Pesan awal akan memuat nama sekolah dan layanan yang dipilih.</p>
                 <a href={directWaUrl} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-white px-4 py-3 text-sm font-bold text-black hover:bg-[#FD5392] ${focusClass}`}><MessageSquare aria-hidden="true" className="size-5" /> Buka WhatsApp</a>
-              </div>
+              </div>}
 
               <div className="rounded-[4px] border-2 border-black bg-[#F8F6EF] p-5 sm:p-6">
                 <span className="border border-black bg-[#00C6AE] px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-black">Tips Panitia</span>
@@ -155,9 +156,9 @@ export default function ContactClient({ services = [], settings = null }: Contac
                     <span className="flex size-14 items-center justify-center rounded-[3px] border-2 border-black bg-[#FD5392]"><Check aria-hidden="true" className="size-7" strokeWidth={3} /></span>
                     <p className="mt-6 text-sm font-bold">Status / Terkirim</p>
                     <h2 className="mt-2 text-3xl font-bold">Permintaan berhasil dicatat.</h2>
-                    <p className="mt-3 max-w-xl font-medium leading-7">Tim dapat menindaklanjuti melalui nomor WhatsApp yang Anda masukkan. Anda juga dapat membuka WhatsApp sekarang.</p>
+                    <p className="mt-3 max-w-xl font-medium leading-7">Tim dapat menindaklanjuti melalui nomor WhatsApp yang Anda masukkan.{directWaUrl && ' Anda juga dapat membuka WhatsApp sekarang.'}</p>
                     <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                      <a href={directWaUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-[#FD5392] px-5 py-2.5 text-sm font-bold hover:bg-[#F6BF75] ${focusClass}`}><MessageSquare aria-hidden="true" className="size-5" /> Lanjut ke WhatsApp</a>
+                      {directWaUrl && <a href={directWaUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-2 border-black bg-[#FD5392] px-5 py-2.5 text-sm font-bold hover:bg-[#F6BF75] ${focusClass}`}><MessageSquare aria-hidden="true" className="size-5" /> Lanjut ke WhatsApp</a>}
                       <button type="button" onClick={() => setSubmitStatus('idle')} className={`inline-flex min-h-11 items-center justify-center rounded-[3px] border-2 border-black bg-white px-5 py-2.5 text-sm font-bold hover:bg-[#F6BF75] ${focusClass}`}>Kirim brief lain</button>
                     </div>
                   </div>

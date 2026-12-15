@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Metadata } from 'next';
 import { generateMetadata as getHomepageMetadata } from './page';
 
-const { getHomepage } = vi.hoisted(() => ({
+const { getHomepage, getArticles } = vi.hoisted(() => ({
   getHomepage: vi.fn().mockResolvedValue({}),
+  getArticles: vi.fn().mockResolvedValue([]),
 }));
-vi.mock('@/lib/server-content', () => ({ getServerHomepageContent: getHomepage }));
+vi.mock('@/lib/server-content', () => ({ getServerHomepageContent: getHomepage, getServerArticles: getArticles }));
 vi.mock('@/components/home/HomePageClient', () => ({ default: () => null }));
 
 const pages: Record<string, () => Promise<{ metadata: Metadata }>> = {
@@ -14,7 +15,7 @@ const pages: Record<string, () => Promise<{ metadata: Metadata }>> = {
   '/portfolio': () => import('./portfolio/page'),
   '/about': () => import('./about/page'),
   '/contact': () => import('./contact/page'),
-  '/articles': () => import('./articles/page'),
+  '/articles': async () => ({ metadata: await (await import('./articles/page')).generateMetadata() }),
   '/ar-demo': () => import('./ar-demo/page'),
 };
 
@@ -48,5 +49,13 @@ describe('public page metadata', () => {
     expect(description.endsWith('…'), description).toBe(false);
     expect(metadata.alternates?.canonical).toMatch(new RegExp(`${path === '/' ? '/' : path}$`));
     expect(JSON.stringify(metadata.openGraph?.images)).not.toContain('satukelas-logo.png');
+  });
+
+  it('marks /articles noindex while nothing is published and indexable once an article is published', async () => {
+    const { generateMetadata } = await import('./articles/page');
+    getArticles.mockResolvedValueOnce([]);
+    expect((await generateMetadata()).robots).toEqual({ index: false, follow: true });
+    getArticles.mockResolvedValueOnce([{ id: 'a', slug: 'terbit', title: 'T', excerpt: '', content: '', cover_image: '', status: 'published', created_at: '2026-01-01T00:00:00Z', updated_at: '' }]);
+    expect((await generateMetadata()).robots).toEqual({ index: true, follow: true });
   });
 });
