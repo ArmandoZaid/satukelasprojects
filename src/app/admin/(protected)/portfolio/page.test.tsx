@@ -128,6 +128,31 @@ describe('AdminPortfolioPage visibility & categories', () => {
     expect(mocks.updatePortfolioItem).toHaveBeenCalledWith('hid', { title: 'Judul Baru' });
   });
 
+  it('renders category badges as one unbroken box', async () => {
+    render(<AdminPortfolioPage />);
+    await screen.findByText('Proyek Rahasia');
+    const table = screen.getByRole('table');
+    const badge = within(table).getByText('Pentas Seni');
+    expect(badge.className).toMatch(/\binline-flex\b/);
+    expect(badge.className).toMatch(/\bwhitespace-nowrap\b/);
+    expect(badge.className).toMatch(/\bshrink-0\b/);
+  });
+
+  it('always places the DISEMBUNYIKAN badge on its own line under the slug', async () => {
+    render(<AdminPortfolioPage />);
+    await screen.findByText('Proyek Rahasia');
+    const slug = screen.getByText('/proyek-rahasia');
+    // Slug selalu satu baris sendiri dan dipotong rapi, bukan inline yang kadang berbagi baris dengan badge.
+    expect(slug.className).toMatch(/\bblock\b/);
+    expect(slug.className).toMatch(/\btruncate\b/);
+    const badge = within(slug.parentElement as HTMLElement).getByText('Disembunyikan');
+    expect(badge.className).toMatch(/\bwhitespace-nowrap\b/);
+    const row = badge.parentElement as HTMLElement;
+    expect(row.tagName).toBe('DIV');
+    expect(row.className).toMatch(/\bflex\b/);
+    expect(row.previousElementSibling).toBe(slug);
+  });
+
   it('surfaces a revalidation failure instead of a plain success', async () => {
     mocks.setPortfolioItemHidden.mockResolvedValue({ ok: true, revalidationFailed: true, warning: 'Invalidasi cache gagal.' });
     render(<AdminPortfolioPage />);

@@ -540,13 +540,18 @@ export default function AdminPortfolioPage() {
                           <span className="font-extrabold text-black block truncate max-w-[200px]">
                             {item.title}
                           </span>
-                          <span className="text-[10px] text-neutral-600 font-mono font-bold">
+                          <span
+                            className="block truncate max-w-[240px] text-[10px] text-neutral-600 font-mono font-bold"
+                            title={`/${item.slug}`}
+                          >
                             /{item.slug}
                           </span>
                           {item.is_hidden && (
-                            <span className="mt-1 inline-flex items-center gap-1 border border-black bg-neutral-200 px-1.5 py-0.5 text-[10px] font-black uppercase text-neutral-800">
-                              <EyeOff className="size-3" /> Disembunyikan
-                            </span>
+                            <div className="mt-1 flex">
+                              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap border border-black bg-neutral-200 px-1.5 py-0.5 text-[10px] font-black uppercase leading-none text-neutral-800">
+                                <EyeOff className="size-3" /> Disembunyikan
+                              </span>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -555,13 +560,13 @@ export default function AdminPortfolioPage() {
                       {item.school_name}
                     </td>
                     <td className="p-4">
-                      <span className="border border-black bg-white px-2 py-0.5 text-[10px] font-bold uppercase">
+                      <span className="inline-flex shrink-0 items-center whitespace-nowrap border border-black bg-white px-2 py-0.5 text-[10px] font-bold uppercase leading-none">
                         {categoryMap.get(item.category) || item.category.replace('-', ' ')}
                       </span>
                     </td>
                     <td className="p-4">
                       {item.has_ar ? (
-                        <span className="inline-flex items-center gap-1 border border-black bg-[#4150B1] text-white px-2 py-0.5 text-[10px] font-bold">
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap border border-black bg-[#4150B1] text-white px-2 py-0.5 text-[10px] font-bold leading-none">
                           <Sparkles className="size-3" /> AR Aktif
                         </span>
                       ) : (
