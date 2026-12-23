@@ -20,7 +20,7 @@ import { useAdminFeedback } from '@/components/admin/AdminFeedback';
 import { AdminImageInput } from '@/components/admin/AdminImageInput';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 import {
-  getTestimonials,
+  getAdminTestimonials,
   addTestimonial,
   updateTestimonial,
   deleteTestimonial,
@@ -69,7 +69,7 @@ export default function AdminTestimonialsPage() {
   const loadData = useCallback(async () => {
     try {
       setIsLoading(true);
-      const data = await getTestimonials();
+      const data = await getAdminTestimonials();
       setTestimonials(data);
     } catch {
       error({ title: 'Gagal Memuat', message: 'Gagal memuat daftar testimoni.' });
@@ -80,7 +80,7 @@ export default function AdminTestimonialsPage() {
 
   useEffect(() => {
     let ignore = false;
-    getTestimonials()
+    getAdminTestimonials()
       .then((data) => {
         if (!ignore) {
           setTestimonials(data);
@@ -239,8 +239,9 @@ export default function AdminTestimonialsPage() {
         } else {
           error({ title: 'Gagal Menghapus', message: 'Gagal menghapus testimoni.' });
         }
-      } catch {
-        error({ title: 'Kesalahan', message: 'Terjadi kesalahan saat menghapus testimoni.' });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Terjadi kesalahan saat menghapus testimoni.';
+        error({ title: 'Kesalahan', message: msg });
       }
     });
   };

@@ -1,7 +1,13 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { INITIAL_PORTFOLIO } from './data/mock-data';
+import {
+  hasDeepEqualJson,
+  shouldInspectBeforeForIndexNow,
+  type PortfolioIndexSnapshot,
+} from './indexnow';
 import { readLocalContent, writeLocalContent } from './local-content-store';
+import { withMaterializedVisibility } from './portfolio-visibility';
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
 import type { PortfolioItem } from '@/types';
 
@@ -174,41 +180,183 @@ export async function createAdminPortfolio(body: unknown): Promise<PortfolioItem
   return singleRow<PortfolioItem>(result as DbResult, 'Portofolio gagal disimpan.');
 }
 
-export async function patchAdminPortfolio(id: string, body: unknown): Promise<PortfolioItem> {
+const PORTFOLIO_INDEX_SELECT = 'id, slug, is_hidden, seo_no_index, seo_canonical_url';
+
+/**
+ * Snapshot IndexNow dari baris cloud. Status publik harus terbukti: bila
+ * `is_hidden` bukan boolean (kolom tidak terbaca), hasilnya `null` agar
+ * URL detail tidak pernah dikirim berdasarkan tebakan.
+ */
+function toPortfolioIndexSnapshot(row: unknown): Partial<PortfolioIndexSnapshot> | null {
+  if (!isRecord(row) || typeof row.is_hidden !== 'boolean') return null;
+  const snapshot: Partial<PortfolioIndexSnapshot> = {};
+  if (typeof row.slug === 'string' && row.slug.trim()) snapshot.slug = row.slug.trim();
+  if (typeof row.is_hidden === 'boolean') snapshot.is_hidden = row.is_hidden;
+  if (typeof row.seo_no_index === 'boolean') snapshot.seo_no_index = row.seo_no_index;
+  if (typeof row.seo_canonical_url === 'string') snapshot.seo_canonical_url = row.seo_canonical_url;
+  return Object.keys(snapshot).length > 0 ? snapshot : null;
+}
+
+async function readCloudPortfolioBeforeBestEffort(
+  id: string,
+  columns: string,
+): Promise<Record<string, unknown> | null> {
+  if (!shouldInspectBeforeForIndexNow()) return null;
+  try {
+    const { data, error } = await serviceClient()
+      .from('portfolio')
+      .select(columns)
+      .eq('id', id)
+      .maybeSingle();
+    if (error || !isRecord(data)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function patchAdminPortfolioWithMeta(
+  id: string,
+  body: unknown,
+): Promise<{
+  item: PortfolioItem;
+  before?: Partial<PortfolioIndexSnapshot> | null;
+  after?: Partial<PortfolioIndexSnapshot> | null;
+  changed: boolean;
+}> {
   const patch = parsePortfolioPatch(body);
   if (!isServerSupabaseConfigured()) {
     return withLocalPortfolio((rows) => {
       const index = findIndex(rows, id);
       assertUniqueSlug(rows, patch.slug, id);
+      const before = { ...rows[index] };
       rows[index] = { ...rows[index], ...patch };
-      return { rows, result: rows[index] };
+      return {
+        rows,
+        result: {
+          item: rows[index],
+          before: withMaterializedVisibility(before),
+          after: withMaterializedVisibility(rows[index]),
+          changed: !hasDeepEqualJson(before, rows[index]),
+        },
+      };
     });
   }
+  const beforeRow = await readCloudPortfolioBeforeBestEffort(id, '*');
   const result = await serviceClient().from('portfolio').update(patch).eq('id', id).select('*');
-  return singleRow<PortfolioItem>(result as DbResult, 'Portofolio gagal disimpan.');
+  const item = singleRow<PortfolioItem>(result as DbResult, 'Portofolio gagal disimpan.');
+  const changed = beforeRow ? !hasDeepEqualJson(beforeRow, item) : true;
+  return {
+    item,
+    before: toPortfolioIndexSnapshot(beforeRow),
+    after: toPortfolioIndexSnapshot(item),
+    changed,
+  };
 }
 
-export async function setAdminPortfolioVisibility(id: string, body: unknown): Promise<Pick<PortfolioItem, 'id' | 'is_hidden'>> {
+export async function patchAdminPortfolio(id: string, body: unknown): Promise<PortfolioItem> {
+  return (await patchAdminPortfolioWithMeta(id, body)).item;
+}
+
+export async function setAdminPortfolioVisibilityWithMeta(
+  id: string,
+  body: unknown,
+): Promise<{
+  item: Pick<PortfolioItem, 'id' | 'is_hidden'>;
+  before?: Partial<PortfolioIndexSnapshot> | null;
+  after?: Partial<PortfolioIndexSnapshot> | null;
+  changed: boolean;
+}> {
   const hidden = parseVisibility(body);
   if (!isServerSupabaseConfigured()) {
     return withLocalPortfolio((rows) => {
       const index = findIndex(rows, id);
+      const before = { ...rows[index] };
+      const changed = (before.is_hidden === true) !== hidden;
       rows[index] = { ...rows[index], is_hidden: hidden };
-      return { rows, result: { id, is_hidden: hidden } };
+      return {
+        rows,
+        result: {
+          item: { id, is_hidden: hidden },
+          before: withMaterializedVisibility(before),
+          after: withMaterializedVisibility(rows[index]),
+          changed,
+        },
+      };
     });
   }
-  const result = await serviceClient().from('portfolio').update({ is_hidden: hidden }).eq('id', id).select('id, is_hidden');
-  return singleRow<Pick<PortfolioItem, 'id' | 'is_hidden'>>(result as DbResult, 'Status portofolio gagal disimpan.');
+  // Transisi atomik: UPDATE ... WHERE id = :id AND is_hidden = :lama RETURNING.
+  // Baris yang kembali membuktikan status lama (= !hidden) pada saat yang sama
+  // dengan penulisan, sehingga mutasi konkuren tidak bisa memalsukan `before`.
+  // Kolom `is_hidden` NOT NULL (migrasi 20261213_portfolio_visibility).
+  const transition = (await serviceClient()
+    .from('portfolio')
+    .update({ is_hidden: hidden })
+    .eq('id', id)
+    .eq('is_hidden', !hidden)
+    .select(PORTFOLIO_INDEX_SELECT)) as DbResult;
+  if (transition.error) dbError(transition.error, 'Status portofolio gagal disimpan.');
+  const transitioned = Array.isArray(transition.data) ? transition.data : [];
+  if (transitioned.length > 1) throw new PortfolioAdminError('Status portofolio gagal disimpan.', 502);
+  if (transitioned.length === 1 && isRecord(transitioned[0])) {
+    const row = transitioned[0] as Record<string, unknown> & Pick<PortfolioItem, 'id' | 'is_hidden'>;
+    const snapshot = toPortfolioIndexSnapshot(row);
+    return {
+      item: { id: row.id, is_hidden: hidden },
+      before: snapshot ? { ...snapshot, is_hidden: !hidden } : null,
+      after: snapshot ? { ...snapshot, is_hidden: hidden } : null,
+      changed: true,
+    };
+  }
+
+  // Tidak ada transisi: baris tidak ada atau sudah berstatus target (no-op).
+  const current = (await serviceClient()
+    .from('portfolio')
+    .select(PORTFOLIO_INDEX_SELECT)
+    .eq('id', id)) as DbResult;
+  const row = singleRow<Record<string, unknown> & Pick<PortfolioItem, 'id' | 'is_hidden'>>(
+    current,
+    'Status portofolio gagal disimpan.',
+  );
+  if (row.is_hidden !== hidden) {
+    // Status berubah lagi di antara dua query: jangan menebak, minta ulang.
+    throw new PortfolioAdminError('Status portofolio berubah bersamaan. Coba lagi.', 409);
+  }
+  const snapshot = toPortfolioIndexSnapshot(row);
+  return {
+    item: { id: row.id, is_hidden: row.is_hidden },
+    before: snapshot,
+    after: snapshot,
+    changed: false,
+  };
+}
+
+export async function setAdminPortfolioVisibility(
+  id: string,
+  body: unknown,
+): Promise<Pick<PortfolioItem, 'id' | 'is_hidden'>> {
+  return (await setAdminPortfolioVisibilityWithMeta(id, body)).item;
+}
+
+export async function deleteAdminPortfolioWithMeta(
+  id: string,
+): Promise<{ removed?: Partial<PortfolioIndexSnapshot> | null }> {
+  if (!isServerSupabaseConfigured()) {
+    return withLocalPortfolio((rows) => {
+      const index = findIndex(rows, id);
+      const removed = rows[index];
+      return {
+        rows: rows.filter((row) => row.id !== id),
+        result: { removed: toPortfolioIndexSnapshot(withMaterializedVisibility(removed)) },
+      };
+    });
+  }
+  const result = await serviceClient().from('portfolio').delete().eq('id', id).select(PORTFOLIO_INDEX_SELECT);
+  const row = singleRow<Record<string, unknown>>(result as DbResult, 'Portofolio gagal dihapus.');
+  // Tanpa status terbukti: hanya URL daftar publik, tanpa URL detail.
+  return { removed: toPortfolioIndexSnapshot(row) ?? {} };
 }
 
 export async function deleteAdminPortfolio(id: string): Promise<void> {
-  if (!isServerSupabaseConfigured()) {
-    await withLocalPortfolio((rows) => {
-      findIndex(rows, id);
-      return { rows: rows.filter((row) => row.id !== id), result: undefined };
-    });
-    return;
-  }
-  const result = await serviceClient().from('portfolio').delete().eq('id', id).select('id');
-  singleRow(result as DbResult, 'Portofolio gagal dihapus.');
+  await deleteAdminPortfolioWithMeta(id);
 }

@@ -104,12 +104,15 @@ ADMIN_EMAIL=[EMAIL_ADMIN_UTAMA]
 ADMIN_SESSION_SECRET=[MIN_32_KARAKTER_ACAK]
 MEMBER_SESSION_SECRET=[MIN_32_KARAKTER_ACAK_BERBEDA]
 
+# IndexNow opsional (server-only, 8-128 karakter [A-Za-z0-9-]; kosong = nonaktif aman)
+# INDEXNOW_KEY=[KUNCI_INDEXNOW_ACAK]
+
 # Cloudflare R2 opsional. Lihat bagian Penyimpanan Cloudflare R2.
 ```
 
 Untuk **Build Type Dockerfile**, isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `NEXT_PUBLIC_SITE_URL` di **Environment** dan **Build-time Arguments**. Ketiganya tetap diperlukan saat build. Dengan `docker-compose.yml` dari repo, Compose meneruskannya ke build dan runtime dari konfigurasi Environment. [Dockerfile](../Dockerfile#L24), [Compose](../docker-compose.yml#L6), [daftar variabel](../README.md#-environment-variables).
 
-Simpan `SUPABASE_SERVICE_ROLE_KEY`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `ADMIN_SESSION_SECRET`, dan `MEMBER_SESSION_SECRET` di **Environment** untuk runtime saja. Jangan masukkan nilai tersebut ke **Build-time Arguments** atau commit file `.env` asli. [Environment runtime Compose](../docker-compose.yml#L23).
+Simpan `SUPABASE_SERVICE_ROLE_KEY`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `ADMIN_SESSION_SECRET`, `MEMBER_SESSION_SECRET`, dan `INDEXNOW_KEY` di **Environment** untuk runtime saja. Jangan masukkan nilai tersebut ke **Build-time Arguments** atau commit file `.env` asli. IndexNow bersifat independen dari Google Search Console: menonaktifkan `INDEXNOW_KEY` tidak memengaruhi `/sitemap.xml`, `/robots.txt`, canonical, maupun pengindeksan Google. [Environment runtime Compose](../docker-compose.yml#L23).
 
 > **Catatan:** perilaku fail-closed saat cloud gagal sudah menjadi default dan tidak memerlukan flag tambahan.
 >

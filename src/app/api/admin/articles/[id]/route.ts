@@ -9,8 +9,10 @@ import { getAdminIdentity } from '@/lib/auth';
 import {
   deleteAdminArticle,
   getAdminArticleById,
+  isArticlesListIndexable,
   updateAdminArticle,
 } from '@/lib/articles-admin';
+import { buildArticleIndexNowUrls, notifyIndexNow } from '@/lib/indexnow';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +41,16 @@ async function handleUpdate(req: NextRequest, context: { params: Promise<{ id: s
   if ('error' in parsed) return parsed.error;
 
   try {
-    await updateAdminArticle(id, parsed.data);
+    const mutation = await updateAdminArticle(id, parsed.data);
+    if (mutation.changed) {
+      notifyIndexNow(async () =>
+        buildArticleIndexNowUrls({
+          before: mutation.before,
+          after: mutation.after,
+          listIndexable: await isArticlesListIndexable().catch(() => false),
+        }),
+      );
+    }
     return adminJson({ ok: true });
   } catch (error) {
     return adminErrorResponse(error, 'Gagal memperbarui artikel.');
@@ -53,7 +64,15 @@ async function handleDELETE(_req: NextRequest, context: { params: Promise<{ id: 
 
   const { id } = await context.params;
   try {
-    await deleteAdminArticle(id);
+    const removed = await deleteAdminArticle(id);
+    if (removed) {
+      notifyIndexNow(async () =>
+        buildArticleIndexNowUrls({
+          before: removed,
+          listIndexable: await isArticlesListIndexable().catch(() => false),
+        }),
+      );
+    }
     return adminJson({ ok: true });
   } catch (error) {
     return adminErrorResponse(error, 'Gagal menghapus artikel.');

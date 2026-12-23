@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
 import { DEFAULT_SERVICE_STARTING_PRICE } from '@/lib/data/services-seed';
+import { buildServiceIndexNowUrls, notifyIndexNow } from '@/lib/indexnow';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
 import {
   createAdminService,
@@ -56,6 +57,7 @@ async function handlePOST(req: NextRequest) {
 
   try {
     const created = await createAdminService(body);
+    notifyIndexNow(buildServiceIndexNowUrls({ after: created }));
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
     return errorResponse(error, 'Gagal menyimpan layanan baru.');
@@ -75,7 +77,10 @@ async function handlePUT(req: NextRequest) {
   }
 
   try {
-    await replaceAdminServices(body);
+    const result = await replaceAdminServices(body);
+    if (result.changed && result.affectedUrls.length > 0) {
+      notifyIndexNow(result.affectedUrls);
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error, 'Gagal menyimpan katalog layanan.');

@@ -634,6 +634,18 @@ export async function deleteLead(id: string): Promise<boolean> {
 // -------------------------------------------------------------
 // TESTIMONIALS
 // -------------------------------------------------------------
+export async function getAdminTestimonials(): Promise<Testimonial[]> {
+  const response = await fetch('/api/admin/testimonials', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Gagal mengambil data testimoni.'));
+  }
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error('Respons data testimoni tidak valid.');
+  }
+  return data as Testimonial[];
+}
+
 export async function getTestimonials(): Promise<Testimonial[]> {
   if (isSupabaseConfigured()) {
     const supabase = createClient();
@@ -647,54 +659,45 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 }
 
 export async function saveTestimonials(items: Testimonial[]): Promise<boolean> {
-  setLocal(STORAGE_KEYS.TESTIMONIALS, items);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('testimonials').upsert(items).select('id');
-      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, items.map((item) => item.id)));
-    }
-  }
-
-  return saveLocalAdminContent('testimonials', items);
+  const saved = await saveLocalAdminContent('testimonials', items);
+  if (saved) setLocal(STORAGE_KEYS.TESTIMONIALS, items);
+  return saved;
 }
 
 export async function addTestimonial(item: Omit<Testimonial, 'id'>): Promise<Testimonial> {
-  const current = await getTestimonials();
-  const newItem: Testimonial = {
-    ...item,
-    id: `test-${Date.now()}`,
-  };
-  const updated = [newItem, ...current];
-  const saved = await saveTestimonials(updated);
-  if (!saved) throw new Error('Testimoni gagal disimpan.');
-  return newItem;
+  const response = await fetch('/api/admin/testimonials', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(item),
+  });
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Testimoni gagal disimpan.'));
+  }
+  return await response.json() as Testimonial;
 }
 
 export async function updateTestimonial(id: string, updates: Partial<Testimonial>): Promise<boolean> {
-  const current = await getTestimonials();
-  const index = current.findIndex(t => t.id === id);
-  if (index === -1) return false;
-
-  current[index] = { ...current[index], ...updates };
-  return saveTestimonials(current);
+  const response = await fetch(`/api/admin/testimonials/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  });
+  if (response.status === 404) return false;
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Testimoni gagal diperbarui.'));
+  }
+  return true;
 }
 
 export async function deleteTestimonial(id: string): Promise<boolean> {
-  const current = await getTestimonials();
-  const filtered = current.filter(t => t.id !== id);
-  setLocal(STORAGE_KEYS.TESTIMONIALS, filtered);
-
-  if (isSupabaseConfigured()) {
-    const supabase = createClient();
-    if (supabase) {
-      const { data, error } = await supabase.from('testimonials').delete().eq('id', id).select('id');
-      return revalidatePublicPagesAfter(mutationAffectedExpectedRows(data, error, [id]));
-    }
+  const response = await fetch(`/api/admin/testimonials/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (response.status === 404) return false;
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Testimoni gagal dihapus.'));
   }
-
-  return saveLocalAdminContent('testimonials', filtered);
+  return true;
 }
 
 // -------------------------------------------------------------

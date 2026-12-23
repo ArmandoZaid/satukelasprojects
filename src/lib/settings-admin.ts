@@ -7,6 +7,7 @@ import {
   validateSafeUrl,
 } from './admin-url-validation';
 import { INITIAL_SETTINGS } from './data/mock-data';
+import { hasDeepEqualJson, shouldInspectBeforeForIndexNow } from './indexnow';
 import { readLocalContent, writeLocalContent } from './local-content-store';
 import { withLocalResourceLock } from './local-resource-lock';
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
@@ -237,11 +238,34 @@ export async function getAdminSettings(): Promise<SiteSettings> {
   };
 }
 
-export async function saveAdminSettings(input: unknown): Promise<SiteSettings> {
+async function readCloudSettingsBeforeBestEffort(
+  client: NonNullable<ReturnType<typeof createAdminServiceClient>>,
+): Promise<SiteSettings | null> {
+  if (!shouldInspectBeforeForIndexNow()) return null;
+  try {
+    const { data, error } = await client
+      .from('settings')
+      .select('*')
+      .eq('id', 'default')
+      .maybeSingle();
+    if (error || !isRecord(data)) return null;
+    return {
+      ...INITIAL_SETTINGS,
+      ...stripNullishSettings(data),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveAdminSettingsWithMeta(
+  input: unknown,
+): Promise<{ settings: SiteSettings; changed: boolean }> {
   const updates = normalizeSettingsUpdates(input);
 
   if (isServerSupabaseConfigured()) {
     const client = requireCloudClient();
+    const beforeCloud = await readCloudSettingsBeforeBestEffort(client);
     const updatedAt = new Date().toISOString();
     const patchPayload = {
       ...updates,
@@ -281,17 +305,31 @@ export async function saveAdminSettings(input: unknown): Promise<SiteSettings> {
       }
     }
 
-    return { ...INITIAL_SETTINGS, ...stripNullishSettings(savedRow) };
+    const nextSettings: SiteSettings = { ...INITIAL_SETTINGS, ...stripNullishSettings(savedRow) };
+    return {
+      settings: nextSettings,
+      changed: beforeCloud ? !hasDeepEqualJson(beforeCloud, nextSettings) : true,
+    };
   }
 
   return withLocalResourceLock('settings', async () => {
     const existingLocal = await readLocalContent<Partial<SiteSettings> | null>('settings', INITIAL_SETTINGS);
-    const mergedLocal: SiteSettings = {
+    const beforeLocal: SiteSettings = {
       ...INITIAL_SETTINGS,
       ...stripNullishSettings(existingLocal),
+    };
+    const mergedLocal: SiteSettings = {
+      ...beforeLocal,
       ...updates,
     };
     await writeLocalContent('settings', mergedLocal);
-    return mergedLocal;
+    return {
+      settings: mergedLocal,
+      changed: !hasDeepEqualJson(beforeLocal, mergedLocal),
+    };
   });
+}
+
+export async function saveAdminSettings(input: unknown): Promise<SiteSettings> {
+  return (await saveAdminSettingsWithMeta(input)).settings;
 }

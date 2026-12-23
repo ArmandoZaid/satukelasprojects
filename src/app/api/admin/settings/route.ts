@@ -5,9 +5,21 @@ import {
   adminUnauthorized,
   parseAdminJsonBody,
 } from '@/lib/admin-http';
+import { isArticlesListIndexable } from '@/lib/articles-admin';
 import { getAdminIdentity } from '@/lib/auth';
+import { buildPublicPagesIndexNowUrls, notifyIndexNow } from '@/lib/indexnow';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
-import { getAdminSettings, saveAdminSettings } from '@/lib/settings-admin';
+import { getAdminSettings, saveAdminSettingsWithMeta } from '@/lib/settings-admin';
+
+const SETTINGS_PUBLIC_PATHS = [
+  '/',
+  '/services',
+  '/portfolio',
+  '/articles',
+  '/about',
+  '/contact',
+  '/ar-demo',
+] as const;
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +45,16 @@ async function handleWrite(req: NextRequest) {
   if ('error' in parsed) return parsed.error;
 
   try {
-    const settings = await saveAdminSettings(parsed.data);
+    const { settings, changed } = await saveAdminSettingsWithMeta(parsed.data);
+    if (changed) {
+      // `/articles` di-noindex selama belum ada artikel terbit; jangan dikirim.
+      notifyIndexNow(async () => {
+        const articlesIndexable = await isArticlesListIndexable().catch(() => false);
+        return buildPublicPagesIndexNowUrls(
+          SETTINGS_PUBLIC_PATHS.filter((path) => path !== '/articles' || articlesIndexable),
+        );
+      });
+    }
     return adminJson({ ok: true, settings });
   } catch (error) {
     return adminErrorResponse(error, 'Gagal menyimpan pengaturan website.');

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { setAdminPortfolioVisibility } from '@/lib/portfolio-admin';
+import { buildPortfolioIndexNowUrls, notifyIndexNow } from '@/lib/indexnow';
+import { setAdminPortfolioVisibilityWithMeta } from '@/lib/portfolio-admin';
 import { revalidateAfterMutation, withPrivateNoStore } from '@/lib/public-revalidation';
 import { portfolioErrorResponse, readJson, requireAdmin } from '../../admin-portfolio-route';
 
@@ -16,7 +17,10 @@ export const PUT = withPrivateNoStore(revalidateAfterMutation(async (
   const parsed = await readJson(request);
   if ('error' in parsed) return parsed.error;
   try {
-    const item = await setAdminPortfolioVisibility(id, parsed.body);
+    const { item, before, after, changed } = await setAdminPortfolioVisibilityWithMeta(id, parsed.body);
+    if (changed) {
+      notifyIndexNow(buildPortfolioIndexNowUrls({ before, after }));
+    }
     return NextResponse.json({ ok: true, item });
   } catch (error) {
     return portfolioErrorResponse(error, 'Status portofolio gagal disimpan.');

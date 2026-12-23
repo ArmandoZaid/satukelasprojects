@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
-import { getTestimonials, updateTestimonial, deleteTestimonial } from '@/lib/data-service';
+import { notifyIndexNow } from '@/lib/indexnow';
 import type { Testimonial } from '@/types';
-import { revalidateOnSuccess } from '@/lib/public-revalidation';
+import { revalidateOnSuccess, withPrivateNoStore } from '@/lib/public-revalidation';
+import {
+  deleteAdminTestimonial,
+  getAdminTestimonialById,
+  updateAdminTestimonial,
+} from '@/lib/testimonials-admin';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function handleGET(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
@@ -22,15 +27,14 @@ export async function GET(
   const { id } = await context.params;
 
   try {
-    const list = await getTestimonials();
-    const item = list.find((t) => t.id === id);
+    const item = await getAdminTestimonialById(id);
     if (!item) {
       return NextResponse.json({ error: 'Testimoni tidak ditemukan.' }, { status: 404 });
     }
     return NextResponse.json(item);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Gagal mengambil data testimoni.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('Gagal mengambil data testimoni.', err);
+    return NextResponse.json({ error: 'Gagal mengambil data testimoni.' }, { status: 500 });
   }
 }
 
@@ -115,15 +119,22 @@ async function handlePUT(
     }
   }
 
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ error: 'Tidak ada perubahan testimoni yang valid.' }, { status: 400 });
+  }
+
   try {
-    const updated = await updateTestimonial(id, updates);
+    const { updated, changed } = await updateAdminTestimonial(id, updates);
     if (!updated) {
       return NextResponse.json({ error: 'Testimoni tidak ditemukan.' }, { status: 404 });
     }
+    if (changed) {
+      notifyIndexNow(['/']);
+    }
     return NextResponse.json({ success: true, message: 'Testimoni berhasil diperbarui.' });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Gagal memperbarui testimoni.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('Gagal memperbarui testimoni.', err);
+    return NextResponse.json({ error: 'Gagal memperbarui testimoni.' }, { status: 500 });
   }
 }
 
@@ -143,16 +154,18 @@ async function handleDELETE(
   const { id } = await context.params;
 
   try {
-    const deleted = await deleteTestimonial(id);
+    const deleted = await deleteAdminTestimonial(id);
     if (!deleted) {
       return NextResponse.json({ error: 'Testimoni tidak ditemukan.' }, { status: 404 });
     }
+    notifyIndexNow(['/']);
     return NextResponse.json({ success: true, message: 'Testimoni berhasil dihapus.' });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Gagal menghapus testimoni.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('Gagal menghapus testimoni.', err);
+    return NextResponse.json({ error: 'Gagal menghapus testimoni.' }, { status: 500 });
   }
 }
 
-export const PUT = revalidateOnSuccess(handlePUT);
-export const DELETE = revalidateOnSuccess(handleDELETE);
+export const GET = withPrivateNoStore(handleGET);
+export const PUT = withPrivateNoStore(revalidateOnSuccess(handlePUT));
+export const DELETE = withPrivateNoStore(revalidateOnSuccess(handleDELETE));

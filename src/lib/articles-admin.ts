@@ -8,6 +8,12 @@ import {
   validateSafeUrl,
 } from './admin-url-validation';
 import { INITIAL_ARTICLES } from './data/mock-data';
+import { hasPublishedArticles } from './sitemap-entries';
+import {
+  hasDeepEqualJson,
+  shouldInspectBeforeForIndexNow,
+  type ArticleIndexSnapshot,
+} from './indexnow';
 import { readLocalContent, writeLocalContent } from './local-content-store';
 import { withLocalResourceLock } from './local-resource-lock';
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
@@ -331,6 +337,14 @@ export async function listAdminArticles(): Promise<Article[]> {
   return readLocalArticles();
 }
 
+/**
+ * Sama dengan aturan noindex halaman `/articles` (lihat `hasPublishedArticles`):
+ * daftar hanya indexable bila minimal satu artikel sudah terbit.
+ */
+export async function isArticlesListIndexable(): Promise<boolean> {
+  return hasPublishedArticles(await listAdminArticles());
+}
+
 export async function getAdminArticleById(id: string): Promise<Article> {
   if (!id.trim()) throw new ArticleAdminError('ID artikel tidak valid.');
 
@@ -384,7 +398,61 @@ export async function createAdminArticle(input: unknown): Promise<Article> {
   });
 }
 
-export async function updateAdminArticle(id: string, input: unknown): Promise<void> {
+export type ArticleMutationMeta = {
+  before?: Partial<ArticleIndexSnapshot> | null;
+  after?: Partial<ArticleIndexSnapshot> | null;
+  changed: boolean;
+};
+
+const ARTICLE_INDEX_SELECT = 'id, slug, status, seo_no_index, seo_canonical_url';
+
+function toArticleIndexSnapshot(row: unknown): Partial<ArticleIndexSnapshot> | null {
+  if (!isRecord(row)) return null;
+  const snapshot: Partial<ArticleIndexSnapshot> = {};
+  if (typeof row.slug === 'string' && row.slug.trim()) snapshot.slug = row.slug.trim();
+  if (row.status === 'draft' || row.status === 'published') snapshot.status = row.status;
+  if (typeof row.seo_no_index === 'boolean') snapshot.seo_no_index = row.seo_no_index;
+  if (typeof row.seo_canonical_url === 'string') snapshot.seo_canonical_url = row.seo_canonical_url;
+  return Object.keys(snapshot).length > 0 ? snapshot : null;
+}
+
+function normalizeComparableArticleField(value: unknown): unknown {
+  return value === undefined ? null : value;
+}
+
+function isArticlePatchNoOp(
+  beforeRow: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): boolean {
+  return Object.entries(patch).every(([key, value]) => {
+    if (key === 'updated_at') return true;
+    if (!(key in beforeRow)) return false;
+    return hasDeepEqualJson(
+      normalizeComparableArticleField(beforeRow[key]),
+      normalizeComparableArticleField(value),
+    );
+  });
+}
+
+async function readCloudArticleBeforeBestEffort(
+  client: ReturnType<typeof requireCloudClient>,
+  id: string,
+): Promise<Record<string, unknown> | null> {
+  if (!shouldInspectBeforeForIndexNow()) return null;
+  try {
+    const { data, error } = await client
+      .from('articles')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    if (error || !isRecord(data)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function updateAdminArticle(id: string, input: unknown): Promise<ArticleMutationMeta> {
   if (!id.trim()) throw new ArticleAdminError('ID artikel tidak valid.');
   const { updates, publishedAtIntent } = normalizeArticleUpdates(input);
 
@@ -393,7 +461,7 @@ export async function updateAdminArticle(id: string, input: unknown): Promise<vo
     const runUpdate = async (
       patch: ArticleDbUpdates,
       guard?: PublishedAtState,
-    ): Promise<boolean> => {
+    ): Promise<{ matched: boolean; row: unknown }> => {
       let query = client.from('articles').update(patch).eq('id', id);
       if (guard) {
         query = query.eq('status', guard.status);
@@ -401,17 +469,26 @@ export async function updateAdminArticle(id: string, input: unknown): Promise<vo
           ? query.is('published_at', null)
           : query.eq('published_at', guard.published_at);
       }
-      const { data, error } = await query.select('id');
+      const { data, error } = await query.select(ARTICLE_INDEX_SELECT);
       if (isUniqueSlugViolation(error)) {
         throw new ArticleAdminError('Slug artikel sudah digunakan.', 409);
       }
       if (error) throw new Error('Gagal memperbarui artikel.');
-      return mutationAffectedExpectedRows(data, null, [id]);
+      const matched = mutationAffectedExpectedRows(data, null, [id]);
+      return { matched, row: Array.isArray(data) ? data[0] : null };
     };
 
     if (!publishedAtIntent) {
-      if (!(await runUpdate(updates))) throw new ArticleAdminError('Artikel tidak ditemukan.', 404);
-      return;
+      const beforeRow = await readCloudArticleBeforeBestEffort(client, id);
+      const result = await runUpdate(updates);
+      if (!result.matched) throw new ArticleAdminError('Artikel tidak ditemukan.', 404);
+      const changed = beforeRow ? !isArticlePatchNoOp(beforeRow, updates) : true;
+      const mergedAfter = beforeRow ? { ...beforeRow, ...updates } : null;
+      return {
+        before: toArticleIndexSnapshot(beforeRow),
+        after: toArticleIndexSnapshot(result.row) ?? toArticleIndexSnapshot(mergedAfter),
+        changed,
+      };
     }
 
     // Compare-and-set terhadap (status, published_at) yang dibaca agar transisi
@@ -419,7 +496,7 @@ export async function updateAdminArticle(id: string, input: unknown): Promise<vo
     for (let attempt = 0; attempt < MAX_PUBLISH_CAS_ATTEMPTS; attempt += 1) {
       const { data: row, error: readError } = await client
         .from('articles')
-        .select('id, status, published_at')
+        .select('*')
         .eq('id', id)
         .maybeSingle();
       if (readError) throw new Error('Gagal memperbarui artikel.');
@@ -431,12 +508,20 @@ export async function updateAdminArticle(id: string, input: unknown): Promise<vo
       };
       const guard: PublishedAtState = { status: row.status, published_at: current.published_at };
       const patch = { ...updates, ...resolvePublishedAtPatch(publishedAtIntent, current) };
-      if (await runUpdate(patch, guard)) return;
+      const result = await runUpdate(patch, guard);
+      if (result.matched) {
+        const isNoOp = isRecord(row) ? isArticlePatchNoOp(row, patch) : false;
+        return {
+          before: toArticleIndexSnapshot(row),
+          after: toArticleIndexSnapshot(result.row) ?? toArticleIndexSnapshot({ ...row, ...patch }),
+          changed: !isNoOp,
+        };
+      }
     }
     throw new ArticleAdminError('Artikel sedang diubah bersamaan. Muat ulang lalu coba lagi.', 409);
   }
 
-  await withLocalResourceLock('articles', async () => {
+  return withLocalResourceLock('articles', async () => {
     const current = await readLocalArticles();
     const index = current.findIndex((article) => article.id === id);
     if (index === -1) throw new ArticleAdminError('Artikel tidak ditemukan.', 404);
@@ -462,28 +547,41 @@ export async function updateAdminArticle(id: string, input: unknown): Promise<vo
 
     const nextList = current.map((article, idx) => (idx === index ? nextArticle : article));
     await writeLocalContent('articles', nextList);
+
+    const { updated_at: _prevUpdated, ...prevComparable } = existing;
+    const { updated_at: _nextUpdated, ...nextComparable } = nextArticle;
+    void _prevUpdated;
+    void _nextUpdated;
+
+    return {
+      before: toArticleIndexSnapshot(existing),
+      after: toArticleIndexSnapshot(nextArticle),
+      changed: !hasDeepEqualJson(prevComparable, nextComparable),
+    };
   });
 }
 
-export async function deleteAdminArticle(id: string): Promise<void> {
+export async function deleteAdminArticle(id: string): Promise<Partial<ArticleIndexSnapshot> | null> {
   if (!id.trim()) throw new ArticleAdminError('ID artikel tidak valid.');
 
   if (isServerSupabaseConfigured()) {
     const client = requireCloudClient();
-    const { data, error } = await client.from('articles').delete().eq('id', id).select('id');
+    const { data, error } = await client.from('articles').delete().eq('id', id).select(ARTICLE_INDEX_SELECT);
     if (error) throw new Error('Gagal menghapus artikel.');
     if (!mutationAffectedExpectedRows(data, null, [id])) {
       throw new ArticleAdminError('Artikel tidak ditemukan.', 404);
     }
-    return;
+    return toArticleIndexSnapshot(Array.isArray(data) ? data[0] : null);
   }
 
-  await withLocalResourceLock('articles', async () => {
+  return withLocalResourceLock('articles', async () => {
     const current = await readLocalArticles();
+    const removed = current.find((article) => article.id === id);
     const filtered = current.filter((article) => article.id !== id);
     if (filtered.length === current.length) {
       throw new ArticleAdminError('Artikel tidak ditemukan.', 404);
     }
     await writeLocalContent('articles', filtered);
+    return toArticleIndexSnapshot(removed);
   });
 }

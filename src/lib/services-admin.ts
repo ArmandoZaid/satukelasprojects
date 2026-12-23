@@ -2,8 +2,15 @@ import 'server-only';
 
 import type { ServiceItem } from '@/types';
 import { SEED_SERVICES } from './data/services-seed';
+import {
+  buildServiceIndexNowUrls,
+  hasDeepEqualJson,
+  shouldInspectBeforeForIndexNow,
+  type ServiceIndexSnapshot,
+} from './indexnow';
 import { readLocalContent, writeLocalContent } from './local-content-store';
 import { isAllowedRemoteImageUrl } from './next-image-config';
+import { toPublicService } from './public-services';
 import { createAdminServiceClient, isServerSupabaseConfigured } from './supabase/server';
 import { mutationAffectedExpectedRows } from './supabase-mutation-result';
 
@@ -298,60 +305,229 @@ export async function createAdminService(input: unknown): Promise<ServiceItem> {
   return service;
 }
 
-export async function replaceAdminServices(input: unknown): Promise<void> {
+const SERVICE_INDEX_SELECT = 'id, slug, seo_no_index, seo_canonical_url';
+
+function toServiceIndexSnapshot(row: unknown): Partial<ServiceIndexSnapshot> | null {
+  if (!isRecord(row)) return null;
+  const snapshot: Partial<ServiceIndexSnapshot> = {};
+  if (typeof row.slug === 'string' && row.slug.trim()) snapshot.slug = row.slug.trim();
+  if (typeof row.seo_no_index === 'boolean') snapshot.seo_no_index = row.seo_no_index;
+  if (typeof row.seo_canonical_url === 'string') snapshot.seo_canonical_url = row.seo_canonical_url;
+  return Object.keys(snapshot).length > 0 ? snapshot : null;
+}
+
+function publicServiceComparable(service: Record<string, unknown>) {
+  const {
+    created_at: _createdAt,
+    updated_at: _updatedAt,
+    ...publicFields
+  } = toPublicService(service) as Record<string, unknown>;
+  void _createdAt;
+  void _updatedAt;
+  const normalized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(publicFields)) {
+    if (value !== null && value !== undefined) {
+      normalized[key] = value;
+    }
+  }
+  normalized.featured = Boolean(publicFields.featured);
+  return normalized;
+}
+
+async function readCloudServiceListBeforeBestEffort(
+  client: ReturnType<typeof requireCloudClient>,
+): Promise<ServiceItem[] | null> {
+  if (!shouldInspectBeforeForIndexNow()) return null;
+  try {
+    const { data, error } = await client.from('services').select('*');
+    if (error || !Array.isArray(data)) return null;
+    return data as ServiceItem[];
+  } catch {
+    return null;
+  }
+}
+
+async function readCloudServiceBeforeBestEffort(
+  client: ReturnType<typeof requireCloudClient>,
+  id: string,
+): Promise<ServiceItem | null> {
+  if (!shouldInspectBeforeForIndexNow()) return null;
+  try {
+    const { data, error } = await client.from('services').select('*').eq('id', id).maybeSingle();
+    if (error || !isRecord(data)) return null;
+    return data as unknown as ServiceItem;
+  } catch {
+    return null;
+  }
+}
+
+export async function replaceAdminServices(
+  input: unknown,
+): Promise<{ changed: boolean; affectedUrls: string[] }> {
   if (!Array.isArray(input)) throw new ServiceAdminError('Daftar layanan harus berupa array.');
   const services = input.map((item) => normalizeServicePayload(item, { requireId: true }));
 
   if (isServerSupabaseConfigured()) {
     const client = requireCloudClient();
+    const previous = await readCloudServiceListBeforeBestEffort(client);
     const { data, error } = await client.from('services').upsert(services).select('id');
     if (!mutationAffectedExpectedRows(data, error, services.map((service) => service.id))) {
       throw new Error('Gagal menyimpan katalog layanan.');
     }
-    return;
+    if (previous) {
+      const prevById = new Map(previous.map((item) => [item.id, item]));
+      const affectedUrls = new Set<string>();
+      for (const next of services) {
+        const prev = prevById.get(next.id);
+        if (
+          !prev ||
+          !hasDeepEqualJson(
+            publicServiceComparable(prev as unknown as Record<string, unknown>),
+            publicServiceComparable(next as unknown as Record<string, unknown>),
+          )
+        ) {
+          for (const url of buildServiceIndexNowUrls({ before: prev, after: next })) {
+            affectedUrls.add(url);
+          }
+        }
+      }
+      return {
+        changed: affectedUrls.size > 0,
+        affectedUrls: Array.from(affectedUrls),
+      };
+    }
+    const urls = Array.from(
+      new Set(services.flatMap((service) => buildServiceIndexNowUrls({ after: service }))),
+    );
+    return { changed: true, affectedUrls: urls };
   }
 
+  const previous = await readLocalServices();
   await writeLocalContent('services', services);
+
+  const prevById = new Map(previous.map((item) => [item.id, item]));
+  const nextById = new Map(services.map((item) => [item.id, item]));
+  const affectedUrls = new Set<string>();
+
+  for (const next of services) {
+    const prev = prevById.get(next.id);
+    if (
+      !prev ||
+      !hasDeepEqualJson(
+        publicServiceComparable(prev as unknown as Record<string, unknown>),
+        publicServiceComparable(next as unknown as Record<string, unknown>),
+      )
+    ) {
+      for (const url of buildServiceIndexNowUrls({ before: prev, after: next })) {
+        affectedUrls.add(url);
+      }
+    }
+  }
+  for (const prev of previous) {
+    if (!nextById.has(prev.id)) {
+      for (const url of buildServiceIndexNowUrls({ before: prev })) {
+        affectedUrls.add(url);
+      }
+    }
+  }
+
+  return {
+    changed: affectedUrls.size > 0,
+    affectedUrls: Array.from(affectedUrls),
+  };
 }
 
-export async function updateAdminService(id: string, input: unknown): Promise<void> {
+export async function updateAdminService(
+  id: string,
+  input: unknown,
+): Promise<{
+  before?: Partial<ServiceIndexSnapshot> | null;
+  after?: Partial<ServiceIndexSnapshot> | null;
+  changed: boolean;
+  publicChanged: boolean;
+}> {
   if (!id.trim()) throw new ServiceAdminError('ID layanan tidak valid.');
   const updates = normalizeServiceUpdates(input);
+  const hasPublicFieldUpdate = Object.keys(updates).some((key) => key !== 'starting_price');
 
   if (isServerSupabaseConfigured()) {
     const client = requireCloudClient();
-    const { data, error } = await client.from('services').update(updates).eq('id', id).select('id');
+    const beforeRow = hasPublicFieldUpdate
+      ? await readCloudServiceBeforeBestEffort(client, id)
+      : null;
+    const { data, error } = await client
+      .from('services')
+      .update(updates)
+      .eq('id', id)
+      .select(SERVICE_INDEX_SELECT);
     if (error) throw new Error('Gagal memperbarui layanan.');
     if (!mutationAffectedExpectedRows(data, null, [id])) {
       throw new ServiceAdminError('Layanan tidak ditemukan.', 404);
     }
-    return;
+    const afterRow = Array.isArray(data) ? data[0] : null;
+    if (beforeRow) {
+      const mergedAfter = { ...beforeRow, ...updates };
+      const changed = !hasDeepEqualJson(beforeRow, mergedAfter);
+      const publicChanged = !hasDeepEqualJson(
+        publicServiceComparable(beforeRow as unknown as Record<string, unknown>),
+        publicServiceComparable(mergedAfter as unknown as Record<string, unknown>),
+      );
+      return {
+        before: toServiceIndexSnapshot(beforeRow),
+        after: toServiceIndexSnapshot(afterRow) ?? toServiceIndexSnapshot(mergedAfter),
+        changed,
+        publicChanged,
+      };
+    }
+    return {
+      after: toServiceIndexSnapshot(afterRow) ?? {},
+      changed: true,
+      publicChanged: hasPublicFieldUpdate,
+    };
   }
 
   const current = await readLocalServices();
   const index = current.findIndex((service) => service.id === id);
   if (index === -1) throw new ServiceAdminError('Layanan tidak ditemukan.', 404);
-  current[index] = { ...current[index], ...updates };
+  const before = current[index];
+  const after = { ...before, ...updates };
+  current[index] = after;
   await writeLocalContent('services', current);
+
+  return {
+    before: toServiceIndexSnapshot(before),
+    after: toServiceIndexSnapshot(after),
+    changed: !hasDeepEqualJson(before, after),
+    publicChanged: !hasDeepEqualJson(
+      publicServiceComparable(before as unknown as Record<string, unknown>),
+      publicServiceComparable(after as unknown as Record<string, unknown>),
+    ),
+  };
 }
 
-export async function deleteAdminService(id: string): Promise<void> {
+export async function deleteAdminService(id: string): Promise<Partial<ServiceIndexSnapshot> | null> {
   if (!id.trim()) throw new ServiceAdminError('ID layanan tidak valid.');
 
   if (isServerSupabaseConfigured()) {
     const client = requireCloudClient();
-    const { data, error } = await client.from('services').delete().eq('id', id).select('id');
+    const { data, error } = await client
+      .from('services')
+      .delete()
+      .eq('id', id)
+      .select(SERVICE_INDEX_SELECT);
     if (error) throw new Error('Gagal menghapus layanan.');
     if (!mutationAffectedExpectedRows(data, null, [id])) {
       throw new ServiceAdminError('Layanan tidak ditemukan.', 404);
     }
-    return;
+    return toServiceIndexSnapshot(Array.isArray(data) ? data[0] : null) ?? {};
   }
 
   const current = await readLocalServices();
+  const removed = current.find((service) => service.id === id);
   const filtered = current.filter((service) => service.id !== id);
   if (filtered.length === current.length) {
     throw new ServiceAdminError('Layanan tidak ditemukan.', 404);
   }
   await writeLocalContent('services', filtered);
+  return toServiceIndexSnapshot(removed) ?? {};
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
+import { buildServiceIndexNowUrls, notifyIndexNow } from '@/lib/indexnow';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
 import {
   deleteAdminService,
@@ -33,7 +34,10 @@ async function handlePATCH(req: NextRequest, context: { params: Promise<{ id: st
   }
 
   try {
-    await updateAdminService(id, body);
+    const result = await updateAdminService(id, body);
+    if (result.changed && result.publicChanged) {
+      notifyIndexNow(buildServiceIndexNowUrls({ before: result.before, after: result.after }));
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error, 'Gagal memperbarui layanan.');
@@ -47,7 +51,10 @@ async function handleDELETE(_req: NextRequest, context: { params: Promise<{ id: 
 
   const { id } = await context.params;
   try {
-    await deleteAdminService(id);
+    const removed = await deleteAdminService(id);
+    if (removed) {
+      notifyIndexNow(buildServiceIndexNowUrls({ before: removed }));
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error, 'Gagal menghapus layanan.');

@@ -12,9 +12,18 @@ import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supa
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
 import { parsePartners, validPartnerInput } from '@/lib/partners';
 import { aboutImageMergeError, validateAboutImageInput } from '@/lib/about-studio-image';
+import {
+  buildPortfolioIndexNowUrls,
+  buildPublicPagesIndexNowUrls,
+  hasDeepEqualJson,
+  notifyIndexNow,
+  shouldInspectBeforeForIndexNow,
+  type PortfolioIndexSnapshot,
+} from '@/lib/indexnow';
 import { revalidateAfterMutation, withPrivateNoStore } from '@/lib/public-revalidation';
 import { PortfolioAdminError, withLocalPortfolio } from '@/lib/portfolio-admin';
-import type { PortfolioItem } from '@/types';
+import { withMaterializedVisibility } from '@/lib/portfolio-visibility';
+import type { PortfolioItem, SeoFields } from '@/types';
 
 const fallbacks = {
   portfolio: INITIAL_PORTFOLIO,
@@ -25,6 +34,22 @@ const fallbacks = {
 } as const;
 
 type ResourceName = keyof typeof fallbacks;
+
+/**
+ * URL IndexNow untuk simpan homepage: `/` (bila indexable) plus `/about` bila
+ * foto atau alt bagian studio di halaman Tentang berubah.
+ */
+function homepageIndexNowUrls(before: object, after: object): string[] {
+  const prev = before as Record<string, unknown>;
+  const next = after as Record<string, unknown>;
+  const aboutChanged =
+    !hasDeepEqualJson(prev.about_image_url, next.about_image_url) ||
+    !hasDeepEqualJson(prev.about_image_alt, next.about_image_alt);
+  return buildPublicPagesIndexNowUrls(aboutChanged ? ['/', '/about'] : ['/'], {
+    beforeHomepageSeo: before as SeoFields,
+    homepageSeo: after as SeoFields,
+  });
+}
 
 function isResourceName(value: string): value is ResourceName {
   return value in fallbacks;
@@ -179,11 +204,83 @@ async function handlePUT(
         // status sembunyi di DB; baris baru mendapat default kolom (false). Visibilitas
         // hanya diubah lewat `PUT /api/admin/portfolio/[id]/visibility`.
         const rows = (data as Record<string, unknown>[]).map(withoutHiddenFlag);
-        const result = await supabase.from('portfolio').upsert(rows).select('id');
         const ids = (data as { id: string }[]).map(({ id }) => id);
+        let previousById: Map<string, Record<string, unknown>> | null = null;
+        if (shouldInspectBeforeForIndexNow()) {
+          try {
+            const { data: beforeRows, error: beforeError } = await supabase
+              .from('portfolio')
+              .select('*')
+              .in('id', ids);
+            if (!beforeError && Array.isArray(beforeRows)) {
+              previousById = new Map(
+                beforeRows
+                  .filter((row): row is Record<string, unknown> => isRecord(row) && typeof row.id === 'string')
+                  .map((row) => [row.id as string, row]),
+              );
+            }
+          } catch {
+            previousById = null;
+          }
+        }
+        const result = await supabase
+          .from('portfolio')
+          .upsert(rows)
+          .select('*');
         if (!mutationAffectedExpectedRows(result.data, result.error, ids)) {
           return NextResponse.json({ error: 'Konten gagal disimpan.' }, { status: 502 });
         }
+        const returnedRows = Array.isArray(result.data) ? (result.data as Record<string, unknown>[]) : [];
+        const inputById = new Map((data as Record<string, unknown>[]).map((row) => [row.id, row]));
+        const urls = Array.from(
+          new Set(
+            returnedRows.flatMap((returned) => {
+              const id = typeof returned.id === 'string' ? returned.id : '';
+              const previous = previousById && id ? previousById.get(id) : undefined;
+              const fallback = inputById.get(returned.id);
+              // Jalur kompatibilitas ini tidak pernah menulis `is_hidden` dan tidak atomik
+              // terhadap aksi visibilitas, jadi status hanya terbukti dari baris RETURNING.
+              // Slug lama (dari SELECT sebelum mutasi) TIDAK pernah dikirim: memasangkannya
+              // dengan flag RETURNING bisa menarik slug yang tidak pernah publik. Penarikan
+              // slug lama ditangani jalur per-ID (PATCH/visibility/DELETE) yang atomik.
+              const provenHidden = typeof returned.is_hidden === 'boolean' ? returned.is_hidden : undefined;
+              const afterComparable =
+                typeof returned.slug === 'string'
+                  ? returned
+                  : previous && fallback
+                    ? { ...previous, ...withoutHiddenFlag(fallback) }
+                    : null;
+              if (
+                previous &&
+                afterComparable &&
+                hasDeepEqualJson(withoutHiddenFlag(previous), withoutHiddenFlag(afterComparable))
+              ) {
+                return [];
+              }
+              if (provenHidden === undefined) return [];
+              const afterSnapshot: Partial<PortfolioIndexSnapshot> = {
+                slug: typeof returned.slug === 'string'
+                  ? returned.slug
+                  : typeof fallback?.slug === 'string'
+                    ? fallback.slug
+                    : undefined,
+                is_hidden: provenHidden,
+                seo_no_index: typeof returned.seo_no_index === 'boolean'
+                  ? returned.seo_no_index
+                  : typeof fallback?.seo_no_index === 'boolean'
+                    ? fallback.seo_no_index
+                    : undefined,
+                seo_canonical_url: typeof returned.seo_canonical_url === 'string'
+                  ? returned.seo_canonical_url
+                  : typeof fallback?.seo_canonical_url === 'string'
+                    ? fallback.seo_canonical_url
+                    : undefined,
+              };
+              return buildPortfolioIndexNowUrls({ before: null, after: afterSnapshot });
+            }),
+          ),
+        );
+        notifyIndexNow(urls);
         return NextResponse.json({ ok: true });
       }
       const { data: existing, error } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
@@ -200,6 +297,13 @@ async function handlePUT(
       if (!mutationAffectedExpectedRows(result.data, result.error, ['default'])) {
         return NextResponse.json({ error: 'Konten gagal disimpan.' }, { status: 502 });
       }
+      if (!hasDeepEqualJson(content, updated)) {
+        if (authorization.resource === 'homepage') {
+          notifyIndexNow(homepageIndexNowUrls(content, updated));
+        } else {
+          notifyIndexNow(buildPublicPagesIndexNowUrls(['/portfolio']));
+        }
+      }
       return NextResponse.json({ ok: true });
     } catch {
       return NextResponse.json({ error: 'Konten gagal disimpan.' }, { status: 502 });
@@ -211,19 +315,66 @@ async function handlePUT(
     const merged = { ...existing, ...(data as Record<string, unknown>) };
     const mergeError = aboutImageMergeError(merged);
     if (mergeError) return NextResponse.json({ error: mergeError }, { status: 400 });
-    data = merged;
+    await writeLocalContent(authorization.resource, merged);
+    if (!hasDeepEqualJson(existing, merged)) {
+      notifyIndexNow(homepageIndexNowUrls(existing, merged));
+    }
+    return NextResponse.json({ ok: true });
   }
   if (authorization.resource === 'portfolio') {
     // Baca-gabung-tulis di dalam antrean mutasi lokal yang sama dengan route per-ID,
     // agar snapshot lama tidak menimpa hide/edit/hapus per-ID yang berjalan bersamaan.
     const incoming = data as Record<string, unknown>[];
-    await withLocalPortfolio((rows) => ({
-      rows: mergeLegacyPortfolioSnapshot(rows, incoming) as PortfolioItem[],
-      result: undefined,
-    }));
+    const changedUrls = await withLocalPortfolio((rows) => {
+      const merged = mergeLegacyPortfolioSnapshot(rows, incoming) as PortfolioItem[];
+      const prevById = new Map(rows.map((row) => [row.id, row]));
+      const urls = new Set<string>();
+      for (const next of merged) {
+        const prev = prevById.get(next.id);
+        if (!prev || !hasDeepEqualJson(prev, next)) {
+          for (const url of buildPortfolioIndexNowUrls({
+            before: prev ? withMaterializedVisibility(prev) : null,
+            after: withMaterializedVisibility(next),
+          })) {
+            urls.add(url);
+          }
+        }
+      }
+      return {
+        rows: merged,
+        result: Array.from(urls),
+      };
+    });
+    notifyIndexNow(changedUrls);
     return NextResponse.json({ ok: true });
   }
+  let previousLocal: unknown;
+  let hasPreviousLocal = false;
+  if (
+    shouldInspectBeforeForIndexNow() &&
+    (authorization.resource === 'portfolio_categories' || authorization.resource === 'testimonials')
+  ) {
+    try {
+      previousLocal = await readLocalContent(
+        authorization.resource,
+        fallbacks[authorization.resource],
+      );
+      hasPreviousLocal = true;
+    } catch {
+      hasPreviousLocal = false;
+    }
+  }
   await writeLocalContent(authorization.resource, data);
+  const localChanged = !hasPreviousLocal || !hasDeepEqualJson(previousLocal, data);
+  if (localChanged) {
+    if (authorization.resource === 'portfolio_categories') {
+      notifyIndexNow(buildPublicPagesIndexNowUrls(['/portfolio']));
+    } else if (authorization.resource === 'testimonials') {
+      notifyIndexNow(buildPublicPagesIndexNowUrls(['/']));
+    }
+    // `logos` sengaja tidak memicu IndexNow: halaman publik merender logo dari
+    // `settings.logo_url` (`/api/admin/settings`), bukan dari arsip lokal `logos`.
+  }
   return NextResponse.json({ ok: true });
 }
 
@@ -248,11 +399,13 @@ async function handleDELETE(
   }
   const { id } = payload;
   if (!authorization.cloud) {
+    let removed: PortfolioItem | undefined;
     try {
       // Antrean mutasi lokal bersama dengan route per-ID (lihat `withLocalPortfolio`).
-      await withLocalPortfolio((rows) => {
-        if (!rows.some((item) => item.id === id)) throw new PortfolioAdminError('Portofolio tidak ditemukan.', 404);
-        return { rows: rows.filter((item) => item.id !== id), result: undefined };
+      removed = await withLocalPortfolio((rows) => {
+        const target = rows.find((item) => item.id === id);
+        if (!target) throw new PortfolioAdminError('Portofolio tidak ditemukan.', 404);
+        return { rows: rows.filter((item) => item.id !== id), result: target };
       });
     } catch (error) {
       if (error instanceof PortfolioAdminError) {
@@ -260,15 +413,32 @@ async function handleDELETE(
       }
       return NextResponse.json({ error: 'Portofolio gagal dihapus.' }, { status: 502 });
     }
+    notifyIndexNow(buildPortfolioIndexNowUrls({ before: withMaterializedVisibility(removed) }));
     return NextResponse.json({ ok: true });
   }
   try {
     const supabase = createAdminServiceClient();
     if (!supabase) return NextResponse.json({ error: 'Penyimpanan cloud tidak tersedia.' }, { status: 503 });
-    const result = await supabase.from('portfolio').delete().eq('id', id).select('id');
+    const result = await supabase
+      .from('portfolio')
+      .delete()
+      .eq('id', id)
+      .select('id, slug, is_hidden, seo_no_index, seo_canonical_url');
     if (!mutationAffectedExpectedRows(result.data, result.error, [id])) {
       return NextResponse.json({ error: 'Portofolio gagal dihapus.' }, { status: 502 });
     }
+    const deletedRow: Record<string, unknown> =
+      Array.isArray(result.data) && isRecord(result.data[0]) ? result.data[0] : {};
+    notifyIndexNow(
+      buildPortfolioIndexNowUrls({
+        before: {
+          slug: typeof deletedRow.slug === 'string' ? deletedRow.slug : undefined,
+          is_hidden: typeof deletedRow.is_hidden === 'boolean' ? deletedRow.is_hidden : undefined,
+          seo_no_index: typeof deletedRow.seo_no_index === 'boolean' ? deletedRow.seo_no_index : undefined,
+          seo_canonical_url: typeof deletedRow.seo_canonical_url === 'string' ? deletedRow.seo_canonical_url : undefined,
+        },
+      }),
+    );
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'Portofolio gagal dihapus.' }, { status: 502 });

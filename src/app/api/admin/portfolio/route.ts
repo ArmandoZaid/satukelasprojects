@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { buildPortfolioIndexNowUrls, notifyIndexNow } from '@/lib/indexnow';
 import { createAdminPortfolio, listAdminPortfolio } from '@/lib/portfolio-admin';
 import { revalidateAfterMutation, withPrivateNoStore } from '@/lib/public-revalidation';
 import { portfolioErrorResponse, readJson, requireAdmin } from './admin-portfolio-route';
@@ -24,6 +25,7 @@ export const POST = withPrivateNoStore(revalidateAfterMutation(async (request: N
   if ('error' in parsed) return parsed.error;
   try {
     const item = await createAdminPortfolio(parsed.body);
+    notifyIndexNow(buildPortfolioIndexNowUrls({ after: item }));
     return NextResponse.json({ ok: true, item }, { status: 201 });
   } catch (error) {
     return portfolioErrorResponse(error, 'Portofolio gagal disimpan.');

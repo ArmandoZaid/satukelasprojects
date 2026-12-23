@@ -22,10 +22,11 @@ const sampleTestimonials = [
 
 const mocks = vi.hoisted(() => ({
   identity: vi.fn(),
-  getTestimonials: vi.fn(),
-  addTestimonial: vi.fn(),
-  updateTestimonial: vi.fn(),
-  deleteTestimonial: vi.fn(),
+  listAdminTestimonials: vi.fn(),
+  getAdminTestimonialById: vi.fn(),
+  createAdminTestimonial: vi.fn(),
+  updateAdminTestimonial: vi.fn(),
+  deleteAdminTestimonial: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', async (importOriginal) => ({
@@ -33,27 +34,31 @@ vi.mock('@/lib/auth', async (importOriginal) => ({
   getAdminIdentity: mocks.identity,
 }));
 
-vi.mock('@/lib/data-service', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/data-service')>()),
-  getTestimonials: mocks.getTestimonials,
-  addTestimonial: mocks.addTestimonial,
-  updateTestimonial: mocks.updateTestimonial,
-  deleteTestimonial: mocks.deleteTestimonial,
+vi.mock('@/lib/testimonials-admin', () => ({
+  listAdminTestimonials: mocks.listAdminTestimonials,
+  getAdminTestimonialById: mocks.getAdminTestimonialById,
+  createAdminTestimonial: mocks.createAdminTestimonial,
+  updateAdminTestimonial: mocks.updateAdminTestimonial,
+  deleteAdminTestimonial: mocks.deleteAdminTestimonial,
 }));
 
 describe('Admin Testimonials API Routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.identity.mockResolvedValue(null);
-    mocks.getTestimonials.mockResolvedValue([...sampleTestimonials]);
-    mocks.addTestimonial.mockImplementation(async (item: Record<string, unknown>) => ({
+    mocks.listAdminTestimonials.mockResolvedValue([...sampleTestimonials]);
+    mocks.getAdminTestimonialById.mockImplementation(async (id: string) =>
+      sampleTestimonials.find((t) => t.id === id) ?? null,
+    );
+    mocks.createAdminTestimonial.mockImplementation(async (item: Record<string, unknown>) => ({
       ...item,
       id: 'test-new-123',
     }));
-    mocks.updateTestimonial.mockImplementation(async (id: string) => {
-      return id === 'test-1';
-    });
-    mocks.deleteTestimonial.mockImplementation(async (id: string) => {
+    mocks.updateAdminTestimonial.mockImplementation(async (id: string) => ({
+      updated: id === 'test-1',
+      changed: id === 'test-1',
+    }));
+    mocks.deleteAdminTestimonial.mockImplementation(async (id: string) => {
       return id === 'test-1';
     });
   });
@@ -222,6 +227,37 @@ describe('Admin Testimonials API Routes', () => {
         params: Promise.resolve({ id: 'non-existent-id' }),
       });
       expect(res.status).toBe(404);
+    });
+
+    it.each([{}, { avatar: '' }, { unknown_field: 'x' }])(
+      'rejects a payload that yields no updates (%j) with 400 without calling the store',
+      async (body) => {
+        setAuthenticated();
+        const req = createRequest('http://127.0.0.1:3000/api/admin/testimonials/test-1', {
+          method: 'PUT',
+          body,
+        });
+        const res = await putTestimonialHandler(req, {
+          params: Promise.resolve({ id: 'test-1' }),
+        });
+        expect(res.status).toBe(400);
+        expect(mocks.updateAdminTestimonial).not.toHaveBeenCalled();
+      },
+    );
+
+    it('never leaks raw error messages in 500 responses', async () => {
+      setAuthenticated();
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      mocks.updateAdminTestimonial.mockRejectedValueOnce(new Error('relation "secret_table" does not exist'));
+      const res = await putTestimonialHandler(
+        createRequest('http://127.0.0.1:3000/api/admin/testimonials/test-1', {
+          method: 'PUT',
+          body: { quote: 'Ulasan baru.' },
+        }),
+        { params: Promise.resolve({ id: 'test-1' }) },
+      );
+      expect(res.status).toBe(500);
+      expect(JSON.stringify(await res.json())).not.toContain('secret_table');
     });
 
     it('successfully updates an existing testimonial', async () => {

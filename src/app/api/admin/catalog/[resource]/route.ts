@@ -6,7 +6,13 @@ import { parseConcepts, validConceptInput, parseConceptCategories, validConceptC
 import { DEFAULT_CONCEPT_CATEGORIES, type ConceptCategory } from '@/components/home/impact-concept-data';
 import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supabase/server';
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
+import {
+  buildPublicPagesIndexNowUrls,
+  hasDeepEqualJson,
+  notifyIndexNow,
+} from '@/lib/indexnow';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
+import type { SeoFields } from '@/types';
 
 export const dynamic = 'force-dynamic';
 function isResource(resource: string): resource is 'partners' | 'concepts' | 'concept_categories' {
@@ -37,6 +43,20 @@ async function writeHomepageContent(content: Record<string, unknown>) {
   }).select('id');
   if (!mutationAffectedExpectedRows(result.data, result.error, ['default'])) {
     throw new Error('Homepage content was not saved');
+  }
+}
+
+function notifyHomepageIfChanged(
+  previous: Record<string, unknown>,
+  next: Record<string, unknown>,
+) {
+  if (!hasDeepEqualJson(previous, next)) {
+    notifyIndexNow(
+      buildPublicPagesIndexNowUrls(['/'], {
+        beforeHomepageSeo: previous as SeoFields,
+        homepageSeo: next as SeoFields,
+      }),
+    );
   }
 }
 
@@ -80,7 +100,9 @@ async function mutate(request: NextRequest, context: Context, method: 'POST' | '
         is_default: DEFAULT_CONCEPT_CATEGORIES.some(({ id }) => id === inputId),
       };
       const updated = [...items, categoryItem];
-      await writeHomepageContent({ ...content, concept_categories: updated });
+      const nextContent = { ...content, concept_categories: updated };
+      await writeHomepageContent(nextContent);
+      notifyHomepageIfChanged(content, nextContent);
       return NextResponse.json({ ok: true, item: categoryItem }, { status: 201 });
     }
 
@@ -97,9 +119,11 @@ async function mutate(request: NextRequest, context: Context, method: 'POST' | '
         isRecord(row) && typeof row.category === 'string' && row.category.trim() === inputId
           ? { ...row, categoryLabel: updatedItem.label } : row,
       ) : undefined;
-      await writeHomepageContent({
+      const nextContent = {
         ...content, concept_categories: updated, ...(concepts === undefined ? {} : { concepts }),
-      });
+      };
+      await writeHomepageContent(nextContent);
+      notifyHomepageIfChanged(content, nextContent);
       return NextResponse.json({ ok: true, item: updatedItem }, { status: 200 });
     }
 
@@ -117,7 +141,9 @@ async function mutate(request: NextRequest, context: Context, method: 'POST' | '
         }, { status: 400 });
       }
       const updated = items.filter(({ id }) => id !== inputId);
-      await writeHomepageContent({ ...content, concept_categories: updated });
+      const nextContent = { ...content, concept_categories: updated };
+      await writeHomepageContent(nextContent);
+      notifyHomepageIfChanged(content, nextContent);
       return NextResponse.json({ ok: true }, { status: 200 });
     }
   }
@@ -135,7 +161,9 @@ async function mutate(request: NextRequest, context: Context, method: 'POST' | '
   if (method !== 'POST' && !exists) return NextResponse.json({ error: 'Item tidak ditemukan.' }, { status: 404 });
   const updated = method === 'POST' ? [...items, item] : method === 'DELETE'
     ? items.filter(({ id }) => id !== item.id) : items.map((row) => row.id === item.id ? item : row);
-  await writeHomepageContent({ ...content, [resource]: updated });
+  const nextContent = { ...content, [resource]: updated };
+  await writeHomepageContent(nextContent);
+  notifyHomepageIfChanged(content, nextContent);
   return NextResponse.json({ ok: true }, { status: method === 'POST' ? 201 : 200 });
 }
 async function respond(action: () => Promise<NextResponse>) {

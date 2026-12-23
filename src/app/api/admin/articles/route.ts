@@ -6,7 +6,8 @@ import {
   parseAdminJsonBody,
 } from '@/lib/admin-http';
 import { getAdminIdentity } from '@/lib/auth';
-import { createAdminArticle, listAdminArticles } from '@/lib/articles-admin';
+import { createAdminArticle, isArticlesListIndexable, listAdminArticles } from '@/lib/articles-admin';
+import { buildArticleIndexNowUrls, notifyIndexNow } from '@/lib/indexnow';
 import { revalidateOnSuccess } from '@/lib/public-revalidation';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,12 @@ async function handlePOST(req: NextRequest) {
 
   try {
     const created = await createAdminArticle(parsed.data);
+    notifyIndexNow(async () =>
+      buildArticleIndexNowUrls({
+        after: created,
+        listIndexable: await isArticlesListIndexable().catch(() => false),
+      }),
+    );
     return adminJson(created, 201);
   } catch (error) {
     return adminErrorResponse(error, 'Gagal menyimpan artikel baru.');

@@ -26,6 +26,8 @@ services:
       - ADMIN_ALLOWLIST=${ADMIN_ALLOWLIST:-}
       - ADMIN_SESSION_SECRET=${ADMIN_SESSION_SECRET:-}
       - MEMBER_SESSION_SECRET=${MEMBER_SESSION_SECRET:-}
+      # IndexNow opsional (server-only runtime; kosong = nonaktif aman)
+      - INDEXNOW_KEY=${INDEXNOW_KEY:-}
       # Penyimpanan berkas: kosong = default, "r2" = Cloudflare R2 (lihat .env.r2.example)
       - STORAGE_PROVIDER=${STORAGE_PROVIDER:-}
       - R2_ENDPOINT=${R2_ENDPOINT:-}

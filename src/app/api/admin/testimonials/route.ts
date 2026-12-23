@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminIdentity } from '@/lib/auth';
-import { getTestimonials, addTestimonial } from '@/lib/data-service';
-import { revalidateOnSuccess } from '@/lib/public-revalidation';
+import { notifyIndexNow } from '@/lib/indexnow';
+import { revalidateOnSuccess, withPrivateNoStore } from '@/lib/public-revalidation';
+import { createAdminTestimonial, listAdminTestimonials } from '@/lib/testimonials-admin';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req?: NextRequest) {
+async function handleGET(_req?: NextRequest) {
   void _req;
   const adminSession = await getAdminIdentity();
 
@@ -17,11 +18,11 @@ export async function GET(_req?: NextRequest) {
   }
 
   try {
-    const testimonials = await getTestimonials();
+    const testimonials = await listAdminTestimonials();
     return NextResponse.json(testimonials);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Gagal mengambil data testimoni.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('Gagal mengambil data testimoni.', err);
+    return NextResponse.json({ error: 'Gagal mengambil data testimoni.' }, { status: 500 });
   }
 }
 
@@ -82,7 +83,7 @@ async function handlePOST(req: NextRequest) {
     : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300&auto=format&fit=crop';
 
   try {
-    const created = await addTestimonial({
+    const created = await createAdminTestimonial({
       author: author.trim(),
       role: role.trim(),
       school: school.trim(),
@@ -92,11 +93,13 @@ async function handlePOST(req: NextRequest) {
       avatar: avatarUrl,
     });
 
+    notifyIndexNow(['/']);
     return NextResponse.json(created, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Gagal menyimpan testimoni baru.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('Gagal menyimpan testimoni baru.', err);
+    return NextResponse.json({ error: 'Gagal menyimpan testimoni baru.' }, { status: 500 });
   }
 }
 
-export const POST = revalidateOnSuccess(handlePOST);
+export const GET = withPrivateNoStore(handleGET);
+export const POST = withPrivateNoStore(revalidateOnSuccess(handlePOST));
