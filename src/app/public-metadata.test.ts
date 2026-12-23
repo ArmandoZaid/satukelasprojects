@@ -5,6 +5,9 @@ import type { SeoFields, StaticSeoPageKey } from '@/types';
 
 const PUBLISHED = { id: 'a', slug: 'terbit', title: 'T', excerpt: '', content: '', cover_image: '', status: 'published', created_at: '2026-01-01T00:00:00Z', updated_at: '' };
 
+// Halaman membaca URL situs saat modul dimuat; CI menyetelnya ke localhost.
+vi.hoisted(() => { process.env.NEXT_PUBLIC_SITE_URL = 'https://yearbooksurabaya.com'; });
+
 const mocks = vi.hoisted(() => ({
   getServerPageSeoByKey: vi.fn<(key: StaticSeoPageKey) => Promise<SeoFields>>(),
   getHomepage: vi.fn(),
