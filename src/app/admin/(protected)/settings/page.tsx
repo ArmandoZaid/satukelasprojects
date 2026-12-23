@@ -333,6 +333,33 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
+        {/* SEO Halaman Statis */}
+        <div className="border-2 border-black bg-[#F8F6EF] rounded-[4px] shadow-[4px_4px_0px_0px_#000] p-6 space-y-3">
+          <div className="flex items-center justify-between border-b-2 border-black pb-3">
+            <h3 className="text-base font-black text-black flex items-center gap-2">
+              <Sparkles className="size-4 text-[#00C6AE]" />
+              SEO 6 Halaman Statis (/about, /contact, /services, /portfolio, /articles, /ar-demo)
+            </h3>
+            <span className="text-[10px] font-black uppercase tracking-wider bg-[#00C6AE] text-black px-2 py-0.5 border border-black rounded-[2px]">
+              Editor Terpisah
+            </span>
+          </div>
+
+          <p className="text-xs font-medium text-neutral-800 leading-relaxed">
+            Judul SEO, deskripsi meta, canonical URL, gambar Open Graph, dan pengaturan <code>noindex</code> per halaman statis dikelola melalui modul <strong>SEO Halaman Statis</strong>.
+          </p>
+
+          <div className="pt-2">
+            <Link
+              href="/admin/seo"
+              className="inline-flex min-h-11 items-center gap-2 px-4 py-2 border-2 border-black bg-white hover:bg-neutral-100 text-black font-bold text-xs rounded-[3px] shadow-[2px_2px_0px_0px_#000] transition-transform active:translate-y-0.5"
+            >
+              <span>Buka Editor SEO Halaman Statis</span>
+              <ExternalLink className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+
         <SeoFieldsEditor
           value={settings}
           onChange={setSettings}

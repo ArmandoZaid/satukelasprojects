@@ -12,7 +12,9 @@ import { createAdminServiceClient, isServerSupabaseConfigured } from '@/lib/supa
 import { mutationAffectedExpectedRows } from '@/lib/supabase-mutation-result';
 import { parsePartners, validPartnerInput } from '@/lib/partners';
 import { aboutImageMergeError, validateAboutImageInput } from '@/lib/about-studio-image';
+import { isArticlesListIndexable } from '@/lib/articles-admin';
 import {
+  buildPageSeoIndexNowUrls,
   buildPortfolioIndexNowUrls,
   buildPublicPagesIndexNowUrls,
   hasDeepEqualJson,
@@ -23,12 +25,15 @@ import {
 import { revalidateAfterMutation, withPrivateNoStore } from '@/lib/public-revalidation';
 import { PortfolioAdminError, withLocalPortfolio } from '@/lib/portfolio-admin';
 import { withMaterializedVisibility } from '@/lib/portfolio-visibility';
+import { INITIAL_PAGE_SEO, parsePageSeoMap, validatePageSeoPayload } from '@/lib/page-seo';
+import { parseStoredPageSeo, readPageSeoStrict } from '@/lib/page-seo-store';
 import type { PortfolioItem, SeoFields } from '@/types';
 
 const fallbacks = {
   portfolio: INITIAL_PORTFOLIO,
   portfolio_categories: INITIAL_PORTFOLIO_CATEGORIES,
   homepage: INITIAL_HOMEPAGE_CONTENT,
+  page_seo: INITIAL_PAGE_SEO,
   logos: INITIAL_LOGOS,
   testimonials: INITIAL_TESTIMONIALS,
 } as const;
@@ -49,6 +54,17 @@ function homepageIndexNowUrls(before: object, after: object): string[] {
     beforeHomepageSeo: before as SeoFields,
     homepageSeo: after as SeoFields,
   });
+}
+
+function notifyPageSeoChange(before: unknown, after: unknown): void {
+  notifyIndexNow(async () =>
+    buildPageSeoIndexNowUrls({
+      before: parseStoredPageSeo(before),
+      after,
+      articlesListIndexable: await isArticlesListIndexable().catch(() => false),
+    }),
+    { staticPagesVerified: true },
+  );
 }
 
 function isResourceName(value: string): value is ResourceName {
@@ -110,7 +126,7 @@ async function authorize(resource: string): Promise<
     return { error: NextResponse.json({ error: 'Sesi admin tidak valid.' }, { status: 401 }) };
   }
   const cloud = isServerSupabaseConfigured();
-  if (cloud && resource !== 'portfolio_categories' && resource !== 'portfolio' && resource !== 'homepage') {
+  if (cloud && resource !== 'portfolio_categories' && resource !== 'portfolio' && resource !== 'homepage' && resource !== 'page_seo') {
     return { error: NextResponse.json({ error: 'Penyimpanan lokal nonaktif saat Supabase terhubung.' }, { status: 409 }) };
   }
   return { resource, cloud };
@@ -135,6 +151,9 @@ async function handleGET(
       }
       const { data, error } = await supabase.from('homepage_content').select('content').eq('id', 'default').maybeSingle();
       if (error) return NextResponse.json({ error: 'Konten gagal dibaca.' }, { status: 502 });
+      if (authorization.resource === 'page_seo') {
+        return NextResponse.json(parsePageSeoMap(data?.content?.page_seo));
+      }
       return NextResponse.json(authorization.resource === 'homepage'
         ? data?.content ?? INITIAL_HOMEPAGE_CONTENT
         : data?.content?.portfolio_categories ?? INITIAL_PORTFOLIO_CATEGORIES);
@@ -144,7 +163,7 @@ async function handleGET(
   }
   const fallback = fallbacks[authorization.resource];
   const data = await readLocalContent(authorization.resource, fallback);
-  return NextResponse.json(data);
+  return NextResponse.json(authorization.resource === 'page_seo' ? parsePageSeoMap(data) : data);
 }
 
 async function handlePUT(
@@ -167,7 +186,11 @@ async function handlePUT(
     return NextResponse.json({ error: 'Format data portofolio tidak valid.' }, { status: 400 });
   }
 
-  if (authorization.resource === 'homepage') {
+  if (authorization.resource === 'page_seo') {
+    const validation = validatePageSeoPayload(data);
+    if (!validation.ok) return NextResponse.json({ error: validation.error }, { status: 400 });
+    data = validation.data;
+  } else if (authorization.resource === 'homepage') {
     if (!data || Array.isArray(data) || typeof data !== 'object') {
       return NextResponse.json({ error: 'Format data konten tidak valid.' }, { status: 400 });
     }
@@ -179,11 +202,12 @@ async function handlePUT(
     if ('partners' in data && !validPartnerInput(data.partners)) {
       return NextResponse.json({ error: 'Daftar mitra tidak valid. Periksa nama dan URL mitra.' }, { status: 400 });
     }
-    // Separate catalog editors own these fields, including labels rewritten by category renames.
-    const { portfolio_categories, concept_categories, concepts, ...homepage } = data;
+    // Separate catalog and page SEO editors own these fields, including labels rewritten by category renames.
+    const { portfolio_categories, concept_categories, concepts, page_seo, ...homepage } = data;
     void portfolio_categories;
     void concept_categories;
     void concepts;
+    void page_seo;
     const aboutImage = validateAboutImageInput(homepage);
     if (!aboutImage.ok) return NextResponse.json({ error: aboutImage.error }, { status: 400 });
     // Tolak lebih awal bila payload sendiri sudah tidak lengkap; gabungan dengan
@@ -288,7 +312,7 @@ async function handlePUT(
       const content = existing?.content ?? INITIAL_HOMEPAGE_CONTENT;
       const updated = authorization.resource === 'homepage'
         ? { ...content, ...(data as Record<string, unknown>) }
-        : { ...content, portfolio_categories: data };
+        : { ...content, [authorization.resource]: data };
       const mergeError = authorization.resource === 'homepage' ? aboutImageMergeError(updated) : null;
       if (mergeError) return NextResponse.json({ error: mergeError }, { status: 400 });
       const result = await supabase.from('homepage_content').upsert({
@@ -300,11 +324,13 @@ async function handlePUT(
       if (!hasDeepEqualJson(content, updated)) {
         if (authorization.resource === 'homepage') {
           notifyIndexNow(homepageIndexNowUrls(content, updated));
+        } else if (authorization.resource === 'page_seo') {
+          notifyPageSeoChange(content.page_seo, data);
         } else {
           notifyIndexNow(buildPublicPagesIndexNowUrls(['/portfolio']));
         }
       }
-      return NextResponse.json({ ok: true });
+      return NextResponse.json(authorization.resource === 'page_seo' ? { ok: true, data } : { ok: true });
     } catch {
       return NextResponse.json({ error: 'Konten gagal disimpan.' }, { status: 502 });
     }
@@ -347,6 +373,15 @@ async function handlePUT(
     });
     notifyIndexNow(changedUrls);
     return NextResponse.json({ ok: true });
+  }
+  if (authorization.resource === 'page_seo') {
+    // Nilai lama yang tidak terbaca berarti perubahan tidak terbukti: tanpa notifikasi.
+    const previous = shouldInspectBeforeForIndexNow()
+      ? await readPageSeoStrict().catch(() => null)
+      : null;
+    await writeLocalContent('page_seo', data);
+    if (previous) notifyPageSeoChange(previous, data);
+    return NextResponse.json({ ok: true, data });
   }
   let previousLocal: unknown;
   let hasPreviousLocal = false;

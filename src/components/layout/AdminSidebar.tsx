@@ -19,7 +19,8 @@ import {
   MessageSquareQuote,
   Handshake,
   Sparkles,
-  ScanLine
+  ScanLine,
+  Globe
 } from 'lucide-react';
 import { CharacterPerson } from '@/components/visual/CharacterPerson';
 
@@ -40,6 +41,7 @@ export function AdminSidebar() {
     { label: 'Buku Digital', href: '/admin/yearbooks', icon: BookOpen },
     { label: 'Anggota Yearbook', href: '/admin/members', icon: Users },
     { label: 'Formulir Klien (Leads)', href: '/admin/leads', icon: Inbox },
+    { label: 'SEO Halaman Statis', href: '/admin/seo', icon: Globe },
     { label: 'Pengaturan Website', href: '/admin/settings', icon: Settings },
     { label: 'Panduan Supabase', href: '/admin/setup-supabase', icon: Database },
   ];

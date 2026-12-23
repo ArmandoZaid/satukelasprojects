@@ -24,6 +24,16 @@ export interface SeoFields {
   seo_no_index?: boolean;
 }
 
+export type StaticSeoPageKey =
+  | 'about'
+  | 'contact'
+  | 'services'
+  | 'portfolio'
+  | 'articles'
+  | 'ar-demo';
+
+export type PageSeoMap = Record<StaticSeoPageKey, SeoFields>;
+
 export interface PortfolioItem extends SeoFields {
   id: string;
   title: string;

@@ -3,34 +3,22 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
-import { buildSeoMetadata, DEFAULT_OG_IMAGE, resolveSiteUrl } from '@/lib/seo';
-import { getServerArticles } from '@/lib/server-content';
+import { buildStaticPageMetadata } from '@/lib/page-seo';
+import { resolveSiteUrl } from '@/lib/seo';
+import { getServerArticles, getServerPageSeoByKey } from '@/lib/server-content';
 import { hasPublishedArticles } from '@/lib/sitemap-entries';
 
 const SITE_URL = resolveSiteUrl();
 
-const baseMetadata: Metadata = buildSeoMetadata({
-  seo: {
-    seo_title: 'Artikel & Panduan Buku Tahunan Sekolah | Satukelas Projects',
-    seo_description:
-      'Inspirasi konsep foto, tips kepanitiaan buku tahunan, panduan video profil sekolah, dan tren dokumentasi sekolah dari tim Satukelas Projects.',
-    seo_keywords:
-      'tips buku tahunan sekolah, panduan bts sekolah, tema foto buku tahunan, ide yearbook angkatan, vendor buku tahunan surabaya',
-  },
-  fallback: {
-    title: 'Artikel & Panduan Proyek Sekolah | Satukelas Projects',
-    description: 'Catatan produksi dan panduan proyek kreatif sekolah dari Satukelas Projects.',
-    image: DEFAULT_OG_IMAGE,
-  },
-  siteUrl: SITE_URL,
-  pathname: '/articles',
-});
-
 // Halaman daftar kosong tidak diindeks (tautannya tetap boleh diikuti) dan
 // otomatis kembali indexable begitu ada artikel terbit.
 export async function generateMetadata(): Promise<Metadata> {
-  const articles = await getServerArticles();
-  return hasPublishedArticles(articles) ? baseMetadata : { ...baseMetadata, robots: { index: false, follow: true } };
+  const [articles, seo] = await Promise.all([getServerArticles(), getServerPageSeoByKey('articles')]);
+  const metadata = buildStaticPageMetadata('articles', seo, SITE_URL);
+  // noindex dari CMS (`noindex, nofollow`) tetap menang atas aturan daftar kosong.
+  return hasPublishedArticles(articles) || seo.seo_no_index
+    ? metadata
+    : { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function ArticlesPage() {

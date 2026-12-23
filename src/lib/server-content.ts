@@ -3,8 +3,9 @@ import { cache } from 'react';
 import { INITIAL_ARTICLES, INITIAL_HOMEPAGE_CONTENT, INITIAL_LOGOS, INITIAL_PORTFOLIO, INITIAL_PORTFOLIO_CATEGORIES, INITIAL_SERVICES, INITIAL_SETTINGS, INITIAL_TESTIMONIALS } from './data/mock-data';
 import { readLocalContent } from './local-content-store';
 import { createPublicSupabaseClient, isServerSupabaseConfigured } from './supabase/server';
-import type { Article, HomePageContent, LogoAsset, PortfolioCategory, PortfolioItem, ServiceItem, SiteSettings, Testimonial } from '@/types';
+import type { Article, HomePageContent, LogoAsset, PageSeoMap, PortfolioCategory, PortfolioItem, SeoFields, ServiceItem, SiteSettings, StaticSeoPageKey, Testimonial } from '@/types';
 import { parseHomepageContent } from './homepage-content';
+import { INITIAL_PAGE_SEO, parsePageSeoMap } from './page-seo';
 import { publicPortfolioCategories } from './portfolio-category-merge';
 import { PUBLIC_SERVICE_SERVER_SELECT, toPublicService } from './public-services';
 import { filterPublicPortfolio, isPortfolioPublic } from './portfolio-visibility';
@@ -151,6 +152,19 @@ export const getServerHomepageContent = cache(async (): Promise<HomePageContent>
     return parseHomepageContent(await readLocalContent('homepage', INITIAL_HOMEPAGE_CONTENT));
   }
   return parseHomepageContent((await getHomepageRow()) ?? INITIAL_HOMEPAGE_CONTENT);
+});
+
+export const getServerPageSeo = cache(async (): Promise<PageSeoMap> => {
+  if (!isServerSupabaseConfigured()) {
+    return parsePageSeoMap(await readLocalContent('page_seo', INITIAL_PAGE_SEO));
+  }
+  const row = await getHomepageRow();
+  return parsePageSeoMap(row?.page_seo);
+});
+
+export const getServerPageSeoByKey = cache(async (key: StaticSeoPageKey): Promise<SeoFields> => {
+  const pageSeo = await getServerPageSeo();
+  return pageSeo[key];
 });
 
 export const getServerPortfolioCategories = cache(async (): Promise<PortfolioCategory[]> => {

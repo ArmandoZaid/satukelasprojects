@@ -93,4 +93,41 @@ describe('buildSitemapEntries', () => {
     expect(hasPublishedArticles([])).toBe(false);
     expect(hasPublishedArticles([{ ...ARTICLE, status: 'published' }])).toBe(true);
   });
+
+  it('excludes static pages marked with seo_no_index from sitemap entries', () => {
+    const filtered = buildSitemapEntries({
+      baseUrl: 'https://yearbooksurabaya.com',
+      services: [],
+      portfolio: [],
+      articles: [ARTICLE],
+      pageSeo: {
+        about: { seo_no_index: true },
+        'ar-demo': { seo_no_index: true },
+        contact: { seo_no_index: false },
+      },
+    });
+    const urls = filtered.map((entry) => entry.url);
+    expect(urls).toContain('https://yearbooksurabaya.com');
+    expect(urls).toContain('https://yearbooksurabaya.com/services');
+    expect(urls).toContain('https://yearbooksurabaya.com/portfolio');
+    expect(urls).toContain('https://yearbooksurabaya.com/articles');
+    expect(urls).toContain('https://yearbooksurabaya.com/contact');
+    expect(urls).not.toContain('https://yearbooksurabaya.com/about');
+    expect(urls).not.toContain('https://yearbooksurabaya.com/ar-demo');
+  });
+
+  it('excludes static pages whose CMS canonical points to another page, keeps self-canonical ones', () => {
+    const urls = buildSitemapEntries({
+      baseUrl: 'https://yearbooksurabaya.com',
+      services: [],
+      portfolio: [],
+      articles: [],
+      pageSeo: {
+        about: { seo_canonical_url: 'https://yearbooksurabaya.com/services' },
+        contact: { seo_canonical_url: 'https://yearbooksurabaya.com/contact' },
+      },
+    }).map((entry) => entry.url);
+    expect(urls).not.toContain('https://yearbooksurabaya.com/about');
+    expect(urls).toContain('https://yearbooksurabaya.com/contact');
+  });
 });

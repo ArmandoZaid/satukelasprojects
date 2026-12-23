@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings' | 'homepage' | 'logos' | 'members' | 'yearbooks' | 'testimonials' | 'schools' | 'portfolio_categories' | 'ar_trackers' | 'ar_objects' | 'leads';
+type LocalContentName = 'articles' | 'portfolio' | 'services' | 'settings' | 'homepage' | 'page_seo' | 'logos' | 'members' | 'yearbooks' | 'testimonials' | 'schools' | 'portfolio_categories' | 'ar_trackers' | 'ar_objects' | 'leads';
 
 function getDataDirectory() {
   return process.env.SATUKELAS_LOCAL_DATA_DIR || join(process.cwd(), '.satukelas-data');
@@ -43,6 +43,21 @@ export async function readLocalContent<T>(name: LocalContentName, fallback: T): 
   } catch {
     return fallback;
   }
+}
+
+/**
+ * Seperti `readLocalContent`, tetapi hanya berkas yang belum ada yang dianggap
+ * kosong (`undefined`). Berkas korup atau gagal dibaca melempar error.
+ */
+export async function readLocalContentStrict(name: LocalContentName): Promise<unknown> {
+  let content: string;
+  try {
+    content = await readFile(getContentPath(name), 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+  return JSON.parse(content);
 }
 
 export async function hasLocalContent(name: LocalContentName): Promise<boolean> {

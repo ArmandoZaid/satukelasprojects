@@ -1,10 +1,12 @@
 import 'server-only';
 
 import { after } from 'next/server';
-import type { Article, PortfolioItem, SeoFields, ServiceItem } from '@/types';
+import type { Article, PortfolioItem, SeoFields, ServiceItem, StaticSeoPageKey } from '@/types';
 import { isPortfolioProvenPublic } from './portfolio-visibility';
 import { CANONICAL_ORIGIN } from './canonical-host';
 import { getIndexNowKey, getIndexNowKeyPath } from './indexnow-key';
+import { buildStaticPageMetadata, parsePageSeoMap, STATIC_SEO_PAGES } from './page-seo';
+import { readPageSeoStrict } from './page-seo-store';
 import { resolveCanonicalUrl } from './seo';
 
 // Selalu origin kanonik apex (www di-redirect 301 ke sini oleh `canonical-host`).
@@ -530,6 +532,26 @@ export async function submitIndexNowUrls(
   }
 }
 
+const STATIC_PAGE_KEY_BY_PATH = new Map<string, StaticSeoPageKey>(
+  STATIC_SEO_PAGES.map(({ key, pathname }) => [pathname, key]),
+);
+
+/**
+ * Buang halaman statis yang tidak indexable menurut `page_seo` tersimpan. Bila
+ * statusnya tidak bisa dibaca, semua halaman statis itu dibuang (fail-closed);
+ * URL lain tetap dikirim.
+ */
+async function withoutNonIndexableStaticPages(urls: readonly string[]): Promise<readonly string[]> {
+  const keyOf = (url: string) =>
+    STATIC_PAGE_KEY_BY_PATH.get(url.replace(INDEXNOW_PRODUCTION_ORIGIN, '').replace(/\/+$/, ''));
+  if (!urls.some(keyOf)) return urls;
+  const pageSeo = await readPageSeoStrict().catch(() => null);
+  return urls.filter((url) => {
+    const key = keyOf(url);
+    return !key || (pageSeo !== null && isIndexablePublicSeo(pageSeo[key], `/${key}`));
+  });
+}
+
 /**
  * Jadwalkan notifikasi IndexNow secara non-blocking setelah mutasi admin berhasil.
  * Menggunakan Next.js `after()` di runtime server, dan jatuh ke eksekusi
@@ -538,10 +560,15 @@ export async function submitIndexNowUrls(
  * `inputs` boleh berupa fungsi async bila daftar URL butuh data tambahan
  * (mis. apakah `/articles` masih indexable). Fungsi itu hanya dijalankan saat
  * IndexNow aktif, di dalam `after()`; kegagalannya membatalkan notifikasi.
+ *
+ * Semua pemicu lewat sini, jadi status noindex `page_seo` diperiksa di satu
+ * tempat. `staticPagesVerified` hanya untuk simpan `page_seo` sendiri, yang
+ * sudah membandingkan status lama dan baru dan perlu mengirim halaman yang baru
+ * di-noindex.
  */
 export function notifyIndexNow(
   inputs: readonly string[] | (() => Promise<readonly string[]>),
-  options?: IndexNowSubmitOptions,
+  options?: IndexNowSubmitOptions & { staticPagesVerified?: boolean },
 ): void {
   const testOverrides = isTestRuntime() ? options?.__testOnly : undefined;
   const effectiveKey =
@@ -556,7 +583,8 @@ export function notifyIndexNow(
 
   const task = async () => {
     try {
-      const urls = typeof inputs === 'function' ? await inputs() : inputs;
+      const requested = typeof inputs === 'function' ? await inputs() : inputs;
+      const urls = options?.staticPagesVerified ? requested : await withoutNonIndexableStaticPages(requested);
       if (urls.length === 0) return;
       await submitIndexNowUrls(urls, options);
     } catch {
@@ -685,6 +713,30 @@ export function buildPublicPagesIndexNowUrls(
     urls.push(path);
   }
   return Array.from(new Set(urls));
+}
+
+/**
+ * Halaman statis yang metadata publiknya benar-benar berubah akibat simpan
+ * `page_seo`. Yang dibandingkan adalah metadata hasil render, sehingga mengisi
+ * nilai yang sama dengan fallback kode tidak dianggap perubahan. Masuk/keluar
+ * noindex tetap dikirim; halaman yang tetap tidak indexable dilewati.
+ * `articlesListIndexable`: lihat `buildArticleIndexNowUrls`.
+ */
+export function buildPageSeoIndexNowUrls(change: {
+  before: unknown;
+  after: unknown;
+  articlesListIndexable: boolean;
+}): string[] {
+  const before = parsePageSeoMap(change.before);
+  const after = parsePageSeoMap(change.after);
+  return STATIC_SEO_PAGES.filter(({ key, pathname }) => {
+    if (key === 'articles' && !change.articlesListIndexable) return false;
+    if (!isIndexablePublicSeo(before[key], pathname) && !isIndexablePublicSeo(after[key], pathname)) return false;
+    return !hasDeepEqualJson(
+      buildStaticPageMetadata(key, before[key], INDEXNOW_PRODUCTION_ORIGIN),
+      buildStaticPageMetadata(key, after[key], INDEXNOW_PRODUCTION_ORIGIN),
+    );
+  }).map(({ pathname }) => pathname);
 }
 
 function canonicalizeForEquality(value: unknown): unknown {

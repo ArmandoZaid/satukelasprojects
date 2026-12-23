@@ -7,6 +7,7 @@ import {
   INITIAL_SETTINGS,
 } from '@/lib/data/mock-data';
 import { SEED_SERVICES } from '@/lib/data/services-seed';
+import { INITIAL_PAGE_SEO } from '@/lib/page-seo';
 import type { Article, PortfolioItem, ServiceItem, SiteSettings, Testimonial } from '@/types';
 
 const mocks = vi.hoisted(() => ({
@@ -14,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   configured: vi.fn(),
   client: vi.fn(),
   readLocal: vi.fn(),
+  readLocalStrict: vi.fn(),
   writeLocal: vi.fn(),
   revalidatePath: vi.fn(),
   after: vi.fn(),
@@ -40,6 +42,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/local-content-store', () => ({
   readLocalContent: mocks.readLocal,
+  readLocalContentStrict: mocks.readLocalStrict,
   writeLocalContent: mocks.writeLocal,
 }));
 vi.mock('@/lib/ar-management', () => ({
@@ -304,6 +307,7 @@ describe('Admin mutation IndexNow triggers (local, cloud, exclusions, mocked net
     mocks.readLocal.mockImplementation(async (resource: string, fallback: unknown) => {
       return structuredClone(localStore[resource] ?? fallback);
     });
+    mocks.readLocalStrict.mockImplementation(async (resource: string) => structuredClone(localStore[resource]));
     mocks.writeLocal.mockImplementation(async (resource: string, data: unknown) => {
       localStore[resource] = structuredClone(data);
     });
@@ -1330,5 +1334,111 @@ describe('Admin mutation IndexNow triggers (local, cloud, exclusions, mocked net
       'https://yearbooksurabaya.com/portfolio',
       'https://yearbooksurabaya.com/portfolio/slug-baru-r4',
     ]);
+  });
+
+  it.each(['local', 'cloud'])('page_seo save notifies only the changed public pages (%s)', async (mode) => {
+    const db = createFakeCloudDb({
+      articles: [],
+      homepage_content: [{ id: 'default', content: structuredClone(INITIAL_HOMEPAGE_CONTENT) }],
+    });
+    localStore.articles = [];
+    mocks.configured.mockReturnValue(mode === 'cloud');
+    mocks.client.mockReturnValue(db.client);
+    const save = async (body: Record<string, unknown>) => {
+      const response = await contentRoute.PUT(
+        req('/api/admin/content/page_seo', 'PUT', { ...INITIAL_PAGE_SEO, ...body }), resourceCtx('page_seo'));
+      await flushScheduledIndexNow();
+      return response.status;
+    };
+
+    expect(await save({ about: { seo_title: 'Tentang Baru' }, articles: { seo_title: 'Artikel Baru' } })).toBe(200);
+    expect(submittedPayloads().map((p) => p.urlList)).toEqual([['https://yearbooksurabaya.com/about']]);
+
+    fetchMock.mockClear();
+    resetIndexNowDedupeCache();
+    // Simpan ulang tanpa perubahan, payload tidak valid, dan tanpa sesi: tidak ada notifikasi.
+    expect(await save({ about: { seo_title: 'Tentang Baru' }, articles: { seo_title: 'Artikel Baru' } })).toBe(200);
+    expect(await save({ about: { seo_canonical_url: 'https://evil.example/' } })).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Halaman yang baru di-noindex tetap diberitahukan agar mesin pencari merayapinya ulang.
+    expect(await save({ about: { seo_no_index: true }, articles: { seo_title: 'Artikel Baru' } })).toBe(200);
+    expect(submittedPayloads().map((p) => p.urlList)).toEqual([['https://yearbooksurabaya.com/about']]);
+
+    fetchMock.mockClear();
+    resetIndexNowDedupeCache();
+    mocks.identity.mockResolvedValue(null);
+    expect(await save({ about: { seo_title: 'Penyusup' } })).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('page_seo: a failed cloud write sends nothing', async () => {
+    mocks.configured.mockReturnValue(true);
+    mocks.client.mockReturnValue({ from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { content: {} }, error: null }) }) }),
+      upsert: () => ({ select: async () => ({ data: [], error: { message: 'db down' } }) }),
+    }) });
+    const body = { ...INITIAL_PAGE_SEO, about: { seo_title: 'B' } };
+    expect((await contentRoute.PUT(req('/api/admin/content/page_seo', 'PUT', body), resourceCtx('page_seo'))).status).toBe(502);
+    await flushScheduledIndexNow();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  describe('other triggers respect page_seo on static pages', () => {
+    const ORIGIN = 'https://yearbooksurabaya.com';
+    const NOINDEX = { seo_no_index: true };
+    const ALL_NOINDEX = Object.fromEntries(Object.keys(INITIAL_PAGE_SEO).map((key) => [key, NOINDEX]));
+    const triggers: Array<[string, string[], () => Promise<Response>]> = [
+      ['portfolio visibility', ['/', `/portfolio/${HIDDEN_PORTFOLIO.slug}`], () =>
+        portfolioVisibility.PUT(req('/x', 'PUT', { hidden: false }), idCtx(HIDDEN_PORTFOLIO.id))],
+      ['service edit', ['/', `/services/${SEED_SERVICES[0].slug}`], () =>
+        servicesSingle.PATCH(req('/x', 'PATCH', { title: 'Judul Layanan Baru' }), idCtx(SEED_SERVICES[0].id))],
+      ['homepage about image', ['/'], () =>
+        contentRoute.PUT(req('/x', 'PUT', { about_image_url: '/uploads/a.jpg', about_image_alt: 'Kru' }), resourceCtx('homepage'))],
+      ['portfolio_categories', [], () =>
+        contentRoute.PUT(req('/x', 'PUT', [{ id: 'baru', label: 'Baru' }]), resourceCtx('portfolio_categories'))],
+      ['settings', ['/'], () => settingsRoute.PUT(req('/x', 'PUT', { ...INITIAL_SETTINGS, site_name: 'Nama Baru' }))],
+      ['article delete', [`/articles/${PUBLISHED_ARTICLE.slug}`], () =>
+        articlesSingle.DELETE(req('/x', 'DELETE'), idCtx(PUBLISHED_ARTICLE.id))],
+    ];
+    const sentPaths = () => submittedPayloads().flatMap((p) => p.urlList).map((url) => url.slice(ORIGIN.length)).sort();
+
+    function useStore(cloud: boolean, pageSeo: unknown) {
+      const keep = { ...PUBLISHED_ARTICLE, id: 'art-lain', slug: 'artikel-lain' };
+      (localStore.articles as unknown[]).push(keep);
+      if (pageSeo !== undefined) localStore.page_seo = pageSeo;
+      const db = createFakeCloudDb({
+        articles: [{ ...PUBLISHED_ARTICLE }, { ...keep }],
+        portfolio: [{ ...VISIBLE_PORTFOLIO }, { ...HIDDEN_PORTFOLIO }],
+        services: SEED_SERVICES.map((s) => ({ ...s })),
+        settings: [{ id: 'default', ...INITIAL_SETTINGS }],
+        homepage_content: [{ id: 'default', content: { ...structuredClone(INITIAL_HOMEPAGE_CONTENT), page_seo: pageSeo } }],
+      });
+      mocks.configured.mockReturnValue(cloud);
+      mocks.client.mockReturnValue(db.client);
+    }
+
+    for (const cloud of [false, true]) {
+      it.each(triggers)(`skips noindex static pages: %s (cloud=${cloud})`, async (_name, expected, run) => {
+        useStore(cloud, ALL_NOINDEX);
+        expect((await run()).ok).toBe(true);
+        await flushScheduledIndexNow();
+        expect(sentPaths()).toEqual([...expected].sort());
+      });
+
+      it.each(triggers)(`sends no static page and still saves when page_seo is unreadable: %s (cloud=${cloud})`, async (_name, expected, run) => {
+        useStore(cloud, 'rusak');
+        expect((await run()).ok).toBe(true);
+        await flushScheduledIndexNow();
+        expect(sentPaths()).toEqual([...expected].sort());
+      });
+    }
+
+    it('still sends indexable static pages and drops only the noindex one', async () => {
+      useStore(false, { ...INITIAL_PAGE_SEO, contact: NOINDEX });
+      await triggers[1][2]();
+      await flushScheduledIndexNow();
+      expect(sentPaths()).toEqual(['/', '/services', `/services/${SEED_SERVICES[0].slug}`].sort());
+    });
   });
 });

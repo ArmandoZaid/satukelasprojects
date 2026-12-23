@@ -105,7 +105,7 @@ export function AdminImageInput({
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label
           htmlFor={mode === 'upload' ? `${inputId}-file` : inputId}
           className="block text-xs font-bold uppercase tracking-wider text-black"
@@ -128,7 +128,7 @@ export function AdminImageInput({
               setErrorMessage(null);
             }}
             disabled={disabled}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1 px-2.5 py-1 text-xs font-bold transition-colors ${
               mode === 'url'
                 ? 'bg-black text-white'
                 : 'text-neutral-700 hover:bg-neutral-100'
@@ -146,7 +146,7 @@ export function AdminImageInput({
               setErrorMessage(null);
             }}
             disabled={disabled}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1 px-2.5 py-1 text-xs font-bold transition-colors ${
               mode === 'upload'
                 ? 'bg-[#FFBD12] text-black font-extrabold'
                 : 'text-neutral-700 hover:bg-neutral-100'
@@ -174,7 +174,7 @@ export function AdminImageInput({
             placeholder={placeholder}
             disabled={disabled}
             required={required}
-            className="w-full border-2 border-black bg-white px-3 py-2 text-sm text-black placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-1 disabled:bg-neutral-100 shadow-[2px_2px_0px_#000000]"
+            className="min-h-11 w-full border-2 border-black bg-white px-3 py-2 text-sm text-black placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-1 disabled:bg-neutral-100 shadow-[2px_2px_0px_#000000]"
           />
         </div>
       ) : (
@@ -282,7 +282,7 @@ export function AdminImageInput({
               onClick={handleClear}
               disabled={disabled || isUploading}
               aria-label={`Hapus ${label}`}
-              className="absolute -right-2 -top-2 inline-flex h-8 w-8 items-center justify-center border-2 border-black bg-[#F95A2B] text-white shadow-[2px_2px_0px_#000000] transition-transform hover:scale-105 active:scale-95 disabled:bg-neutral-300"
+              className="absolute -right-2 -top-2 inline-flex size-11 items-center justify-center border-2 border-black bg-[#F95A2B] text-white shadow-[2px_2px_0px_#000000] transition-transform hover:scale-105 active:scale-95 disabled:bg-neutral-300"
             >
               <X className="h-4 w-4" />
             </button>

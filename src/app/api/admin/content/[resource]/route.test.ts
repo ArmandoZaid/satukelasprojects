@@ -7,11 +7,14 @@ import { CONCEPT_ITEMS } from '@/components/home/impact-concept-data';
 import { INITIAL_HOMEPAGE_CONTENT, INITIAL_PORTFOLIO } from '@/lib/data/mock-data';
 import { patchAdminPortfolio, setAdminPortfolioVisibility } from '@/lib/portfolio-admin';
 import type { PortfolioItem } from '@/types';
+import { INITIAL_PAGE_SEO, PRODUCTION_CANONICAL_ORIGIN } from '@/lib/page-seo';
 
 const mocks = vi.hoisted(() => ({
   identity: vi.fn(), configured: vi.fn(), client: vi.fn(),
   readLocal: vi.fn(), writeLocal: vi.fn(), from: vi.fn(),
+  revalidatePath: vi.fn(),
 }));
+vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock('@/lib/auth', () => ({ getAdminIdentity: mocks.identity }));
 vi.mock('@/lib/supabase/server', () => ({
   isServerSupabaseConfigured: mocks.configured,
@@ -293,6 +296,7 @@ describe('admin portfolio content API', () => {
   });
 
   it('reports revalidation honestly on legacy portfolio saves', async () => {
+    mocks.revalidatePath.mockImplementation(() => { throw new Error('no store'); });
     mocks.configured.mockReturnValue(false);
     const body = await (await PUT(request('portfolio', 'PUT', items), context('portfolio'))).json();
     // Di luar runtime Next revalidatePath gagal: respons wajib mengakuinya.
@@ -487,5 +491,180 @@ describe('admin portfolio content API', () => {
       expect(response.status).toBe(404);
       expect(mocks.writeLocal).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('admin page_seo content API', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.identity.mockResolvedValue({ email: 'admin@example.test', provider: 'local' });
+    mocks.configured.mockReturnValue(false);
+    mocks.client.mockReturnValue({ from: mocks.from });
+    mocks.readLocal.mockResolvedValue(INITIAL_PAGE_SEO);
+    mocks.writeLocal.mockResolvedValue(undefined);
+  });
+
+  it('rejects unauthenticated GET and PUT with 401 and private no-store headers before touching storage', async () => {
+    mocks.identity.mockResolvedValue(null);
+    const get = await GET(request('page_seo'), context('page_seo'));
+    const put = await PUT(request('page_seo', 'PUT', { about: { seo_title: 'Test' } }), context('page_seo'));
+    expect([get.status, put.status]).toEqual([401, 401]);
+    expect(get.headers.get('cache-control')).toBe('private, no-store');
+    expect(put.headers.get('cache-control')).toBe('private, no-store');
+    expect(mocks.configured).not.toHaveBeenCalled();
+    expect(mocks.readLocal).not.toHaveBeenCalled();
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('reads and writes page_seo locally with private no-store headers and triggers revalidation on save', async () => {
+    const payload = {
+      ...INITIAL_PAGE_SEO,
+      about: {
+        seo_title: 'Tentang Satukelas Custom',
+        seo_description: 'Deskripsi custom halaman tentang.',
+        seo_keywords: 'satukelas, surabaya',
+        seo_canonical_url: '/about',
+        seo_image: '/uploads/about.jpg',
+        seo_no_index: true,
+      },
+    };
+    const put = await PUT(request('page_seo', 'PUT', payload), context('page_seo'));
+    expect(put.status).toBe(200);
+    expect(put.headers.get('cache-control')).toBe('private, no-store');
+    expect(mocks.writeLocal).toHaveBeenCalledWith(
+      'page_seo',
+      expect.objectContaining({
+        about: {
+          seo_title: 'Tentang Satukelas Custom',
+          seo_description: 'Deskripsi custom halaman tentang.',
+          seo_keywords: 'satukelas, surabaya',
+          seo_canonical_url: `${PRODUCTION_CANONICAL_ORIGIN}/about`,
+          seo_image: '/uploads/about.jpg',
+          seo_no_index: true,
+        },
+        contact: INITIAL_PAGE_SEO.contact,
+      }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledExactlyOnceWith('/', 'layout');
+
+    mocks.readLocal.mockResolvedValueOnce({ about: payload.about });
+    const get = await GET(request('page_seo'), context('page_seo'));
+    expect(get.status).toBe(200);
+    expect(get.headers.get('cache-control')).toBe('private, no-store');
+    const json = await get.json();
+    expect(json.about.seo_canonical_url).toBe(`${PRODUCTION_CANONICAL_ORIGIN}/about`);
+    expect(json.about.seo_no_index).toBe(true);
+  });
+
+  it('reads and merges page_seo into homepage_content in cloud mode and preserves it on stale homepage saves', async () => {
+    mocks.configured.mockReturnValue(true);
+    const original = {
+      ...structuredClone(INITIAL_HOMEPAGE_CONTENT),
+      hero_title: 'Live',
+      custom_flag: true,
+      partners: [{ id: 'p', name: 'Mitra' }],
+      concepts: [{ id: 'c' }],
+      concept_categories: [{ id: 'k', label: 'K' }],
+      portfolio_categories: categories,
+      about_image_url: '/uploads/a.jpg',
+      about_image_alt: 'Kru',
+    };
+    let stored: Record<string, unknown> = structuredClone(original);
+    const upsert = vi.fn().mockImplementation(({ content }) => {
+      stored = structuredClone(content);
+      return { select: vi.fn().mockResolvedValue({ data: [{ id: 'default' }], error: null }) };
+    });
+    mocks.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockImplementation(async () => ({ data: { content: structuredClone(stored) }, error: null })),
+        }),
+      }),
+      upsert,
+    });
+
+    const putSeo = await PUT(
+      request('page_seo', 'PUT', { ...INITIAL_PAGE_SEO, contact: { seo_title: 'Kontak Baru', seo_no_index: true } }),
+      context('page_seo'),
+    );
+    expect(putSeo.status).toBe(200);
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).toHaveBeenCalledExactlyOnceWith('/', 'layout');
+    const { page_seo: savedSeo, ...otherFields } = stored;
+    expect(savedSeo).toBeDefined();
+    expect(otherFields).toEqual(original);
+    expect((stored.page_seo as Record<string, unknown>).contact).toMatchObject({
+      seo_title: 'Kontak Baru',
+      seo_no_index: true,
+    });
+
+    // Stale homepage edit containing empty page_seo must NOT clobber saved page_seo
+    const putHome = await PUT(
+      request('homepage', 'PUT', { hero_title: 'Updated Hero', page_seo: {} }),
+      context('homepage'),
+    );
+    expect(putHome.status).toBe(200);
+    expect(stored.hero_title).toBe('Updated Hero');
+    expect((stored.page_seo as Record<string, unknown>).contact).toMatchObject({
+      seo_title: 'Kontak Baru',
+      seo_no_index: true,
+    });
+
+    const getSeo = await GET(request('page_seo'), context('page_seo'));
+    expect(getSeo.status).toBe(200);
+    const readData = await getSeo.json();
+    expect(readData.contact.seo_title).toBe('Kontak Baru');
+    expect(readData.contact.seo_no_index).toBe(true);
+  });
+
+  it.each([
+    ['foreign canonical host', { about: { seo_canonical_url: 'https://evil.example/about' } }],
+    ['non-https canonical', { about: { seo_canonical_url: 'http://yearbooksurabaya.com/about' } }],
+    ['private path canonical', { about: { seo_canonical_url: '/admin/seo' } }],
+    ['arbitrary OG image host', { about: { seo_image: 'https://evil.example/og.png' } }],
+    ['over-limit title', { about: { seo_title: 'x'.repeat(71) } }],
+    ['over-limit description', { about: { seo_description: 'y'.repeat(171) } }],
+    ['non-boolean noindex', { about: { seo_no_index: 'true' } }],
+    ['unknown page key', { robots: { seo_title: 'Nope' } }],
+    ['unknown field key', { about: { robots_txt: 'Disallow: /' } }],
+    ['array payload', []],
+  ])('rejects invalid page_seo (%s) with 400 without writing or revalidating', async (_label, payload) => {
+    const body = Array.isArray(payload) ? payload : { ...INITIAL_PAGE_SEO, ...payload };
+    const res = await PUT(request('page_seo', 'PUT', body), context('page_seo'));
+    expect(res.status).toBe(400);
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+    expect(mocks.client).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])('rejects a partial page_seo payload with 400 without writing (cloud=%s)', async (cloud) => {
+    mocks.configured.mockReturnValue(cloud);
+    for (const body of [{}, { about: { seo_title: 'Hanya satu' } }]) {
+      const res = await PUT(request('page_seo', 'PUT', body), context('page_seo'));
+      expect(res.status).toBe(400);
+    }
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+    expect(mocks.client).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('fails closed in cloud mode without revalidating when write fails', async () => {
+    mocks.configured.mockReturnValue(true);
+    mocks.from.mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({ data: { content: {} }, error: null }),
+        }),
+      }),
+      upsert: vi.fn().mockReturnValue({
+        select: vi.fn().mockResolvedValue({ data: [], error: { message: 'db down' } }),
+      }),
+    });
+    const res = await PUT(request('page_seo', 'PUT', { ...INITIAL_PAGE_SEO, about: { seo_title: 'OK' } }), context('page_seo'));
+    expect(res.status).toBe(502);
+    expect(mocks.writeLocal).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });

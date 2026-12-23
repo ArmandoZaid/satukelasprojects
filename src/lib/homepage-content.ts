@@ -7,16 +7,18 @@ export function parseHomepageContent(input: unknown): HomePageContent {
     return { ...INITIAL_HOMEPAGE_CONTENT };
   }
 
-  // Field milik editor katalog terpisah: jangan ikut ke payload publik (RSC homepage).
+  // Field milik editor terpisah (katalog, SEO halaman): jangan ikut ke payload publik (RSC homepage).
   // Pembaca admin membaca baris `homepage_content` mentah, bukan lewat parser ini.
-  const { portfolio_categories, concept_categories, concepts, ...raw } = input as Partial<HomePageContent> & {
+  const { portfolio_categories, concept_categories, concepts, page_seo, ...raw } = input as Partial<HomePageContent> & {
     portfolio_categories?: unknown;
     concept_categories?: unknown;
     concepts?: unknown;
+    page_seo?: unknown;
   };
   void portfolio_categories;
   void concept_categories;
   void concepts;
+  void page_seo;
 
   return {
     ...INITIAL_HOMEPAGE_CONTENT,

@@ -58,4 +58,8 @@ describe('parseHomepageContent about studio image fields', () => {
     expect(parsed.about_image_url).toBe('');
     expect(parsed.about_image_alt).toBe('');
   });
+
+  it('drops page_seo, which belongs to the page SEO editor, from the public homepage payload', () => {
+    expect(parseHomepageContent({ hero_title: 'x', page_seo: { about: { seo_title: 'y' } } })).not.toHaveProperty('page_seo');
+  });
 });

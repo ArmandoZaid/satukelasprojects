@@ -1,19 +1,21 @@
 import type { MetadataRoute } from 'next';
-import type { Article, PortfolioItem, SeoFields, ServiceItem } from '@/types';
+import type { Article, PageSeoMap, PortfolioItem, SeoFields, ServiceItem, StaticSeoPageKey } from '@/types';
 import { isPortfolioPublic } from './portfolio-visibility';
 import { resolveCanonicalUrl } from './seo';
 
 type Entry = MetadataRoute.Sitemap[number];
 type Timestamps = { updated_at?: string; created_at?: string; published_at?: string };
 
-const STATIC_ROUTES: Array<Pick<Entry, 'changeFrequency' | 'priority'> & { path: string }> = [
+const STATIC_ROUTES: Array<
+  Pick<Entry, 'changeFrequency' | 'priority'> & { path: string; seoKey?: StaticSeoPageKey }
+> = [
   { path: '', changeFrequency: 'weekly', priority: 1.0 },
-  { path: '/services', changeFrequency: 'weekly', priority: 0.9 },
-  { path: '/portfolio', changeFrequency: 'weekly', priority: 0.9 },
-  { path: '/ar-demo', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/about', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/articles', changeFrequency: 'weekly', priority: 0.8 },
-  { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/services', seoKey: 'services', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/portfolio', seoKey: 'portfolio', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/ar-demo', seoKey: 'ar-demo', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/about', seoKey: 'about', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/articles', seoKey: 'articles', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/contact', seoKey: 'contact', changeFrequency: 'monthly', priority: 0.7 },
 ];
 
 /**
@@ -50,19 +52,22 @@ export function buildSitemapEntries({
   portfolio,
   articles,
   homepage = {},
+  pageSeo,
 }: {
   baseUrl: string;
   services: ServiceItem[];
   portfolio: PortfolioItem[];
   articles: Article[];
   homepage?: SeoFields;
+  pageSeo?: Partial<PageSeoMap>;
 }): MetadataRoute.Sitemap {
   const root = baseUrl.replace(/\/+$/, '');
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES
     .filter(({ path }) => path !== '' || isIndexable(homepage, '/', root))
     .filter(({ path }) => path !== '/articles' || hasPublishedArticles(articles))
-    .map(({ path, ...rest }) => ({ url: `${root}${path}`, ...rest }));
+    .filter(({ path, seoKey }) => !seoKey || isIndexable(pageSeo?.[seoKey] ?? {}, path, root))
+    .map(({ path, changeFrequency, priority }) => ({ url: `${root}${path}`, changeFrequency, priority }));
 
   const serviceEntries = services
     .filter((service) => service.slug && isIndexable(service, `/services/${service.slug}`, root))

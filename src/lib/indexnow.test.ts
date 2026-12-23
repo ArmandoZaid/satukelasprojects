@@ -25,7 +25,9 @@ import {
   notifyIndexNow,
   resetIndexNowDedupeCache,
   submitIndexNowUrls,
+  buildPageSeoIndexNowUrls,
 } from './indexnow';
+import { STATIC_SEO_PAGES_BY_KEY } from './page-seo';
 
 const TEST_KEY = 'a1b2c3d4e5f67890abcdef1234567890';
 const ORIGINAL_KEY = process.env.INDEXNOW_KEY;
@@ -616,5 +618,35 @@ describe('Entity URL builders for CMS mutations', () => {
         homepageSeo: { seo_no_index: false },
       }),
     ).toEqual(['/']);
+  });
+});
+
+describe('buildPageSeoIndexNowUrls', () => {
+  const build = (before: unknown, after: unknown, articlesListIndexable = true) =>
+    buildPageSeoIndexNowUrls({ before, after, articlesListIndexable });
+
+  it('returns only the pages whose public metadata changed', () => {
+    expect(build({ about: { seo_title: 'Lama' } }, { about: { seo_title: 'Lama' }, contact: { seo_title: 'Baru' } })).toEqual(['/contact']);
+    expect(build({ about: { seo_title: 'Lama' } }, {})).toEqual(['/about']);
+    expect(build(undefined, {})).toEqual([]);
+  });
+
+  it('ignores edits that render the same metadata as the code fallback', () => {
+    expect(build({}, {
+      about: { seo_title: STATIC_SEO_PAGES_BY_KEY.about.fallback.seo_title, seo_canonical_url: '/about' },
+    })).toEqual([]);
+  });
+
+  it('notifies when a page enters or leaves noindex, but not while it stays non-indexable', () => {
+    expect(build({}, { about: { seo_no_index: true } })).toEqual(['/about']);
+    expect(build({ about: { seo_no_index: true } }, {})).toEqual(['/about']);
+    expect(build({ about: { seo_no_index: true } }, { about: { seo_no_index: true, seo_title: 'Baru' } })).toEqual([]);
+    expect(build({ about: { seo_canonical_url: '/services' } }, { about: { seo_canonical_url: '/contact' } })).toEqual([]);
+  });
+
+  it('skips /articles while the list has no published article', () => {
+    const after = { articles: { seo_title: 'Baru' } };
+    expect(build({}, after, true)).toEqual(['/articles']);
+    expect(build({}, after, false)).toEqual([]);
   });
 });

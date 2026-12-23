@@ -24,19 +24,20 @@ function remoteUploadPrefixes(): string[] {
 }
 
 /**
- * Hanya bentuk persis keluaran sistem unggah plus aset bawaan. Dicek sebagai
- * string mentah (tanpa decode/normalisasi URL) sehingga `%`, `\`, segmen titik,
- * subfolder, serta akhiran `?`/`#` (termasuk yang kosong) selalu ditolak.
+ * URL/path persis keluaran sistem unggah. Dicek sebagai string mentah (tanpa
+ * decode/normalisasi URL) sehingga `%`, `\`, segmen titik, subfolder, serta
+ * akhiran `?`/`#` (termasuk yang kosong) selalu ditolak.
  */
+export function isUploadedMediaUrl(text: string): boolean {
+  const prefixes = text.startsWith('/') ? LOCAL_UPLOAD_PREFIXES : remoteUploadPrefixes();
+  return prefixes.some((prefix) => text.startsWith(prefix) && UPLOAD_FILE_NAME.test(text.slice(prefix.length)));
+}
+
+/** Hanya keluaran sistem unggah (`isUploadedMediaUrl`) plus aset bawaan. */
 export function safeAboutImageUrl(value: unknown): string {
   if (typeof value !== 'string') return '';
   const text = value.trim();
-  if (text === DEFAULT_ABOUT_STUDIO_IMAGE.src) return text;
-  const prefixes = text.startsWith('/') ? LOCAL_UPLOAD_PREFIXES : remoteUploadPrefixes();
-  for (const prefix of prefixes) {
-    if (text.startsWith(prefix) && UPLOAD_FILE_NAME.test(text.slice(prefix.length))) return text;
-  }
-  return '';
+  return text === DEFAULT_ABOUT_STUDIO_IMAGE.src || isUploadedMediaUrl(text) ? text : '';
 }
 
 type AboutImageFields = { about_image_url?: string; about_image_alt?: string };

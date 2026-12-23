@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INITIAL_HOMEPAGE_CONTENT, INITIAL_PORTFOLIO, INITIAL_SERVICES, INITIAL_SETTINGS } from './data/mock-data';
 import { parseHomepageContent } from './homepage-content';
+import { writeLocalContent } from './local-content-store';
+import { INITIAL_PAGE_SEO, PRODUCTION_CANONICAL_ORIGIN } from './page-seo';
 
 type Result = { data: unknown; error: unknown };
 
@@ -120,6 +122,31 @@ describe('server-content in cloud mode (fail-closed)', () => {
     mocks.results.set('homepage_content', { data: null, error: null });
     expect(await content.getServerSiteSettings()).toEqual(INITIAL_SETTINGS);
     expect(await content.getServerHomepageContent()).toEqual(parseHomepageContent(INITIAL_HOMEPAGE_CONTENT));
+    expect(await content.getServerPageSeo()).toEqual(INITIAL_PAGE_SEO);
+  });
+
+  it('reads page_seo from cloud homepage_content and throws on query error', async () => {
+    const content = await load();
+    mocks.results.set('homepage_content', {
+      data: {
+        content: {
+          page_seo: {
+            about: { seo_title: 'Cloud About', seo_canonical_url: '/about', seo_no_index: true },
+          },
+        },
+      },
+      error: null,
+    });
+    const aboutSeo = await content.getServerPageSeoByKey('about');
+    expect(aboutSeo).toMatchObject({
+      seo_title: 'Cloud About',
+      seo_canonical_url: `${PRODUCTION_CANONICAL_ORIGIN}/about`,
+      seo_no_index: true,
+    });
+
+    const failingContent = await load();
+    mocks.results.set('homepage_content', { data: null, error: { message: 'boom' } });
+    await expect(failingContent.getServerPageSeo()).rejects.toBeInstanceOf(failingContent.PublicContentError);
   });
 
   it('strips starting_price from public service data and avoids selecting * or starting_price', async () => {
@@ -219,6 +246,16 @@ describe('server-content in local mode', () => {
     expect((await content.getServerServices()).map((item) => item.slug)).toEqual(INITIAL_SERVICES.map((item) => item.slug));
     expect(await content.getServerPortfolioBySlug(INITIAL_PORTFOLIO[0].slug)).toMatchObject({ slug: INITIAL_PORTFOLIO[0].slug });
     expect(await content.getServerServiceBySlug('tidak-ada')).toBeUndefined();
+    expect(await content.getServerPageSeo()).toEqual(INITIAL_PAGE_SEO);
+
+    await writeLocalContent('page_seo', {
+      portfolio: { seo_title: 'Local Portfolio SEO', seo_no_index: true },
+    });
+    const fresh = await load();
+    expect(await fresh.getServerPageSeoByKey('portfolio')).toMatchObject({
+      seo_title: 'Local Portfolio SEO',
+      seo_no_index: true,
+    });
     expect(mocks.client).not.toHaveBeenCalled();
   });
 });
